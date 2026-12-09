@@ -1,0 +1,1598 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ブラックボックス研究所</title>
+<style>
+:root{--bg:#10141d;--card:#1a2030;--line:#2a3247;--txt:#e8ecf4;--sub:#8d97ad;--amber:#ffc94a;--teal:#5fe0c8;--red:#ff6b6b;--ok:#7be38f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+button,.cell{touch-action:manipulation}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+textarea,input,pre{-webkit-user-select:text;user-select:text}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;line-height:1.6}
+#app{max-width:480px;margin:0 auto;padding:16px 14px 60px}
+header{text-align:center;margin-bottom:10px;position:relative}
+.langsw{position:absolute;top:0;right:0;background:transparent;border:1px solid var(--line);color:var(--sub);border-radius:999px;padding:3px 10px;font-size:12px;font-family:inherit}
+.lab{font-size:11px;letter-spacing:.3em;color:var(--amber)}
+h1{font-size:22px;margin:2px 0}
+#sub{font-size:13px;color:var(--sub)}
+.modes,.levels{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.modes button,.levels button{background:transparent;border:1px solid var(--line);color:var(--sub);padding:6px 14px;border-radius:999px;font-size:13px}
+.modes button.on,.levels button.on{border-color:var(--amber);color:var(--amber)}
+details{background:var(--card);border-radius:12px;padding:8px 14px;margin:10px 0;font-size:13px}
+summary{cursor:pointer;color:var(--amber)}
+details ol{padding-left:18px;margin:6px 0}
+.note{color:var(--sub);margin:4px 0}
+.device{background:linear-gradient(160deg,#232b3f,#161b27);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0;text-align:center}
+.dname{font-size:13px;color:var(--sub)}
+.screen{height:96px;display:flex;align-items:center;justify-content:center;gap:16px;font-size:18px}
+.bulb{width:54px;height:54px;border-radius:50%;background:#2a2f3a;border:3px solid #3a4150;transition:.25s}
+.bulb.on{background:radial-gradient(circle at 40% 35%,#fff6cf,var(--amber));border-color:#ffe08a;box-shadow:0 0 28px var(--amber)}
+.io{font-variant-numeric:tabular-nums;font-size:30px;font-weight:700}
+.io .arrow{color:var(--sub);margin:0 10px;font-size:22px}
+.io .out{color:var(--teal)}
+.hint{font-size:13px;color:var(--sub)}
+.stats{display:flex;justify-content:center;gap:18px;font-size:13px;color:var(--sub)}
+.stats b{color:var(--txt);font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin:10px 0}
+.cell{aspect-ratio:1;border:1px solid var(--line);background:var(--card);border-radius:5px;color:var(--sub);font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;font-variant-numeric:tabular-nums;line-height:1.05}
+.cell.lit{background:var(--amber);color:#3a2a00;border-color:#ffe08a;font-weight:700}
+.cell.dark{background:#07090d;color:#4a5265;border-color:#1c2130}
+.cell.num{background:#0f2a2a;border-color:#1e4d47;color:#7f9c98}
+.cell.num .o{color:var(--teal);font-weight:700;font-size:12px}
+.cell.num .i{font-size:9px}
+.cell.cex{box-shadow:inset 0 0 0 2px var(--red)}
+.cell.flash{outline:2px solid var(--txt)}
+.big{width:100%;background:var(--amber);color:#2a1e00;border:0;border-radius:12px;padding:14px;font-size:17px;font-weight:700;margin:6px 0 12px;font-family:inherit}
+.card{background:var(--card);border-radius:12px;padding:10px 14px;margin:10px 0}
+.card h2{font-size:14px;margin:0 0 6px;color:var(--sub);font-weight:600}
+textarea{width:100%;min-height:60px;background:#0d1119;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:14px;font-family:inherit}
+#log{margin:0;padding-left:22px;font-size:14px;max-height:200px;overflow:auto;font-variant-numeric:tabular-nums}
+#log li.y{color:var(--amber)}
+#log li.r{color:var(--red)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.hidden{display:none}
+.sheet{background:var(--card);width:100%;max-width:480px;border-radius:18px 18px 0 0;padding:18px 16px 26px;max-height:90vh;overflow:auto}
+.sheet h3{margin:0 0 4px;font-size:18px}
+.sheet p{margin:4px 0 10px;font-size:13px;color:var(--sub)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#0d1119;border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0}
+select,input[type=number]{background:#1f2738;color:var(--txt);border:1px solid #39435c;border-radius:8px;padding:8px 6px;font-size:15px;font-family:inherit}
+input[type=number]{width:64px}
+.join{display:flex;gap:6px;justify-content:center}
+.small{background:transparent;border:1px dashed var(--line);color:var(--sub);border-radius:10px;padding:8px;width:100%;font-size:14px;font-family:inherit}
+.preview{font-size:16px;font-weight:700;border-left:3px solid var(--amber);padding:6px 10px;margin:10px 0}
+.shtype{margin:14px 0 4px;color:var(--amber);font-weight:700;font-size:13px}
+.shg{background:#0d1119;border-radius:10px;padding:10px;margin:6px 0}
+.shg.empty{opacity:.5;padding:7px 10px;font-size:13px}
+.shg.empty small{display:block;color:var(--sub);font-size:11px}
+.arch .locked{opacity:.55}
+.shh{display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.shh span{color:var(--sub);font-size:13px}
+.shg>small{display:block;color:var(--sub);font-size:11px;margin-top:2px}
+.shbar{height:4px;background:#1c2130;border-radius:2px;margin:6px 0}
+.shbar i{display:block;height:100%;background:var(--amber);border-radius:2px}
+.shrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.zc{padding:0;border:1px solid var(--line);border-radius:6px;background:none;width:44px;height:44px;overflow:hidden}
+.zc canvas{width:42px;height:42px;display:block}
+.zc.on{border-color:var(--amber)}
+.shrow .more{font-size:12px;color:var(--sub)}
+.shd{font-size:12px;color:var(--sub);margin-top:6px}
+.shd small{display:block}
+.newspec{background:#13202a;border:1px solid var(--teal);border-radius:10px;padding:10px;margin:10px 0;text-align:center;font-size:14px}
+.newspec button{margin-top:6px}
+.modes{flex-wrap:wrap}
+.live{margin:8px 0 10px}
+.pgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;margin:6px auto 4px;max-width:250px}
+.pgrid i{font-style:normal;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:9px;border-radius:3px;background:#07090d;color:#3a4256;font-variant-numeric:tabular-nums}
+.pgrid i.p{background:rgba(255,196,64,.55);color:#3a2a00}
+.pgrid i.good{box-shadow:inset 0 0 0 2px var(--teal);color:var(--txt);font-weight:700}
+.pgrid i.p.good{color:#3a2a00}
+.pgrid i.bad{box-shadow:inset 0 0 0 2px var(--red);color:var(--red);font-weight:700}
+.pgrid i.brk{opacity:.35}
+.plegend{font-size:11px;color:var(--sub);margin:2px 0 0;text-align:center}
+.ptab{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0;font-variant-numeric:tabular-nums}
+.ptab th{font-size:11px;color:var(--sub);font-weight:400;text-align:center;padding:2px}
+.ptab td{text-align:center;padding:3px;border-top:1px solid var(--line)}
+.ptab tr.bad td{color:var(--red);font-weight:700}
+.check{font-size:13px;margin:6px 0 4px}
+.check.ok{color:var(--ok)}
+.check.ng{color:var(--red)}
+.mis{font-size:12px;color:var(--sub);margin:0 0 8px;padding-left:18px}
+.msg{background:#3a1a1f;border:1px solid #6b2a33;color:#ffd0d0;border-radius:10px;padding:10px;font-size:14px;margin:8px 0}
+.hintbox{background:#1d2a20;border:1px solid #2e5a39;color:#c9f2d2;border-radius:10px;padding:10px;font-size:14px;margin:8px 0}
+.ghost{background:transparent;border:1px solid var(--line);color:var(--sub);border-radius:10px;padding:10px;width:100%;margin-top:6px;font-size:14px;font-family:inherit}
+.btns{display:flex;gap:8px}
+.btns .ghost{margin-top:0}
+.rank{font-size:64px;font-weight:800;color:var(--amber);text-align:center;line-height:1.1}
+.rule{background:#0d1119;border-left:3px solid var(--amber);padding:10px 12px;border-radius:6px;margin:8px 0;font-size:15px}
+.rule small{display:block;color:var(--sub);font-size:12px}
+pre{background:#0d1119;border-radius:8px;padding:10px;white-space:pre-wrap;font-size:13px;margin:10px 0;font-family:inherit}
+.sendlink{background:transparent;border:0;color:var(--teal);font-size:13px;margin-top:8px;font-family:inherit;text-decoration:underline}
+.seg{display:flex;gap:6px;margin:8px 0}
+.seg button{flex:1;background:#0d1119;border:1px solid var(--line);color:var(--sub);border-radius:10px;padding:10px;font-size:15px;font-family:inherit}
+.seg button.on{border-color:var(--amber);color:var(--amber)}
+.mini{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;margin:4px 0 8px}
+.mini span{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:9px;border-radius:3px;font-variant-numeric:tabular-nums}
+.mini .lit{background:var(--amber);color:#3a2a00}
+.mini .dark{background:#07090d;color:#4a5265}
+.mini .nm{background:#0f2a2a;color:var(--teal)}
+.field{display:block;font-size:13px;color:var(--sub);margin:10px 0}
+.field input{display:block;width:100%;margin-top:4px;background:#0d1119;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:15px;font-family:inherit}
+.big:disabled{opacity:.4}
+.cell{transition:background .25s,color .25s,transform .22s}
+.cell.pending,.cell.pending *{background:var(--card)!important;color:transparent!important;border-color:var(--line)!important;box-shadow:none!important}
+.cell.pop{transform:scale(1.2)}
+.cell:active{transform:scale(.86)}
+.cell.hit{animation:hit .38s ease-out}
+@keyframes hit{0%{transform:scale(.8)}55%{transform:scale(1.18);box-shadow:0 0 0 4px rgba(95,224,200,.55)}100%{transform:scale(1);box-shadow:0 0 0 8px rgba(95,224,200,0)}}
+.bulb.blink,.io.blink{animation:blink .3s ease-out}
+@keyframes blink{0%{opacity:.2;transform:scale(.9)}100%{opacity:1;transform:scale(1)}}
+.cell.rev{opacity:.78}
+.solvedtxt{font-size:32px;font-weight:800;color:var(--amber);text-shadow:0 0 18px rgba(255,201,74,.6);letter-spacing:.1em}
+.cell.sel{outline:2px solid var(--teal);outline-offset:-2px;color:var(--teal);font-weight:700}
+.cell.target{animation:tgt 1s infinite}
+@keyframes tgt{0%,100%{box-shadow:0 0 0 0 rgba(95,224,200,.9)}50%{box-shadow:0 0 0 5px rgba(95,224,200,0)}}
+.big.pulse{animation:bp 1.2s infinite}
+@keyframes bp{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+.tutbar{display:flex;gap:10px;align-items:flex-start;background:#132a26;border:1px solid #2a6b5f;color:#d6fff6;border-radius:12px;padding:10px 12px;font-size:14px;margin:10px 0;position:sticky;top:6px;z-index:5}
+.tutbar.hidden{display:none}
+.recs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;margin-top:8px}
+.recs div{background:#0d1119;border-radius:10px;padding:8px 2px}
+.recs b{display:block;font-size:20px;color:var(--amber)}
+.recs span{font-size:10px;color:var(--sub)}
+.bar{display:flex;align-items:center;gap:8px;font-size:13px;margin:3px 0}
+.bar span{width:32px;color:var(--sub)}
+.bar i{display:block;height:14px;background:var(--amber);border-radius:4px;min-width:2px}
+.bar em{font-style:normal;color:var(--sub)}
+.zukan{list-style:none;padding:0;margin:0;max-height:300px;overflow:auto}
+.zukan li{background:#0d1119;border-radius:8px;padding:8px 10px;margin:5px 0;font-size:13px}
+.zukan small{display:block;color:var(--sub);font-size:11px}
+.modes button{padding:6px 11px}
+.zgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-height:340px;overflow:auto;padding:2px}
+.zcard{background:#0d1119;border:1px solid var(--line);border-radius:10px;padding:6px 4px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:inherit}
+.zcard canvas{width:60px;height:60px;border-radius:4px;image-rendering:pixelated}
+.zcard span{font-size:10px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.zcard.on{border-color:var(--amber)}
+.zdetail{background:#0d1119;border-radius:10px;padding:10px;margin-top:8px;font-size:13px;color:var(--sub)}
+.zdetail b{color:var(--txt)}
+.zdetail small{display:block;font-size:11px}
+.cell.broken{background:repeating-linear-gradient(135deg,#141925 0 4px,#0b0e14 4px 8px);color:#3a4256;text-decoration:line-through}
+.brk{margin-top:4px;font-size:12px;color:#ffb36b}
+.brk small{color:var(--sub);font-size:11px}
+.goal{color:var(--amber)}
+.ghost.ad{color:var(--teal);border-color:#2a6b5f}
+.btns .ghost{flex:1}
+.adov{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:30}
+.adbox{background:#222a3c;border-radius:16px;padding:24px;width:80%;max-width:340px;text-align:center}
+.adbox b{display:block;font-size:48px;color:var(--amber);margin:8px 0}
+.adbox p{color:var(--sub);font-size:13px;margin:4px 0}
+.shieldbar{background:#2a2213;border-color:#6b5a2a;color:#fff0cf}
+.shieldbar .ghost{margin-top:6px}
+.perks{padding-left:18px;font-size:14px;line-height:1.9}
+.arch{list-style:none;padding:0;margin:0;max-height:360px;overflow:auto}
+.arch .ghost{text-align:left;margin:4px 0}
+.links{display:flex;gap:16px;justify-content:center;font-size:12px;margin:14px 0 0}
+.links a{color:var(--sub)}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--red);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:20;transition:.3s;width:max-content;max-width:90vw}
+body.tutmode .notut{display:none!important}
+body:not(.tutmode) .tutonly{display:none!important}
+.rsc{text-align:center;margin:4px 0;font-size:14px}
+.rsc b{color:var(--txt)}
+.rule .alt{display:block;font-size:12px;color:var(--sub);margin-top:4px}
+.btns{flex-wrap:wrap}
+.btns .big{flex:1 1 100%;margin-bottom:0}
+.ghost.sm{padding:4px 10px;font-size:12px;width:auto;margin:6px auto 0;display:block}
+@keyframes press{0%{transform:scale(1)}35%{transform:scale(.82);box-shadow:0 0 0 3px rgba(255,207,74,.7)}100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,207,74,0)}}
+.cell.press{animation:press .28s ease-out}
+@keyframes zap{0%{filter:brightness(1.9)}100%{filter:brightness(1)}}
+.screen.zap{animation:zap .35s ease-out}
+#answer{position:sticky;bottom:10px;z-index:5;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.nw{white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+@media (max-height:700px){.screen{height:70px}.cell{aspect-ratio:auto;height:27px;font-size:11px}.device{padding:10px;margin:8px 0}}
+.sform{display:block;font-size:11px;opacity:.6;margin-top:2px}
+.sintro{margin-top:8px;color:var(--acc,#ffcf4a);font-weight:700;font-size:13px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <button class="langsw" id="langSw" aria-label="Language">🌐 EN</button>
+    <div class="lab">BLACK BOX LAB</div>
+    <h1>ブラックボックス研究所</h1>
+    <div id="sub"></div>
+    <div class="modes notut"><button id="mDaily" class="on">今日の装置</button><button id="mPrac">練習</button><button id="mMake">つくる</button><button id="mShelf">標本棚</button><button id="mRec">記録</button></div>
+    <div class="levels hidden" id="levels"><button data-lv="1">★</button><button data-lv="2">★★</button><button data-lv="3">★★★</button><button data-lv="4">👹鬼</button></div>
+  </header>
+  <div id="tut" class="tutbar hidden"></div>
+  <div id="shield" class="tutbar shieldbar hidden"></div>
+  <details id="how">
+    <summary>あそびかた</summary>
+    <ol>
+      <li>マス（0〜99）をタップすると、その数を装置に入れて<b>実験</b>します。</li>
+      <li>反応から法則を推理し、「法則を組み立てる」で答えます。言い方がちがっても、はたらきが同じなら正解。</li>
+      <li>答えは3回まで。まちがえると+4、かわりに合わない数を1つ教えてもらえます。</li>
+      <li>「照合」で、答える前に実験結果と合うか確かめられます（1回目は無料、以降+1）。</li>
+      <li>斜線のマスは<b>🔒封印</b>されていて入れられません。</li>
+    </ol>
+    <p class="note">🏆 スコア＝実験回数＋ペナルティ。少ないほど高評価。<b>Sはまちがい0回のときだけ</b>。</p>
+    <p class="note">マスは縦が十の位、横が一の位。0〜9は「00〜09」で、十の位は0です。今日の装置は世界共通で、毎日0時に替わります。</p>
+  </details>
+  <section class="device">
+    <div class="dname" id="dname"></div>
+    <div class="screen" id="screen"></div>
+    <div class="stats"><span class="tutonly">実験 <b id="cnt">0</b></span><span class="notut">スコア <b id="sc">0</b></span><span class="notut">まちがい <b id="cexn">0</b>/3</span></div>
+    <div class="hint" id="goal"></div>
+    <button class="sendlink notut" id="sendBtn" style="display:none">📮 この装置を友だちに送る</button>
+  </section>
+  <div class="grid" id="grid"></div>
+  <button id="answer" class="big">法則を組み立てる</button>
+  <section class="card notut"><h2>仮説メモ</h2><textarea id="memo" placeholder="例：十の位が関係してそう？"></textarea></section>
+  <section class="card"><h2>実験ログ</h2><ol id="log" reversed></ol></section>
+  <footer id="foot"></footer>
+</div>
+<div id="modal" class="modal hidden"><div class="sheet" id="sheet"></div></div>
+
+<script>
+/* ===== 言語（iPhoneの言語設定が日本語以外なら英語で表示） ===== */
+const EN=(()=>{try{const q=new URLSearchParams(location.search).get('lang');if(q)return q==='en';const pick=localStorage.getItem('bbl-lang');if(pick==='en'||pick==='ja')return pick==='en';if(window.bblLang)return !/^ja/i.test(window.bblLang);const l=(navigator.languages&&navigator.languages[0])||navigator.language||'ja';return !/^ja/i.test(l)}catch(e){return false}})();
+const tr=(ja,en)=>EN?en:ja;
+const T=n=>Math.floor(n/10), O=n=>n%10, DS=n=>T(n)+O(n);
+const isPrime=n=>{if(!Number.isInteger(n)||n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true};
+const $=id=>document.getElementById(id);
+
+/* ===== ランプ型の部品 ===== */
+const SUBJ=EN?{n:'the number',t:'the tens digit',o:'the ones digit',ds:'the digit sum',dp:'tens × ones',dd:'the gap between the digits',pair:'the two digits',any:'one of the digits'}:{n:'入れた数',t:'十の位',o:'一の位',ds:'各位の和',dp:'十の位×一の位',dd:'十の位と一の位の差',pair:'十の位と一の位',any:'どこかの位'};
+const CONDS=EN?{
+  base:[['even','is even'],['odd','is odd'],['mult','is a multiple of N'],['ge','is N or more'],['le','is N or less'],['eq','is exactly N'],['mod','÷ N leaves remainder M'],['prime','is prime'],['square','is a perfect square']],
+  pair:[['eq','are the same'],['ogt','differ, ones digit bigger'],['tgt','differ, tens digit bigger']],
+  any:[['has','is N']]
+}:{
+  base:[['even','が偶数'],['odd','が奇数'],['mult','がNの倍数'],['ge','がN以上'],['le','がN以下'],['eq','がちょうどN'],['mod','をNで割るとM余る'],['prime','が素数'],['square','が平方数']],
+  pair:[['eq','が同じ'],['ogt','で、一の位のほうが大きい'],['tgt','で、十の位のほうが大きい']],
+  any:[['has','にNがある']]
+};
+const condList=s=>s==='pair'?CONDS.pair:s==='any'?CONDS.any:CONDS.base;
+const needA=c=>['mult','ge','le','eq','mod','has'].includes(c);
+function sv(s,n){return s==='n'?n:s==='t'?T(n):s==='o'?O(n):s==='dp'?T(n)*O(n):s==='dd'?Math.abs(T(n)-O(n)):DS(n)}
+function evalLine(L,n){
+  if(L.s==='pair')return L.c==='eq'?T(n)===O(n):L.c==='ogt'?O(n)>T(n):T(n)>O(n);
+  if(L.s==='any')return T(n)===L.a||O(n)===L.a;
+  const v=sv(L.s,n);
+  switch(L.c){
+    case'even':return v%2===0;case'odd':return v%2===1;
+    case'mult':return L.a>0&&v>0&&v%L.a===0;case'ge':return v>=L.a;case'le':return v<=L.a;case'eq':return v===L.a;
+    case'mod':return L.a>0&&v%L.a===L.b;case'prime':return isPrime(v);case'square':return Number.isInteger(Math.sqrt(v));
+  }
+  return false;
+}
+function evalLamp(R,n){const a=evalLine(R.lines[0],n);if(R.lines.length<2)return a;const b=evalLine(R.lines[1],n);return R.join==='and'?(a&&b):(a||b)}
+function lineText(L){
+  const c=condList(L.s).find(x=>x[0]===L.c);
+  let t=c?c[1]:'';
+  t=t.replace('N',L.a).replace('M',L.b);
+  return SUBJ[L.s]+(EN?' ':'')+t;
+}
+function lampText(R){return EN?'Lights up when '+R.lines.map(lineText).join(R.join==='and'?' AND ':' OR '):R.lines.map(lineText).join(R.join==='and'?'、かつ ':'、または ')+' のとき光る'}
+
+/* ===== 変換型の部品 ===== */
+const MAT=EN?{n:'the number',t:'tens digit',o:'ones digit',rev:'digits swapped',ds:'digit sum',k:'a number'}:{n:'入れた数',t:'十の位',o:'一の位',rev:'位を入れかえた数',ds:'各位の和',k:'数字'};
+const OPS=EN?[['none','(as is)'],['add','+'],['sub','−'],['mul','×'],['div','÷ (round down)'],['mod','remainder ÷'],['diff','difference with'],['max','the larger of it and'],['min','the smaller of it and']]:[['none','そのまま'],['add','＋'],['sub','－'],['mul','×'],['div','÷（切り捨て）'],['mod','を割った余り'],['diff','との差'],['max','との大きいほう'],['min','との小さいほう']];
+function mv(m,n){return m.m==='n'?n:m.m==='t'?T(n):m.m==='o'?O(n):m.m==='rev'?O(n)*10+T(n):m.m==='ds'?DS(n):m.v}
+function evalNum(R,n){
+  const a=mv(R.a,n);let r;
+  if(R.op==='none')r=a;else{
+    const b=mv(R.b,n);
+    switch(R.op){case'add':r=a+b;break;case'sub':r=a-b;break;case'mul':r=a*b;break;
+      case'div':r=b===0?null:Math.floor(a/b);break;case'mod':r=b===0?null:((a%b)+b)%b;break;case'diff':r=Math.abs(a-b);break;case'max':r=Math.max(a,b);break;case'min':r=Math.min(a,b);}
+  }
+  if(r!==null&&R.last2)r=((r%100)+100)%100;
+  return r;
+}
+const matText=m=>m.m==='k'?String(m.v):MAT[m.m];
+function numText(R){
+  if(EN){
+    let e;
+    if(R.op==='none')e=matText(R.a);
+    else if(R.op==='mod')e='the remainder of '+matText(R.a)+' ÷ '+matText(R.b);
+    else if(R.op==='diff')e='the difference between '+matText(R.a)+' and '+matText(R.b);
+    else if(R.op==='max'||R.op==='min')e='the '+(R.op==='max'?'larger':'smaller')+' of '+matText(R.a)+' and '+matText(R.b);
+    else e=matText(R.a)+' '+OPS.find(o=>o[0]===R.op)[1]+' '+matText(R.b);
+    return 'Outputs '+e+(R.last2?' (last 2 digits only)':'');
+  }
+  let t;
+  if(R.op==='none')t=matText(R.a);
+  else if(R.op==='mod')t=matText(R.a)+' を '+matText(R.b)+' で割った余り';
+  else if(R.op==='diff')t=matText(R.a)+' と '+matText(R.b)+' の差';
+  else if(R.op==='max'||R.op==='min')t=matText(R.a)+' と '+matText(R.b)+' の'+(R.op==='max'?'大きいほう':'小さいほう');
+  else t=matText(R.a)+' '+OPS.find(o=>o[0]===R.op)[1]+' '+matText(R.b);
+  return t+(R.last2?'（下2桁だけ）':'')+' が出てくる';
+}
+
+/* ===== 装置のなかみ（正解の法則） ===== */
+const L1=(s,c,a,b)=>({s,c,a,b});
+const LAMP=[
+ {lv:1,r:{lines:[L1('n','even')]},h1:'光る数をとなりどうしで見比べてみよう。'},
+ {lv:1,r:{lines:[L1('n','mult',3)]},h1:'光る数どうしの「間かく」を数えてみよう。'},
+ {lv:1,r:{lines:[L1('n','mult',5)]},h1:'光るマスは、盤面の縦の列にそろって並ぶよ。'},
+ {lv:1,r:{lines:[L1('n','ge',50)]},h1:'盤面の上半分と下半分を比べてみよう。'},
+ {lv:1,r:{lines:[L1('pair','eq')]},h1:'光るマスは盤面の斜めに並ぶよ。'},
+ {lv:2,r:{lines:[L1('o','le',3)]},h1:'光るマスは縦の列にそろうよ。どの列かな？'},
+ {lv:2,r:{lines:[L1('t','odd')]},h1:'光るマスは横の行にそろうよ。'},
+ {lv:2,r:{lines:[L1('pair','ogt')]},h1:'光るマスと光らないマスの境目が斜めになるよ。'},
+ {lv:2,r:{lines:[L1('any','has',7)]},h1:'光るマスを全部つなぐと、十字の形になるよ。'},
+ {lv:2,r:{lines:[L1('n','square')]},h1:'光る数はとても少ない。0、1、2…と小さい数から順に試そう。'},
+ {lv:2,r:{lines:[L1('o','eq',5)]},h1:'光るマスは縦1列だけ。'},
+ {lv:3,r:{lines:[L1('ds','ge',10)]},h1:'光るマスと光らないマスの境目は、右上から左下への斜め線。'},
+ {lv:3,r:{lines:[L1('ds','even')]},h1:'光るマスは市松模様（チェック柄）に並ぶよ。'},
+ {lv:3,r:{lines:[L1('n','prime')]},h1:'大きい数ほど光りにくくなる。割り算と関係あり。'},
+ {lv:3,r:{lines:[L1('n','mod',4,1)]},h1:'光る数どうしの「間かく」に注目しよう。'},
+ {lv:3,r:{lines:[L1('n','even'),L1('n','le',30)],join:'and'},h1:'盤面の上のほうと下のほうで様子がちがう。'},
+ {lv:3,r:{lines:[L1('t','eq',3),L1('o','eq',3)],join:'or'},h1:'光るマスを全部つなぐと、十字の形になるよ。'},
+ {lv:3,r:{lines:[L1('ds','mult',3),L1('o','odd')],join:'and'},h1:'2つの性質が重なっている。光る数は全部、奇数じゃない？'},
+ {lv:2,r:{lines:[L1('n','mult',9)]},h1:'光るマスは斜めの線の上に並ぶよ。'},
+ {lv:2,r:{lines:[L1('n','mult',7)]},h1:'光る数どうしの「間かく」はいつも同じ。'},
+ {lv:2,r:{lines:[L1('any','has',0)]},h1:'盤面のふちの2辺が光るよ。'},
+ {lv:2,r:{lines:[L1('o','prime')]},h1:'光るのは縦の4列。その4つの数に共通することは？'},
+ {lv:3,r:{lines:[L1('t','prime')]},h1:'光るのは横の4行。その4つの数に共通することは？'},
+ {lv:3,r:{lines:[L1('ds','eq',9)]},h1:'光るマスは斜め一直線に並ぶよ。'},
+ {lv:3,r:{lines:[L1('ds','le',5)]},h1:'光るマスは、盤面の左上の角に三角形を作るよ。'},
+ {lv:3,r:{lines:[L1('t','even'),L1('o','even')],join:'and'},h1:'光るマスは、1マスおきの点々模様。'},
+ {lv:3,r:{lines:[L1('t','ge',5),L1('o','ge',5)],join:'and'},h1:'光るマスは盤面の4分の1、四角いかたまり。'},
+ {lv:3,r:{lines:[L1('t','ge',5),L1('o','ge',5)],join:'or'},h1:'光らないマスが、盤面の左上に四角くかたまっている。'},
+ {lv:3,r:{lines:[L1('ds','prime')]},h1:'光るマスは、斜めの線が何本も束になった模様。'},
+];
+const K=v=>({m:'k',v}), M=m=>({m});
+const NUM=[
+ {lv:1,r:{a:M('n'),op:'mul',b:K(2)},h1:'出てきた数を、入れた数で割ってみよう。'},
+ {lv:1,r:{a:M('n'),op:'add',b:K(9)},h1:'出てきた数から、入れた数を引いてみよう。'},
+ {lv:1,r:{a:K(100),op:'sub',b:M('n')},h1:'入れた数と出てきた数を足してみよう。'},
+ {lv:1,r:{a:M('rev'),op:'none',b:K(0)},h1:'出てきた数の「数字の並び」を見てみよう。'},
+ {lv:2,r:{a:M('t'),op:'add',b:M('o')},h1:'出てくる数は小さい（いちばん大きくても18）。'},
+ {lv:2,r:{a:M('t'),op:'mul',b:M('o')},h1:'十の位か一の位が0の数を入れると、0が出てくる。'},
+ {lv:2,r:{a:M('t'),op:'diff',b:M('o')},h1:'ゾロ目（11、22…）を入れると0が出てくる。'},
+ {lv:2,r:{a:M('n'),op:'div',b:K(2)},h1:'となりどうしの数（10と11など）を入れて比べてみよう。'},
+ {lv:2,r:{a:M('n'),op:'sub',b:M('o')},h1:'出てくる数は、どれも10の倍数。'},
+ {lv:3,r:{a:M('n'),op:'mod',b:K(7)},h1:'出てくる数は0〜6のどれかだけ。'},
+ {lv:3,r:{a:M('n'),op:'mul',b:K(3),last2:true},h1:'入れる数を1増やすと、出てくる数はいくつ増える？'},
+ {lv:3,r:{a:M('n'),op:'mul',b:M('n'),last2:true},h1:'1、2、3…と順に入れてみよう。見覚えのある数が出てくるかも。'},
+ {lv:3,r:{a:M('n'),op:'add',b:M('ds')},h1:'出てくる数は入れた数より少しだけ大きい。その差を調べよう。'},
+ {lv:3,r:{a:M('rev'),op:'sub',b:M('n')},h1:'出てくる数は、どれも9の倍数。'},
+ {lv:2,r:{a:M('o'),op:'mul',b:K(10)},h1:'出てくる数は、どれも10の倍数。'},
+ {lv:2,r:{a:M('n'),op:'div',b:K(3)},h1:'となりどうしの数を入れると、同じ数が出てくることがある。'},
+ {lv:3,r:{a:M('n'),op:'sub',b:M('ds')},h1:'出てくる数は、どれも9の倍数。'},
+ {lv:3,r:{a:M('n'),op:'add',b:M('rev')},h1:'出てくる数は、どれも11の倍数。'},
+ {lv:3,r:{a:M('n'),op:'mod',b:K(9)},h1:'出てくる数は0〜8のどれかだけ。'},
+ {lv:3,r:{a:M('ds'),op:'mul',b:M('ds')},h1:'出てくる数は、どれも「同じ数を2回かけた数」。'},
+ {lv:3,r:{a:M('n'),op:'mul',b:K(7),last2:true},h1:'入れる数を1増やすと、出てくる数は7増える。ただし…？'},
+];
+const HINT_EN={"光るマスは、左上から右下への斜めの線と平行に並ぶよ。": "The lit squares run parallel to the diagonal from top-left to bottom-right.", "光るマスと光らないマスの境目が、なめらかなカーブを描くよ。": "The border between lit and unlit squares is a smooth curve.", "0の行と0の列に注目。それから、斜めで折り返すと模様がぴったり重なるよ。": "Look at the row and column of 0s. Also, the pattern is symmetric across the diagonal.", "1、2、3…と順に入れてみよう。見覚えのある数が出てくるかも。": "Try 1, 2, 3… in order. You might see some familiar numbers.", "2つの性質が重なっている。光る数は全部、奇数じゃない？": "Two properties overlap. Aren’t all the lit numbers odd?", "2つの性質が重なっているよ。光るマスだけを見て、共通点を2つ探そう。": "Two properties overlap. Look only at the lit squares and find two things they share.", "ある数を入れたときだけ0が出てくる。そこから離れるほど大きくなる。": "Only one input gives 0. The further you go from it, the bigger the output.", "となりどうしの数を入れると、同じ数が出てくることがある。": "Neighboring inputs sometimes give the same output.", "となりどうしの数（10と11など）を入れて比べてみよう。": "Try neighboring numbers (like 10 and 11) and compare.", "ゾロ目（11、22…）を入れると0が出てくる。": "Repdigits (11, 22…) give 0.", "一の位を変えても、出てくる数は変わらないよ。": "Changing the ones digit doesn’t change the output.", "光らないマスが、盤面の左上に四角くかたまっている。": "The unlit squares form a block in the top-left of the board.", "光るのは横の4行。その4つの数に共通することは？": "Four rows light up. What do those four numbers have in common?", "光るのは縦の4列。その4つの数に共通することは？": "Four columns light up. What do those four numbers have in common?", "光るマスと光らないマスの境目が斜めになるよ。": "The border between lit and unlit squares is diagonal.", "光るマスと光らないマスの境目は、右上から左下への斜め線。": "The border between lit and unlit squares runs diagonally from top-right to bottom-left.", "光るマスと光らないマスの境目が、左上から右下への斜め線になるよ。": "The border between lit and unlit squares runs diagonally from top-left to bottom-right.", "光るマスは、1マスおきの点々模様。": "The lit squares form a dotted pattern, every other square.", "光るマスは、右上から左下への斜めの線が何本か並んだ模様。": "The lit squares form several diagonal lines from top-right to bottom-left.", "光るマスは、右上から左下への斜め一直線に並ぶよ。": "The lit squares form one straight diagonal from top-right to bottom-left.", "光るマスは、斜めの線が何本も束になった模様。": "The lit squares form a bundle of many diagonal lines.", "光るマスは、盤面の左上の角に三角形を作るよ。": "The lit squares make a triangle in the top-left corner.", "光るマスは、盤面の縦の列にそろって並ぶよ。": "The lit squares line up in columns.", "光るマスは市松模様（チェック柄）に並ぶよ。": "The lit squares form a checkerboard pattern.", "光るマスは斜めの線の上に並ぶよ。": "The lit squares sit on diagonal lines.", "光るマスは斜め一直線に並ぶよ。": "The lit squares form one straight diagonal line.", "光るマスは横の行にそろうよ。": "The lit squares line up in rows.", "光るマスは横の行にそろうよ。どの行かな？": "The lit squares line up in rows. Which rows?", "光るマスは盤面の4分の1、四角いかたまり。": "The lit squares are a square block, a quarter of the board.", "光るマスは盤面の斜めに並ぶよ。": "The lit squares line up diagonally across the board.", "光るマスは縦1列だけ。": "Only one column lights up.", "光るマスは縦の列にそろうよ。どの列かな？": "The lit squares line up in columns. Which columns?", "光るマスを全部つなぐと、十字の形になるよ。": "Connect all the lit squares and you get a cross.", "光る数どうしの「間かく」に注目しよう。": "Look at the gaps between lit numbers.", "光る数どうしの「間かく」はいつも同じ。": "The gap between lit numbers is always the same.", "光る数どうしの「間かく」はいつも同じ。でも、0は光らない。": "The gap between lit numbers is always the same. But 0 doesn’t light up.", "光る数どうしの「間かく」を数えてみよう。": "Count the gaps between lit numbers.", "光る数はとても少ない。0、1、2…と小さい数から順に試そう。": "Very few numbers light up. Try 0, 1, 2… from the smallest.", "光る数をとなりどうしで見比べてみよう。": "Compare lit numbers with their neighbors.", "入れた数から出てきた数を引くと、いつも同じ数になる。": "Input minus output is always the same.", "入れた数と出てきた数を足してみよう。": "Try adding the input and the output.", "入れた数と出てきた数を足すと、いつも同じ数になる。": "Input plus output is always the same.", "入れる数を1増やすと、出てくる数は7増える。ただし…？": "Add 1 to the input and the output goes up by 7. But…?", "入れる数を1増やすと、出てくる数はいくつ増える？": "Add 1 to the input. How much does the output go up?", "出てきた数から、入れた数を引いてみよう。": "Try subtracting the input from the output.", "出てきた数から入れた数を引くと、いつも同じ数になる。": "Output minus input is always the same.", "出てきた数の、数字の並びに注目しよう。": "Look at the order of the digits in the output.", "出てきた数の「数字の並び」を見てみよう。": "Look at the order of the digits in the output.", "出てきた数を、入れた数で割ってみよう。": "Try dividing the output by the input.", "出てきた数を入れた数で割ると、いつも同じ数になる。": "Output divided by input is always the same.", "出てくる数は2桁まで。100をこえそうなとき、何が起きている？": "Outputs never go past 2 digits. What happens when they would pass 100?", "出てくる数は、どれも「同じ数を2回かけた数」。": "Every output is a number multiplied by itself.", "出てくる数は入れた数より少しだけ大きい。その差を調べよう。": "The output is a little bigger than the input. Look at the difference.", "出てくる数は小さい（いちばん大きくても18）。": "Outputs are small (18 at most).", "十の位か一の位が0の数を入れると、0が出てくる。": "Any input with a 0 digit gives 0.", "十の位と一の位、2つの数字をどう使っているかな？": "How are the two digits being used?", "十の位と一の位を入れかえた数を入れても、同じ数が出てくるよ。": "Swapping the two digits of the input gives the same output.", "十の位を変えても、出てくる数は変わらないよ。": "Changing the tens digit doesn’t change the output.", "各位の和が同じ数（たとえば 23 と 32 と 41）を入れて比べてみよう。": "Try inputs with the same digit sum (like 23, 32 and 41) and compare.", "大きい数ほど光りにくくなる。割り算と関係あり。": "Bigger numbers light up less often. It has to do with division.", "盤面のふちの2辺が光るよ。": "Two edges of the board light up.", "盤面の上のほうがまとめて光る。境目はどこ？": "The top of the board lights up together. Where is the border?", "盤面の上のほうと下のほうで様子がちがう。": "The top and bottom of the board behave differently.", "盤面の上半分と下半分を比べてみよう。": "Compare the top half and bottom half of the board.", "盤面の下のほうがまとめて光る。境目はどこ？": "The bottom of the board lights up together. Where is the border?", "盤面を左上から右下への斜めで折り返すと、光るマスがぴったり重なるよ。": "Fold the board along the diagonal from top-left to bottom-right and the lit squares match exactly."};
+const HINT_RE=[
+ [/^光る数は、0〜99の中に全部で (\d+) 個あります。$/,m=>m[1]+' of the numbers 0–99 light up.'],
+ [/^出てくる数は、いちばん小さくて (-?\d+)、いちばん大きくて (-?\d+)。$/,m=>'Outputs range from '+m[1]+' (smallest) to '+m[2]+' (largest).'],
+ [/^出てくる数は、どれも ?(\d+) ?の倍数。$/,m=>'Every output is a multiple of '+m[1]+'.'],
+ [/^出てくる数は全部で (\d+) 種類しかないよ。$/,m=>'There are only '+m[1]+' different outputs.'],
+ [/^出てくる数は0〜(\d+)のどれかだけ。$/,m=>'Outputs are always between 0 and '+m[1]+'.'],
+];
+function trH(h){if(!EN||!h)return h;if(HINT_EN[h])return HINT_EN[h];for(const [re,f] of HINT_RE){const m=h.match(re);if(m)return f(m)}return h}
+const NAMES_EN=['Firefly','Canary','Bagworm','Nautilus','Dormouse','Jellyfish','Kingfisher','Glowmoss','Seahorse','Owl','Snail','Hedgehog','Ammonite','Flying Squirrel','Hermit Crab','Moon Jelly','Chameleon','Sea Slug','Scops Owl','Chipmunk','Giant Salamander','Ladybug','Sloth','Horseshoe Crab','Honeybee','Penguin','Platypus','Starling','Sardine','Hawk Owl'];
+/* 表示用の名前（記録に日本語で残った名前も英語にする） */
+function nameDisp(nm){
+  if(!EN||!nm)return nm;
+  let m=String(nm).match(/^(.+?) 第(\d+)種$/);if(m){const i=NAMES.indexOf(m[1]);return (i>=0?NAMES_EN[i]:m[1])+' No.'+m[2]}
+  const i=NAMES.indexOf(nm);if(i>=0)return NAMES_EN[i];
+  m=String(nm).match(/^(.*)さんの新種$/);if(m)return 'New species by '+m[1];
+  if(nm==='未登録の新種')return 'Unregistered species';
+  return nm;
+}
+const NAMES=['ホタル','カナリア','ミノムシ','オウムガイ','ヤマネ','クラゲ','カワセミ','ヒカリゴケ','タツノオトシゴ','フクロウ','カタツムリ','ハリネズミ','アンモナイト','モモンガ','ヤドカリ','ミズクラゲ','カメレオン','ウミウシ','コノハズク','シマリス','オオサンショウウオ','テントウムシ','ナマケモノ','カブトガニ','ミツバチ','ペンギン','カモノハシ','ホシムクドリ','イワシ','アオバズク'];
+
+function rng32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function todayDate(){const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
+function dayNumber(){return Math.max(1,Math.round((todayDate()-new Date(2026,10,16))/864e5)+1)}
+const WEEK_LV=[3,1,1,2,2,2,3];
+const evalT=(type,R,n)=>type==='lamp'?evalLamp(R,n):evalNum(R,n);
+const ruleTextT=(type,R)=>type==='lamp'?lampText(R):numText(R);
+const truth=n=>evalT(dev.type,dev.rule,n);
+const ruleText=R=>ruleTextT(dev.type,R);
+const evalR=(R,n)=>evalT(dev.type,R,n);
+const showV=v=>dev.type==='lamp'?(v?tr('光る','lit'):tr('光らない','unlit')):(v===null?tr('エラー','error'):String(v));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ===== 装置の自動生成 ===== */
+function sig(type,R){let s='';for(let n=0;n<100;n++){const v=evalT(type,R,n);s+=type==='lamp'?(v?'1':'0'):(v+',')}return s}
+function lampLv(R){
+  if(R.lines.length>1)return 3;
+  const L=R.lines[0];
+  if(L.s==='ds'||L.c==='prime'||L.c==='mod'||(L.s==='dp'&&(L.c==='ge'||L.c==='le'||L.c==='mult')))return 3;
+  if(L.s==='n'&&(['even','odd','ge','le'].includes(L.c)||(L.c==='mult'&&L.a<=5)))return 1;
+  if(L.s==='pair'&&L.c==='eq')return 1;
+  return 2;
+}
+function numLv(R){
+  const ms=[R.a.m];if(R.op!=='none')ms.push(R.b.m);
+  if(R.last2||R.op==='mod'||(ms.includes('ds')&&ms.includes('n'))||(ms.includes('rev')&&R.op!=='none'))return 3;
+  if(R.op==='none')return 1;
+  if(ms.every(m=>m==='n'||m==='k')&&['add','sub','mul'].includes(R.op)&&!(R.a.m==='n'&&R.b.m==='n'))return 1;
+  return 2;
+}
+function buildPool(){
+  const pool={lamp:[],num:[]},seen=new Set();
+  const add=(type,r,lv,h1)=>{const s=type+sig(type,r);if(seen.has(s))return false;seen.add(s);pool[type].push({lv,r,h1});return true};
+  LAMP.forEach(x=>add('lamp',x.r,x.lv,x.h1));
+  NUM.forEach(x=>add('num',x.r,x.lv,x.h1));
+  // ランプ型：1行の条件
+  const singles=[];
+  const lit=r=>{let c=0;for(let n=0;n<100;n++)if(evalLamp(r,n))c++;return c};
+  const tryL=L=>{const r={lines:[L]};const c=lit(r);if(c>=12&&c<=88){if(add('lamp',r,lampLv(r)))singles.push(L)}};
+  const R=(a,b,st=1)=>{const o=[];for(let i=a;i<=b;i+=st)o.push(i);return o};
+  ['n','t','o','ds'].forEach(s=>{
+    ['even','odd'].forEach(c=>tryL(L1(s,c)));
+    (s==='n'?R(2,9):R(2,5)).forEach(a=>tryL(L1(s,'mult',a)));
+    const rg=s==='n'?R(10,90,5):s==='ds'?R(3,15):R(1,8);
+    rg.forEach(a=>{tryL(L1(s,'ge',a));tryL(L1(s,'le',a))});
+    if(s!=='n')(s==='ds'?R(2,16):R(0,9)).forEach(a=>tryL(L1(s,'eq',a)));
+    if(s==='n'||s==='ds')R(3,9).forEach(a=>R(1,a-1).forEach(b=>tryL(L1(s,'mod',a,b))));
+  });
+  tryL(L1('n','prime'));
+  ['eq','ogt','tgt'].forEach(c=>tryL(L1('pair',c)));
+  R(0,9).forEach(a=>tryL(L1('any','has',a)));
+  // ランプ型：2つの条件の組み合わせ
+  const cs=singles.filter(L=>lampLv({lines:[L]})<=2);
+  const rr=rng32(20261116);let made=0;
+  for(let i=0;i<4000&&made<160;i++){
+    const A=cs[Math.floor(rr()*cs.length)],B=cs[Math.floor(rr()*cs.length)];
+    if(A===B||A.s===B.s&&A.s==='pair')continue;
+    const r={lines:[A,B],join:rr()<0.6?'and':'or'};
+    const c=lit(r);if(c<15||c>85)continue;
+    const s=sig('lamp',r);
+    if(s===sig('lamp',{lines:[A]})||s===sig('lamp',{lines:[B]}))continue;
+    if(add('lamp',JSON.parse(JSON.stringify(r)),3))made++;
+  }
+  // 変換型
+  const mats=['n','t','o','rev','ds'];
+  const tryN=r=>{
+    const vals=[];for(let n=0;n<100;n++){const v=evalNum(r,n);if(v===null)return;vals.push(v)}
+    if(new Set(vals).size<6)return;
+    if(vals.every((v,n)=>v===n))return;
+    add('num',r,numLv(r));
+  };
+  const KS={add:[3,7,9,11,13,25,50],mul:[2,3,4,5,9,11],div:[2,3,4,5],mod:[3,4,6,7,8,9,11],diff:[20,50]};
+  mats.forEach(a=>{
+    tryN({a:M(a),op:'none',b:K(0)});
+    Object.entries(KS).forEach(([op,ks])=>ks.forEach(k=>tryN({a:M(a),op,b:K(k)})));
+    [1,5,10].forEach(k=>tryN({a:M(a),op:'sub',b:K(k)}));
+    [99,100,150].forEach(k=>tryN({a:K(k),op:'sub',b:M(a)}));
+    [3,7,11].forEach(k=>tryN({a:M(a),op:'mul',b:K(k),last2:true}));
+    mats.forEach(b=>{if(a===b&&a!=='n')return;['add','sub','mul','diff'].forEach(op=>{if(a===b&&op!=='mul')return;tryN({a:M(a),op,b:M(b)})});
+      tryN({a:M(a),op:'mul',b:M(b),last2:true})});
+  });
+  // 2026-12 追加：十の位×一の位・十の位と一の位の差（ランプ）、大きいほう・小さいほう（変換）。番号がずれないよう末尾に足す
+  ['even','odd'].forEach(c=>{tryL(L1('dd',c));tryL(L1('dp',c))});
+  R(1,5).forEach(a=>{tryL(L1('dd','le',a));tryL(L1('dd','ge',a))});R(1,3).forEach(a=>tryL(L1('dd','eq',a)));
+  tryL(L1('dp','eq',0));R(6,45,3).forEach(a=>{tryL(L1('dp','ge',a));tryL(L1('dp','le',a))});R(3,6).forEach(a=>tryL(L1('dp','mult',a)));
+  ['max','min'].forEach(op=>{tryN({a:M('t'),op,b:M('o')});tryN({a:M('n'),op,b:M('rev')});R(2,8).forEach(k=>{tryN({a:M('t'),op,b:K(k)});tryN({a:M('o'),op,b:K(k)})})});
+  return pool;
+}
+function genHint(type,R){
+  const v=n=>evalT(type,R,n);
+  let onlyO=true,onlyT=true,sym=true;
+  for(let n=0;n<100;n++){
+    if(v(n)!==v(O(n)))onlyO=false;
+    if(v(n)!==v(T(n)*10))onlyT=false;
+    if(v(n)!==v(O(n)*10+T(n)))sym=false;
+  }
+  if(type==='lamp'){
+    if(onlyO)return '光るマスは縦の列にそろうよ。どの列かな？';
+    if(onlyT)return '光るマスは横の行にそろうよ。どの行かな？';
+    if(sym)return '盤面を左上から右下への斜めで折り返すと、光るマスがぴったり重なるよ。';
+    let c=0;for(let n=0;n<100;n++)if(v(n))c++;
+    return '光る数は、0〜99の中に全部で '+c+' 個あります。';
+  }
+  const vals=[...Array(100).keys()].map(v);
+  if(onlyO)return '十の位を変えても、出てくる数は変わらないよ。';
+  if(onlyT)return '一の位を変えても、出てくる数は変わらないよ。';
+  if(sym)return '十の位と一の位を入れかえた数を入れても、同じ数が出てくるよ。';
+  const gcd=(a,b)=>b?gcd(b,a%b):a;const g=vals.reduce((a,x)=>gcd(a,Math.abs(x)),0);
+  if(g>1)return '出てくる数は、どれも '+g+' の倍数。';
+  const kinds=new Set(vals).size;
+  if(kinds<=12)return '出てくる数は全部で '+kinds+' 種類しかないよ。';
+  return '出てくる数は、いちばん小さくて '+Math.min(...vals)+'、いちばん大きくて '+Math.max(...vals)+'。';
+}
+const POOL=buildPool();
+/* 標本名：模様ごとに1つの名前と番号 */
+const SPEC={};(()=>{let i=0;['lamp','num'].forEach(t=>POOL[t].forEach(x=>{i++;SPEC[t+sig(t,x.r)]=i}))})();
+function specimenName(type,rule){
+  const id=SPEC[type+sig(type,rule)];
+  return id?NAMES[(id*7)%NAMES.length]+' 第'+id+'種':null;
+}
+/* 人が書いたヒント（模様ごと） */
+const CURH={};['lamp','num'].forEach(t=>POOL[t].forEach(x=>{if(x.h1)CURH[t+sig(t,x.r)]=x.h1}));
+function ruleHint(type,R){
+  const cur=CURH[type+sig(type,R)];if(cur)return cur;
+  if(type==='lamp'){
+    if(R.lines.length>1)return '2つの性質が重なっているよ。光るマスだけを見て、共通点を2つ探そう。';
+    const L=R.lines[0];
+    if(L.s==='o')return '光るマスは縦の列にそろうよ。どの列かな？';
+    if(L.s==='t')return '光るマスは横の行にそろうよ。どの行かな？';
+    if(L.s==='any')return '光るマスを全部つなぐと、十字の形になるよ。';
+    if(L.s==='pair')return L.c==='eq'?'光るマスは盤面の斜めに並ぶよ。':'光るマスと光らないマスの境目が、左上から右下への斜め線になるよ。';
+    if(L.s==='ds'){
+      if(L.c==='ge'||L.c==='le')return '光るマスと光らないマスの境目は、右上から左下への斜め線。';
+      if(L.c==='eq')return '光るマスは、右上から左下への斜め一直線に並ぶよ。';
+      if(L.c==='even'||L.c==='odd')return '光るマスは市松模様（チェック柄）に並ぶよ。';
+      return '光るマスは、右上から左下への斜めの線が何本か並んだ模様。';
+    }
+    if(L.s==='dd')return '光るマスは、左上から右下への斜めの線と平行に並ぶよ。';
+    if(L.s==='dp')return (L.c==='ge'||L.c==='le')?'光るマスと光らないマスの境目が、なめらかなカーブを描くよ。':'0の行と0の列に注目。それから、斜めで折り返すと模様がぴったり重なるよ。';
+    if(L.s==='n'){
+      if(L.c==='ge')return '盤面の下のほうがまとめて光る。境目はどこ？';
+      if(L.c==='le')return '盤面の上のほうがまとめて光る。境目はどこ？';
+      if(L.c==='mult'||L.c==='even'||L.c==='odd')return '光る数どうしの「間かく」はいつも同じ。';
+      if(L.c==='mod')return '光る数どうしの「間かく」はいつも同じ。でも、0は光らない。';
+      if(L.c==='prime')return '大きい数ほど光りにくくなる。割り算と関係あり。';
+    }
+  }else{
+    const ms=[R.a.m];if(R.op!=='none')ms.push(R.b.m);
+    if(R.last2)return '出てくる数は2桁まで。100をこえそうなとき、何が起きている？';
+    if(R.op==='mod'&&R.b.m==='k')return '出てくる数は0〜'+(R.b.v-1)+'のどれかだけ。';
+    if(ms.includes('ds'))return '各位の和が同じ数（たとえば 23 と 32 と 41）を入れて比べてみよう。';
+    if(ms.includes('rev'))return '出てきた数の、数字の並びに注目しよう。';
+    if(R.a.m==='n'&&R.op!=='none'&&R.b.m==='k'){
+      if(R.op==='add')return '出てきた数から入れた数を引くと、いつも同じ数になる。';
+      if(R.op==='sub')return '入れた数から出てきた数を引くと、いつも同じ数になる。';
+      if(R.op==='mul')return '出てきた数を入れた数で割ると、いつも同じ数になる。';
+      if(R.op==='div')return 'となりどうしの数を入れると、同じ数が出てくることがある。';
+      if(R.op==='diff')return 'ある数を入れたときだけ0が出てくる。そこから離れるほど大きくなる。';
+    }
+    if(R.a.m==='k'&&R.op==='sub')return '入れた数と出てきた数を足すと、いつも同じ数になる。';
+    if(ms.includes('t')&&ms.includes('o'))return '十の位と一の位、2つの数字をどう使っているかな？';
+  }
+  return genHint(type,R);
+}
+
+/* ===== 広告と課金 =====
+   アプリ版：Store は App内課金（研究所パス）、Ads.rewarded は AdMob のリワード広告（iPhone側）。
+   ブラウザ版：広告はない（広告のボタンも出さない）。テスト用の ?full=1 のときだけ5秒の仮画面で代用する。 */
+const Store={
+  has(){try{return localStorage.getItem('bbl-pass')==='1'}catch(e){return false}},
+  set(v){try{localStorage.setItem('bbl-pass',v?'1':'0')}catch(e){}}
+};
+/* アプリ版：iPhone側に頼んで、終わったら返事をもらう */
+const nativeWait={};let nativeSeq=0;
+function nativeCall(type,data,ms){
+  return new Promise(done=>{
+    const id='r'+(++nativeSeq);
+    const tm=setTimeout(()=>{delete nativeWait[id];done({status:'error',msg:tr('時間がかかりすぎたため中止しました。','This took too long and was cancelled.')})},ms||180000);
+    nativeWait[id]=r=>{clearTimeout(tm);done(r||{})};
+    if(!native(type,Object.assign({id},data||{}))){clearTimeout(tm);delete nativeWait[id];done({status:'error'})}
+  });
+}
+window.bblReply=(id,res)=>{const f=nativeWait[id];if(f){delete nativeWait[id];f(res)}};
+function busy(msg){const ov=document.createElement('div');ov.className='adov';ov.innerHTML='<div class="adbox"><p>'+esc(msg)+'</p></div>';document.body.appendChild(ov);return()=>ov.remove()}
+const Ads={
+  /* 広告のボタンを出してよいか（アプリ、またはブラウザのテスト用モード） */
+  ok(){return APP||!WEB_LITE},
+  rewarded(reason,key){
+    return new Promise(done=>{
+      const res=ok=>{track('ad_rewarded',{kind:key||'other',completed:ok?1:0,pass:Store.has()?1:0});done(ok)};
+      if(Store.has()){toast(tr('🎫 研究所パス特典：広告なしで使えます','🎫 Lab Pass perk: no ad needed'));res(true);return}
+      if(APP){
+        const end=busy(tr('広告を読み込んでいます…','Loading ad…'));
+        nativeCall('ad',{key:key||'other'}).then(r=>{
+          end();
+          if(r.status==='earned'){res(true);return}
+          toast(r.status==='closed'?tr('最後まで見ると特典がもらえます','Watch to the end to get the reward'):(r.msg||tr('広告を読み込めませんでした。通信環境を確認してください。','Couldn’t load the ad. Please check your connection.')));
+          res(false);
+        });
+        return;
+      }
+      const ov=document.createElement('div');ov.className='adov';let t=5;
+      ov.innerHTML='<div class="adbox"><p>'+tr('（試作）ここにリワード広告が入ります','(Prototype) A rewarded ad plays here')+'</p><b id="adT">5</b><p>'+esc(reason)+'</p><button class="ghost" id="adSkip">'+tr('閉じる（特典なし）','Close (no reward)')+'</button></div>';
+      document.body.appendChild(ov);
+      const iv=setInterval(()=>{t--;const e=ov.querySelector('#adT');if(e)e.textContent=t;if(t<=0){clearInterval(iv);ov.remove();res(true)}},1000);
+      ov.querySelector('#adSkip').onclick=()=>{clearInterval(iv);ov.remove();res(false)};
+    });
+  }
+};
+
+/* 変換型の「故障中の数」 */
+const BRK=[
+  {label:tr('0〜19','0–19'),f:n=>n<20},
+  {label:tr('1桁の数・10の倍数','1-digit numbers, multiples of 10'),f:n=>n<10||n%10===0},
+  {label:tr('1桁の数・ゾロ目','1-digit numbers, repdigits'),f:n=>n<10||n%11===0},
+  {label:tr('1・10の倍数・ゾロ目','1, multiples of 10, repdigits'),f:n=>n===1||n%10===0||n%11===0},
+  {label:tr('1桁の数・10の倍数・ゾロ目','1-digit numbers, multiples of 10, repdigits'),f:n=>n<10||n%10===0||n%11===0},
+];
+const brokenSet=d=>d.bk===undefined||d.bk===null||!BRK[d.bk]?new Set():new Set([...Array(100).keys()].filter(BRK[d.bk].f));
+const usable=()=>[...Array(100).keys()].filter(n=>!dev.broken.has(n));
+
+/* ===== 毎日の候補・練習の候補 ===== */
+function dailyOK(type,x){
+  if(x.lv<3||x.h1)return true;
+  if(type==='lamp'){const L=x.r.lines;return L.length===1&&!(L[0].s==='ds'&&L[0].c==='mod')}
+  return !(x.r.last2&&x.r.b.m!=='k'&&x.r.a.m!==x.r.b.m);
+}
+function pracPool(type,lv){
+  if(lv===4)return POOL[type].filter(x=>!dailyOK(type,x));
+  return POOL[type].filter(x=>x.lv===lv&&dailyOK(type,x));
+}
+/* 今日の装置カレンダー（2026年11月16日から。一覧を更新しても過去・未来の問題が変わらないよう、固定の表にしてあります）
+   第1〜24号機（〜12/9）は配信済みのまま。第25号機（12/10）からは12/6に作り直した並び */
+const CALENDAR=[{"t":"lamp","lv":1,"r":{"lines":[{"s":"n","c":"mult","a":3}]},"nm":7,"h1":"光る数どうしの「間かく」を数えてみよう。"},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"add","b":{"m":"k","v":9}},"nm":2,"h1":"出てきた数から、入れた数を引いてみよう。"},{"t":"num","lv":2,"r":{"a":{"m":"o"},"op":"mul","b":{"m":"k","v":10}},"nm":5,"h1":"出てくる数は、どれも10の倍数。"},{"t":"lamp","lv":2,"r":{"lines":[{"s":"any","c":"has","a":0}]},"nm":2,"h1":"盤面のふちの2辺が光るよ。"},{"t":"lamp","lv":2,"r":{"lines":[{"s":"any","c":"has","a":7}]},"nm":6,"h1":"光るマスを全部つなぐと、十字の形になるよ。"},{"t":"lamp","lv":3,"r":{"lines":[{"s":"ds","c":"le","a":5}]},"nm":7,"h1":"光るマスは、盤面の左上の角に三角形を作るよ。"},{"t":"num","lv":3,"r":{"a":{"m":"n"},"op":"mod","b":{"m":"k","v":9}},"nm":0,"h1":"出てくる数は0〜8のどれかだけ。"},{"t":"num","lv":1,"r":{"a":{"m":"rev"},"op":"none","b":{"m":"k","v":0}},"nm":2,"h1":"出てきた数の「数字の並び」を見てみよう。"},{"t":"lamp","lv":1,"r":{"lines":[{"s":"n","c":"mult","a":5}]},"nm":2,"h1":"光るマスは、盤面の縦の列にそろって並ぶよ。"},{"t":"lamp","lv":2,"r":{"lines":[{"s":"n","c":"mult","a":7}]},"nm":8,"h1":"光る数どうしの「間かく」はいつも同じ。"},{"t":"lamp","lv":2,"r":{"lines":[{"s":"t","c":"odd"}]},"nm":2,"h1":"光るマスは横の行にそろうよ。"},{"t":"num","lv":2,"r":{"a":{"m":"n"},"op":"div","b":{"m":"k","v":2}},"nm":3,"h1":"となりどうしの数（10と11など）を入れて比べてみよう。"},{"t":"num","lv":3,"r":{"a":{"m":"n"},"op":"sub","b":{"m":"ds"}},"nm":8,"h1":"出てくる数は、どれも9の倍数。"},{"t":"num","lv":3,"r":{"a":{"m":"n"},"op":"mul","b":{"m":"n"},"last2":true},"nm":4,"h1":"1、2、3…と順に入れてみよう。見覚えのある数が出てくるかも。"},{"t":"num","lv":1,"r":{"a":{"m":"k","v":100},"op":"sub","b":{"m":"n"}},"nm":4,"h1":"入れた数と出てきた数を足してみよう。"},{"t":"lamp","lv":1,"r":{"lines":[{"s":"pair","c":"eq"}]},"nm":4,"h1":"光るマスは盤面の斜めに並ぶよ。"},{"t":"num","lv":2,"r":{"a":{"m":"n"},"op":"div","b":{"m":"k","v":3}},"nm":2,"h1":"となりどうしの数を入れると、同じ数が出てくることがある。"},{"t":"lamp","lv":2,"r":{"lines":[{"s":"n","c":"mult","a":9}]},"nm":0,"h1":"光るマスは斜めの線の上に並ぶよ。"},{"t":"num","lv":2,"r":{"a":{"m":"n"},"op":"sub","b":{"m":"o"}},"nm":5,"h1":"出てくる数は、どれも10の倍数。"},{"t":"num","lv":3,"r":{"a":{"m":"n"},"op":"add","b":{"m":"rev"}},"nm":9,"h1":"出てくる数は、どれも11の倍数。"},{"t":"lamp","lv":3,"r":{"lines":[{"s":"t","c":"eq","a":3},{"s":"o","c":"eq","a":3}],"join":"or"},"nm":1,"h1":"光るマスを全部つなぐと、十字の形になるよ。"},{"t":"lamp","lv":1,"r":{"lines":[{"s":"n","c":"even"}]},"nm":7,"h1":"光る数をとなりどうしで見比べてみよう。"},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"mul","b":{"m":"k","v":2}},"nm":3,"h1":"出てきた数を、入れた数で割ってみよう。"},{"t":"lamp","lv":2,"r":{"lines":[{"s":"n","c":"square"}]},"nm":1,"h1":"光る数はとても少ない。0、1、2…と小さい数から順に試そう。"},{"t":"lamp","lv":2,"r":{"lines":[{"s":"o","c":"le","a":3},{"s":"t","c":"le","a":2}],"join":"or"},"nm":10},{"t":"num","lv":2,"r":{"a":{"m":"o"},"op":"add","b":{"m":"k","v":8}},"nm":8},{"t":"lamp","lv":3,"r":{"lines":[{"s":"o","c":"even"},{"s":"any","c":"has","a":7}],"join":"or"},"nm":13},{"t":"num","lv":3,"r":{"a":{"m":"n"},"op":"mul","b":{"m":"t"}},"nm":7},{"t":"lamp","lv":1,"r":{"lines":[{"s":"n","c":"le","a":50}]},"nm":4},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"add","b":{"m":"k","v":200}},"nm":26},{"t":"lamp","lv":2,"r":{"lines":[{"s":"n","c":"mod","a":4,"b":0}]},"nm":18},{"t":"num","lv":2,"r":{"a":{"m":"o"},"op":"min","b":{"m":"k","v":8}},"nm":27},{"t":"lamp","lv":2,"r":{"lines":[{"s":"t","c":"mod","a":3,"b":2}]},"nm":0},{"t":"num","lv":3,"r":{"a":{"m":"n"},"op":"mul","b":{"m":"o"}},"nm":7},{"t":"lamp","lv":3,"r":{"lines":[{"s":"dp","c":"le","a":6}]},"nm":0},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"diff","b":{"m":"k","v":20}},"nm":8},{"t":"lamp","lv":1,"r":{"lines":[{"s":"t","c":"le","a":2}]},"nm":11},{"t":"num","lv":2,"r":{"a":{"m":"n"},"op":"mod","b":{"m":"k","v":10}},"nm":18},{"t":"lamp","lv":2,"r":{"lines":[{"s":"pair","c":"ogt"}]},"nm":3},{"t":"num","lv":2,"r":{"a":{"m":"t"},"op":"add","b":{"m":"k","v":8}},"nm":22},{"t":"lamp","lv":3,"r":{"lines":[{"s":"dp","c":"odd"},{"s":"n","c":"mod","a":5,"b":2}],"join":"or"},"nm":25},{"t":"num","lv":3,"r":{"a":{"m":"n"},"op":"sub","b":{"m":"t"}},"nm":17},{"t":"lamp","lv":1,"r":{"lines":[{"s":"o","c":"ge","a":2}]},"nm":23},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"mul","b":{"m":"k","v":7}},"nm":17},{"t":"lamp","lv":2,"r":{"lines":[{"s":"t","c":"mult","a":3}]},"nm":0},{"t":"num","lv":2,"r":{"a":{"m":"ds"},"op":"mul","b":{"m":"k","v":3}},"nm":0},{"t":"lamp","lv":2,"r":{"lines":[{"s":"ds","c":"even"}]},"nm":28},{"t":"num","lv":3,"r":{"a":{"m":"n"},"op":"add","b":{"m":"ds"}},"nm":4},{"t":"lamp","lv":3,"r":{"lines":[{"s":"dp","c":"mult","a":6}]},"nm":13},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"diff","b":{"m":"k","v":35}},"nm":27},{"t":"lamp","lv":1,"r":{"lines":[{"s":"o","c":"even"}]},"nm":4},{"t":"num","lv":2,"r":{"a":{"m":"t"},"op":"min","b":{"m":"k","v":6}},"nm":27},{"t":"lamp","lv":2,"r":{"lines":[{"s":"o","c":"mult","a":3}]},"nm":22},{"t":"num","lv":2,"r":{"a":{"m":"t"},"op":"max","b":{"m":"o"}},"nm":18},{"t":"lamp","lv":3,"r":{"lines":[{"s":"n","c":"mod","a":5,"b":1},{"s":"o","c":"ge","a":6}],"join":"or"},"nm":28},{"t":"num","lv":3,"r":{"a":{"m":"rev"},"op":"mul","b":{"m":"k","v":3}},"nm":29},{"t":"lamp","lv":1,"r":{"lines":[{"s":"n","c":"mult","a":2}]},"nm":19},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"mul","b":{"m":"k","v":8}},"nm":1},{"t":"lamp","lv":2,"r":{"lines":[{"s":"o","c":"odd"},{"s":"n","c":"ge","a":80}],"join":"or"},"nm":26},{"t":"num","lv":2,"r":{"a":{"m":"o"},"op":"add","b":{"m":"k","v":3}},"nm":29},{"t":"lamp","lv":2,"r":{"lines":[{"s":"o","c":"le","a":3},{"s":"n","c":"mult","a":6}],"join":"or"},"nm":24},{"t":"num","lv":3,"r":{"a":{"m":"rev"},"op":"sub","b":{"m":"ds"}},"nm":9},{"t":"lamp","lv":3,"r":{"lines":[{"s":"n","c":"mult","a":2},{"s":"any","c":"has","a":5}],"join":"or"},"nm":20},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"add","b":{"m":"k","v":300}},"nm":26},{"t":"lamp","lv":1,"r":{"lines":[{"s":"n","c":"le","a":30}]},"nm":0},{"t":"num","lv":2,"r":{"a":{"m":"o"},"op":"min","b":{"m":"k","v":6}},"nm":17},{"t":"lamp","lv":2,"r":{"lines":[{"s":"o","c":"le","a":5},{"s":"n","c":"le","a":20}],"join":"or"},"nm":20},{"t":"num","lv":2,"r":{"a":{"m":"t"},"op":"add","b":{"m":"k","v":7}},"nm":17},{"t":"lamp","lv":3,"r":{"lines":[{"s":"o","c":"ge","a":2},{"s":"any","c":"has","a":7}],"join":"and"},"nm":21},{"t":"num","lv":3,"r":{"a":{"m":"n"},"op":"add","b":{"m":"t"}},"nm":17},{"t":"lamp","lv":1,"r":{"lines":[{"s":"n","c":"odd"}]},"nm":2},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"mul","b":{"m":"k","v":6}},"nm":15},{"t":"lamp","lv":2,"r":{"lines":[{"s":"dd","c":"eq","a":2}]},"nm":13},{"t":"num","lv":2,"r":{"a":{"m":"o"},"op":"add","b":{"m":"k","v":15}},"nm":8},{"t":"lamp","lv":2,"r":{"lines":[{"s":"o","c":"mod","a":4,"b":2}]},"nm":20},{"t":"num","lv":3,"r":{"a":{"m":"ds"},"op":"mod","b":{"m":"k","v":6}},"nm":25},{"t":"lamp","lv":3,"r":{"lines":[{"s":"ds","c":"ge","a":8},{"s":"any","c":"has","a":3}],"join":"or"},"nm":23},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"sub","b":{"m":"k","v":21}},"nm":19},{"t":"lamp","lv":1,"r":{"lines":[{"s":"n","c":"mult","a":6}]},"nm":25},{"t":"num","lv":2,"r":{"a":{"m":"n"},"op":"mod","b":{"m":"k","v":11}},"nm":20},{"t":"lamp","lv":2,"r":{"lines":[{"s":"n","c":"ge","a":70},{"s":"o","c":"ge","a":5}],"join":"or"},"nm":11},{"t":"num","lv":2,"r":{"a":{"m":"o"},"op":"min","b":{"m":"k","v":5}},"nm":5},{"t":"lamp","lv":3,"r":{"lines":[{"s":"ds","c":"prime"}]},"nm":19},{"t":"num","lv":3,"r":{"a":{"m":"t"},"op":"mul","b":{"m":"t"}},"nm":11},{"t":"lamp","lv":1,"r":{"lines":[{"s":"n","c":"le","a":20}]},"nm":25},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"add","b":{"m":"k","v":14}},"nm":9},{"t":"lamp","lv":2,"r":{"lines":[{"s":"dd","c":"eq","a":1}]},"nm":6},{"t":"num","lv":2,"r":{"a":{"m":"ds"},"op":"mul","b":{"m":"k","v":4}},"nm":11},{"t":"lamp","lv":2,"r":{"lines":[{"s":"dp","c":"odd"}]},"nm":19},{"t":"num","lv":3,"r":{"a":{"m":"rev"},"op":"add","b":{"m":"k","v":15}},"nm":23},{"t":"lamp","lv":3,"r":{"lines":[{"s":"dp","c":"mult","a":3}]},"nm":15},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"mul","b":{"m":"k","v":9}},"nm":19},{"t":"lamp","lv":1,"r":{"lines":[{"s":"o","c":"ge","a":6}]},"nm":6},{"t":"num","lv":2,"r":{"a":{"m":"t"},"op":"max","b":{"m":"k","v":4}},"nm":17},{"t":"lamp","lv":2,"r":{"lines":[{"s":"n","c":"mod","a":3,"b":1}]},"nm":4},{"t":"num","lv":2,"r":{"a":{"m":"o"},"op":"max","b":{"m":"k","v":3}},"nm":18},{"t":"lamp","lv":3,"r":{"lines":[{"s":"dd","c":"ge","a":3},{"s":"n","c":"ge","a":70}],"join":"or"},"nm":17},{"t":"num","lv":3,"r":{"a":{"m":"n"},"op":"mul","b":{"m":"k","v":18},"last2":true},"nm":8},{"t":"lamp","lv":1,"r":{"lines":[{"s":"n","c":"ge","a":20}]},"nm":28},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"add","b":{"m":"k","v":19}},"nm":17},{"t":"lamp","lv":2,"r":{"lines":[{"s":"o","c":"le","a":5},{"s":"t","c":"odd"}],"join":"and"},"nm":29},{"t":"num","lv":2,"r":{"a":{"m":"o"},"op":"add","b":{"m":"k","v":18}},"nm":1},{"t":"lamp","lv":2,"r":{"lines":[{"s":"o","c":"mod","a":3,"b":1}]},"nm":9},{"t":"num","lv":3,"r":{"a":{"m":"n"},"op":"max","b":{"m":"rev"}},"nm":16},{"t":"lamp","lv":3,"r":{"lines":[{"s":"n","c":"prime"}]},"nm":25},{"t":"num","lv":1,"r":{"a":{"m":"k","v":99},"op":"sub","b":{"m":"n"}},"nm":22},{"t":"lamp","lv":1,"r":{"lines":[{"s":"o","c":"ge","a":5}]},"nm":4},{"t":"num","lv":2,"r":{"a":{"m":"t"},"op":"add","b":{"m":"k","v":6}},"nm":24},{"t":"lamp","lv":2,"r":{"lines":[{"s":"o","c":"le","a":5},{"s":"n","c":"ge","a":20}],"join":"and"},"nm":7},{"t":"num","lv":2,"r":{"a":{"m":"o"},"op":"max","b":{"m":"k","v":4}},"nm":25},{"t":"lamp","lv":3,"r":{"lines":[{"s":"n","c":"mod","a":5,"b":3},{"s":"dd","c":"odd"}],"join":"or"},"nm":1},{"t":"num","lv":3,"r":{"a":{"m":"n"},"op":"add","b":{"m":"o"}},"nm":18},{"t":"lamp","lv":1,"r":{"lines":[{"s":"n","c":"ge","a":60}]},"nm":9},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"mul","b":{"m":"k","v":4}},"nm":8},{"t":"lamp","lv":2,"r":{"lines":[{"s":"t","c":"mod","a":3,"b":1}]},"nm":29},{"t":"num","lv":2,"r":{"a":{"m":"t"},"op":"mul","b":{"m":"k","v":12}},"nm":0},{"t":"lamp","lv":2,"r":{"lines":[{"s":"pair","c":"tgt"}]},"nm":29},{"t":"num","lv":3,"r":{"a":{"m":"o"},"op":"mul","b":{"m":"o"}},"nm":2},{"t":"lamp","lv":3,"r":{"lines":[{"s":"dd","c":"le","a":4},{"s":"ds","c":"even"}],"join":"and"},"nm":24},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"add","b":{"m":"k","v":17}},"nm":25},{"t":"lamp","lv":1,"r":{"lines":[{"s":"t","c":"ge","a":3}]},"nm":6},{"t":"num","lv":2,"r":{"a":{"m":"n"},"op":"mod","b":{"m":"k","v":8}},"nm":9},{"t":"lamp","lv":2,"r":{"lines":[{"s":"n","c":"mult","a":4},{"s":"o","c":"ge","a":4}],"join":"or"},"nm":2},{"t":"num","lv":2,"r":{"a":{"m":"o"},"op":"max","b":{"m":"k","v":2}},"nm":7},{"t":"lamp","lv":3,"r":{"lines":[{"s":"t","c":"le","a":4},{"s":"dd","c":"ge","a":4}],"join":"and"},"nm":6},{"t":"num","lv":3,"r":{"a":{"m":"rev"},"op":"sub","b":{"m":"n"}},"nm":29},{"t":"lamp","lv":1,"r":{"lines":[{"s":"o","c":"ge","a":4}]},"nm":21},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"sub","b":{"m":"k","v":18}},"nm":1},{"t":"lamp","lv":2,"r":{"lines":[{"s":"o","c":"ge","a":3},{"s":"t","c":"ge","a":5}],"join":"and"},"nm":14},{"t":"num","lv":2,"r":{"a":{"m":"ds"},"op":"mul","b":{"m":"k","v":2}},"nm":3},{"t":"lamp","lv":2,"r":{"lines":[{"s":"dd","c":"odd"}]},"nm":29},{"t":"num","lv":3,"r":{"a":{"m":"n"},"op":"diff","b":{"m":"rev"}},"nm":27},{"t":"lamp","lv":3,"r":{"lines":[{"s":"ds","c":"le","a":7},{"s":"n","c":"le","a":30}],"join":"or"},"nm":5},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"add","b":{"m":"k","v":10}},"nm":3},{"t":"lamp","lv":1,"r":{"lines":[{"s":"t","c":"ge","a":5}]},"nm":12},{"t":"num","lv":2,"r":{"a":{"m":"t"},"op":"min","b":{"m":"o"}},"nm":15},{"t":"lamp","lv":2,"r":{"lines":[{"s":"n","c":"mod","a":5,"b":1}]},"nm":15},{"t":"num","lv":2,"r":{"a":{"m":"t"},"op":"max","b":{"m":"k","v":2}},"nm":19},{"t":"lamp","lv":3,"r":{"lines":[{"s":"o","c":"ge","a":5},{"s":"n","c":"le","a":60}],"join":"and"},"nm":8},{"t":"num","lv":3,"r":{"a":{"m":"ds"},"op":"mod","b":{"m":"k","v":7}},"nm":25},{"t":"lamp","lv":1,"r":{"lines":[{"s":"o","c":"le","a":4}]},"nm":6},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"mul","b":{"m":"k","v":3}},"nm":11},{"t":"lamp","lv":2,"r":{"lines":[{"s":"n","c":"mult","a":3},{"s":"o","c":"ge","a":3}],"join":"or"},"nm":23},{"t":"num","lv":2,"r":{"a":{"m":"o"},"op":"add","b":{"m":"k","v":20}},"nm":21},{"t":"lamp","lv":2,"r":{"lines":[{"s":"any","c":"has","a":8}]},"nm":12},{"t":"num","lv":3,"r":{"a":{"m":"rev"},"op":"mul","b":{"m":"k","v":5}},"nm":17},{"t":"lamp","lv":3,"r":{"lines":[{"s":"dd","c":"ge","a":2},{"s":"pair","c":"ogt"}],"join":"and"},"nm":15},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"add","b":{"m":"k","v":7}},"nm":17},{"t":"lamp","lv":1,"r":{"lines":[{"s":"n","c":"ge","a":70}]},"nm":0},{"t":"num","lv":2,"r":{"a":{"m":"t"},"op":"add","b":{"m":"k","v":3}},"nm":13},{"t":"lamp","lv":2,"r":{"lines":[{"s":"t","c":"prime"}]},"nm":1},{"t":"num","lv":2,"r":{"a":{"m":"n"},"op":"mod","b":{"m":"k","v":6}},"nm":5},{"t":"lamp","lv":3,"r":{"lines":[{"s":"o","c":"le","a":3},{"s":"dd","c":"even"}],"join":"and"},"nm":17},{"t":"num","lv":3,"r":{"a":{"m":"ds"},"op":"mul","b":{"m":"ds"}},"nm":12},{"t":"lamp","lv":1,"r":{"lines":[{"s":"o","c":"le","a":2}]},"nm":13},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"diff","b":{"m":"k","v":45}},"nm":6},{"t":"lamp","lv":2,"r":{"lines":[{"s":"dd","c":"le","a":3}]},"nm":25},{"t":"num","lv":2,"r":{"a":{"m":"t"},"op":"diff","b":{"m":"o"}},"nm":27},{"t":"lamp","lv":2,"r":{"lines":[{"s":"o","c":"odd"},{"s":"t","c":"le","a":6}],"join":"and"},"nm":25},{"t":"num","lv":3,"r":{"a":{"m":"rev"},"op":"mul","b":{"m":"k","v":4}},"nm":13},{"t":"lamp","lv":3,"r":{"lines":[{"s":"n","c":"ge","a":30},{"s":"dd","c":"even"}],"join":"and"},"nm":15},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"sub","b":{"m":"k","v":12}},"nm":24},{"t":"lamp","lv":1,"r":{"lines":[{"s":"n","c":"mult","a":4}]},"nm":9},{"t":"num","lv":2,"r":{"a":{"m":"t"},"op":"mul","b":{"m":"k","v":4}},"nm":9},{"t":"lamp","lv":2,"r":{"lines":[{"s":"n","c":"ge","a":50},{"s":"o","c":"le","a":4}],"join":"or"},"nm":11},{"t":"num","lv":2,"r":{"a":{"m":"o"},"op":"min","b":{"m":"k","v":7}},"nm":15},{"t":"lamp","lv":3,"r":{"lines":[{"s":"dp","c":"le","a":15}]},"nm":20},{"t":"num","lv":3,"r":{"a":{"m":"rev"},"op":"add","b":{"m":"k","v":27}},"nm":11},{"t":"lamp","lv":1,"r":{"lines":[{"s":"n","c":"le","a":60}]},"nm":3},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"diff","b":{"m":"k","v":75}},"nm":23},{"t":"lamp","lv":2,"r":{"lines":[{"s":"t","c":"mod","a":4,"b":1}]},"nm":22},{"t":"num","lv":2,"r":{"a":{"m":"o"},"op":"mul","b":{"m":"k","v":8}},"nm":13},{"t":"lamp","lv":2,"r":{"lines":[{"s":"o","c":"prime"}]},"nm":17},{"t":"num","lv":3,"r":{"a":{"m":"rev"},"op":"mod","b":{"m":"k","v":7}},"nm":8},{"t":"lamp","lv":3,"r":{"lines":[{"s":"any","c":"has","a":7},{"s":"n","c":"mod","a":5,"b":4}],"join":"or"},"nm":2},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"mul","b":{"m":"k","v":2}},"nm":23},{"t":"lamp","lv":1,"r":{"lines":[{"s":"t","c":"ge","a":4}]},"nm":26},{"t":"num","lv":2,"r":{"a":{"m":"t"},"op":"add","b":{"m":"k","v":18}},"nm":25},{"t":"lamp","lv":2,"r":{"lines":[{"s":"dd","c":"ge","a":5}]},"nm":28},{"t":"num","lv":2,"r":{"a":{"m":"n"},"op":"div","b":{"m":"k","v":4}},"nm":11},{"t":"lamp","lv":3,"r":{"lines":[{"s":"ds","c":"mult","a":4}]},"nm":2},{"t":"num","lv":3,"r":{"a":{"m":"rev"},"op":"add","b":{"m":"k","v":12}},"nm":1},{"t":"lamp","lv":1,"r":{"lines":[{"s":"o","c":"ge","a":3}]},"nm":23},{"t":"num","lv":1,"r":{"a":{"m":"k","v":200},"op":"sub","b":{"m":"n"}},"nm":17},{"t":"lamp","lv":2,"r":{"lines":[{"s":"o","c":"ge","a":3},{"s":"n","c":"ge","a":60}],"join":"and"},"nm":27},{"t":"num","lv":2,"r":{"a":{"m":"t"},"op":"mul","b":{"m":"k","v":6}},"nm":19},{"t":"lamp","lv":2,"r":{"lines":[{"s":"n","c":"ge","a":40},{"s":"o","c":"even"}],"join":"and"},"nm":26},{"t":"num","lv":3,"r":{"a":{"m":"n"},"op":"mul","b":{"m":"k","v":19},"last2":true},"nm":4},{"t":"lamp","lv":3,"r":{"lines":[{"s":"n","c":"mod","a":7,"b":1}]},"nm":4},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"diff","b":{"m":"k","v":30}},"nm":8},{"t":"lamp","lv":1,"r":{"lines":[{"s":"t","c":"le","a":7}]},"nm":26},{"t":"num","lv":2,"r":{"a":{"m":"t"},"op":"min","b":{"m":"k","v":7}},"nm":10},{"t":"lamp","lv":2,"r":{"lines":[{"s":"t","c":"mod","a":3,"b":0}]},"nm":5},{"t":"num","lv":2,"r":{"a":{"m":"n"},"op":"div","b":{"m":"k","v":7}},"nm":28},{"t":"lamp","lv":3,"r":{"lines":[{"s":"ds","c":"le","a":5},{"s":"t","c":"ge","a":6}],"join":"or"},"nm":7},{"t":"num","lv":3,"r":{"a":{"m":"rev"},"op":"add","b":{"m":"k","v":18}},"nm":29},{"t":"lamp","lv":1,"r":{"lines":[{"s":"n","c":"le","a":80}]},"nm":19},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"add","b":{"m":"k","v":15}},"nm":18},{"t":"lamp","lv":2,"r":{"lines":[{"s":"dd","c":"ge","a":2}]},"nm":20},{"t":"num","lv":2,"r":{"a":{"m":"n"},"op":"mod","b":{"m":"k","v":7}},"nm":5},{"t":"lamp","lv":2,"r":{"lines":[{"s":"n","c":"le","a":40},{"s":"o","c":"le","a":4}],"join":"or"},"nm":2},{"t":"num","lv":3,"r":{"a":{"m":"ds"},"op":"mod","b":{"m":"k","v":8}},"nm":20},{"t":"lamp","lv":3,"r":{"lines":[{"s":"ds","c":"ge","a":6},{"s":"o","c":"le","a":5}],"join":"and"},"nm":29},{"t":"num","lv":1,"r":{"a":{"m":"k","v":150},"op":"sub","b":{"m":"n"}},"nm":8},{"t":"lamp","lv":1,"r":{"lines":[{"s":"o","c":"ge","a":7}]},"nm":15},{"t":"num","lv":2,"r":{"a":{"m":"o"},"op":"mul","b":{"m":"k","v":7}},"nm":2},{"t":"lamp","lv":2,"r":{"lines":[{"s":"ds","c":"ge","a":13}]},"nm":7},{"t":"num","lv":2,"r":{"a":{"m":"n"},"op":"div","b":{"m":"k","v":9}},"nm":23},{"t":"lamp","lv":3,"r":{"lines":[{"s":"dp","c":"mult","a":5}]},"nm":11},{"t":"num","lv":3,"r":{"a":{"m":"n"},"op":"mul","b":{"m":"k","v":16},"last2":true},"nm":14},{"t":"lamp","lv":1,"r":{"lines":[{"s":"t","c":"le","a":4}]},"nm":11},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"add","b":{"m":"k","v":32}},"nm":10},{"t":"lamp","lv":2,"r":{"lines":[{"s":"o","c":"mod","a":3,"b":0}]},"nm":7},{"t":"num","lv":2,"r":{"a":{"m":"t"},"op":"max","b":{"m":"k","v":3}},"nm":5},{"t":"lamp","lv":2,"r":{"lines":[{"s":"o","c":"ge","a":6},{"s":"n","c":"ge","a":50}],"join":"and"},"nm":12},{"t":"num","lv":3,"r":{"a":{"m":"rev"},"op":"add","b":{"m":"k","v":9}},"nm":14},{"t":"lamp","lv":3,"r":{"lines":[{"s":"dp","c":"ge","a":12}]},"nm":14},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"diff","b":{"m":"k","v":55}},"nm":15},{"t":"lamp","lv":1,"r":{"lines":[{"s":"n","c":"le","a":40}]},"nm":0},{"t":"num","lv":2,"r":{"a":{"m":"t"},"op":"add","b":{"m":"o"}},"nm":11},{"t":"lamp","lv":2,"r":{"lines":[{"s":"n","c":"mod","a":3,"b":2}]},"nm":2},{"t":"num","lv":2,"r":{"a":{"m":"t"},"op":"mul","b":{"m":"k","v":3}},"nm":13},{"t":"lamp","lv":3,"r":{"lines":[{"s":"n","c":"mod","a":5,"b":0},{"s":"o","c":"mod","a":4,"b":2}],"join":"or"},"nm":17},{"t":"num","lv":3,"r":{"a":{"m":"n"},"op":"mul","b":{"m":"k","v":11},"last2":true},"nm":26},{"t":"lamp","lv":1,"r":{"lines":[{"s":"o","c":"le","a":7}]},"nm":0},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"sub","b":{"m":"k","v":19}},"nm":14},{"t":"lamp","lv":2,"r":{"lines":[{"s":"dd","c":"le","a":2}]},"nm":29},{"t":"num","lv":2,"r":{"a":{"m":"ds"},"op":"mul","b":{"m":"k","v":5}},"nm":26},{"t":"lamp","lv":2,"r":{"lines":[{"s":"o","c":"ge","a":2},{"s":"t","c":"even"}],"join":"and"},"nm":21},{"t":"num","lv":3,"r":{"a":{"m":"rev"},"op":"add","b":{"m":"k","v":19}},"nm":7},{"t":"lamp","lv":3,"r":{"lines":[{"s":"ds","c":"ge","a":5},{"s":"t","c":"le","a":3}],"join":"and"},"nm":21},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"diff","b":{"m":"k","v":50}},"nm":28},{"t":"lamp","lv":1,"r":{"lines":[{"s":"n","c":"le","a":70}]},"nm":0},{"t":"num","lv":2,"r":{"a":{"m":"o"},"op":"add","b":{"m":"k","v":6}},"nm":23},{"t":"lamp","lv":2,"r":{"lines":[{"s":"n","c":"mod","a":6,"b":0}]},"nm":0},{"t":"num","lv":2,"r":{"a":{"m":"t"},"op":"min","b":{"m":"k","v":8}},"nm":16},{"t":"lamp","lv":3,"r":{"lines":[{"s":"t","c":"ge","a":4},{"s":"any","c":"has","a":6}],"join":"or"},"nm":6},{"t":"num","lv":3,"r":{"a":{"m":"rev"},"op":"mod","b":{"m":"k","v":6}},"nm":1},{"t":"lamp","lv":1,"r":{"lines":[{"s":"t","c":"le","a":3}]},"nm":6},{"t":"num","lv":1,"r":{"a":{"m":"k","v":120},"op":"sub","b":{"m":"n"}},"nm":7},{"t":"lamp","lv":2,"r":{"lines":[{"s":"t","c":"le","a":7},{"s":"o","c":"even"}],"join":"and"},"nm":0},{"t":"num","lv":2,"r":{"a":{"m":"n"},"op":"mod","b":{"m":"k","v":12}},"nm":2},{"t":"lamp","lv":2,"r":{"lines":[{"s":"dd","c":"ge","a":3}]},"nm":4},{"t":"num","lv":3,"r":{"a":{"m":"n"},"op":"mul","b":{"m":"k","v":6},"last2":true},"nm":24},{"t":"lamp","lv":3,"r":{"lines":[{"s":"n","c":"le","a":60},{"s":"any","c":"has","a":5}],"join":"or"},"nm":13},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"add","b":{"m":"k","v":30}},"nm":24},{"t":"lamp","lv":1,"r":{"lines":[{"s":"o","c":"le","a":5}]},"nm":24},{"t":"num","lv":2,"r":{"a":{"m":"o"},"op":"mul","b":{"m":"k","v":11}},"nm":20},{"t":"lamp","lv":2,"r":{"lines":[{"s":"o","c":"le","a":5},{"s":"t","c":"le","a":2}],"join":"and"},"nm":11},{"t":"num","lv":2,"r":{"a":{"m":"t"},"op":"add","b":{"m":"k","v":10}},"nm":9},{"t":"lamp","lv":3,"r":{"lines":[{"s":"dp","c":"ge","a":30}]},"nm":6},{"t":"num","lv":3,"r":{"a":{"m":"rev"},"op":"mul","b":{"m":"k","v":2}},"nm":17},{"t":"lamp","lv":1,"r":{"lines":[{"s":"t","c":"le","a":6}]},"nm":21},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"diff","b":{"m":"k","v":65}},"nm":22},{"t":"lamp","lv":2,"r":{"lines":[{"s":"any","c":"has","a":6}]},"nm":28},{"t":"num","lv":2,"r":{"a":{"m":"o"},"op":"add","b":{"m":"k","v":7}},"nm":19},{"t":"lamp","lv":2,"r":{"lines":[{"s":"n","c":"le","a":50},{"s":"o","c":"le","a":3}],"join":"and"},"nm":2},{"t":"num","lv":3,"r":{"a":{"m":"n"},"op":"min","b":{"m":"rev"}},"nm":11},{"t":"lamp","lv":3,"r":{"lines":[{"s":"n","c":"ge","a":20},{"s":"ds","c":"even"}],"join":"and"},"nm":2},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"add","b":{"m":"k","v":22}},"nm":2},{"t":"lamp","lv":1,"r":{"lines":[{"s":"o","c":"le","a":3}]},"nm":1},{"t":"num","lv":2,"r":{"a":{"m":"t"},"op":"mul","b":{"m":"k","v":7}},"nm":24},{"t":"lamp","lv":2,"r":{"lines":[{"s":"t","c":"le","a":2},{"s":"o","c":"ge","a":7}],"join":"or"},"nm":25},{"t":"num","lv":2,"r":{"a":{"m":"o"},"op":"mul","b":{"m":"k","v":3}},"nm":21},{"t":"lamp","lv":3,"r":{"lines":[{"s":"o","c":"ge","a":3},{"s":"dd","c":"even"}],"join":"and"},"nm":24},{"t":"num","lv":3,"r":{"a":{"m":"rev"},"op":"add","b":{"m":"k","v":30}},"nm":12},{"t":"lamp","lv":1,"r":{"lines":[{"s":"t","c":"le","a":5}]},"nm":20},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"diff","b":{"m":"k","v":70}},"nm":9},{"t":"lamp","lv":2,"r":{"lines":[{"s":"any","c":"has","a":4}]},"nm":26},{"t":"num","lv":2,"r":{"a":{"m":"o"},"op":"add","b":{"m":"k","v":4}},"nm":28},{"t":"lamp","lv":2,"r":{"lines":[{"s":"dp","c":"even"}]},"nm":27},{"t":"num","lv":3,"r":{"a":{"m":"rev"},"op":"mod","b":{"m":"k","v":8}},"nm":11},{"t":"lamp","lv":3,"r":{"lines":[{"s":"t","c":"mod","a":3,"b":0},{"s":"ds","c":"ge","a":10}],"join":"and"},"nm":16},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"add","b":{"m":"k","v":21}},"nm":13},{"t":"lamp","lv":1,"r":{"lines":[{"s":"o","c":"le","a":6}]},"nm":26},{"t":"num","lv":2,"r":{"a":{"m":"t"},"op":"add","b":{"m":"k","v":14}},"nm":7},{"t":"lamp","lv":2,"r":{"lines":[{"s":"n","c":"mod","a":6,"b":1}]},"nm":6},{"t":"num","lv":2,"r":{"a":{"m":"o"},"op":"mul","b":{"m":"k","v":5}},"nm":27},{"t":"lamp","lv":3,"r":{"lines":[{"s":"dp","c":"le","a":18}]},"nm":29},{"t":"num","lv":3,"r":{"a":{"m":"rev"},"op":"add","b":{"m":"k","v":23}},"nm":15},{"t":"lamp","lv":1,"r":{"lines":[{"s":"n","c":"ge","a":80}]},"nm":27},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"sub","b":{"m":"k","v":11}},"nm":25},{"t":"lamp","lv":2,"r":{"lines":[{"s":"n","c":"ge","a":30},{"s":"o","c":"ge","a":5}],"join":"or"},"nm":4},{"t":"num","lv":2,"r":{"a":{"m":"t"},"op":"mul","b":{"m":"k","v":5}},"nm":3},{"t":"lamp","lv":2,"r":{"lines":[{"s":"t","c":"mod","a":4,"b":3}]},"nm":9},{"t":"num","lv":3,"r":{"a":{"m":"n"},"op":"mul","b":{"m":"k","v":15},"last2":true},"nm":7},{"t":"lamp","lv":3,"r":{"lines":[{"s":"any","c":"has","a":8},{"s":"ds","c":"odd"}],"join":"or"},"nm":1},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"add","b":{"m":"k","v":26}},"nm":12},{"t":"lamp","lv":1,"r":{"lines":[{"s":"ds","c":"ge","a":5}]},"nm":29},{"t":"num","lv":2,"r":{"a":{"m":"t"},"op":"mul","b":{"m":"o"}},"nm":1},{"t":"lamp","lv":2,"r":{"lines":[{"s":"t","c":"le","a":4},{"s":"o","c":"le","a":2}],"join":"and"},"nm":23},{"t":"num","lv":2,"r":{"a":{"m":"t"},"op":"add","b":{"m":"k","v":19}},"nm":7},{"t":"lamp","lv":3,"r":{"lines":[{"s":"pair","c":"tgt"},{"s":"ds","c":"le","a":9}],"join":"or"},"nm":23},{"t":"num","lv":3,"r":{"a":{"m":"rev"},"op":"add","b":{"m":"k","v":13}},"nm":15},{"t":"lamp","lv":1,"r":{"lines":[{"s":"ds","c":"ge","a":6}]},"nm":13},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"sub","b":{"m":"k","v":22}},"nm":16},{"t":"lamp","lv":2,"r":{"lines":[{"s":"o","c":"ge","a":7},{"s":"n","c":"le","a":80}],"join":"and"},"nm":5},{"t":"num","lv":2,"r":{"a":{"m":"ds"},"op":"mul","b":{"m":"k","v":6}},"nm":1},{"t":"lamp","lv":2,"r":{"lines":[{"s":"t","c":"mod","a":4,"b":0}]},"nm":9},{"t":"num","lv":3,"r":{"a":{"m":"n"},"op":"mul","b":{"m":"k","v":4},"last2":true},"nm":4},{"t":"lamp","lv":3,"r":{"lines":[{"s":"dp","c":"mult","a":4}]},"nm":29},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"add","b":{"m":"k","v":4}},"nm":29},{"t":"lamp","lv":1,"r":{"lines":[{"s":"ds","c":"le","a":6}]},"nm":3},{"t":"num","lv":2,"r":{"a":{"m":"o"},"op":"add","b":{"m":"k","v":10}},"nm":22},{"t":"lamp","lv":2,"r":{"lines":[{"s":"o","c":"ge","a":6},{"s":"t","c":"le","a":7}],"join":"and"},"nm":9},{"t":"num","lv":2,"r":{"a":{"m":"n"},"op":"div","b":{"m":"k","v":5}},"nm":7},{"t":"lamp","lv":3,"r":{"lines":[{"s":"dp","c":"ge","a":21}]},"nm":24},{"t":"num","lv":3,"r":{"a":{"m":"rev"},"op":"add","b":{"m":"k","v":5}},"nm":17},{"t":"lamp","lv":1,"r":{"lines":[{"s":"ds","c":"ge","a":7}]},"nm":14},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"add","b":{"m":"k","v":100}},"nm":25},{"t":"lamp","lv":2,"r":{"lines":[{"s":"n","c":"mod","a":3,"b":0}]},"nm":12},{"t":"num","lv":2,"r":{"a":{"m":"o"},"op":"mul","b":{"m":"k","v":4}},"nm":15},{"t":"lamp","lv":2,"r":{"lines":[{"s":"n","c":"le","a":80},{"s":"o","c":"le","a":6}],"join":"and"},"nm":4},{"t":"num","lv":3,"r":{"a":{"m":"n"},"op":"mul","b":{"m":"k","v":12},"last2":true},"nm":21},{"t":"lamp","lv":3,"r":{"lines":[{"s":"n","c":"mod","a":5,"b":4},{"s":"dd","c":"ge","a":5}],"join":"or"},"nm":2},{"t":"num","lv":1,"r":{"a":{"m":"k","v":110},"op":"sub","b":{"m":"n"}},"nm":6},{"t":"lamp","lv":1,"r":{"lines":[{"s":"ds","c":"le","a":7}]},"nm":7},{"t":"num","lv":2,"r":{"a":{"m":"t"},"op":"mul","b":{"m":"k","v":11}},"nm":9},{"t":"lamp","lv":2,"r":{"lines":[{"s":"o","c":"le","a":6},{"s":"t","c":"odd"}],"join":"or"},"nm":15},{"t":"num","lv":2,"r":{"a":{"m":"n"},"op":"div","b":{"m":"k","v":6}},"nm":19},{"t":"lamp","lv":3,"r":{"lines":[{"s":"ds","c":"ge","a":7},{"s":"n","c":"le","a":80}],"join":"and"},"nm":24},{"t":"num","lv":3,"r":{"a":{"m":"rev"},"op":"add","b":{"m":"k","v":17}},"nm":14},{"t":"lamp","lv":1,"r":{"lines":[{"s":"ds","c":"ge","a":8}]},"nm":21},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"mul","b":{"m":"k","v":5}},"nm":8},{"t":"lamp","lv":2,"r":{"lines":[{"s":"n","c":"even"},{"s":"o","c":"le","a":2}],"join":"and"},"nm":13},{"t":"num","lv":2,"r":{"a":{"m":"o"},"op":"add","b":{"m":"k","v":16}},"nm":2},{"t":"lamp","lv":2,"r":{"lines":[{"s":"n","c":"mod","a":5,"b":4}]},"nm":22},{"t":"num","lv":3,"r":{"a":{"m":"n"},"op":"mul","b":{"m":"k","v":9},"last2":true},"nm":9},{"t":"lamp","lv":3,"r":{"lines":[{"s":"dd","c":"even"},{"s":"t","c":"le","a":6}],"join":"or"},"nm":24},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"sub","b":{"m":"k","v":16}},"nm":14},{"t":"lamp","lv":1,"r":{"lines":[{"s":"ds","c":"le","a":8}]},"nm":11},{"t":"num","lv":2,"r":{"a":{"m":"t"},"op":"add","b":{"m":"k","v":20}},"nm":14},{"t":"lamp","lv":2,"r":{"lines":[{"s":"t","c":"odd"},{"s":"o","c":"le","a":3}],"join":"or"},"nm":13},{"t":"num","lv":2,"r":{"a":{"m":"n"},"op":"div","b":{"m":"k","v":8}},"nm":23},{"t":"lamp","lv":3,"r":{"lines":[{"s":"any","c":"has","a":0},{"s":"n","c":"mod","a":5,"b":2}],"join":"or"},"nm":29},{"t":"num","lv":3,"r":{"a":{"m":"rev"},"op":"add","b":{"m":"k","v":3}},"nm":17},{"t":"lamp","lv":1,"r":{"lines":[{"s":"ds","c":"ge","a":9}]},"nm":1},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"add","b":{"m":"k","v":33}},"nm":0},{"t":"lamp","lv":2,"r":{"lines":[{"s":"o","c":"ge","a":6},{"s":"n","c":"le","a":40}],"join":"and"},"nm":23},{"t":"num","lv":2,"r":{"a":{"m":"o"},"op":"add","b":{"m":"k","v":14}},"nm":14},{"t":"lamp","lv":2,"r":{"lines":[{"s":"any","c":"has","a":2}]},"nm":15},{"t":"num","lv":3,"r":{"a":{"m":"n"},"op":"mul","b":{"m":"k","v":8},"last2":true},"nm":10},{"t":"lamp","lv":3,"r":{"lines":[{"s":"n","c":"mult","a":5},{"s":"ds","c":"le","a":11}],"join":"or"},"nm":22},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"sub","b":{"m":"k","v":25}},"nm":2},{"t":"lamp","lv":1,"r":{"lines":[{"s":"ds","c":"le","a":9}]},"nm":25},{"t":"num","lv":2,"r":{"a":{"m":"t"},"op":"add","b":{"m":"k","v":15}},"nm":12},{"t":"lamp","lv":2,"r":{"lines":[{"s":"o","c":"even"},{"s":"t","c":"le","a":6}],"join":"and"},"nm":23},{"t":"num","lv":2,"r":{"a":{"m":"o"},"op":"mul","b":{"m":"k","v":2}},"nm":24},{"t":"lamp","lv":3,"r":{"lines":[{"s":"dd","c":"eq","a":2},{"s":"n","c":"mult","a":6}],"join":"or"},"nm":18},{"t":"num","lv":3,"r":{"a":{"m":"rev"},"op":"add","b":{"m":"k","v":6}},"nm":21},{"t":"lamp","lv":1,"r":{"lines":[{"s":"ds","c":"ge","a":10}]},"nm":13},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"add","b":{"m":"k","v":25}},"nm":29},{"t":"lamp","lv":2,"r":{"lines":[{"s":"t","c":"mod","a":4,"b":2}]},"nm":15},{"t":"num","lv":2,"r":{"a":{"m":"t"},"op":"mul","b":{"m":"k","v":2}},"nm":1},{"t":"lamp","lv":2,"r":{"lines":[{"s":"o","c":"mod","a":4,"b":3}]},"nm":19},{"t":"num","lv":3,"r":{"a":{"m":"n"},"op":"mul","b":{"m":"k","v":14},"last2":true},"nm":15},{"t":"lamp","lv":3,"r":{"lines":[{"s":"n","c":"le","a":50},{"s":"o","c":"ge","a":2}],"join":"and"},"nm":19},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"diff","b":{"m":"k","v":40}},"nm":2},{"t":"lamp","lv":1,"r":{"lines":[{"s":"ds","c":"le","a":10}]},"nm":4},{"t":"num","lv":2,"r":{"a":{"m":"o"},"op":"add","b":{"m":"k","v":12}},"nm":10},{"t":"lamp","lv":2,"r":{"lines":[{"s":"o","c":"le","a":5},{"s":"n","c":"even"}],"join":"or"},"nm":2},{"t":"num","lv":2,"r":{"a":{"m":"t"},"op":"add","b":{"m":"k","v":4}},"nm":22},{"t":"lamp","lv":3,"r":{"lines":[{"s":"any","c":"has","a":6},{"s":"o","c":"ge","a":5}],"join":"or"},"nm":0},{"t":"num","lv":3,"r":{"a":{"m":"rev"},"op":"add","b":{"m":"k","v":25}},"nm":8},{"t":"lamp","lv":1,"r":{"lines":[{"s":"ds","c":"ge","a":11}]},"nm":5}];
+/* 特別号機（研究所パスの特典。固定の60台） */
+const SPECIALS=[{"t":"lamp","lv":1,"r":{"lines":[{"s":"n","c":"le","a":55}]}},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"mul","b":{"m":"k","v":3}}},{"t":"lamp","lv":1,"r":{"lines":[{"s":"pair","c":"eq"}]}},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"sub","b":{"m":"k","v":5}}},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"add","b":{"m":"k","v":25}}},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"add","b":{"m":"k","v":3}}},{"t":"lamp","lv":1,"r":{"lines":[{"s":"n","c":"odd"}]}},{"t":"lamp","lv":1,"r":{"lines":[{"s":"n","c":"le","a":65}]}},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"mul","b":{"m":"k","v":4}}},{"t":"lamp","lv":1,"r":{"lines":[{"s":"n","c":"ge","a":75}]}},{"t":"lamp","lv":1,"r":{"lines":[{"s":"n","c":"even"}]}},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"mul","b":{"m":"k","v":5}}},{"t":"num","lv":1,"r":{"a":{"m":"k","v":150},"op":"sub","b":{"m":"n"}}},{"t":"num","lv":1,"r":{"a":{"m":"k","v":100},"op":"sub","b":{"m":"n"}}},{"t":"num","lv":1,"r":{"a":{"m":"rev"},"op":"none","b":{"m":"k","v":0}}},{"t":"lamp","lv":1,"r":{"lines":[{"s":"n","c":"le","a":80}]}},{"t":"lamp","lv":1,"r":{"lines":[{"s":"n","c":"le","a":60}]}},{"t":"lamp","lv":1,"r":{"lines":[{"s":"n","c":"mult","a":4}]}},{"t":"num","lv":1,"r":{"a":{"m":"n"},"op":"mul","b":{"m":"k","v":11}}},{"t":"lamp","lv":1,"r":{"lines":[{"s":"n","c":"le","a":20}]}},{"t":"lamp","lv":2,"r":{"lines":[{"s":"t","c":"mult","a":3}]}},{"t":"num","lv":2,"r":{"a":{"m":"t"},"op":"add","b":{"m":"ds"}}},{"t":"num","lv":2,"r":{"a":{"m":"k","v":100},"op":"sub","b":{"m":"t"}}},{"t":"lamp","lv":2,"r":{"lines":[{"s":"t","c":"le","a":3}]}},{"t":"lamp","lv":2,"r":{"lines":[{"s":"t","c":"even"}]}},{"t":"lamp","lv":2,"r":{"lines":[{"s":"o","c":"ge","a":8}]}},{"t":"lamp","lv":2,"r":{"lines":[{"s":"o","c":"le","a":7}]}},{"t":"num","lv":2,"r":{"a":{"m":"t"},"op":"add","b":{"m":"k","v":25}}},{"t":"lamp","lv":2,"r":{"lines":[{"s":"any","c":"has","a":6}]}},{"t":"lamp","lv":2,"r":{"lines":[{"s":"o","c":"mult","a":4}]}},{"t":"num","lv":2,"r":{"a":{"m":"t"},"op":"sub","b":{"m":"k","v":5}}},{"t":"num","lv":2,"r":{"a":{"m":"o"},"op":"sub","b":{"m":"ds"}}},{"t":"lamp","lv":2,"r":{"lines":[{"s":"t","c":"odd"}]}},{"t":"num","lv":2,"r":{"a":{"m":"t"},"op":"mul","b":{"m":"k","v":5}}},{"t":"lamp","lv":2,"r":{"lines":[{"s":"t","c":"le","a":1}]}},{"t":"num","lv":2,"r":{"a":{"m":"t"},"op":"add","b":{"m":"k","v":50}}},{"t":"num","lv":2,"r":{"a":{"m":"t"},"op":"diff","b":{"m":"ds"}}},{"t":"num","lv":2,"r":{"a":{"m":"t"},"op":"add","b":{"m":"k","v":7}}},{"t":"lamp","lv":2,"r":{"lines":[{"s":"any","c":"has","a":8}]}},{"t":"num","lv":2,"r":{"a":{"m":"ds"},"op":"diff","b":{"m":"k","v":50}}},{"t":"lamp","lv":3,"r":{"lines":[{"s":"n","c":"mod","a":7,"b":5}]}},{"t":"num","lv":3,"r":{"a":{"m":"n"},"op":"mod","b":{"m":"k","v":8}}},{"t":"num","lv":3,"r":{"a":{"m":"rev"},"op":"mul","b":{"m":"k","v":7},"last2":true}},{"t":"num","lv":3,"r":{"a":{"m":"rev"},"op":"mod","b":{"m":"k","v":8}}},{"t":"num","lv":3,"r":{"a":{"m":"o"},"op":"mod","b":{"m":"k","v":7}}},{"t":"lamp","lv":3,"r":{"lines":[{"s":"n","c":"mod","a":8,"b":3}]}},{"t":"num","lv":3,"r":{"a":{"m":"o"},"op":"mod","b":{"m":"k","v":6}}},{"t":"num","lv":3,"r":{"a":{"m":"t"},"op":"mod","b":{"m":"k","v":6}}},{"t":"num","lv":3,"r":{"a":{"m":"rev"},"op":"add","b":{"m":"ds"}}},{"t":"lamp","lv":3,"r":{"lines":[{"s":"ds","c":"le","a":10}]}},{"t":"lamp","lv":3,"r":{"lines":[{"s":"n","c":"mod","a":4,"b":3}]}},{"t":"lamp","lv":3,"r":{"lines":[{"s":"t","c":"ge","a":5},{"s":"o","c":"ge","a":5}],"join":"and"}},{"t":"lamp","lv":3,"r":{"lines":[{"s":"n","c":"mod","a":8,"b":6}]}},{"t":"num","lv":3,"r":{"a":{"m":"ds"},"op":"mul","b":{"m":"k","v":7},"last2":true}},{"t":"lamp","lv":3,"r":{"lines":[{"s":"n","c":"mod","a":8,"b":4}]}},{"t":"num","lv":3,"r":{"a":{"m":"n"},"op":"mod","b":{"m":"k","v":6}}},{"t":"lamp","lv":3,"r":{"lines":[{"s":"ds","c":"le","a":7}]}},{"t":"lamp","lv":3,"r":{"lines":[{"s":"n","c":"mod","a":6,"b":5}]}},{"t":"lamp","lv":3,"r":{"lines":[{"s":"ds","c":"le","a":6}]}},{"t":"num","lv":3,"r":{"a":{"m":"o"},"op":"mul","b":{"m":"k","v":7},"last2":true}}];
+/* ランプ装置ごとのランク線（S・A・B）。推理の上手な人の手順を機械で再現して決めた（2026-12）
+   ※審査版では使っていない（rankBounds は従来の式）。「その場の照らし合わせ」とあわせて審査後に入れる予定 */
+const LAMP_BOUNDS={"1":[12,18,23],"4":[12,18,23],"5":[13,18,23],"6":[12,18,23],"9":[13,18,23],"10":[12,18,23],"11":[13,18,23],"16":[14,17,22],"18":[14,18,23],"21":[12,18,23],"23":[13,18,23],"25":[14,16,21],"27":[14,16,21],"29":[12,18,23],"31":[12,18,23],"33":[14,18,23],"35":[11,17,22],"37":[12,14,19],"39":[13,18,23],"41":[14,16,21],"43":[12,17,22],"45":[12,18,23],"47":[11,16,21],"49":[12,18,23],"51":[13,18,23],"53":[11,18,23],"55":[14,16,21],"57":[13,18,23],"59":[14,17,22],"61":[14,16,21],"63":[14,16,21],"65":[13,18,23],"67":[14,16,21],"69":[14,16,21],"71":[11,18,23],"73":[13,18,23],"75":[11,18,23],"77":[14,16,21],"79":[12,18,23],"81":[14,16,21],"83":[12,18,23],"85":[12,18,23],"87":[12,18,23],"89":[12,18,23],"91":[11,18,23],"93":[12,18,23],"95":[12,18,23],"97":[14,16,21],"99":[14,18,23],"101":[14,16,21],"103":[14,18,23],"105":[13,18,23],"107":[11,18,23],"109":[14,16,21],"111":[14,16,21],"113":[13,18,23],"115":[13,18,23],"117":[13,18,23],"119":[14,16,21],"121":[13,18,23],"123":[14,16,21],"125":[14,18,23],"127":[13,18,23],"129":[14,16,21],"131":[12,18,23],"133":[14,16,21],"135":[12,18,23],"137":[11,18,23],"139":[14,17,22],"141":[12,18,23],"143":[14,16,21],"145":[12,18,23],"147":[14,17,22],"149":[13,18,23],"151":[13,18,23],"153":[14,16,21],"155":[12,18,23],"157":[12,18,23],"159":[14,16,21],"161":[14,16,21],"163":[13,18,23],"165":[14,16,21],"167":[12,18,23],"169":[12,18,23],"171":[11,18,23],"173":[12,18,23],"175":[14,16,21],"177":[13,18,23],"179":[13,18,23],"181":[12,18,23],"183":[12,18,23],"185":[14,16,21],"187":[14,16,21],"189":[14,16,21],"191":[12,15,20],"193":[12,18,23],"195":[14,16,21],"197":[12,17,22],"199":[12,18,23],"201":[14,16,21],"203":[14,16,21],"205":[12,18,23],"207":[12,18,23],"209":[13,18,23],"211":[12,14,19],"213":[13,18,23],"215":[14,16,21],"217":[12,17,22],"219":[13,18,23],"221":[12,18,23],"223":[14,16,21],"225":[12,16,21],"227":[12,18,23],"229":[14,16,21],"231":[14,16,21],"233":[12,18,23],"235":[12,18,23],"237":[14,16,21],"239":[12,14,19],"241":[14,18,23],"243":[12,18,23],"245":[14,18,23],"247":[11,17,22],"249":[14,16,21],"251":[12,14,19],"253":[12,15,20],"255":[13,18,23],"257":[14,16,21],"259":[14,16,21],"261":[12,18,23],"263":[14,18,23],"265":[14,16,21],"267":[14,16,21],"269":[13,18,23],"271":[11,16,21],"273":[14,17,22],"275":[12,17,22],"277":[11,18,23],"279":[12,14,19],"281":[13,18,23],"283":[14,16,21],"285":[13,18,23],"287":[14,16,21],"289":[10,14,19],"291":[14,16,21],"293":[14,16,21],"295":[10,14,19],"297":[14,16,21],"299":[12,18,23],"301":[14,18,23],"303":[13,18,23],"305":[14,16,21],"307":[12,14,19],"309":[11,16,21],"311":[12,18,23],"313":[14,16,21],"315":[14,16,21],"317":[12,17,22],"319":[14,16,21],"321":[14,16,21],"323":[11,17,22],"325":[14,18,23],"327":[12,18,23],"329":[14,18,23],"331":[11,17,22],"333":[14,16,21],"335":[14,16,21],"337":[11,18,23],"339":[14,17,22],"341":[13,18,23],"343":[14,18,23],"345":[11,16,21],"347":[14,18,23],"349":[14,17,22],"351":[12,18,23],"353":[12,18,23],"355":[12,18,23],"357":[14,16,21],"359":[12,16,21],"361":[14,16,21],"363":[14,18,23],"365":[12,17,22],"-1":[10,14,19],"-3":[11,13,18],"-7":[10,16,21],"-8":[10,14,19],"-10":[10,15,20],"-11":[10,15,20],"-16":[10,14,19],"-17":[10,14,19],"-18":[10,16,21],"-20":[9,13,18],"-21":[10,16,21],"-24":[13,15,20],"-25":[11,16,21],"-26":[8,13,18],"-27":[10,15,20],"-29":[13,15,20],"-30":[11,16,21],"-33":[10,16,21],"-35":[12,14,19],"-39":[10,16,21],"-41":[13,15,20],"-46":[11,13,18],"-50":[9,14,19],"-51":[9,14,19],"-52":[13,15,20],"-53":[12,14,19],"-55":[10,12,17],"-57":[10,15,20],"-58":[9,14,19],"-59":[10,15,20]};
+function specialDevice(i){
+  const e=SPECIALS[i-1],r=rng32(i*97+3);r();
+  return {type:e.t,lv:e.lv,rule:JSON.parse(JSON.stringify(e.r)),nm:0,name:'',h1:ruleHint(e.t,e.r),bk:e.t==='num'?Math.floor(r()*BRK.length):null,rb:e.t==='lamp'&&LAMP_BOUNDS[-i]||null};
+}
+function dailyDevice(day){
+  if(day<0)return specialDevice(-day);
+  const e=CALENDAR[(day-1)%CALENDAR.length];
+  const r=rng32(day*31+7);r();
+  return {type:e.t,lv:e.lv,rule:JSON.parse(JSON.stringify(e.r)),nm:e.nm,name:NAMES[e.nm],h1:ruleHint(e.t,e.r),bk:e.t==='num'?Math.floor(r()*BRK.length):null,rb:e.t==='lamp'&&LAMP_BOUNDS[((day-1)%CALENDAR.length)+1]||null};
+}
+function pracDevice(lv){
+  const types=['lamp','num'].filter(t=>pracPool(t,lv).length);
+  const type=types[Math.floor(Math.random()*types.length)];
+  const pool=pracPool(type,lv);
+  const x=pool[Math.floor(Math.random()*pool.length)];
+  const nm=Math.floor(Math.random()*NAMES.length);
+  return {type,lv,rule:JSON.parse(JSON.stringify(x.r)),nm,name:NAMES[nm],h1:ruleHint(type,x.r),bk:type==='num'?Math.floor(Math.random()*BRK.length):null};
+}
+const TUT_DEVS=[
+  {type:'lamp',lv:1,rule:{lines:[L1('n','even')]},nm:0,name:NAMES[0],h1:'光る数をとなりどうしで見比べてみよう。'},
+  {type:'num',lv:1,rule:{a:M('n'),op:'add',b:K(9)},nm:4,name:NAMES[4],h1:'出てきた数から、入れた数を引いてみよう。',bk:1},
+];
+
+/* ===== リンクで装置を送る ===== */
+/* Web版（お試し）・サポート・プライバシーポリシーの置き場所 */
+const SITE='https://minnano-idea.github.io/blackbox-lab/';
+const BASE=SITE;
+const SUPPORT_URL=SITE+'support.html';
+const PRIVACY_URL=SITE+'privacy.html';
+const XK=[0x5a,0x13,0xc7,0x2e,0x91];
+function enc(obj){const b=new TextEncoder().encode(JSON.stringify(obj));let h='x';b.forEach((v,i)=>h+=(v^XK[i%5]).toString(16).padStart(2,'0'));return h}
+function dec(h){
+  try{
+    if(!/^x[0-9a-f]+$/.test(h)||h.length%2!==1)return null;
+    const b=new Uint8Array((h.length-1)/2);
+    for(let i=0;i<b.length;i++)b[i]=parseInt(h.substr(1+i*2,2),16)^XK[i%5];
+    const p=JSON.parse(new TextDecoder().decode(b));
+    if(!p||(p.t!=='lamp'&&p.t!=='num')||!p.r)return null;
+    for(let n=0;n<100;n++)evalT(p.t,p.r,n);
+    return p;
+  }catch(e){return null}
+}
+function devFromPayload(p){
+  const nm=Number.isInteger(p.nm)&&NAMES[p.nm]?p.nm:0;
+  const d={type:p.t,lv:[1,2,3,4].includes(p.lv)?p.lv:0,rule:p.r,nm,name:NAMES[nm],by:p.by?String(p.by).slice(0,12):'',hint:p.h?String(p.h).slice(0,40):'',challenge:!!p.c,bk:Number.isInteger(p.b)&&BRK[p.b]?p.b:null};
+  const key=sig(p.t,p.r);
+  const hit=POOL[p.t].find(x=>x.h1&&sig(p.t,x.r)===key);
+  d.h1=d.hint||ruleHint(p.t,p.r);
+  return d;
+}
+function payloadOf(d,extra){const p={t:d.type,r:d.rule,lv:d.lv,nm:d.nm};if(d.bk!==null&&d.bk!==undefined)p.b=d.bk;return Object.assign(p,extra||{})}
+
+/* ===== 記録 ===== */
+function loadStats(){try{const s=JSON.parse(localStorage.getItem('bbl-stats'));if(s&&s.days)return Object.assign({zukan:[]},s)}catch(e){}return {days:{},zukan:[]}}
+function saveStats(S){try{localStorage.setItem('bbl-stats',JSON.stringify(S))}catch(e){}}
+function streaks(S){
+  let cur=0,d=DAY;
+  if(!(S.days[d]&&S.days[d].ok))d--;
+  while(S.days[d]&&S.days[d].ok){cur++;d--}
+  let best=0,run=0;
+  const keys=Object.keys(S.days).map(Number).sort((a,b)=>a-b);
+  let prev=null;
+  keys.forEach(k=>{if(S.days[k].ok){run=(prev!==null&&k===prev+1&&S.days[prev].ok)?run+1:1;best=Math.max(best,run)}else run=0;prev=k});
+  return {cur,best:Math.max(best,cur)};
+}
+function recordFinish(){
+  lastNewSpec=null;
+  if(mode==='tut')return;
+  const S=loadStats();
+  if(mode==='daily'&&!S.days[DAY])S.days[DAY]={r:rank(),s:score(),ok:!!st.solved};
+  if(st.solved){
+    const k=strHash(dev.type+sig(dev.type,dev.rule));
+    if(!S.zukan.some(z=>z.k===k)){
+      const gid=groupOf(dev.type,dev.rule);lastNewSpec={g:gid,n:S.zukan.filter(z=>groupOf(z.type,z.rl)===gid).length+1};
+      S.zukan.unshift({k,rl:dev.rule,name:dev.name,type:dev.type,lv:dev.lv,nm:dev.nm,text:ruleText(dev.rule),r:rank(),src:mode==='daily'?tr('第'+DAY+'号機','Device #'+DAY):mode==='arch'?archLabel(archDay):mode==='prac'?tr('練習 ','Practice ')+stars(dev.lv):dev.challenge?tr('挑戦状（'+(dev.by||'名無し')+'さん）','Challenge (from '+(dev.by||'anonymous')+')'):tr('届いた装置','Received device')});
+      S.zukan=S.zukan.slice(0,500);
+    }
+  }
+  saveStats(S);
+}
+function openRecords(){
+  if(WEB_LITE){openAppOnly('rec');return}
+  track('records_view',{});
+  const S=loadStats(),sk=streaks(S),days=Object.values(S.days).filter(d=>!d.shield);
+  const ok=days.filter(d=>d.ok).length;
+  const dist={S:0,A:0,B:0,C:0,'—':0};days.forEach(d=>{if(dist[d.r]!==undefined)dist[d.r]++});
+  const mx=Math.max(1,...Object.values(dist));
+  let h='<h3>'+tr('研究記録','Lab Records')+'</h3>';
+  h+='<div class="recs"><div><b>🔥 '+sk.cur+'</b><span>'+tr('連続解明（日）','Streak (days)')+'</span></div><div><b>'+sk.best+'</b><span>'+tr('最長連続','Best streak')+'</span></div><div><b>'+days.length+'</b><span>'+tr('挑戦した日','Days played')+'</span></div><div><b>'+(days.length?Math.round(ok/days.length*100):0)+'%</b><span>'+tr('解明率','Solve rate')+'</span></div></div>';
+  h+='<p style="margin-top:12px">'+tr('今日の装置の評価','Daily device ratings')+'</p>';
+  Object.entries(dist).forEach(([k,v])=>{h+='<div class="bar"><span>'+(k==='—'?tr('降参','Gave up'):k)+'</span><i style="width:'+(v/mx*100)+'%"></i><em>'+v+'</em></div>'});
+  h+='<p style="margin-top:14px">'+tr('🧫 標本 ','🧫 Specimens: ')+'<b style="color:var(--txt)">'+S.zukan.length+'</b>'+tr(' 体',' ')+'</p><button class="ghost" id="goShelf">'+tr('標本棚を見る','Open the shelf')+'</button>';
+  h+='<div class="btns"><button class="ghost" id="archBtn">'+tr('📚 過去の装置','📚 Past devices')+'</button><button class="ghost" id="passBtn">'+tr('🎫 研究所パス','🎫 Lab Pass')+(Store.has()?tr('（加入中）',' (active)'):'')+'</button></div>';
+  if(APP)h+='<button class="ghost" id="consentBtn">'+tr('📊 プレイ状況の送信：','📊 Share play data: ')+(consentOn()?tr('オン','On'):tr('オフ','Off'))+'</button>'+(consentOn()&&!nativeInfo.analytics?'<p style="font-size:11px">'+tr('※この端末ではまだ送信の準備ができていません（開発者の設定待ち）。','* Sending isn’t set up on this device yet.')+'</p>':'');
+  if(APP)h+='<button class="ghost" id="adPrivBtn">'+tr('📺 広告のプライバシー設定','📺 Ad privacy settings')+'</button>';
+  if(!storeLive())h+='<button class="ghost" id="exportBtn">'+tr('🧾 テスト用の記録をコピー','🧾 Copy test log')+'</button>';
+  h+='<button class="ghost" id="replayTut">'+tr('あそびかた（チュートリアル）をもう一度','Replay the tutorial')+'</button><button class="ghost" id="rcClose">'+tr('閉じる','Close')+'</button>'+siteLinks();
+  openModal(h);
+  document.querySelectorAll('.zcard').forEach(b=>{
+    const z=S.zukan[+b.dataset.z];drawThumb(b.querySelector('canvas'),z);
+    b.onclick=()=>{document.querySelectorAll('.zcard').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+      $('zdetail').innerHTML='<b>〈'+esc(nameDisp(z.name))+'〉</b> '+(z.type==='lamp'?tr('ランプ型','Lamp type'):tr('変換型','Converter type'))+tr(' ・ 評価 ',' · Rating ')+esc(z.r)+'<br>'+esc(EN&&z.rl?ruleTextT(z.type,z.rl):z.text)+'<small>'+esc(z.src)+'</small>'};
+  });
+  $('replayTut').onclick=()=>start('tut',0);
+  $('archBtn').onclick=openArchive;
+  const eb=$('exportBtn');if(eb)eb.onclick=openExport;
+  const cb2=$('consentBtn');if(cb2)cb2.onclick=()=>openConsent(openRecords);
+  const ap=$('adPrivBtn');if(ap)ap.onclick=async()=>{const r=await nativeCall('adPrivacy');if(r.msg)toast(r.msg)};
+  $('passBtn').onclick=openPass;
+  $('rcClose').onclick=closeModal;
+}
+
+
+/* ===== 標本棚：解いた装置を「模様の仲間」ごとに並べる ===== */
+const GROUPS=[
+ {id:'col',e:'▥',ja:'縦じまの仲間',en:'Columns',dj:'縦の列にそろって光る',de:'Lights up in whole columns'},
+ {id:'row',e:'▤',ja:'横じまの仲間',en:'Rows',dj:'横の行にそろって光る',de:'Lights up in whole rows'},
+ {id:'diag',e:'◩',ja:'斜めの仲間',en:'Diagonals',dj:'斜めの線にそって光る',de:'Lights up along diagonals'},
+ {id:'curve',e:'◜',ja:'カーブの仲間',en:'Curves',dj:'光る境目がカーブを描く',de:'The border curves'},
+ {id:'grid',e:'✚',ja:'十字・格子の仲間',en:'Crosses & grids',dj:'行と列が組み合わさって光る',de:'Rows and columns combine'},
+ {id:'stride',e:'⋯',ja:'等間隔の仲間',en:'Rhythms',dj:'いくつおきかに光る',de:'Lights up every few numbers'},
+ {id:'split',e:'▀',ja:'上下に分かれる仲間',en:'Splits',dj:'ある数を境に光り方が変わる',de:'Changes at a cut-off number'},
+ {id:'odd',e:'✦',ja:'気まぐれな仲間',en:'Oddballs',dj:'素数や組み合わせなど、一筋縄ではいかない',de:'Primes, mixes and other tricky ones'},
+ {id:'shift',e:'＋',ja:'たし算・ひき算の仲間',en:'Add & subtract',dj:'入れた数を足したり引いたり',de:'Adds or subtracts'},
+ {id:'scale',e:'×',ja:'かけ算・わり算の仲間',en:'Multiply & divide',dj:'入れた数を何倍かにしたり分けたり',de:'Multiplies or divides'},
+ {id:'digit',e:'①',ja:'位で遊ぶ仲間',en:'Digit play',dj:'十の位と一の位を使って計算する',de:'Works with the two digits'},
+ {id:'mirror',e:'⇄',ja:'入れかえの仲間',en:'Mirrors',dj:'位を入れかえた数を使う',de:'Uses the digits swapped'},
+ {id:'wrap',e:'↻',ja:'余り・ひと回りの仲間',en:'Wrap-arounds',dj:'割った余りや下2桁で、数がひと回りする',de:'Remainders and last-two-digit wrap-arounds'},
+ {id:'mix',e:'⚙',ja:'まぜこぜの仲間',en:'Mixtures',dj:'入れた数と位をまぜて計算する',de:'Mixes the number with its digits'},
+];
+const TIERS=[3,10,25];
+function groupOf(type,R){
+  if(!R)return type==='lamp'?'odd':'mix';
+  if(type==='num'){
+    const ms=[R.a.m];if(R.op!=='none')ms.push(R.b.m);
+    if(ms.includes('rev'))return 'mirror';
+    if(R.op==='mod'||R.last2)return 'wrap';
+    if(ms.every(m=>m!=='n'))return 'digit';
+    if(ms.every(m=>m==='n'||m==='k')){return ['mul','div'].includes(R.op)?'scale':'shift'}
+    return 'mix';
+  }
+  const v=[...Array(100).keys()].map(n=>!!evalLamp(R,n));
+  const only=f=>{const m=new Map();for(let n=0;n<100;n++){const k=f(n);if(m.has(k)&&m.get(k)!==v[n])return false;m.set(k,v[n])}return true};
+  if(only(O))return 'col';
+  if(only(T))return 'row';
+  if(only(n=>T(n)+O(n))||only(n=>T(n)-O(n))||only(n=>Math.abs(T(n)-O(n))))return 'diag';
+  const rowSet=[...Array(10).keys()];
+  // 行の性質と列の性質の「かつ／または」で書ける模様
+  const rowsOf=t=>v.slice(t*10,t*10+10),allT=t=>rowsOf(t).every(x=>x),noneT=t=>rowsOf(t).every(x=>!x);
+  const colAll=o=>rowSet.every(t=>v[t*10+o]),colNone=o=>rowSet.every(t=>!v[t*10+o]);
+  const orGrid=rowSet.every(t=>rowSet.every(o=>v[t*10+o]===(allT(t)||colAll(o))));
+  if(orGrid)return 'grid';
+  const litRows=rowSet.filter(t=>!noneT(t)),litCols=rowSet.filter(o=>!colNone(o));
+  const andGrid=rowSet.every(t=>rowSet.every(o=>v[t*10+o]===(litRows.includes(t)&&litCols.includes(o))));
+  if(andGrid)return 'grid';
+  if(only(n=>T(n)*O(n)))return 'curve';
+  for(let p=2;p<=12;p++){let ok=true;for(let n=1;n+p<100;n++)if(v[n]!==v[n+p]){ok=false;break}if(ok)return 'stride'}
+  let ch=0;for(let n=1;n<100;n++)if(v[n]!==v[n-1])ch++;
+  if(ch===1)return 'split';
+  return 'odd';
+}
+let lastNewSpec=null;
+function shelfData(){
+  const S=loadStats(),by={};
+  GROUPS.forEach(g=>by[g.id]=[]);
+  S.zukan.forEach(z=>{const g=groupOf(z.type,z.rl);(by[g]||by.odd).push(z)});
+  return {S,by};
+}
+function tierText(n){
+  const next=TIERS.find(t=>n<t),medal=n>=25?'🥇':n>=10?'🥈':n>=3?'🥉':'';
+  return {medal,next,rest:next?next-n:0,pct:next?Math.round(n/next*100):100};
+}
+function openShelf(){
+  if(WEB_LITE){openAppOnly('rec');return}
+  const {S,by}=shelfData();
+  let h='<h3>'+tr('標本棚','Specimen Shelf')+'</h3><p>'+tr('解いた装置が、模様の仲間ごとに並びます。いま <b style="color:var(--txt)">'+S.zukan.length+'</b> 体。','Cracked devices are shelved by family. <b style="color:var(--txt)">'+S.zukan.length+'</b> so far.')+'</p>';
+  ['lamp','num'].forEach(type=>{
+    h+='<p class="shtype">'+(type==='lamp'?tr('💡 ランプ型','💡 Lamp type'):tr('🔢 変換型','🔢 Converter type'))+'</p>';
+    GROUPS.filter(g=>(['col','row','diag','curve','grid','stride','split','odd'].includes(g.id))===(type==='lamp')).forEach(g=>{
+      const list=by[g.id],t=tierText(list.length);
+      if(!list.length){h+='<div class="shg empty"><b>'+g.e+' '+tr(g.ja,g.en)+'</b><small>'+tr(g.dj,g.de)+'</small></div>';return}
+      h+='<div class="shg"><div class="shh"><b>'+g.e+' '+tr(g.ja,g.en)+'</b><span>'+t.medal+' '+list.length+tr(' 体','')+'</span></div>';
+      h+='<small>'+tr(g.dj,g.de)+(t.next?tr('　あと'+t.rest+'体で'+(t.next===3?'🥉':t.next===10?'🥈':'🥇'),' · '+t.rest+' more for '+(t.next===3?'🥉':t.next===10?'🥈':'🥇')):tr('　コンプリート級！',' · Master!'))+'</small>';
+      h+='<div class="shbar"><i style="width:'+t.pct+'%"></i></div>';
+      if(list.length)h+='<div class="shrow">'+list.slice(0,12).map(z=>'<button class="zc" data-k="'+z.k+'"><canvas width="60" height="60"></canvas></button>').join('')+(list.length>12?'<span class="more">+'+(list.length-12)+'</span>':'')+'</div>';
+      h+='<div class="shd" id="shd-'+g.id+'"></div></div>';
+    });
+  });
+  h+='<button class="ghost" id="shClose">'+tr('閉じる','Close')+'</button>';
+  openModal(h);
+  const byK={};S.zukan.forEach(z=>byK[z.k]=z);
+  document.querySelectorAll('.zc').forEach(b=>{
+    const z=byK[b.dataset.k];drawThumb(b.querySelector('canvas'),z);
+    b.onclick=()=>{const g=groupOf(z.type,z.rl),d=$('shd-'+g);
+      document.querySelectorAll('.zc').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+      d.innerHTML='<b>〈'+esc(nameDisp(z.name))+'〉</b>'+tr(' 評価 ',' · Rating ')+esc(z.r)+'<br>'+esc(EN&&z.rl?ruleTextT(z.type,z.rl):z.text)+'<small>'+esc(z.src)+'</small>'+(z.rl?'<button class="ghost" id="zSend">'+tr('📮 この装置を友だちに送る','📮 Send this device to a friend')+'</button>':'');
+      const zs=$('zSend');if(zs)zs.onclick=()=>sendSpecimen(z)};
+  });
+  $('shClose').onclick=closeModal;
+  track('shelf_open',{n:S.zukan.length});
+}
+document.addEventListener('click',e=>{if(e.target&&e.target.id==='goShelf')openShelf()});
+/* 標本から友だちに装置を送る（自分の評価を添えて） */
+function sendSpecimen(z){
+  const base=String(z.name||'').replace(/\s*第\d+種$/,'');
+  const nm=z.nm!==undefined?z.nm:Math.max(0,NAMES.indexOf(base));
+  const lv=z.lv||(z.type==='lamp'?lampLv(z.rl):numLv(z.rl));
+  const d={type:z.type,rule:z.rl,lv,nm,bk:null};
+  const mine=z.r&&z.r!=='—'?tr('わたしは評価「'+z.r+'」で解いたよ。','I cracked it with a rating of '+z.r+'.'):'';
+  const text=tr('ブラックボックス研究所の装置〈'+base+'〉を送ります。'+mine+'\nこの法則、何回の実験で見破れる？\n','Here’s a Black Box Lab device, “'+nameDisp(base)+'”. '+mine+'\nHow few tests do you need to crack its rule?\n')+linkText(enc(payloadOf(d,{})));
+  openModal('<h3>'+tr('この装置を友だちに送る','Send this device to a friend')+'</h3><p>'+tr('下の文をコピーして、LINEなどで送ってください。開いた人は同じ装置に挑戦できます（法則は書かれていません）。','Copy the text below and send it by message. Whoever opens it can try the same device (the rule isn’t shown).')+'</p><textarea readonly style="min-height:120px">'+esc(text)+'</textarea><button class="big" id="cp">'+tr('コピー','Copy')+'</button><button class="ghost" id="bk">'+tr('標本棚にもどる','Back to the shelf')+'</button>');
+  $('cp').onclick=()=>{track('share_device',{mode:'shelf',type:z.type,lv});copyText(text,$('cp'))};
+  $('bk').onclick=openShelf;
+}
+
+function drawThumb(cv,z){
+  const g=cv.getContext('2d'),s=6;
+  g.fillStyle='#07090d';g.fillRect(0,0,60,60);
+  if(!z.rl){g.fillStyle='#2a3247';g.font='10px sans-serif';g.fillText('?',27,34);return}
+  let vals;try{vals=[...Array(100).keys()].map(n=>evalT(z.type,z.rl,n))}catch(e){return}
+  let mn=0,mx=1;
+  if(z.type==='num'){const v=vals.filter(x=>x!==null);mn=Math.min(...v);mx=Math.max(...v);if(mx===mn)mx=mn+1}
+  vals.forEach((v,n)=>{
+    const x=O(n)*s,y=T(n)*s;
+    if(z.type==='lamp'){g.fillStyle=v?'#ffc94a':'#141925'}
+    else{const t=v===null?0:(v-mn)/(mx-mn);g.fillStyle='rgb('+Math.round(11+t*84)+','+Math.round(42+t*182)+','+Math.round(42+t*158)+')'}
+    g.fillRect(x+.5,y+.5,s-1,s-1);
+  });
+}
+
+/* ===== テスト用の記録 ===== */
+function testLog(){
+  const lines=['【ブラックボックス研究所 テスト記録】'+new Date().toLocaleDateString('ja-JP')];
+  for(let d=1;d<=DAY;d++){
+    let s=null;try{s=JSON.parse(localStorage.getItem('bbl4-day-'+d))}catch(e){}
+    if(!s||!s.tested||!s.tested.length){lines.push('第'+d+'号機：未挑戦');continue}
+    const dv=dailyDevice(d);
+    const res=s.solved?'解明':s.gaveup?(s.out?'撃沈':'降参'):'途中';
+    const min=s.t0&&s.t1?Math.max(1,Math.round((s.t1-s.t0)/60000))+'分':'-';
+    lines.push('第'+d+'号機（'+(dv.type==='lamp'?'ランプ':'変換')+'★'+dv.lv+'）'+res+' ／ 実験'+s.tested.length+' ／ 誤答'+(s.miss||0)+' ／ ヒント'+(s.hints||0)+' ／ 照合'+(s.checks||0)+' ／ 広告ヒント'+(s.adHints||0)+' ／ 協力'+((s.adHelp||0)+(s.extended?1:0))+' ／ '+min);
+  }
+  const S=loadStats(),sk=streaks(S);
+  lines.push('連続'+sk.cur+'日・最長'+sk.best+'日 ／ 標本'+S.zukan.length+'種 ／ 今日の練習'+pracCount()+'台');
+  return lines.join('\n');
+}
+function openExport(){
+  const t=testLog();
+  openModal('<h3>'+tr('🧾 テスト用の記録','🧾 Test log')+'</h3><p>'+tr('コピーして、テストをお願いした人に送ってください。','Copy this and send it to the person who asked you to test.')+'</p><textarea readonly style="min-height:200px">'+esc(t)+'</textarea><button class="big" id="exCp">'+tr('コピー','Copy')+'</button><button class="ghost" id="exBk">'+tr('閉じる','Close')+'</button>');
+  $('exCp').onclick=()=>copyText(t,$('exCp'));
+  $('exBk').onclick=openRecords;
+}
+
+/* ===== 練習は1日3台まで（パスで無制限） ===== */
+function pracCount(){try{return +(localStorage.getItem('bbl-prac-'+DAY)||0)}catch(e){return 0}}
+function pracInc(){try{localStorage.setItem('bbl-prac-'+DAY,pracCount()+1)}catch(e){}}
+function openPracLimit(){
+  track('practice_limit',{});
+  openModal('<h3>'+tr('今日の練習は3台までです','That’s 3 practice devices for today')+'</h3><p>'+tr('練習の装置は、1日3台まで無料で遊べます。明日になるとまた3台遊べます。','You can play 3 practice devices free each day. You’ll get 3 more tomorrow.')+'</p><button class="big" id="plAd">'+tr('📺 広告を見て、もう1台','📺 Watch an ad for 1 more')+'</button><button class="ghost" id="plPass">'+tr('🎫 研究所パスで無制限にする','🎫 Go unlimited with the Lab Pass')+'</button><button class="ghost" id="plNo">'+tr('やめておく','Not now')+'</button>');
+  $('plAd').onclick=async()=>{if(await Ads.rewarded(tr('練習の装置がもう1台遊べます','Play one more practice device'),'practice')){start('prac','ad')}};
+  $('plPass').onclick=openPass;
+  $('plNo').onclick=closeModal;
+}
+
+/* ===== 研究所パス・アーカイブ・連続記録の救済 ===== */
+function openPass(){
+  if(APP){openPassApp();return}
+  const on=Store.has();track('pass_view',{});
+  let h='<h3>'+tr('🎫 研究所パス','🎫 Lab Pass')+'</h3><p>'+tr('買い切り・1回の購入でずっと使えます（iPhoneアプリ版で購入できます）。毎日の装置は、パスがなくてもずっと無料で遊べます。','One-time purchase, yours forever (available in the iPhone app). The daily device is always free, with or without the pass.')+'</p>';
+  h+=PASS_PERKS;
+  h+=on?'<div class="check ok">'+tr('加入中です。ありがとうございます！','Active. Thank you!')+'</div>':'';
+  // ふつうのブラウザ版：パスはアプリで買えることを案内する
+  h+=appCta('passGet');
+  // テスト用（?full=1）のときだけ、特典を無料で切り替えるボタンを残す
+  if(!WEB_LITE)h+='<button class="ghost" id="passToggle">'+(on?tr('（テスト用）特典をオフにする','(Test) Turn perks off'):tr('（テスト用）パスの特典を無料で試す','(Test) Try the perks for free'))+'</button>';
+  h+='<button class="ghost" id="passBack">'+tr('閉じる','Close')+'</button>';
+  openModal(h);
+  const g=$('passGet');if(g)g.onclick=()=>track('app_store_click',{from:'pass'});
+  const t=$('passToggle');if(t)t.onclick=()=>{track('pass_toggle',{on:on?0:1});Store.set(!on);toast(on?tr('パスを解除しました','Pass turned off'):tr('🎫 研究所パスに加入しました','🎫 Lab Pass activated'));openPass()};
+  $('passBack').onclick=closeModal;
+}
+var PASS_PERKS=tr('<ul class="perks"><li>📺 広告なしで、ヒント・照合・延長が使える</li><li>📚 8日より前の装置も全部＋🗝 特別号機60台（直近7日分は無料）</li><li>♾ 練習が無制限（無料は1日3台）</li><li>🛡 連続記録の救済が週2回（無料は週1回）</li></ul>','<ul class="perks"><li>📺 Hints, checks and extra tries with no ads</li><li>📚 Every older device + 🗝 60 special devices (last 7 days are free)</li><li>♾ Unlimited practice (free: 3 a day)</li><li>🛡 Streak saves twice a week (free: once)</li></ul>');
+function openPassApp(){
+  const on=Store.has();track('pass_view',{});
+  const price=nativeInfo.price||'';
+  let h='<h3>'+tr('🎫 研究所パス','🎫 Lab Pass')+'</h3><p>'+tr('買い切りです。1回の購入で、ずっと使えます。毎日の装置は、パスがなくてもずっと無料で遊べます。','One-time purchase, yours forever. The daily device is always free, with or without the pass.')+'</p>'+PASS_PERKS;
+  if(on)h+='<div class="check ok">'+tr('加入中です。ありがとうございます！','Active. Thank you!')+'</div>';
+  else h+='<button class="big" id="passBuy">'+(price?tr(price+'で購入する','Buy for '+price):tr('購入する','Buy'))+'</button>';
+  h+='<button class="ghost" id="passRestore">'+tr('購入を復元する（機種変更・再インストールのとき）','Restore purchase (new phone or reinstall)')+'</button><button class="ghost" id="passBack">'+tr('閉じる','Close')+'</button>';
+  openModal(h);
+  const b=$('passBuy');
+  if(b)b.onclick=async()=>{
+    const end=busy(tr('App Storeとやりとりしています…','Contacting the App Store…'));
+    const r=await nativeCall('buy');end();
+    track('pass_buy',{result:r.status||'error'});
+    if(r.status==='bought'){Store.set(true);toast(tr('🎫 研究所パスに加入しました。ありがとうございます！','🎫 Lab Pass activated. Thank you!'));openPassApp()}
+    else if(r.status==='pending')toast(tr('購入の承認待ちです。承認されると使えるようになります','Purchase pending approval. It will unlock once approved.'));
+    else if(r.status!=='cancelled')toast(r.msg||tr('購入できませんでした。時間をおいてお試しください。','The purchase didn’t go through. Please try again later.'));
+  };
+  $('passRestore').onclick=async()=>{
+    const end=busy(tr('購入の記録を確認しています…','Checking your purchases…'));
+    const r=await nativeCall('restore');end();
+    if(r.status==='restored'){Store.set(true);toast(tr('🎫 研究所パスを復元しました','🎫 Lab Pass restored'));openPassApp()}
+    else toast(r.msg||tr('このApple IDでの購入は見つかりませんでした','No purchase found for this Apple ID'));
+  };
+  $('passBack').onclick=closeModal;
+}
+function openArchive(){
+  const pass=Store.has(),FREE_DAYS=7,lockD=d=>!pass&&(d<0||d<DAY-FREE_DAYS),lock=!pass;
+  const S=loadStats();
+  const status=d=>{try{const s=JSON.parse(localStorage.getItem('bbl4-day-'+d));if(s&&s.solved)return tr(' ・ 解明済み',' · Cracked');if(s&&s.gaveup)return tr(' ・ 正体を見た',' · Revealed')}catch(e){}return ''};
+  let h='<h3>'+tr('📚 過去の装置','📚 Past devices')+'</h3>'+(lock?'<p>'+tr('直近7日分は無料で遊べます。それより前の装置と特別号機は、研究所パスで遊べます。','The last 7 days are free. Older devices and the special devices come with the Lab Pass.')+'</p><button class="ghost" id="arPass">'+tr('🎫 研究所パスについて','🎫 About the Lab Pass')+'</button>':'')+'<ul class="arch">';
+  for(let d=DAY-1;d>=1;d--){const dv=dailyDevice(d),rec=S.days[d];h+='<li><button class="ghost'+(lockD(d)?' locked':'')+'" data-d="'+d+'">'+(lockD(d)?'🔒 ':'')+tr('第'+d+'号機','Device #'+d)+tr(' ・ ',' · ')+(dv.type==='lamp'?tr('ランプ型','Lamp'):tr('変換型','Converter'))+' '+stars(dv.lv)+status(d)+(rec&&rec.shield?tr(' ・ 🛡',' · 🛡'):'')+'</button></li>'}
+  h+='</ul><p style="margin-top:12px">'+tr('🗝 特別号機（研究所の古い記録・60台）','🗝 Special devices (old lab records, 60)')+'</p><ul class="arch">';
+  for(let i=1;i<=SPECIALS.length;i++){const e=SPECIALS[i-1];h+='<li><button class="ghost'+(lock?' locked':'')+'" data-d="'+(-i)+'">'+(lock?'🔒 ':'')+'S-'+i+tr(' ・ ',' · ')+(e.t==='lamp'?tr('ランプ型','Lamp'):tr('変換型','Converter'))+' '+stars(e.lv)+status(-i)+'</button></li>'}
+  h+='</ul><button class="ghost" id="arBack">'+tr('閉じる','Close')+'</button>';
+  openModal(h);
+  document.querySelectorAll('.arch [data-d]').forEach(b=>b.onclick=()=>{if(lockD(+b.dataset.d)){toast(tr('🔒 研究所パスで遊べます','🔒 Playable with the Lab Pass'));return}start('arch',+b.dataset.d)});
+  const ap=$('arPass');if(ap)ap.onclick=openPass;
+  $('arBack').onclick=closeModal;
+}
+function shieldLeft(S){const used=(S.shields||[]).filter(d=>d>DAY-7).length;return (Store.has()?2:1)-used}
+function shieldRender(){
+  const box=$('shield');
+  if(mode!=='daily'||!Ads.ok()){box.classList.add('hidden');return}
+  const S=loadStats(),y=DAY-1;
+  const broken=y>=1&&!(S.days[y]&&S.days[y].ok);
+  let prev=0,d=y-1;while(S.days[d]&&S.days[d].ok){prev++;d--}
+  if(!broken||prev<1){box.classList.add('hidden');return}
+  box.classList.remove('hidden');
+  const left=shieldLeft(S);
+  if(left<=0){box.innerHTML='<span>🛡</span><div>'+(EN?'You didn’t crack yesterday’s device, so your <b>'+prev+'-day</b> streak ended. You’ve used this week’s streak save ('+(Store.has()?'twice a week with the pass':'once a week; twice with the Lab Pass')+').':'昨日の装置を解明できず、<b>'+prev+'日</b>続いた連続記録が途切れました。記録の救済は今週の分を使い切っています（'+(Store.has()?'パス加入中は週2回':'週1回。研究所パスなら週2回')+'）。')+'</div>';return}
+  box.innerHTML='<span>🛡</span><div>'+(EN?'You didn’t crack yesterday’s device, so your <b>'+prev+'-day</b> streak is about to end.':'昨日の装置を解明できなかったので、<b>'+prev+'日</b>続いた連続記録が途切れそうです。')+'<button class="ghost ad" id="shieldAd">'+(Store.has()?tr('🎫 パスで記録を守る','🎫 Save the streak with the pass'):tr('📺 広告を見て記録を守る','📺 Watch an ad to save the streak'))+tr('（今週あと'+left+'回）',' ('+left+' left this week)')+'</button></div>';
+  $('shieldAd').onclick=async()=>{
+    if(await Ads.rewarded(tr('昨日の分の連続記録を守ります','Save yesterday’s streak'),'shield')){
+      const S2=loadStats();S2.days[y]={ok:true,r:'🛡',s:0,shield:true};S2.shields=(S2.shields||[]).concat([DAY]);saveStats(S2);track('streak_shield',{});
+      toast(tr('🛡 連続記録を守りました','🛡 Streak saved'));shieldRender();
+      const sk=streaks(loadStats()).cur;$('sub').textContent=dailySub(sk);
+    }
+  };
+}
+
+/* ===== 状態 ===== */
+let pracCache=null,prevMode='daily',archDay=0,tutIdx=0,tutWrong=0,checkView=null,mode='daily',dev,st,draft,DAY=dayNumber(),pracLv=1,lastMsg='',linkKey='',selN=null,tutStep=0;
+function strHash(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return (h>>>0).toString(36)}
+const KEY=()=>mode==='daily'?'bbl4-day-'+DAY:mode==='arch'?'bbl4-day-'+archDay:'bbl4-link-'+linkKey;
+function save(){if(mode==='prac'||mode==='tut')return;try{localStorage.setItem(KEY(),JSON.stringify(st))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY()));if(s&&Array.isArray(s.tested))return s}catch(e){}return null}
+function defaultDraft(type){return type==='lamp'?{lines:[L1('t','eq',0,1)],join:'and'}:{a:M('n'),op:'add',b:K(0),last2:false}}
+const stars=lv=>lv===4?tr('👹鬼','👹Fiend'):lv?'★'.repeat(lv):tr('手作り','Handmade');
+const dailySub=sk=>tr('第'+DAY+'号機 ','Device #'+DAY+' ')+stars(dev.lv)+(sk?tr(' ・ 🔥'+sk+'日連続',' · 🔥'+sk+'-day streak'):'');
+
+function start(m,payload){
+  if(WEB_LITE&&(m==='prac'||m==='arch')){openAppOnly(m);return}
+  if(m==='prac'&&payload!=='ad'&&!Store.has()&&pracCount()>=3&&!(pracCache&&pracCache.lv===pracLv&&!payload&&!(pracCache.st.solved||pracCache.st.gaveup))){openPracLimit();return}
+  prevMode=mode;mode=m;lastMsg='';selN=null;checkView=null;
+  if(m!=='link'&&location.hash){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){location.hash=''}}
+  $('mDaily').classList.toggle('on',m==='daily');
+  $('mPrac').classList.toggle('on',m==='prac');
+  $('levels').classList.toggle('hidden',m!=='prac');
+  document.querySelectorAll('#levels button').forEach(b=>b.classList.toggle('on',+b.dataset.lv===pracLv));
+  const fresh={tested:[],cex:[],pen:0,solved:false,gaveup:false,hints:0,miss:0,checks:0,memo:'',answer:null};
+  if(m==='daily'){
+    dev=dailyDevice(DAY);
+    st=load()||fresh;
+    const sk=streaks(loadStats()).cur;
+    $('sub').textContent=dailySub(sk);
+  }else if(m==='arch'){
+    archDay=payload;
+    dev=dailyDevice(archDay);
+    st=load()||fresh;
+    $('sub').textContent='📚 '+archLabel(archDay)+tr(' ・ ',' · ')+stars(dev.lv);
+  }else if(m==='prac'){
+    if(pracCache&&pracCache.lv===pracLv&&!payload&&!(pracCache.st.solved||pracCache.st.gaveup)){dev=pracCache.dev;st=pracCache.st}
+    else{
+      dev=pracDevice(pracLv);st=fresh;pracInc();
+      pracCache={lv:pracLv,dev,st};
+    }
+    $('sub').textContent=tr('練習用の装置 ・ ','Practice device · ')+stars(dev.lv);
+  }else if(m==='tut'){
+    tutIdx=payload||0;tutWrong=0;
+    dev=JSON.parse(JSON.stringify(TUT_DEVS[tutIdx]));
+    st=fresh;tutStep=0;
+    $('sub').textContent=pendingLink?(pendingType==='num'?tr('📮 '+pendingWhat()+'の前に、2台だけ練習（'+(tutIdx+1)+'/2）','📮 Before '+pendingWhat()+': 2 quick practice devices ('+(tutIdx+1)+'/2)'):tr('📮 '+pendingWhat()+'の前に、1台だけ練習','📮 Before '+pendingWhat()+': one quick practice device')):tr('チュートリアル '+(tutIdx+1)+'/2 ・ 見習い研究員','Tutorial '+(tutIdx+1)+'/2 · Apprentice researcher');
+  }else{
+    dev=devFromPayload(payload);
+    linkKey=strHash(location.hash||enc(payload));
+    st=load()||fresh;
+    $('sub').textContent=dev.challenge?tr('📮 '+(dev.by||'名無しの研究員')+'さんからの挑戦状','📮 A challenge from '+(dev.by||'an anonymous researcher')):tr('📮 友だちから届いた装置 ・ ','📮 Device from a friend · ')+stars(dev.lv);
+  }
+  if(!dev.h1)dev.h1=ruleHint(dev.type,dev.rule);
+  dev.broken=brokenSet(dev);
+  dev.name=specimenName(dev.type,dev.rule)||(dev.challenge?(dev.by||tr('名無し','anonymous'))+'さんの新種':'未登録の新種');
+  draft=defaultDraft(dev.type);
+  $('dname').innerHTML='〈'+esc(String(nameDisp(dev.name)).replace(/\s*(第\d+種|No\.\d+)$/,''))+'〉'+(dev.broken.size?'<div class="brk">'+tr('🔒 封印：','🔒 Sealed: ')+BRK[dev.bk].label+'</div>':'');
+  $('memo').value=st.memo||'';
+  closeModal();showIdle();render();tutRender();shieldRender();
+  if(st.solved||st.gaveup)showResult();
+}
+function showIdle(){
+  const all=known();const last=all[all.length-1];
+  if(last===undefined){
+    $('screen').innerHTML=dev.type==='lamp'
+      ?'<div class="bulb"></div>'+(mode==='tut'?'':'<div class="hint">'+tr('マスをタップしてみよう','Tap a square')+'</div>')
+      :'<div class="io">?<span class="arrow">→</span><span class="out">?</span></div>'+(mode==='tut'?'':'<div class="hint">'+tr('マスをタップしてみよう','Tap a square')+'</div>');
+  }else showOut(last);
+}
+function showOut(n){
+  const v=truth(n);
+  $('screen').innerHTML=dev.type==='lamp'
+    ?'<div class="io">'+n+'</div><div class="bulb'+(v?' on':'')+'"></div><div class="hint">'+(v?tr('光った！','Lit!'):tr('光らない','Not lit'))+'</div>'
+    :'<div class="io">'+n+'<span class="arrow">→</span><span class="out">'+v+'</span></div>';
+}
+/* 盤面の数は2桁で見せる（7→07）。十の位が0だとわかるように */
+const nn=n=>n<10?'0'+n:String(n);
+/* 十の位を使う法則か（0〜9も十の位0として判定されることを結果で説明する） */
+function usesTens(type,R){if(!R)return false;if(type==='lamp')return R.lines.some(L=>['t','pair','any','dd','dp'].includes(L.s));const ms=[R.a.m];if(R.op!=='none')ms.push(R.b.m);return ms.some(m=>m==='t'||m==='rev')}
+const evenish=R=>!!(R&&R.lines&&R.lines.some(L=>['even','odd','mult'].includes(L.c)));
+const known=()=>[...st.tested,...st.cex];
+function pressFx(n){requestAnimationFrame(()=>{const c=$('grid').children[n];if(c){c.classList.remove('press');void c.offsetWidth;c.classList.add('press')}const sc=$('screen');sc.classList.remove('zap');void sc.offsetWidth;sc.classList.add('zap')})}
+function scoreIntro(){try{return mode!=='tut'&&localStorage.getItem('bbl-sintro')!=='1'&&!(st&&st.tested.length)}catch(e){return false}}
+function score(){return st.tested.length+st.pen}
+function render(){
+  const g=$('grid');g.innerHTML='';
+  const reveal=st.solved||st.gaveup;
+  for(let n=0;n<100;n++){
+    const b=document.createElement('button');b.className='cell';
+    if(reveal&&!known().includes(n))b.classList.add('rev');
+    if(known().includes(n)||reveal){
+      const v=truth(n);
+      if(dev.type==='lamp'){b.classList.add(v?'lit':'dark');b.textContent=nn(n)}
+      else{b.classList.add('num');b.innerHTML='<span class="i">'+nn(n)+'</span><span class="o">'+v+'</span>'}
+      if(st.cex.includes(n))b.classList.add('cex');
+    }else{b.textContent=nn(n);if(dev.broken.has(n))b.classList.add('broken')}
+    if(n===selN)b.classList.add('sel');
+    if(mode==='tut'&&curTut()[tutStep]&&curTut()[tutStep].target===n)b.classList.add('target');
+    b.onclick=()=>test(n);
+    g.appendChild(b);
+  }
+  $('cnt').textContent=st.tested.length;$('cexn').textContent=st.miss;$('sc').textContent=score();
+  $('goal').innerHTML=mode==='tut'?'':'<span class="goal">🏆 '+tr('S：スコア'+rankBounds()[0]+'以下・まちがい0回','S: score ≤'+rankBounds()[0]+', no misses')+'</span>'+(scoreIntro()?'<div class="sintro">'+tr('スコア勝負。少ない実験で当てよう','It’s all about score: crack it in as few tests as you can')+'</div>':'');
+  const log=$('log');log.innerHTML='';
+  [...known()].reverse().forEach(n=>{
+    const v=truth(n),li=document.createElement('li');
+    li.textContent=n+' → '+(dev.type==='lamp'?(v?tr('💡 光った','💡 lit'):tr('⚫ 光らない','⚫ not lit')):v)+(st.cex.includes(n)?tr('（ちがった数）',' (mismatch)'):'');
+    if(st.cex.includes(n))li.className='r';else if(dev.type==='lamp'&&v)li.className='y';
+    log.appendChild(li);
+  });
+  $('answer').textContent=(st.solved||st.gaveup)?tr('結果を見る','See result'):tr('法則を組み立てる','Guess the rule');
+  document.body.classList.toggle('tutmode',mode==='tut');$('answer').classList.toggle('pulse',mode==='tut'&&tutStep>=3&&!st.solved);
+}
+function test(n){
+  if(st.solved||st.gaveup||known().includes(n)){selN=null;render();showOut(n);return}
+  if(dev.broken.has(n)){toast(tr('🔒 この数は封印されています（かんたんすぎて法則がすぐばれるため）','🔒 This number is sealed (it would give the rule away too easily)'));return}
+  const ts=mode==='tut'&&curTut()[tutStep];
+  if(ts&&ts.target!==undefined&&ts.target!==n){toast(tr('まずは「'+ts.target+'」を入れてみよう','First, try putting in “'+ts.target+'”'));return}
+  selN=null;if(mode!=='tut'){try{localStorage.setItem('bbl-sintro','1')}catch(e){}}if(!st.t0)st.t0=Date.now();st.tested.push(n);st.seq=(st.seq||'')+'t';save();render();showOut(n);
+  if(st.tested.length===1&&mode!=='tut')track('puzzle_start',baseParams());
+  // 押した感：マスが弾み、装置の表示が点き、アプリでは軽く振動する
+  const c=$('grid').children[n];c.classList.add('hit');setTimeout(()=>c.classList.remove('hit'),400);
+  const sc=$('screen').querySelector('.bulb')||$('screen').querySelector('.io');if(sc)sc.classList.add('blink');
+  if(APP)native('haptic');else if(navigator.vibrate)try{navigator.vibrate(12)}catch(e){}
+  if(mode==='tut')tutAdvance();
+}
+function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>{t.style.opacity=0},1800);setTimeout(()=>t.remove(),2200)}
+function openModal(html){$('sheet').innerHTML=html;$('modal').classList.remove('hidden');$('sheet').scrollTop=0}
+function closeModal(){$('modal').classList.add('hidden')}
+$('modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
+/* iPhoneアプリ版との連携（アプリの中で動いているときだけ使う） */
+const APP=!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.bbl);
+function native(type,data){try{window.webkit.messageHandlers.bbl.postMessage(Object.assign({type},data||{}));return true}catch(e){return false}}
+async function copyText(text,btn){
+  if(APP){native('share',{text});btn.textContent=tr('送る画面を開きました ✔','Share sheet opened ✔');return}
+  try{await navigator.clipboard.writeText(text);btn.textContent=tr('コピーしました ✔','Copied ✔')}
+  catch(e){btn.textContent=tr('コピーできませんでした（上の文を長押しで選択）','Couldn’t copy (long-press the text above to select it)')}
+}
+function linkText(code){
+  return BASE+'#'+code+(APP?tr('\n（アプリで遊ぶときは、このリンクを「つくる」→「届いたコードで遊ぶ」に貼り付け）','\n(To play in the app, paste this link in “Create” → “Play a received code”)'):'');
+}
+
+/* ===== プレイ状況の計測（アプリ版のみ・本人が協力を選んだときだけ） =====
+   送るのは回数・時間・結果などの数字だけ。入れた数・答え・法則・名前は送らない。 */
+let nativeInfo={analytics:false};
+window.bblNativeInfo=info=>{nativeInfo=Object.assign(nativeInfo,info||{});if(info&&typeof info.pass==='boolean')Store.set(info.pass)};
+function consentState(){try{return localStorage.getItem('bbl-analytics')}catch(e){return null}}
+const consentOn=()=>consentState()==='1';
+function setConsent(on){try{localStorage.setItem('bbl-analytics',on?'1':'0')}catch(e){}if(APP)native('consent',{on:!!on})}
+function track(name,params){if(!APP||!consentOn())return;native('analytics',{name,params:params||{}})}
+function baseParams(){return {mode,type:dev?dev.type:'',lv:dev?(dev.lv||0):0,day:mode==='daily'?DAY:mode==='arch'?archDay:0}}
+function openConsent(next){
+  openModal(EN?'<h3>🧪 Help us improve the game</h3><p>May we collect data on how you play?</p>'+
+    '<div class="hintbox">Sent: number of tests, time taken, hints used, results, days played, etc.<br>Not sent: the numbers you enter, your answers, rules, name or email</div>'+
+    '<p>Data is sent with an app-specific ID to Google’s analytics service (Firebase). You can change this anytime in Records.</p>'+
+    '<button class="big" id="cYes">Yes, share</button><button class="ghost" id="cNo">No thanks</button>':'<h3>🧪 ゲーム改善へのご協力</h3><p>遊び方のデータを送ってもいいですか？</p>'+
+    '<div class="hintbox">送るもの：解くまでの実験回数・時間・ヒントの使用・結果・遊んだ日など<br>送らないもの：入れた数、答え、法則、名前やメールアドレス</div>'+
+    '<p>データは、アプリごとの識別番号とあわせてGoogleの分析サービス（Firebase）に送られます。あとから「記録」画面でいつでも変えられます。</p>'+
+    '<button class="big" id="cYes">協力する</button><button class="ghost" id="cNo">協力しない</button>');
+  $('cYes').onclick=()=>{setConsent(true);track('consent_given',{});next&&next()};
+  $('cNo').onclick=()=>{setConsent(false);next&&next()};
+}
+
+/* ===== チュートリアル ===== */
+const TUTS=[
+  {steps:[
+    {target:4,text:'数を入れると、光ったり光らなかったりする装置です。光っている「4」のマスをタップしよう。'},
+    {target:7,text:'光った！ 次は「7」。'},
+    {target:10,text:'光らない…。じゃあ「10」はどうかな？'},
+    {text:'4と10は光って、7は光らない。好きな数で確かめて、わかったら<b>「法則を組み立てる」</b>へ。'},
+    {text:'法則が見えてきたら、下の<b>「法則を組み立てる」</b>を押そう。'},
+  ],
+  intro:'「どこを見るか」と「どうなら光るか」を選んで答えます。ここではまちがえても大丈夫。',
+  hints:['ヒント：光った数は、どれも2で割り切れる…？','答え：「入れた数」「が偶数」を選んでみよう。']},
+  {steps:[
+    {target:12,text:'「変換型」は、数を入れると別の数が出てきます。斜線のマスは<b>🔒封印</b>されていて入れられません。まず「12」。'},
+    {target:13,text:'12を入れたら21が出てきた。じゃあ「13」は？'},
+    {target:45,text:'13なら22。もっと大きい「45」ならどうなる？'},
+    {text:'45なら54。入れた数と出てきた数をくらべよう。わかったら<b>「法則を組み立てる」</b>へ。'},
+    {text:'法則が見えてきたら、下の<b>「法則を組み立てる」</b>を押そう。'},
+  ],
+  intro:'「材料・計算・材料」の順に選びます。例：「入れた数」「×」「数字」「2」＝ 入れた数 × 2',
+  hints:['ヒント：出てきた数から、入れた数を引いてみると…？','答え：「入れた数」「＋」「数字」を選んで、数字を 9 にしてみよう。']},
+];
+const TUTS_EN=[
+  {steps:[
+    {target:4,text:'Put in a number and this device lights up — or not. Tap the glowing “4”.'},
+    {target:7,text:'It lit up! Next, “7”.'},
+    {target:10,text:'Not lit… So what about “10”?'},
+    {text:'4 and 10 lit up, 7 didn’t. Test more if you like, then press <b>“Guess the rule”</b>.'},
+    {text:'Once you see the rule, press <b>“Guess the rule”</b> below.'},
+  ],
+  intro:'Pick “what to look at” and “when it lights up”. Mistakes are fine here.',
+  hints:['Hint: the lit numbers can all be divided by 2…?','Answer: try “the number” + “is even”.']},
+  {steps:[
+    {target:12,text:'A “converter” turns your number into another one. Striped squares are <b>🔒 sealed</b> and can’t be entered. Start with “12”.'},
+    {target:13,text:'12 gave 21. What about “13”?'},
+    {target:45,text:'13 gives 22. What about a bigger one, “45”?'},
+    {text:'45 gives 54. Compare in and out. When you know, press <b>“Guess the rule”</b>.'},
+    {text:'Once you see the rule, press <b>“Guess the rule”</b> below.'},
+  ],
+  intro:'Pick “material, operation, material”. E.g. “the number” “×” “a number” “2” = the number × 2',
+  hints:['Hint: try output minus input…?','Answer: pick “the number” “+” “a number” and set the number to 9.']},
+];
+if(EN)TUTS.splice(0,2,...TUTS_EN);
+const curTut=()=>TUTS[tutIdx].steps;
+function tutRender(){
+  const bar=$('tut');
+  if(mode!=='tut'||st.solved){bar.classList.add('hidden');return}
+  bar.classList.remove('hidden');bar.innerHTML='<span>🔰</span><div>'+curTut()[tutStep].text+'</div>';
+}
+function tutAdvance(){if(tutStep<4)tutStep++;render();tutRender()}
+
+/* ===== 法則エディタ（答える・つくる 共通） ===== */
+function numInput(path,val,min,max){return '<input type="number" inputmode="numeric" data-p="'+path+'" value="'+val+'" min="'+min+'" max="'+max+'">'}
+function sel(path,opts,cur){return '<select data-p="'+path+'">'+opts.map(o=>'<option value="'+o[0]+'"'+(o[0]===cur?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>'}
+function lineEditor(L,i){
+  let h='<div class="row">'+sel('l'+i+'.s',Object.entries(SUBJ),L.s);
+  h+=sel('l'+i+'.c',condList(L.s).map(c=>[c[0],EN?c[1].replace('N','(N)').replace('M','(M)'):c[1].replace('N','（N）').replace('M','（M）')]),L.c);
+  if(needA(L.c))h+='<span class="nw">N='+numInput('l'+i+'.a',L.a,0,99)+'</span>';
+  if(L.c==='mod')h+='<span class="nw">M='+numInput('l'+i+'.b',L.b,0,99)+'</span>';
+  if(i===1)h+='<button class="ghost" data-act="delLine" style="width:auto;margin:0;padding:6px 10px">'+tr('消す','Remove')+'</button>';
+  return h+'</div>';
+}
+function matEditor(key,m){let h=sel(key+'.m',Object.entries(MAT),m.m);if(m.m==='k')h+=numInput(key+'.v',m.v,0,999);return h}
+function editorHTML(type,d){
+  let h='';
+  if(type==='lamp'){
+    if(EN)h+='<p style="margin-top:8px">Lights up when</p>';
+    h+=lineEditor(d.lines[0],0);
+    if(d.lines.length>1){
+      h+='<div class="join">'+sel('join',EN?[['and','AND (both)'],['or','OR (either)']]:[['and','かつ（両方）'],['or','または（どちらか）']],d.join)+'</div>';
+      h+=lineEditor(d.lines[1],1);
+    }else h+='<button class="small" data-act="addLine">'+tr('＋ 条件をもう1つつなげる','+ Add another condition')+'</button>';
+    if(!EN)h+='<p style="margin-top:8px">のとき光る</p>';
+  }else{
+    h+='<div class="row">'+matEditor('a',d.a)+sel('op',OPS,d.op)+(d.op==='none'?'':matEditor('b',d.b))+'</div>';
+    if(mode!=='tut')h+='<label class="row" style="font-size:14px"><input type="checkbox" data-p="last2"'+(d.last2?' checked':'')+'> '+tr('下2桁だけ残す（例：123→23）','Keep only the last 2 digits (e.g. 123→23)')+'</label>';
+  }
+  return h+'<div class="preview">'+ruleTextT(type,d)+'</div>';
+}
+function setPath(d,p,val){
+  if(p==='join'){d.join=val;return}
+  if(p==='op'){d.op=val;return}
+  const [k,f]=p.split('.');
+  if(k[0]==='l'){
+    const L=d.lines[+k[1]];
+    if(f==='s'){L.s=val;if(!condList(val).some(c=>c[0]===L.c))L.c=condList(val)[0][0];if(val==='any'&&L.a>9)L.a=7}
+    else if(f==='c')L.c=val;
+    else L[f]=Math.max(0,Math.min(99,parseInt(val)||0));
+  }else{
+    const m=d[k];
+    if(f==='m'){m.m=val;if(m.v===undefined)m.v=2}
+    else m.v=Math.max(0,Math.min(999,parseInt(val)||0));
+  }
+}
+function bindEditor(root,d,cb){
+  root.querySelectorAll('[data-p]').forEach(e=>e.onchange=()=>{if(e.type==='checkbox')d.last2=e.checked;else setPath(d,e.dataset.p,e.value);cb()});
+  root.querySelectorAll('[data-act=addLine]').forEach(b=>b.onclick=()=>{d.lines.push(L1('o','odd',2,1));cb()});
+  root.querySelectorAll('[data-act=delLine]').forEach(b=>b.onclick=()=>{d.lines.pop();cb()});
+}
+
+/* ===== 答える画面 ===== */
+function builderHTML(){
+  let h='<h3>'+tr('法則を組み立てる','Guess the rule')+'</h3><p>'+tr('はたらきが同じなら、言い方は自由です。','Any wording works if it behaves the same.')+'</p>';
+  if(mode==='tut'){if(tutWrong<1)h+='<div class="hintbox">🔰 '+TUTS[tutIdx].intro+'</div>';if(tutWrong>=1)h+='<div class="hintbox">'+TUTS[tutIdx].hints[Math.min(tutWrong,2)-1]+'</div>'}
+  if(lastMsg)h+='<div class="msg">'+lastMsg+'</div>';
+  if(st.hints>=1)h+='<div class="hintbox">'+tr('ヒント1：','Hint 1: ')+esc(trH(dev.h1))+'</div>';
+  if(st.hints>=2)h+='<div class="hintbox">'+tr('ヒント2：','Hint 2: ')+hint2Text()+'</div>';
+  h+=editorHTML(dev.type,draft);
+  if(checkView&&checkView.key===JSON.stringify(draft))h+=checkView.html;
+  else{
+    h+='<div class="btns"><button class="ghost" id="checkBtn">'+tr('実験結果と照合する（'+(st.checks===0?'1回目は無料':'+1')+'）','Check against your tests ('+(st.checks===0?'1st one free':'+1')+')')+'</button>';
+    if(st.checks>0&&mode!=='tut'&&Ads.ok())h+='<button class="ghost ad" id="checkAd">'+tr('📺 広告で照合','📺 Check with an ad')+'</button>';
+    h+='</div>';
+  }
+  h+='<button class="big" id="submit">'+tr('この法則で答える','Answer with this rule')+(mode==='tut'?'':tr('（残り '+(maxTries()-st.miss)+' 回）',' ('+(maxTries()-st.miss)+' left)'))+'</button>';
+  if(mode!=='tut'&&st.hints<2){
+    const n=st.hints+1;
+    h+='<div class="btns"><button class="ghost" id="hintBtn">'+tr('ヒント'+n+'（+'+(n===1?2:4)+'）','Hint '+n+' (+'+(n===1?2:4)+')')+'</button>'+(Ads.ok()?'<button class="ghost ad" id="hintAd">'+tr('📺 広告でヒント'+n+'（減点なし）','📺 Hint '+n+' with an ad (no penalty)')+'</button>':'')+'</div>';
+  }
+  h+='<button class="ghost" id="back">'+tr('実験にもどる','Back to testing')+'</button>';
+  if(st.miss>=1&&mode!=='tut')h+='<button class="ghost" id="giveup">'+tr('降参して正体を見る','Give up and reveal')+'</button>';
+  return h;
+}
+/* 組み立て中の法則を、これまでの実験とその場で照らし合わせる（無料・常時表示）
+   ※審査版では使っていない（「照合」を使う）。審査後の更新で、評価の基準（LAMP_BOUNDS）とあわせて入れる予定 */
+function liveView(){
+  const ks=known(),mis=new Set(ks.filter(n=>evalR(draft,n)!==truth(n)));
+  let h='<div class="live"><div class="check '+(mis.size?'ng':'ok')+'">'+(mis.size?tr('実験 '+ks.length+' 個のうち '+mis.size+' 個が合わない','This rule disagrees with '+mis.size+' of your '+ks.length+' tests'):tr('実験 '+ks.length+' 個すべてと合っている ✔','Matches all '+ks.length+' of your tests ✔'))+'</div>';
+  if(dev.type==='lamp'){
+    h+='<div class="pgrid">';
+    for(let n=0;n<100;n++){
+      const p=evalR(draft,n),k=ks.includes(n);
+      h+='<i class="'+(p?'p':'')+(k?(mis.has(n)?' bad':' good'):'')+(dev.broken.has(n)?' brk':'')+'">'+n+'</i>';
+    }
+    h+='</div><p class="plegend">'+tr('黄＝この法則で光る　◯＝実験と一致　<b>赤</b>＝食い違い','Yellow = lit by your rule · ring = matches · <b>red</b> = contradicts')+'</p>';
+  }else{
+    const rows=[...ks].sort((a,b)=>a-b);
+    h+='<table class="ptab"><tr><th>'+tr('入れた数','In')+'</th><th>'+tr('装置','Device')+'</th><th>'+tr('あなたの法則','Your rule')+'</th></tr>'+rows.map(n=>'<tr class="'+(mis.has(n)?'bad':'')+'"><td>'+n+'</td><td>'+showV(truth(n))+'</td><td>'+showV(evalR(draft,n))+'</td></tr>').join('')+'</table>';
+  }
+  return h+'</div>';
+}
+function openBuilder(){
+  if(st.solved||st.gaveup){showResult();return}
+  if(known().length===0){toast(tr('まずは1回、実験してみよう','Try at least one test first'));return}
+  if(mode==='tut'&&tutStep<3){toast(tr('まずは案内どおりに実験してみよう','Follow the guide and test first'));return}
+  openModal(builderHTML());bindBuilder();
+}
+function bindBuilder(){
+  bindEditor($('sheet'),draft,refresh);
+  $('back').onclick=closeModal;
+  const hb=$('hintBtn');if(hb)hb.onclick=()=>{st.pen+=st.hints===0?2:4;st.hints++;st.seq=(st.seq||'')+'h';track('hint_used',Object.assign(baseParams(),{n:st.hints,via:'penalty'}));save();render();refresh();$('sheet').scrollTop=0};
+  const ha=$('hintAd');if(ha)ha.onclick=async()=>{if(await Ads.rewarded(tr('ヒント'+(st.hints+1)+'がもらえます','Get hint '+(st.hints+1)),'hint')){st.hints++;st.seq=(st.seq||'')+'h';track('hint_used',Object.assign(baseParams(),{n:st.hints,via:'ad'}));st.adHints=(st.adHints||0)+1;save();render();refresh();$('sheet').scrollTop=0}};
+  const ca=$('checkAd');if(ca)ca.onclick=async()=>{if(await Ads.rewarded(tr('照合がもう1回できます','Get one more check'),'check')){st.adHelp=(st.adHelp||0)+1;doCheck(true)}};
+  const gu=$('giveup');if(gu)gu.onclick=()=>{st.gaveup=true;save();celebrate(false)};
+  $('submit').onclick=submit;
+  const cb=$('checkBtn');if(cb)cb.onclick=()=>doCheck(false);
+}
+function doCheck(free){
+  track('check_used',Object.assign(baseParams(),{via:free===true?'ad':st.checks===0?'free':'penalty'}));
+  if(st.checks>0&&free!==true)st.pen+=1;
+  st.checks++;save();render();
+  const ks=known(),mis=ks.filter(n=>evalR(draft,n)!==truth(n));
+  let h='<div class="check '+(mis.length?'ng':'ok')+'">'+tr('照合結果：これまでの実験 '+ks.length+' 個のうち '+(ks.length-mis.length)+' 個が一致'+(mis.length?'':' ✔ 全部合っている'),'Check: '+(ks.length-mis.length)+' of your '+ks.length+' tests match'+(mis.length?'':' ✔ all correct'))+'</div>';
+  if(mis.length)h+='<ul class="mis">'+mis.slice(0,3).map(n=>'<li>'+n+tr('：あなたの法則では「'+showV(evalR(draft,n))+'」、装置は「'+showV(truth(n))+'」',': your rule says “'+showV(evalR(draft,n))+'”, the device says “'+showV(truth(n))+'”')+'</li>').join('')+(mis.length>3?'<li>'+tr('ほか '+(mis.length-3)+' 個','and '+(mis.length-3)+' more')+'</li>':'')+'</ul>';
+  h+='<p style="font-size:12px">'+tr('※法則を変えると、この照合結果は消えます。','* Changing the rule clears this check.')+'</p>';
+  checkView={key:JSON.stringify(draft),html:h};
+  refresh();
+}
+function refresh(){const top=$('sheet').scrollTop;$('sheet').innerHTML=builderHTML();bindBuilder();$('sheet').scrollTop=top}
+function hint2Text(){
+  if(dev.type==='lamp'){
+    const R=dev.rule;
+    if(EN)return (R.lines.length>1?'Two conditions are joined with “'+(R.join==='and'?'AND':'OR')+'”. One of them looks at ':'Look at ')+'“'+SUBJ[R.lines[0].s]+'”.';
+    return (R.lines.length>1?'2つの条件を「'+(R.join==='and'?'かつ':'または')+'」でつないでいます。そのうち1つで注目するのは':'注目するのは')+'「'+SUBJ[R.lines[0].s]+'」です。';
+  }
+  const R=dev.rule,mats=[R.a];if(R.op!=='none')mats.push(R.b);
+  const m=mats.find(x=>x.m!=='n'&&x.m!=='k')||mats[0];
+  if(EN)return 'One of the materials is “'+MAT[m.m]+'”'+(R.last2?'. At the end, only the last 2 digits are kept':'')+'.';
+  return '材料の1つは「'+(m.m==='k'?'数字':MAT[m.m])+'」です'+(R.last2?'。最後に下2桁だけ残しています':'')+'。';
+}
+function submit(){
+  const bad=usable().filter(n=>evalR(draft,n)!==truth(n));
+  if(!bad.length){st.solved=true;st.answer=JSON.parse(JSON.stringify(draft));lastMsg='';save();celebrate(true);return}
+  const fresh=bad.filter(n=>!known().includes(n));
+  const pool=fresh.length?fresh:bad;
+  /* 反例は運まかせにしない：数字の装置はいちばん大きく外れた数、ランプはいちばん小さい数 */
+  const gap=n=>{const a=evalR(draft,n),b=truth(n);return typeof a==='number'&&typeof b==='number'?Math.abs(a-b):1};
+  const c=pool.reduce((best,n)=>gap(n)>gap(best)?n:best,pool[0]);
+  if(!known().includes(c))st.cex.push(c);
+  if(mode==='tut')tutWrong++;
+  else{
+    st.pen+=4;st.miss++;st.seq=(st.seq||'')+'x';
+    if(st.miss>=maxTries()){
+      save();render();
+      if(!st.extended){offerExtend(c);return}
+      st.gaveup=true;st.out=true;save();celebrate(false);return;
+    }
+  }
+  save();render();showOut(c);
+  lastMsg=EN?'Not quite'+(mode==='tut'?'':' (+4, '+(maxTries()-st.miss)+' left)')+'.<br>For example, put in <b>'+c+'</b> and your rule says “'+showV(evalR(draft,c))+'”, but the device says “'+showV(truth(c))+'”.':'ちがうみたいです'+(mode==='tut'?'':'（+4・残り '+(maxTries()-st.miss)+' 回）')+'。<br>たとえば <b>'+c+'</b> を入れると、あなたの法則では「'+showV(evalR(draft,c))+'」、装置は「'+showV(truth(c))+'」。';
+  refresh();$('sheet').scrollTop=0;
+}
+
+const archLabel=d=>d<0?tr('特別号機 S-'+(-d),'Special device S-'+(-d)):tr('第'+d+'号機（アーカイブ）','Device #'+d+' (archive)');
+const maxTries=()=>3+(st.extended?1:0);
+const aided=()=>!!(st.adHelp||st.extended);
+function offerExtend(c){
+  if(!Ads.ok()){st.gaveup=true;st.out=true;save();celebrate(false);return}
+  openModal(EN?'<h3>'+maxTries()+' wrong answers</h3><div class="msg">For example, put in <b>'+c+'</b> and your rule says “'+showV(evalR(draft,c))+'”, but the device says “'+showV(truth(c))+'”.</div><p>Watch an ad to get one more answer (once per device). Using it adds ＊ to your rating.</p><button class="big" id="extAd">📺 Watch an ad for one more try</button><button class="ghost" id="extNo">Give up and reveal</button>':'<h3>'+maxTries()+'回まちがえました</h3><div class="msg">たとえば <b>'+c+'</b> を入れると、あなたの法則では「'+showV(evalR(draft,c))+'」、装置は「'+showV(truth(c))+'」。</div><p>広告を見ると、もう1回だけ答えられます（1台につき1回まで）。使うと評価に＊が付きます。</p><button class="big" id="extAd">📺 広告を見て、もう1回答える</button><button class="ghost" id="extNo">あきらめて正体を見る</button>');
+  $('extAd').onclick=async()=>{if(await Ads.rewarded(tr('もう1回だけ答えられます','One more try'),'extend')){st.extended=true;save();render();lastMsg=tr('延長しました。これが最後のチャンスです。','Extended. This is your last chance.');openModal(builderHTML());bindBuilder()}};
+  $('extNo').onclick=()=>{st.gaveup=true;st.out=true;save();celebrate(false)};
+}
+
+/* ===== 解けた瞬間の演出 ===== */
+let actx;
+function chime(){
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    const t0=actx.currentTime;
+    [523,659,784,1047].forEach((f,i)=>{
+      const o=actx.createOscillator(),g=actx.createGain(),t=t0+i*.09;
+      o.type='triangle';o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.18,t+.02);g.gain.exponentialRampToValueAtTime(0.0001,t+.5);
+      o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.55);
+    });
+  }catch(e){}
+}
+function celebrate(win){
+  if(!st.t1){st.t1=Date.now();save()}
+  if(mode==='tut')track('tutorial_part',{part:tutIdx});
+  else track('puzzle_end',Object.assign(baseParams(),{result:win?'solved':(st.out?'out':'gaveup'),tested:st.tested.length,miss:st.miss||0,hints:st.hints||0,checks:st.checks||0,ad_help:st.adHelp||0,extended:st.extended?1:0,seconds:st.t0?Math.round((st.t1-st.t0)/1000):0,rank:rank()}));
+  closeModal();selN=null;render();tutRender();recordFinish();
+  const cells=[...$('grid').children],ks=new Set(known());
+  cells.forEach((c,n)=>{if(!ks.has(n))c.classList.add('pending')});
+  $('screen').innerHTML='<div class="solvedtxt">'+(win?tr('解明！','CRACKED!'):tr('正体は…','Revealed…'))+'</div>';
+  if(win)chime();
+  $('grid').scrollIntoView({behavior:'smooth',block:'center'});
+  const step=55,wait=350;
+  cells.forEach((c,n)=>setTimeout(()=>{c.classList.remove('pending');c.classList.add('pop');setTimeout(()=>c.classList.remove('pop'),220)},wait+(T(n)+O(n))*step));
+  setTimeout(showResult,wait+18*step+1100);
+}
+
+/* ===== 結果 ===== */
+function rankBounds(){const lv=dev.lv===4?4:dev.lv||2;return (dev.type==='lamp'?[6,10,15]:[4,7,11]).map(x=>x+lv-1)}
+function rankLine(){const b=rankBounds();return 'S ≤'+b[0]+tr('（まちがい0回）',' (no misses)')+tr(' ・ ',' · ')+'A ≤'+b[1]+tr(' ・ ',' · ')+'B ≤'+b[2]+tr(' ・ ',' · ')+'C '+(b[2]+1)+'+'}
+function rank(){
+  if(st.gaveup)return '—';
+  const s=score(),b=rankBounds();
+  // S は「スコアが基準以下」かつ「まちがい0回」のときだけ。まちがえたら最高でA
+  return s<=b[0]?(st.miss?'A':'S'):s<=b[1]?'A':s<=b[2]?'B':'C';
+}
+/* 共有文：名前は標本番号（第○種）を外して出す。答え（法則・入れた数）は出さない */
+function shareName(){return String(nameDisp(dev.name)||'').replace(/\s*(第\d+種|No\.\d+)$/,'')}
+function headLine(){
+  const nm=EN?' “'+shareName()+'” ':'〈'+shareName()+'〉';
+  if(EN){
+    if(mode==='daily')return 'Black Box Lab Device #'+DAY+nm+stars(dev.lv);
+    if(mode==='arch')return 'Black Box Lab '+archLabel(archDay)+nm+stars(dev.lv);
+    if(mode==='prac')return 'Black Box Lab (practice)'+nm+stars(dev.lv);
+    return dev.challenge?'Black Box Lab challenge'+nm+'(made by '+(dev.by||'an anonymous researcher')+')':'Black Box Lab (received device)'+nm+stars(dev.lv);
+  }
+  if(mode==='daily')return 'ブラックボックス研究所 第'+DAY+'号機'+nm+stars(dev.lv);
+  if(mode==='arch')return 'ブラックボックス研究所 '+archLabel(archDay)+nm+stars(dev.lv);
+  if(mode==='prac')return 'ブラックボックス研究所（練習）'+nm+stars(dev.lv);
+  return dev.challenge?'ブラックボックス研究所 挑戦状'+nm+'（'+(dev.by||'名無しの研究員')+'さん作）':'ブラックボックス研究所（届いた装置）'+nm+stars(dev.lv);
+}
+function rankShown(){return rank()+(aided()&&!st.gaveup?'＊':'')}
+/* 解いた流れを1行で見せる（🧪実験 ❌まちがい 💡ヒント → ✅解明）。続いた回数は数字で出す。
+   例：🧪×7 ❌ 🧪×2 ✅ ／ どの数を試したか・光ったかは出さない＝ネタバレなし */
+function shareGrid(){
+  let seq=st.seq;
+  if(typeof seq!=='string'||seq.replace(/x/g,'').length!==st.tested.length+st.hints)seq='t'.repeat(st.tested.length)+'h'.repeat(st.hints)+'x'.repeat(st.miss);
+  const sym={t:'🧪',x:'❌',h:'💡'},parts=[];
+  for(let k=0;k<seq.length;){let n=1;while(seq[k+n]===seq[k])n++;parts.push(sym[seq[k]]+(n>1?'×'+n:''));k+=n}
+  if(parts.length>9){parts.length=0;parts.push('🧪×'+st.tested.length);if(st.miss)parts.push('❌×'+st.miss);if(st.hints)parts.push('💡×'+st.hints)}
+  if(st.gaveup)parts.push('🏳️');else if(st.solved)parts.push('✅');
+  return parts.join(' ');
+}
+/* App Storeのページ。アプリはApp Store版のときだけ（TestFlightでは出さない）、
+   ブラウザ版は STORE_LIVE_WEB を true にした日から載せる */
+const STORE_URL='https://apps.apple.com/app/id6835523181';
+const STORE_LIVE_WEB=false;
+const storeLive=()=>APP?!!nativeInfo.live:STORE_LIVE_WEB;
+/* ブラウザ版は「お試し」：今日の装置と、届いた挑戦状だけ。練習・つくる・記録・過去の装置はアプリで。
+   テスト用に ?full=1 を付けて開くと、ブラウザでも全部使える（その端末では覚えておく） */
+const WEB_LITE=(()=>{if(APP)return false;try{if(/[?&]full=1/.test(location.search))localStorage.setItem('bbl-full','1');return localStorage.getItem('bbl-full')!=='1'}catch(e){return true}})();
+const APP_PERKS=tr('<ul class="perks"><li>📚 過去の装置・🎯 練習</li><li>🛠 自分で装置をつくって友だちに送る</li><li>🔥 連続記録と 🔬 模様の標本箱</li><li>🔔 新しい装置が届いたらお知らせ</li></ul>','<ul class="perks"><li>📚 Past devices · 🎯 Practice</li><li>🛠 Build your own devices and send them to friends</li><li>🔥 Streaks and the 🔬 pattern specimen box</li><li>🔔 A heads-up when a new device arrives</li></ul>');
+function appCta(id){return STORE_LIVE_WEB?'<a class="big" id="'+id+'" href="'+STORE_URL+'" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">'+tr('📱 App Storeで入手（無料）','📱 Get it on the App Store (free)')+'</a>':'<p class="check">'+tr('📱 iPhoneアプリは近日公開です','📱 The iPhone app is coming soon')+'</p>'}
+function siteLinks(){return '<p class="links"><a href="'+SUPPORT_URL+'" target="_blank" rel="noopener">'+tr('サポート・お問い合わせ','Support')+'</a><a href="'+PRIVACY_URL+'" target="_blank" rel="noopener">'+tr('プライバシーポリシー','Privacy policy')+'</a></p>'}
+function openAppOnly(what){
+  track('app_only_view',{what});
+  const label={prac:tr('練習','Practice'),arch:tr('過去の装置','Past devices'),make:tr('装置づくり','Building devices'),rec:tr('研究記録','Lab records')}[what]||'';
+  openModal('<h3>'+tr('📱 '+label+'はアプリ版の機能です','📱 '+label+': app only')+'</h3><p>'+tr('ブラウザ版では、今日の装置と届いた挑戦状が遊べます。アプリなら、さらにこんなことができます。','In the browser you can play today’s device and challenges sent to you. The app adds:')+'</p>'+APP_PERKS+appCta('aoGet')+'<button class="ghost" id="aoBack">'+tr('閉じる','Close')+'</button>');
+  const g=$('aoGet');if(g)g.onclick=()=>track('app_store_click',{from:what});
+  $('aoBack').onclick=closeModal;
+}
+function shareLink(){
+  const app=storeLive()?tr('📱 iPhoneアプリ ','📱 iPhone app ')+STORE_URL:'';
+  if(mode==='daily'||mode==='arch')return [app,tr('🌐 ブラウザ ','🌐 Browser ')+BASE].filter(Boolean).join('\n');
+  const extra=dev.challenge?{c:1,by:dev.by,h:dev.hint}:{};
+  return [tr('▶ この装置に挑戦 ','▶ Try this device ')+BASE+'#'+enc(payloadOf(dev,extra)),app].filter(Boolean).join('\n');
+}
+function shareText(){
+  const sk=mode==='daily'?streaks(loadStats()).cur:0;
+  if(EN){
+    const statE=st.gaveup?((st.out?'Sunk after '+maxTries()+' wrong answers…':'Gave up…')+' ('+st.tested.length+' tests)'):st.tested.length+(st.tested.length===1?' test / ':' tests / ')+st.miss+(st.miss===1?' miss':' misses')+(st.hints?' / '+st.hints+(st.hints===1?' hint':' hints'):'');
+    const helpE=aided()?'🧪 Assistant help: '+[st.adHelp?'checks ×'+st.adHelp:'',st.extended?'extra try':''].filter(Boolean).join(', '):'';
+    return [headLine(),statE,helpE,shareGrid(),'Rating '+rankShown()+(sk>=2?' / 🔥'+sk+'-day streak':''),shareLink()].filter(Boolean).join('\n');
+  }
+  const stat=st.gaveup?((st.out?maxTries()+'回まちがえて撃沈…':'降参…')+'（実験'+st.tested.length+'回）'):'実験'+st.tested.length+'回 ／ 誤答'+st.miss+'回'+(st.hints?' ／ ヒント'+st.hints+'回':'');
+  const help=aided()?'🧪助手の協力：'+[st.adHelp?'照合 '+st.adHelp+'回':'',st.extended?'延長あり':''].filter(Boolean).join('、'):'';
+  return [headLine(),stat,help,shareGrid(),'評価 '+rankShown()+(sk>=2?' ／ 🔥'+sk+'日連続':''),shareLink()].filter(Boolean).join('\n');
+}
+function showResult(){
+  if(mode==='tut'){
+    let h='<h3>'+tr('解明成功！','Cracked it!')+'</h3><div class="rank">🔬</div><div class="rule"><small>'+tr('装置の設計図','Device blueprint')+'</small>'+ruleText(dev.rule)+'</div>';
+    if(st.answer&&ruleText(st.answer)!==ruleText(dev.rule))h+='<p>'+tr('あなたの答え「'+ruleText(st.answer)+'」も、はたらきが同じなので正解です。','Your answer “'+ruleText(st.answer)+'” behaves the same, so it’s correct too.')+'</p>';
+    if(tutIdx===0){
+      h+='<p>'+tr('実験して、模様を見て、法則を組み立てる。これがこのゲームです。','Test, spot the pattern, build the rule — that’s the game.')+'</p>';
+      try{localStorage.setItem('bbl-tut1','1')}catch(e){}
+      if(pendingLink&&pendingType!=='num'){h+='<button class="big" id="tutNext">'+tr('届いた挑戦状に挑む','Take on the challenge you received')+'</button>';openModal(h);$('tutNext').onclick=backToLink}
+      else{h+='<button class="big" id="tutNext">'+tr('次へ：変換型を体験する','Next: try a converter')+'</button>';
+      openModal(h);$('tutNext').onclick=()=>start('tut',1);}
+    }else{
+      h+='<p>'+tr('どのマスも「入れた数＋9」。毎日、新しい装置が1台届きます。','Every square is “input + 9”. A new device arrives every day.')+'</p>';
+      h+=tr('<p><b style="color:var(--txt)">本番のルール</b><br>・少ない実験で当てるほど高評価<br>・答えは3回まで（まちがいは+4）<br>・Sはまちがい0回のときだけ</p>','<p><b style="color:var(--txt)">The real rules</b><br>· Fewer tests = better rating<br>· 3 answers max (a miss is +4)<br>· S needs zero misses</p>');
+      h+='<button class="big" id="goDaily">'+tr('今日の装置に挑戦する','Take on today’s device')+'</button>';
+      openModal(h);if(pendingLink)$('goDaily').textContent=tr('届いた挑戦状に挑む','Take on the challenge you received');$('goDaily').onclick=()=>{try{localStorage.setItem('bbl-tut','1')}catch(e){}tutDone=true;const go=()=>{track('tutorial_complete',{});if(APP)native('notify');if(pendingLink)backToLink();else start('daily')};if(APP&&consentState()===null)openConsent(go);else go()};
+    }
+    return;
+  }
+  const txt=shareText(),diff=st.answer&&ruleText(st.answer)!==ruleText(dev.rule);
+  let h='<h3>'+(st.gaveup?(st.out?tr(maxTries()+'回まちがえたので、正体を公開します',maxTries()+' wrong answers — here’s the truth'):tr('装置の正体','The device revealed')):tr('解明成功！','Cracked it!'))+'</h3><div class="rank">'+rankShown()+'</div>'+(aided()&&!st.gaveup?'<p style="text-align:center;font-size:11px;margin:0">'+tr('＊＝広告での照合・延長あり','＊ = ad check or extra try used')+'</p>':'');
+  if(!st.gaveup)h+='<p class="rsc">'+tr('スコア <b>'+score()+'</b>（実験'+st.tested.length+(st.pen?'＋まちがい'+st.pen:'')+'）・Sは'+rankBounds()[0]+'以下でまちがい0回','Score <b>'+score()+'</b> ('+st.tested.length+' tests'+(st.pen?' + '+st.pen+' for misses':'')+') · S is '+rankBounds()[0]+' or less with no misses')+'</p>';
+  if(mode==='daily'){const sk=streaks(loadStats());h+='<p class="rsc">'+tr('🔥 連続 <b>'+sk.cur+'</b> 日（最長 '+sk.best+'）','🔥 Streak <b>'+sk.cur+'</b> (best '+sk.best+')')+'</p>'}
+  if(lastNewSpec&&!st.gaveup){const g=GROUPS.find(x=>x.id===lastNewSpec.g);h+='<div class="newspec">'+tr('🧫 新しい標本！'+g.ja+'（'+lastNewSpec.n+'体目）','🧫 New specimen! '+g.en+' (#'+lastNewSpec.n+')')+(TIERS.includes(lastNewSpec.n)?tr('　'+(lastNewSpec.n===3?'🥉':lastNewSpec.n===10?'🥈':'🥇')+'達成',' · '+(lastNewSpec.n===3?'🥉':lastNewSpec.n===10?'🥈':'🥇')+' earned'):'')+(WEB_LITE?'':'<button class="ghost sm" id="goShelf">'+tr('棚を見る','Open shelf')+'</button>')+'</div>'}
+  h+='<div class="rule"><small>'+tr('法則','The rule')+(dev.challenge?tr('（'+esc(dev.by||'名無しの研究員')+'さん作）',' (made by '+esc(dev.by||'an anonymous researcher')+')'):'')+'</small>'+ruleText(dev.rule)+(st.answer&&diff?'<span class="alt">'+(([...dev.broken].some(n=>evalR(st.answer,n)!==truth(n)))?tr('あなたの答え「'+ruleText(st.answer)+'」も、封印マス以外では同じなので正解','Your answer “'+ruleText(st.answer)+'” matches on every unsealed square, so it’s correct too'):tr('あなたの答え「'+ruleText(st.answer)+'」も、はたらきが同じなので正解','Your answer “'+ruleText(st.answer)+'” behaves the same, so it’s correct too'))+'</span>':'')+(usesTens(dev.type,dev.rule)?'<span class="alt">'+tr('※0〜9は「00〜09」として、十の位を0で判定します'+(evenish(dev.rule)?'（0は偶数）':''),'* 0–9 count as 00–09, so their tens digit is 0'+(evenish(dev.rule)?' (and 0 is even)':''))+'</span>':'')+'</div>';
+  h+='<div class="btns"><button class="big" id="copy">'+(dev.challenge?tr('結果をコピーして送り返す','Copy result to send back'):tr('結果をコピー','Copy result'))+'</button><button class="ghost" id="send">'+tr('📮 友だちに送る','📮 Send to a friend')+'</button></div>';
+  if(WEB_LITE)h+='<div class="rule"><small>'+tr('次の装置は明日届きます','The next device arrives tomorrow')+'</small>'+tr('続きはアプリで。','Keep going in the app:')+APP_PERKS+appCta('resGet')+'</div>';
+  h+='<div class="btns"><button class="ghost" id="more">'+tr('練習でもう1台','Practice another')+'</button><button class="ghost" id="close">'+tr('盤面を見る','See the board')+'</button></div>'+(mode==='daily'&&!WEB_LITE?'<p class="rsc" style="font-size:12px">'+tr('明日また新しい装置が届きます','A new device arrives tomorrow')+'</p>':'');
+  openModal(h);
+  $('copy').onclick=()=>{track('share_result',baseParams());copyText(txt,$('copy'))};
+  $('send').onclick=openSend;
+  $('more').onclick=()=>start('prac','new');
+  const rg=$('resGet');if(rg)rg.onclick=()=>track('app_store_click',{from:'result'});
+  $('close').onclick=closeModal;
+}
+
+/* ===== この装置を送る ===== */
+function openSend(){
+  if(mode==='tut'){toast(tr('チュートリアルの装置は送れません','Tutorial devices can’t be sent'));return}
+  let text;
+  if(mode==='daily'||mode==='arch')text=EN?'Black Box Lab '+(mode==='arch'?archLabel(archDay):'Device #'+DAY+' (today’s device)')+'\nHow few tests do you need to crack this device’s rule?\n'+(mode==='arch'?'* Playable from Records → Past devices (free within 7 days)\n':'* Open it today!\n')+(APP?'Play it on the app “Black Box Lab”':BASE):'ブラックボックス研究所 '+(mode==='arch'?archLabel(archDay):'第'+DAY+'号機（今日の装置）')+'\nこの装置の法則、何回の実験で見破れる？\n'+(mode==='arch'?'※「記録」→「過去の装置」から遊べます（7日以内は無料）\n':'※今日中に開いてね\n')+(APP?'アプリ「ブラックボックス研究所」で遊べます':BASE);
+  else{
+    const extra=dev.challenge?{c:1,by:dev.by,h:dev.hint}:{};
+    text=tr('ブラックボックス研究所の装置が届きました。\nこの法則、何回の実験で見破れる？\n','A Black Box Lab device for you!\nHow few tests do you need to crack its rule?\n')+linkText(enc(payloadOf(dev,extra)));
+  }
+  openModal('<h3>'+tr('この装置を友だちに送る','Send this device to a friend')+'</h3><p>'+tr('開いた人は同じ装置に挑戦できます。','Whoever opens it gets the same device.')+'</p><textarea readonly style="min-height:120px">'+esc(text)+'</textarea><button class="big" id="cp">'+tr('コピー','Copy')+'</button><button class="ghost" id="bk">'+tr('もどる','Back')+'</button>');
+  $('cp').onclick=()=>{track('share_device',baseParams());copyText(text,$('cp'))};
+  $('bk').onclick=()=>{(st.solved||st.gaveup)?showResult():closeModal()};
+}
+
+/* ===== 装置をつくる（挑戦状） ===== */
+let cr=null;
+function openCreate(){if(WEB_LITE){openAppOnly('make');return}return openCreate_.apply(this,arguments)}
+function openCreate_(){
+  if(!cr){let by='';try{by=localStorage.getItem('bbl-by')||''}catch(e){}cr={type:'lamp',d:{lines:[L1('n','mult',3,1)],join:'and'},by,h:''}}
+  openModal('<div id="crBox"></div>');renderCreate();
+}
+function createCheck(){
+  const vals=[...Array(100).keys()].map(n=>evalT(cr.type,cr.d,n));
+  if(cr.type==='lamp'){
+    const c=vals.filter(Boolean).length;
+    if(c<5)return {ng:tr('光る数が '+c+' 個しかありません。これでは運まかせになるので、5個以上光るようにしてください。','Only '+c+' numbers light up. That’s just luck — make at least 5 light up.'),vals};
+    if(c>95)return {ng:tr('光らない数が '+(100-c)+' 個しかありません。これでは運まかせになるので、5個以上は光らないようにしてください。','Only '+(100-c)+' numbers stay dark. That’s just luck — keep at least 5 unlit.'),vals};
+    return {info:tr('0〜99のうち '+c+' 個で光ります。'+(c<12||c>88?'（かなり偏った、難しい装置です）':''),c+' of 0–99 light up.'+(c<12||c>88?' (Very lopsided — a tough device.)':'')),vals};
+  }
+  if(vals.some(v=>v===null))return {ng:tr('0で割る計算があるので作れません。','This divides by 0, so it can’t be made.'),vals};
+  const kinds=new Set(vals).size;
+  if(kinds<3)return {ng:tr('出てくる数が '+kinds+' 種類しかありません。3種類以上出るようにしてください。','Only '+kinds+' different outputs. Make at least 3.'),vals};
+  if(vals.every((v,n)=>v===n))return {ng:tr('入れた数がそのまま出てくるだけです。','It just outputs the input unchanged.'),vals};
+  return {info:tr('出てくる数は '+Math.min(...vals)+' 〜 '+Math.max(...vals)+' です。','Outputs range from '+Math.min(...vals)+' to '+Math.max(...vals)+'.'),vals};
+}
+function renderCreate(){
+  const box=$('crBox');if(!box)return;
+  const chk=createCheck();
+  let h='<h3>'+tr('装置をつくる（挑戦状）','Make a device (challenge)')+'</h3><p>'+tr('法則を組み立てて、友だちに挑戦状として送れます。気づかれにくい法則を考えよう。','Build a rule and send it to a friend as a challenge. Think of one that’s hard to spot!')+'</p>';
+  h+='<div class="seg"><button data-ct="lamp" class="'+(cr.type==='lamp'?'on':'')+'">'+tr('ランプ型','Lamp')+'</button><button data-ct="num" class="'+(cr.type==='num'?'on':'')+'">'+tr('変換型','Converter')+'</button></div>';
+  h+=editorHTML(cr.type,cr.d);
+  h+='<p style="margin:6px 0 2px">'+tr('この装置の全部の反応（あなたにだけ見えています）','Every response of this device (only you can see this)')+'</p><div class="mini">';
+  chk.vals.forEach((v,n)=>{h+=cr.type==='lamp'?'<span class="'+(v?'lit':'dark')+'">'+n+'</span>':'<span class="nm">'+(v===null?'×':v)+'</span>'});
+  h+='</div>';
+  h+=chk.ng?'<div class="msg">'+chk.ng+'</div>':'<div class="check ok">'+chk.info+'</div>';
+  h+='<label class="field">'+tr('あなたの名前（任意・12文字まで）','Your name (optional, up to 12 characters)')+'<input type="text" id="crBy" maxlength="12" value="'+esc(cr.by)+'"></label>';
+  h+='<label class="field">'+tr('ヒント1の文（任意・40文字まで）','Hint 1 text (optional, up to 40 characters)')+'<input type="text" id="crH" maxlength="40" value="'+esc(cr.h)+'" placeholder="'+tr('空欄なら自動でヒントを作ります','Leave blank to make one automatically')+'"></label>';
+  h+='<button class="big" id="mk"'+(chk.ng?' disabled':'')+'>'+tr('挑戦状をつくる','Create the challenge')+'</button><div id="crOut"></div>';
+  h+='<label class="field">'+tr('📮 友だちから届いたリンクを貼り付けて遊ぶ','📮 Paste a link from a friend to play')+'<input type="text" id="codeIn" placeholder="x1a2b..." autocapitalize="off" autocomplete="off" spellcheck="false"></label><button class="ghost" id="codeGo">'+tr('このコードの装置で遊ぶ','Play this code’s device')+'</button>';
+  h+='<button class="ghost" id="crBack">'+tr('閉じる','Close')+'</button>';
+  box.innerHTML=h;
+  box.querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>{if(cr.type!==b.dataset.ct){cr.type=b.dataset.ct;cr.d=cr.type==='lamp'?{lines:[L1('n','mult',3,1)],join:'and'}:{a:M('n'),op:'mul',b:K(2),last2:false};renderCreate()}});
+  bindEditor(box,cr.d,()=>{const top=$('sheet').scrollTop;renderCreate();$('sheet').scrollTop=top});
+  $('crBy').oninput=e=>{cr.by=e.target.value;try{localStorage.setItem('bbl-by',cr.by)}catch(_){}};
+  $('crH').oninput=e=>{cr.h=e.target.value};
+  $('crBack').onclick=closeModal;
+  $('codeGo').onclick=()=>{
+    const m0=($('codeIn').value||'').replace(/\s/g,'');const mm=(raw=>raw.match(/#(x[0-9a-f]+)/)||raw.match(/(x[0-9a-f]{20,})/))(m0);const m=mm&&[mm[1]];
+    const p=m&&dec(m[0]);
+    if(!p){toast(tr('コードが読み取れませんでした','Couldn’t read that code'));return}
+    location.hash=m[0];
+  };
+  $('mk').onclick=()=>{
+    if(createCheck().ng)return;
+    const p={t:cr.type,r:JSON.parse(JSON.stringify(cr.d)),lv:0,nm:Math.floor(Math.random()*NAMES.length),c:1};
+    if(cr.by.trim())p.by=cr.by.trim().slice(0,12);
+    if(cr.h.trim())p.h=cr.h.trim().slice(0,40);
+    const code=enc(p);
+    const text=EN?'A Black Box Lab challenge'+(p.by?' from '+p.by:'')+'!\nHow few tests do you need to crack this device’s rule?\n'+linkText(code):(p.by?p.by+'さんから':'')+'ブラックボックス研究所の挑戦状が届きました。\nこの装置の法則、何回の実験で見破れる？\n'+linkText(code);
+    $('crOut').innerHTML='<textarea readonly style="min-height:120px;margin-top:8px">'+esc(text)+'</textarea><button class="big" id="crCp">'+(APP?tr('送る','Send'):tr('コピーして送る','Copy and send'))+'</button><button class="ghost" id="crTry">'+tr('自分で試しに解いてみる','Try solving it yourself')+'</button>';
+    $('crCp').onclick=()=>{track('challenge_share',{type:cr.type});copyText(text,$('crCp'))};
+    $('crTry').onclick=()=>{location.hash=code};
+    $('crOut').scrollIntoView({behavior:'smooth'});
+  };
+}
+
+/* ===== 起動 ===== */
+let pendingLink=null,pendingType=null,pendingBy='';
+/* 届いたリンクの呼び方（名前があれば「〇〇さんの挑戦状」、なければ「届いた装置」） */
+const pendingWhat=()=>pendingBy?tr(pendingBy+'さんの挑戦状',pendingBy+'’s challenge'):tr('届いた装置','the device you received');
+function route(){
+  const p=dec(location.hash.replace(/^#/,''));
+  if(p&&!tutDone&&!tut1Done()&&!pendingLink){pendingLink=location.hash;pendingType=p.t;pendingBy=p.by||'';start('tut',0);track('challenge_tutorial_first',{type:p.t});return true}
+  if(p){start('link',p);track(p.c?'challenge_open':'device_open',{type:p.t});return true}
+  return false;
+}
+window.addEventListener('hashchange',route);
+$('answer').onclick=openBuilder;
+$('sendBtn').onclick=openSend;
+$('memo').oninput=()=>{st.memo=$('memo').value;save()};
+$('mDaily').onclick=()=>start('daily');
+$('mPrac').onclick=()=>start('prac');
+$('mMake').onclick=openCreate;
+$('mRec').onclick=openRecords;
+$('mShelf').onclick=openShelf;
+document.querySelectorAll('#levels button').forEach(b=>b.onclick=()=>{pracLv=+b.dataset.lv;start('prac','new')});
+if(EN){
+  document.documentElement.lang='en';document.title='Black Box Lab';
+  document.querySelector('header h1').textContent='Black Box Lab';
+  $('mDaily').textContent='Today';$('mPrac').textContent='Practice';$('mMake').textContent='Create';$('mRec').textContent='Records';$('mShelf').textContent='Shelf';
+  document.querySelector('#levels [data-lv="4"]').textContent='👹Fiend';
+  $('how').innerHTML='<summary>How to play</summary><ol><li>Tap a square (0–99) to put that number into the device — a <b>test</b>.</li><li>Work out the rule from the responses and press “Guess the rule”. Any wording works if it behaves the same.</li><li>3 answers max. A wrong one costs +4 but gives you a counterexample.</li><li>“Check” compares your rule with your tests before answering (1st free, then +1).</li><li>Striped squares are <b>🔒 sealed</b> and can’t be entered.</li></ol><p class="note">🏆 Score = tests + penalties; lower is better. <b>S needs zero misses.</b></p><p class="note">Rows are the tens digit, columns the ones digit. 0–9 are 00–09: their tens digit is 0. Today’s device is the same worldwide and changes at midnight.</p>';
+  const stx=document.querySelectorAll('.stats span');stx[0].firstChild.textContent='Tests ';stx[1].firstChild.textContent='Score ';stx[2].firstChild.textContent='Misses ';
+  $('sendBtn').textContent='📮 Send this device to a friend';
+  $('answer').textContent='Guess the rule';
+  const cards=document.querySelectorAll('section.card h2');cards[0].textContent='Hypothesis notes';cards[1].textContent='Test log';
+  $('memo').placeholder='e.g. Maybe the tens digit matters?';
+}
+if(WEB_LITE)['mPrac','mMake','mShelf','mRec'].forEach(id=>{$(id).textContent+=' 📱'});
+/* テスト用の裏技：見出しを5回続けてタップすると、ブラウザ版の全機能をオン／オフ */
+if(!APP){let taps=0,tm=0;document.querySelector('header h1').addEventListener('click',()=>{clearTimeout(tm);tm=setTimeout(()=>taps=0,1500);if(++taps>=5){try{WEB_LITE?localStorage.setItem('bbl-full','1'):localStorage.removeItem('bbl-full')}catch(e){}toast(WEB_LITE?tr('テスト用：全機能をオンにしました','Test: all features on'):tr('テスト用：お試し版に戻しました','Test: back to the trial version'));setTimeout(()=>location.reload(),800)}})}
+$('foot').innerHTML=siteLinks();
+$('langSw').textContent=EN?'🌐 日本語':'🌐 EN';
+$('langSw').onclick=()=>{try{localStorage.setItem('bbl-lang',EN?'ja':'en')}catch(e){}track('language_switch',{to:EN?'ja':'en'});location.reload()};
+let tutDone=false;try{tutDone=localStorage.getItem('bbl-tut')==='1'}catch(e){}
+function tut1Done(){try{return localStorage.getItem('bbl-tut1')==='1'}catch(e){return false}}
+function backToLink(){const h=pendingLink;pendingLink=null;closeModal();location.hash=h}
+if(APP){native('hello');if(consentOn())native('consent',{on:true})}
+if(!route())start(tutDone?'daily':'tut',tut1Done()?1:0);
+</script>
+
+
+</body>
+</html>

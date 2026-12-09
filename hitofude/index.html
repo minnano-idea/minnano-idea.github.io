@@ -1,0 +1,983 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ヒトフデ｜一筆書きロジックパズル</title>
+<meta name="description" content="数字の手がかりをたよりに、すべてのマスを一筆でつなごう。毎日の問題や友だちとのタイム対戦も楽しめる無料パズル。">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:site_name" content="ヒトフデ">
+<meta property="og:title" content="ヒトフデ｜一筆書きロジックパズル">
+<meta property="og:description" content="数字の手がかりをたよりに、すべてのマスを一筆でつなごう。毎日の問題や友だちとのタイム対戦も楽しめる無料パズル。">
+<meta property="og:url" content="https://minnano-idea.github.io/hitofude/">
+<meta property="og:image" content="https://minnano-idea.github.io/hitofude/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ヒトフデ。数字をたよりに、ひと筆でつなごう。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ヒトフデ｜一筆書きロジックパズル">
+<meta name="twitter:description" content="数字の手がかりをたよりに、すべてのマスを一筆でつなぐ無料パズル。">
+<meta name="twitter:image" content="https://minnano-idea.github.io/hitofude/assets/og-image.png">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+[hidden]{display:none!important}
+/* Layout: one-screen app like the iOS version. Header, 難易度, square board, action dock. Colors match the app's Palette. */
+:root{
+  --bg:#f8f3e8; --fg:#1f1d22; --muted:#6f695e; --cell:#fffdf8; --soft:#efe7d6; --sheet:#fffdf8; --tile:#f7f2e7; --art:#efe7d6;
+  --acc:#e8553a; --acc-ink:#c4421f; --on-acc:#fff; --shade:rgba(0,0,0,.2);
+  --font-display:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+  --font-body:"Hiragino Sans","Noto Sans JP",system-ui,-apple-system,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#1b1917; --fg:#f2ece0; --muted:#a59d90; --cell:#262320; --soft:#2b2824; --sheet:#232120; --tile:#302c28; --art:#36312c;
+  --acc:#ff7a5c; --acc-ink:#ff8d73; --on-acc:#1b1917; --shade:rgba(0,0,0,.45); color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#1b1917; --fg:#f2ece0; --muted:#a59d90; --cell:#262320; --soft:#2b2824; --sheet:#232120; --tile:#302c28; --art:#36312c;
+  --acc:#ff7a5c; --acc-ink:#ff8d73; --on-acc:#1b1917; --shade:rgba(0,0,0,.45); color-scheme:dark }
+html,body{height:100%;width:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;background:var(--bg);color:var(--fg);font-family:var(--font-body);-webkit-tap-highlight-color:transparent}
+.app-scroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:none;-webkit-overflow-scrolling:touch;
+  padding:max(6px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));
+  display:flex;flex-direction:column;align-items:center;gap:8px;box-sizing:border-box;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.app-scroll>*{flex-shrink:0;width:100%;max-width:536px;box-sizing:border-box}
+button{font-family:inherit}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+/* header */
+.hrow{display:flex;align-items:center}
+h1{flex:1;min-width:0;font-family:var(--font-display);font-weight:900;font-size:24px;margin:0;letter-spacing:.02em;white-space:nowrap}
+h1 span{color:var(--acc)}
+.icon{border:0;background:transparent;color:var(--acc-ink);width:44px;height:44px;flex:0 0 44px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;cursor:pointer}
+.icon svg{width:25px;height:25px;display:block}
+.srow{display:flex;align-items:baseline;gap:12px;font-variant-numeric:tabular-nums;margin-top:2px}
+#modeName{flex:1;min-width:0;font-weight:700;font-size:17px}
+#count{font-size:16px}
+#timer{font-size:16px;color:var(--muted)}
+.guide{margin:4px 0 0;min-height:2.9em;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12.5px;font-weight:700;line-height:1.45;overflow-wrap:anywhere}
+.guide.msg{color:var(--acc-ink)}
+/* 難易度 */
+.diffwrap{position:relative;z-index:10}
+.diff{width:100%;min-height:44px;display:flex;align-items:center;gap:8px;padding:8px 14px;border:0;border-radius:14px;background:var(--soft);color:var(--fg);font-size:15px;cursor:pointer}
+.diff .lbl{flex:1;text-align:left;color:var(--muted)}
+.diff b{font-weight:700}
+.diff svg{width:12px;height:12px}
+.diffmenu{position:absolute;top:calc(100% + 6px);right:0;width:min(100%,280px);box-sizing:border-box;background:var(--sheet);border-radius:14px;padding:6px;
+  box-shadow:0 10px 30px rgba(0,0,0,.25);outline:1px solid color-mix(in srgb,var(--fg) 12%,transparent);display:grid}
+.diffmenu button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:var(--fg);font-size:15px;text-align:left;cursor:pointer}
+.diffmenu button:hover,.diffmenu button:focus-visible{background:var(--soft);outline:none}
+.diffmenu .chk{width:1.1em;color:var(--acc-ink);font-weight:700}
+.diffmenu .tag{margin-left:auto;font-size:12px;color:var(--muted)}
+.rival{margin:0;text-align:center;font-size:12.5px;color:var(--acc-ink);font-variant-numeric:tabular-nums}
+/* board: rounded tiles on a framed card, trail drawn over them */
+.boardwrap{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center}
+.board{position:relative;width:100%;aspect-ratio:1;flex:0 0 auto;touch-action:none;box-sizing:border-box;background:var(--cell);border:2px solid var(--fg);border-radius:18px;overflow:hidden}
+.board svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.cells{position:absolute;inset:0;display:grid;padding:3px;gap:6px;box-sizing:border-box;font-family:var(--font-display);line-height:1}
+.c{position:relative;min-width:0;min-height:0;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--fg);
+  background:var(--tile)}
+.c.vis{background:color-mix(in srgb,var(--acc) 16%,var(--cell))}
+.c .n{font-weight:500;font-variant-numeric:tabular-nums}
+.c.clue .n{font-weight:900}
+.c.target::after,.c.practice::after{content:"";position:absolute;inset:0;border-radius:8px;border:2px dashed color-mix(in srgb,var(--fg) 60%,transparent);pointer-events:none}
+.c.practice::after{border:3px dashed var(--acc)}
+.c.hl{background:color-mix(in srgb,var(--acc) 35%,var(--cell));box-shadow:inset 0 0 0 3px var(--acc)}
+.c.hl::after{display:none}
+.c.ret{box-shadow:inset 0 0 0 4px var(--acc)}
+.c .badge{position:absolute;top:3px;right:3px;font:700 11px/1.1 var(--font-body);padding:2px 5px;border-radius:999px;background:var(--acc);color:var(--on-acc);z-index:4}
+.c .retlabel{position:absolute;top:6%;left:50%;transform:translateX(-50%);white-space:nowrap;font:700 max(8px,.34em)/1.1 var(--font-body);padding:2px 4px;border-radius:999px;background:var(--acc);color:var(--on-acc);z-index:4}
+.route{fill:none;stroke:var(--acc);stroke-opacity:.5;stroke-linecap:round;stroke-linejoin:round}
+.c.bad{animation:shake .25s}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.c.just,.c.hit{animation:pop .26s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{0%{transform:scale(.9)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+.loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:var(--cell);z-index:7;color:var(--muted);padding:16px;text-align:center}
+.loading p{margin:0}
+.spin{width:36px;height:36px;border-radius:50%;border:4px solid var(--soft);border-top-color:var(--acc);animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+/* action dock */
+.dock{position:relative}
+.bar{display:flex;gap:8px}
+.dock.fin .bar{visibility:hidden}
+.dock #showResult{position:absolute;left:50%;top:0;transform:translateX(-50%);width:auto;padding:0 20px}
+.btn{flex:1;min-height:44px;min-width:0;padding:6px 10px;border:0;border-radius:12px;background:color-mix(in srgb,var(--acc) 15%,transparent);color:var(--acc-ink);
+  font-weight:600;font-size:15px;line-height:1.2;cursor:pointer;overflow-wrap:anywhere;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}
+.btn:disabled{background:color-mix(in srgb,var(--fg) 7%,transparent);color:color-mix(in srgb,var(--fg) 35%,transparent);cursor:default}
+.btn.primary{background:var(--acc);color:var(--on-acc);font-weight:700}
+.btn.plain{background:transparent}
+/* sheets & result (dialogs) */
+dialog{color:var(--fg);border:0;padding:0}
+dialog::backdrop{background:var(--shade)}
+dialog.sheet{position:fixed;inset:auto 0 0 0;margin:0 auto;width:100%;max-width:560px;max-height:88vh;max-height:88dvh;box-sizing:border-box;
+  border-radius:20px 20px 0 0;background:var(--sheet);overflow:auto;overscroll-behavior:contain}
+dialog.sheet[open]{animation:up .25s ease-out}
+@keyframes up{from{opacity:0}}
+.sheethead{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:8px;padding:8px 8px 4px 20px;background:var(--sheet)}
+.sheethead h2{flex:1;margin:0;font-size:17px;font-family:var(--font-display);font-weight:900}
+.textbtn{border:0;background:transparent;color:var(--acc-ink);font-weight:700;font-size:16px;min-height:44px;padding:0 12px;cursor:pointer}
+.sheetbody{padding:6px 20px calc(24px + env(safe-area-inset-bottom,0px));display:grid;gap:16px;line-height:1.65;font-size:15px}
+.sheetbody p{margin:0}
+.sheetbody h3{margin:0;font-size:20px;font-family:var(--font-display);font-weight:900}
+.sheetbody .note{font-size:13px;color:var(--muted)}
+.sheetbody a{color:var(--acc-ink)}
+.linkrow{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px}
+.card{background:var(--bg);border-radius:16px;padding:14px 16px;display:grid;gap:10px}
+.cardhead{display:flex;align-items:baseline;justify-content:space-between;font-weight:700;font-size:15px}
+#streak{color:var(--acc-ink);font-variant-numeric:tabular-nums}
+.calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;font-variant-numeric:tabular-nums;font-size:13px;line-height:1.1}
+.calgrid .w{text-align:center;color:var(--muted);font-size:12px}
+.calgrid .d{min-height:40px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:700;background:color-mix(in srgb,var(--soft) 50%,transparent)}
+.calgrid .d.done{background:color-mix(in srgb,var(--acc) 20%,transparent)}
+.calgrid .d .m{font-size:11px;color:var(--acc-ink);height:11px}
+.calgrid .d.today{box-shadow:inset 0 0 0 2px var(--acc)}
+.menuacts{display:grid;gap:8px}
+.menuacts .btn{width:100%}
+.credits{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted)}
+.credits a{color:inherit;overflow-wrap:anywhere}
+dialog.result{width:calc(100% - 24px);max-width:440px;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);box-sizing:border-box;border-radius:24px;overflow:auto;overscroll-behavior:contain;
+  background:color-mix(in srgb,var(--sheet) 94%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+  box-shadow:0 6px 32px rgba(0,0,0,.2);outline:1px solid color-mix(in srgb,var(--fg) 18%,transparent);outline-offset:-1px}
+dialog.result[open]{animation:rise .3s cubic-bezier(.2,1.2,.4,1)}
+@keyframes rise{from{opacity:0;transform:scale(.96)}}
+.rbody{padding:16px;display:grid;gap:8px;text-align:center}
+.rhead{display:flex;align-items:center;gap:4px}
+.rhead h2{flex:1;margin:0;text-align:left;font-size:22px;font-family:var(--font-display);font-weight:900;color:var(--acc-ink);outline:none}
+.art{width:176px;height:176px;margin:8px auto;display:block}
+.art .bgr{fill:var(--art)}
+.art .line{fill:none;stroke:var(--acc);stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw .65s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.rbody p{margin:0}
+.dmsg{font-size:15px;line-height:1.5}
+.verdict{font-size:15px;font-weight:700}
+.verdict small{display:block;font-weight:500;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:2px}
+.summary{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.acts{display:grid;gap:4px}
+.acts .btn{width:100%}
+.shares{margin-top:4px;text-align:left}
+.shares summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;color:var(--acc-ink);font-weight:600;font-size:15px;list-style:none;padding:0 4px;border-radius:10px}
+.shares summary::-webkit-details-marker{display:none}
+.shares summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .2s;margin-right:6px}
+.shares[open] summary::after{transform:rotate(45deg)}
+.doneapp{display:block;text-align:center;padding:10px 12px;border-radius:12px;background:var(--acc);color:var(--on-acc);font-weight:700;text-decoration:none}
+.rlinks{font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin-top:4px}
+.rlinks a{color:var(--muted);padding:4px 0}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:50;max-width:calc(100% - 32px);box-sizing:border-box;
+  background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:999px;font-size:13px;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+.toast.show.linked{pointer-events:auto}.toast a{color:inherit;font-weight:700}
+@media (prefers-reduced-motion:reduce){.spin,.c.bad,.c.just,.c.hit,dialog.sheet[open],dialog.result[open]{animation:none}.art .line{animation:none;stroke-dashoffset:0}.toast,.shares summary::after{transition:none}}
+</style>
+</head>
+<body>
+<main class="app-scroll" id="appScroll" aria-label="ヒトフデ">
+<header class="top">
+  <div class="hrow">
+    <h1>ヒト<span>フデ</span></h1>
+    <button class="icon" id="snd" aria-pressed="true" aria-label="効果音"></button>
+    <button class="icon" id="help" aria-haspopup="dialog" aria-label="あそびかた"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.4 9.3a2.7 2.7 0 1 1 3.9 2.5c-.8.4-1.3 1-1.3 1.9v.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="17.2" r="1.15" fill="currentColor"/></svg></button>
+    <button class="icon" id="more" aria-haspopup="dialog" aria-label="記録とメニュー"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="7.6" cy="12" r="1.35" fill="currentColor"/><circle cx="12" cy="12" r="1.35" fill="currentColor"/><circle cx="16.4" cy="12" r="1.35" fill="currentColor"/></svg></button>
+  </div>
+  <div class="srow"><span id="modeName">きょうの1問</span><span id="count" aria-label="通ったマス">0/36</span><span id="timer" aria-label="経過時間">0:00</span></div>
+  <p class="guide" id="guide" aria-live="polite">「1」からなぞってスタート</p>
+</header>
+<div class="diffwrap">
+  <button class="diff" id="diff" aria-haspopup="menu" aria-expanded="false" aria-controls="diffMenu"><span class="lbl">難易度</span><b id="diffValue">きょうの1問</b><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div class="diffmenu" id="diffMenu" role="menu" aria-label="難易度" hidden></div>
+</div>
+<p class="rival" id="challenge" hidden></p>
+<div class="boardwrap" id="boardwrap">
+  <div class="board" id="board">
+    <div class="cells" id="cells"></div>
+    <svg id="svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <div class="loading" id="loading" hidden><div class="spin"></div><p>問題を作っています…</p></div>
+    <div class="loading" id="generationError" hidden role="alert">
+      <p>問題を作れませんでした</p>
+      <button class="btn" id="retryGeneration">もう一度</button>
+      <button class="btn" id="leaveGeneration">ふつうで遊ぶ</button>
+    </div>
+  </div>
+</div>
+<div class="dock" id="dock">
+  <div class="bar">
+    <button class="btn" id="hint"><span>ヒント <span id="hintLeft">3</span></span></button>
+    <button class="btn" id="undo">戻す</button>
+    <button class="btn" id="clear">やり直す</button>
+  </div>
+  <button class="btn" id="showResult" hidden>結果を表示</button>
+</div>
+<div class="toast" id="toast" role="status"></div>
+</main>
+
+<dialog class="result" id="done" aria-labelledby="doneTitle">
+  <div class="rbody">
+    <a class="doneapp" id="doneApp" target="_blank" rel="noopener" hidden>もっと遊ぶならアプリで</a>
+    <div class="rhead">
+      <h2 id="doneTitle" tabindex="-1">ひと筆、完成！</h2>
+      <button class="icon" id="doneClose" aria-label="結果を閉じて盤面を見る"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="currentColor" opacity=".16"/><path d="M8.6 8.6l6.8 6.8M15.4 8.6l-6.8 6.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+    </div>
+    <svg class="art" id="art" viewBox="0 0 100 100" role="img" aria-label="すべてのマスをつないだ、完成した一筆"></svg>
+    <p class="dmsg" id="doneMsg"></p>
+    <p class="verdict" id="verdict" hidden></p>
+    <p class="summary" id="doneSummary"></p>
+    <div class="acts">
+      <button class="btn primary" id="next">もう一問</button>
+      <button class="btn plain" id="stop">今日はここまで</button>
+    </div>
+    <details class="shares" id="shares">
+      <summary>共有・記録</summary>
+      <div class="acts">
+        <button class="btn plain" id="retry" hidden>同じ問題で再挑戦</button>
+        <button class="btn plain" id="dare">挑戦リンクを送る</button>
+        <button class="btn plain" id="share">結果を共有</button>
+        <button class="btn plain" id="calOpen">達成カレンダーを見る</button>
+      </div>
+    </details>
+    <p class="rlinks"><a href="letter.html">言葉を包んで送る「一筆の手紙」</a><a href="https://x.com/MinnanoIdeaGame" target="_blank" rel="noopener">X（@MinnanoIdeaGame）</a></p>
+  </div>
+</dialog>
+
+<dialog class="sheet" id="helpSheet" aria-labelledby="helpTitle">
+  <div class="sheethead"><h2 id="helpTitle">あそびかた</h2><button class="textbtn" data-close>閉じる</button></div>
+  <div class="sheetbody">
+    <h3>ひと筆で、ぜんぶつなごう</h3>
+    <p>1のマスから、上下左右になぞります。ななめには進めません。</p>
+    <p>数字は、そのマスを何番目に通るかを表します。「7」のマスなら7番目。数字のないマスも数えて、すべてのマスを1回ずつ通ればクリア！</p>
+    <p>ひとつ前のマスへ戻ると、1手取り消せます。マスを順にタップしても遊べます。</p>
+    <p>Web版で遊べるのは、きょうの1問と、友だちから届いた挑戦リンクの問題です。ほかの難易度はアプリで遊べます。効果音は画面上のスピーカーで切り替えます。</p>
+    <p>ヒントは1問につき3回。やり直しても回数は戻りません。</p>
+    <div class="menuacts"><button class="btn" id="practice">れんしゅうで遊ぶ</button></div>
+    <p class="linkrow"><a href="privacy.html">プライバシーポリシー</a><a href="support.html">サポート・お問い合わせ</a></p>
+  </div>
+</dialog>
+
+<dialog class="sheet" id="menuSheet" aria-labelledby="menuTitle">
+  <div class="sheethead"><h2 id="menuTitle">記録とメニュー</h2><button class="textbtn" data-close>閉じる</button></div>
+  <div class="sheetbody">
+    <p id="menuBest" hidden></p>
+    <section class="card" id="calCard" aria-labelledby="calTitle">
+      <div class="cardhead"><span id="calTitle"></span><span id="streak"></span></div>
+      <div class="calgrid" id="calgrid"></div>
+      <p class="note">✓ きょうの1問をクリアした日。続けてクリアすると連続日数が伸びます。</p>
+    </section>
+    <div class="menuacts">
+      <button class="btn" id="another">別の問題</button>
+      <a class="btn" href="letter.html">一筆の手紙</a>
+      <p class="note" style="text-align:center">伝えたい言葉を、私からあなたへ。</p>
+      <button class="btn" id="practice2">れんしゅうで遊ぶ</button>
+      <button class="btn" id="appLink"></button>
+    </div>
+    <p class="note">友だちと対戦：きょうの1問をクリアすると、結果の画面から「挑戦リンク」を送れます。同じ問題とあなたのタイムが届きます。</p>
+    <p class="note">ヒントは3回。メニューを開いている間はタイマーが止まります。</p>
+    <p class="linkrow"><a href="https://x.com/MinnanoIdeaGame" target="_blank" rel="noopener">X（@MinnanoIdeaGame）</a><a href="privacy.html">プライバシーポリシー</a><a href="support.html">サポート</a></p>
+    <footer class="credits" id="credits" hidden aria-label="制作者・作品一覧"></footer>
+  </div>
+</dialog>
+
+<script>
+// ---------- seeded RNG ----------
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(arr,rnd){for(let i=arr.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
+
+// ---------- generator (port of gen/path.py) ----------
+function neighbors(r,c,R,C){const o=[];if(r+1<R)o.push([r+1,c]);if(r>0)o.push([r-1,c]);if(c+1<C)o.push([r,c+1]);if(c>0)o.push([r,c-1]);return o}
+function randomHamiltonianPath(R,C,rnd){
+  let path=[];for(let r=0;r<R;r++){const cols=[];for(let c=0;c<C;c++)cols.push(c);if(r%2)cols.reverse();for(const c of cols)path.push([r,c])}
+  const n=path.length,iters=n*n*4;
+  for(let it=0;it<iters;it++){
+    if(rnd()<0.5)path.reverse();
+    const end=path[n-1],prev=path[n-2];
+    const cand=neighbors(end[0],end[1],R,C).filter(q=>!(q[0]===prev[0]&&q[1]===prev[1]));
+    if(!cand.length)continue;
+    const q=cand[Math.floor(rnd()*cand.length)];
+    const i=path.findIndex(p=>p[0]===q[0]&&p[1]===q[1]);
+    const tail=path.splice(i+1);tail.reverse();path=path.concat(tail);
+  }
+  if(rnd()<0.5)path.reverse();
+  return path;
+}
+// clues: Map key "r,c" -> k (1-based)
+function countSolutions(R,C,clues,limit=2){
+  const N=R*C;const posOf=new Map();const grid=new Map();
+  for(const [key,k] of clues){posOf.set(k,key.split(',').map(Number));grid.set(key,k)}
+  const start=posOf.get(1),end=posOf.get(N);if(!start||!end)return 0;
+  const nums=[...posOf.keys()].sort((a,b)=>a-b);
+  const nextClue=k=>{let lo=0,hi=nums.length;while(lo<hi){const m=(lo+hi)>>1;if(nums[m]<=k)lo=m+1;else hi=m}return lo<nums.length?nums[lo]:null};
+  const vis=Array.from({length:R},()=>new Array(C).fill(false));let found=0;
+  function deadEnd(r,c,k){
+    for(let rr=0;rr<R;rr++)for(let cc=0;cc<C;cc++){
+      if(vis[rr][cc])continue;let deg=0,adj=false;
+      for(const [nr,nc] of neighbors(rr,cc,R,C)){if(nr===r&&nc===c)adj=true;else if(!vis[nr][nc])deg++}
+      if(deg===0){if(!(adj&&k+1===N&&rr===end[0]&&cc===end[1]))return true}
+      else if(deg===1&&!adj&&!(rr===end[0]&&cc===end[1]))return true;
+    }return false;
+  }
+  function dfs(r,c,k){
+    if(found>=limit)return;
+    if(k===N){found++;return}
+    if(N-k>2&&deadEnd(r,c,k))return;
+    const nk=nextClue(k);
+    if(nk!==null){const [tr,tc]=posOf.get(nk);const d=Math.abs(tr-r)+Math.abs(tc-c),rem=nk-k;if(d>rem||((rem-d)&1))return}
+    for(const [nr,nc] of neighbors(r,c,R,C)){
+      if(vis[nr][nc])continue;const g=grid.get(nr+','+nc);
+      if(g!==undefined&&g!==k+1)continue;
+      if(g===undefined&&nk!==null&&k+1===nk)continue;
+      vis[nr][nc]=true;dfs(nr,nc,k+1);vis[nr][nc]=false;
+    }
+  }
+  vis[start[0]][start[1]]=true;dfs(start[0],start[1],1);return found;
+}
+function makePuzzle(R,C,difficulty,rnd){
+  const path=randomHamiltonianPath(R,C,rnd),N=path.length;
+  const key=p=>p[0]+','+p[1];
+  const clues=new Map([[key(path[0]),1],[key(path[N-1]),N]]);
+  const pool=shuffle([...Array(N-2).keys()].map(i=>i+1),rnd);
+  while(countSolutions(R,C,clues)!==1){if(!pool.length)break;const i=pool.pop();clues.set(key(path[i]),i+1)}
+  const removable=shuffle([...clues.keys()].filter(k=>clues.get(k)!==1&&clues.get(k)!==N),rnd);
+  for(const k of removable){const v=clues.get(k);clues.delete(k);if(countSolutions(R,C,clues)!==1)clues.set(k,v)}
+  const extra={easy:Math.max(2,Math.floor(N/6)),medium:Math.max(1,Math.floor(N/12)),hard:0}[difficulty];
+  const cand=shuffle(path.filter(p=>!clues.has(key(p))),rnd);
+  for(const p of cand.slice(0,extra))clues.set(key(p),path.findIndex(q=>q[0]===p[0]&&q[1]===p[1])+1);
+  return {R,C,path,clues,difficulty};
+}
+
+// ---------- worker: 8×8 は数秒かかるので別スレッドで生成 ----------
+const GENERATION_TIMEOUT_MS=20000;
+let generationJob=null;
+function cancelGeneration(){generationJob?.cancel()}
+function genAsync(R,C,diff,sd){
+  return new Promise((resolve,reject)=>{
+    let worker=null,url=null,timer=null,settled=false;
+    const complete=(error,p)=>{
+      if(settled)return;settled=true;
+      clearTimeout(timer);worker?.terminate();if(url)URL.revokeObjectURL(url);
+      if(generationJob===job)generationJob=null;
+      error?reject(error):resolve(p);
+    };
+    const job={cancel:()=>complete(new Error('generation cancelled'))};
+    generationJob=job;
+    try{
+      const code=[mulberry32,shuffle,neighbors,randomHamiltonianPath,countSolutions,makePuzzle].map(f=>f.toString()).join('\n')+
+        '\nonmessage=e=>{const {R,C,diff,sd}=e.data;postMessage(makePuzzle(R,C,diff,mulberry32(sd)))}';
+      url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
+      worker=new Worker(url);
+      worker.onmessage=e=>{
+        const p=e.data;
+        if(!p||p.R!==R||p.C!==C||!Array.isArray(p.path)||p.path.length!==R*C||!(p.clues instanceof Map)){
+          complete(new Error('invalid generation result'));return;
+        }
+        complete(null,p);
+      };
+      worker.onerror=e=>{e.preventDefault();complete(new Error('worker error'))};
+      worker.onmessageerror=()=>complete(new Error('worker message error'));
+      timer=setTimeout(()=>complete(new Error('generation timeout')),GENERATION_TIMEOUT_MS);
+      worker.postMessage({R,C,diff,sd});
+    }catch(error){complete(error)}
+  });
+}
+const TUTORIAL={R:4,C:4,difficulty:'easy',
+  path:[[0,0],[0,1],[0,2],[0,3],[1,3],[1,2],[1,1],[1,0],[2,0],[2,1],[2,2],[2,3],[3,3],[3,2],[3,1],[3,0]],
+  clues:new Map([['0,0',1],['3,0',16],['1,1',7],['2,2',11]])};
+
+// ---------- audio (WebAudio synth, no files) ----------
+const SFX={ctx:null,on:true,master:null,
+  init(){if(this.ctx)return;try{this.ctx=new (window.AudioContext||window.webkitAudioContext)();this.master=this.ctx.createGain();this.master.gain.value=0.35;this.master.connect(this.ctx.destination)}catch(e){}},
+  resume(){if(this.ctx&&this.ctx.state==='suspended')this.ctx.resume()},
+  tone(freq,{type='triangle',dur=0.22,vol=1,delay=0,detune=0,glide=0}={}){
+    if(!this.on||!this.ctx)return;const t=this.ctx.currentTime+delay;
+    const o=this.ctx.createOscillator(),g=this.ctx.createGain();o.type=type;o.frequency.setValueAtTime(freq,t);o.detune.value=detune;
+    if(glide)o.frequency.exponentialRampToValueAtTime(glide,t+dur);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+0.006);g.gain.exponentialRampToValueAtTime(0.0008,t+dur);
+    o.connect(g);g.connect(this.master);o.start(t);o.stop(t+dur+0.02);
+  },
+  // 1手目 C3 から最後の手で C7 に届くよう、4オクターブを N-1 等分してリセットせず上がり続ける
+  total:36,
+  freq(i){const n=Math.max(2,this.total);return 130.81*Math.pow(2,4*i/(n-1))},
+  step(i){const f=this.freq(i);this.tone(f,{type:'triangle',dur:0.2,vol:0.9});this.tone(f*2,{type:'sine',dur:0.12,vol:0.18})},
+  hit(i){this.step(i);const f=this.freq(i)*1.5;this.tone(f,{type:'sine',dur:0.5,vol:0.35,delay:0.02});this.tone(f*2,{type:'sine',dur:0.4,vol:0.1,delay:0.05})},
+  back(i){this.tone(this.freq(Math.max(0,i))*0.5,{type:'sine',dur:0.14,vol:0.4})},
+  bad(){this.tone(130,{type:'square',dur:0.13,vol:0.25,glide:70});this.tone(98,{type:'triangle',dur:0.18,vol:0.3,glide:60})},
+  start(){this.tone(523.25,{type:'sine',dur:0.12,vol:0.3});this.tone(783.99,{type:'sine',dur:0.18,vol:0.25,delay:0.07})},
+  clear(){const chord=[523.25,659.25,783.99,1046.5,1318.5];chord.forEach((f,i)=>{this.tone(f,{type:'triangle',dur:0.6,vol:0.6,delay:i*0.07});this.tone(f*2,{type:'sine',dur:0.5,vol:0.15,delay:i*0.07})});
+    this.tone(2093,{type:'sine',dur:1.2,vol:0.2,delay:0.4})},
+};
+function buzz(ms){try{navigator.vibrate?.(ms)}catch(e){}}
+
+// ---------- audio unlock (iOS は pointerdown では音が解禁されない) ----------
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}   // マナーモードでも鳴らす（Safari 17+）
+let unlocked=false;
+function unlockAudio(){
+  SFX.init();SFX.resume();
+  try{const ctx=SFX.ctx;if(ctx){const b=ctx.createBuffer(1,1,22050),src=ctx.createBufferSource();src.buffer=b;src.connect(ctx.destination);src.start(0)}}catch(e){}
+  if(SFX.ctx&&SFX.ctx.state==='running'){unlocked=true;for(const ev of ['touchend','click','keydown'])document.removeEventListener(ev,unlockAudio,true)}
+}
+for(const ev of ['touchend','click','keydown'])document.addEventListener(ev,unlockAudio,true);
+
+// ---------- game state ----------
+const SIZES={easy:[5,5],medium:[6,6],hard:[7,7],daily:[6,6],oni:[8,8],tutorial:[4,4]};
+const LABEL={easy:'やさしい',medium:'ふつう',hard:'むずかしい',daily:'きょうの1問',oni:'鬼',tutorial:'れんしゅう'};
+const HINTS=3;let hintsLeft=HINTS,hintsUsed=0;
+let mode='daily',puz=null,route=[],seed=0,finished=false,drawing=false,mistakes=0,rival=null,finalMs=null;
+// アプリと同じ：msg はその場の一言（アクセント色）、highlighted はヒントの目印、correction は「戻る位置」
+let msg=null,highlighted=null,correction=null,resetBackup=null,resetTimer=0,doneMessage='',doneTimer=0;
+const RESET_MSG='やり直しました。8秒間、取り消せます';
+const SHARE_URL=location.origin+location.pathname;
+const $=id=>document.getElementById(id);
+const store={get(k){try{return JSON.parse(localStorage.getItem('hitofude:'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('hitofude:'+k,JSON.stringify(v))}catch(e){}}};
+function todayKey(){const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()}
+function fmt(ms){const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+const reduceMotion=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+// 開いているダイアログの上に出す（モーダルの最前面レイヤーより下に隠れないように）
+function placeToast(){const t=$('toast'),host=document.querySelector('dialog[open]')||$('appScroll');if(t.parentNode!==host)host.appendChild(t);return t}
+function toast(m,ms=1500){const t=placeToast();t.textContent=m;t.classList.remove('linked');t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),ms)}
+
+// ---------- clock: メニューを開いている間・裏にいる間は止める ----------
+let clockAcc=0,clockSeg=0,clockStarted=false,timerId=null,paused=false;
+function elapsed(){return clockAcc+(clockSeg?Date.now()-clockSeg:0)}
+function tickTimer(){$('timer').textContent=fmt(elapsed())}
+function resumeClock(){if(!clockStarted||finished||paused||clockSeg)return;clockSeg=Date.now();clearInterval(timerId);timerId=setInterval(tickTimer,500)}
+function haltClock(){clockAcc=elapsed();clockSeg=0;clearInterval(timerId);timerId=null;tickTimer()}
+function resetClock(){clockAcc=0;clockSeg=0;clockStarted=false;clearInterval(timerId);timerId=null;tickTimer()}
+function startTimer(){if(clockStarted)return;clockStarted=true;resumeClock()}
+function syncPause(){
+  const p=document.hidden||$('helpSheet').open||$('menuSheet').open;
+  if(p===paused)return;paused=p;
+  if(p){endGesture();haltClock()}else resumeClock();
+}
+
+let genToken=0;
+function newGame(m,forcedSeed){
+  mode=m;const tok=++genToken;
+  cancelGeneration();endGesture();closeDiff();
+  seed=forcedSeed!==undefined?forcedSeed:(m==='daily'?todayKey():(Date.now()^Math.floor(Math.random()*1e9))>>>0);
+  const [R,C]=SIZES[m];
+  puz=null;route=[];finished=false;finalMs=null;drawing=false;activePointer=null;lastPointer=null;mistakes=0;hintsLeft=HINTS;hintsUsed=0;
+  msg=null;highlighted=null;correction=null;invalidateResetUndo(false);clearTimeout(doneTimer);
+  if(!(forcedSeed!==undefined&&rival&&rival.seed===seed))rival=null;
+  $('challenge').hidden=!rival;if(rival)$('challenge').textContent=`対戦中：相手 ${fmt(rival.ms)}`;
+  closeDone();$('dock').classList.remove('fin');$('showResult').hidden=true;
+  $('generationError').hidden=true;$('cells').replaceChildren();$('svg').replaceChildren();
+  fitBoard();resetClock();syncHeader();
+  $('count').textContent=`0/${R*C}`;
+  const diff=m==='daily'?'medium':m==='oni'?'hard':m;
+  const apply=p=>{if(tok!==genToken)return;puz=p;SFX.total=R*C;$('loading').hidden=true;render()};
+  if(m==='tutorial'){apply(TUTORIAL);return Promise.resolve()}
+  if(m==='oni'){
+    $('loading').hidden=false;syncGuide();syncControls();
+    return genAsync(R,C,diff,seed).then(apply).catch(()=>{
+      if(tok!==genToken)return;
+      $('loading').hidden=true;$('generationError').hidden=false;syncGuide();syncControls();
+    });
+  }
+  $('loading').hidden=true;apply(makePuzzle(R,C,diff,mulberry32(seed)));return Promise.resolve();
+}
+function syncHeader(){
+  $('modeName').textContent=LABEL[mode];$('diffValue').textContent=LABEL[mode];
+  $('diff').setAttribute('aria-label','難易度：'+LABEL[mode]);
+  for(const b of $('diffMenu').children){const on=b.dataset.mode===mode;b.setAttribute('aria-checked',String(on));b.firstChild.textContent=on?'✓':''}
+}
+const same=(a,b)=>!!a&&!!b&&a[0]===b[0]&&a[1]===b[1];
+function correctPrefix(){let n=0;while(n<route.length&&same(route[n],puz.path[n]))n++;return n}
+function nextClue(){if(!puz||finished)return null;let best=null;for(const v of puz.clues.values())if(v>route.length&&(best===null||v<best))best=v;return best}
+function hintNumber(){if(!highlighted)return null;return puz.path.findIndex(p=>same(p,highlighted))+1}
+function hintGuidance(){const n=hintNumber();if(!n)return '';return route.length===0&&n===2?'「1」から、目印の2マス目へ進んでね':`${n}番目は、目印のマスです`}
+function guideText(){
+  if(msg)return msg;
+  if(!puz)return $('loading').hidden?'':'問題を作っています…';
+  if(finished)return 'すべてのマスが、一本の線に。';
+  const n=route.length,nc=nextClue();
+  if(mode==='tutorial'){
+    if(!n)return '数字は、そのマスを何番目に通るか。まず「1」から、目印へなぞろう';
+    if(n<6)return `いま${n}マス目。「7」のマスは7番目に通ります。目印へ進もう`;
+    if(n===6)return '次が7マス目！「7」のマスへ進もう';
+    if(n===7)return 'そう！数字は通る順番。次は11番目に「11」へ';
+    return `全マスを1回ずつ通ろう。次の数字は${nc??16}番目に通ります`;
+  }
+  if(!n||nc===null)return '「1」からなぞってスタート';
+  return `次の数字 ${nc} まで、あと ${nc-n} マス`;
+}
+function syncGuide(){const g=$('guide'),t=guideText();if(g.textContent!==t)g.textContent=t;g.classList.toggle('msg',!!msg)}
+function setMsg(t){msg=t;syncGuide()}
+function syncControls(){
+  $('hintLeft').textContent=hintsLeft;
+  $('hint').disabled=!puz||finished||hintsLeft<=0||!!highlighted||mode==='tutorial';
+  $('undo').disabled=!puz||finished||!route.length;
+  const cr=!!resetBackup,cl=$('clear');
+  cl.textContent=cr?'取り消す':'やり直す';cl.setAttribute('aria-label',cr?'やり直しを取り消す':'やり直す');
+  cl.disabled=!puz||finished||(!cr&&!route.length&&!highlighted);
+}
+function useHint(){
+  if(finished||!puz||hintsLeft<=0||highlighted||mode==='tutorial')return;
+  invalidateResetUndo(false);
+  const sol=puz.path,correct=correctPrefix(),corrected=correct<route.length;
+  correction=corrected?sol[Math.max(0,correct-1)]:null;
+  route=route.slice(0,correct);
+  if(correct>=sol.length)return;
+  highlighted=sol[Math.max(1,correct)];
+  startTimer();hintsLeft--;hintsUsed++;
+  msg=(corrected?`分岐点（${Math.max(1,correct)}マス目）まで戻しました。`:'')+hintGuidance();
+  drawRoute();SFX.init();SFX.tone(1318.5,{type:'sine',dur:0.35,vol:0.4});
+}
+function undoStep(){
+  if(finished||!puz||!route.length)return;
+  invalidateResetUndo(false);correction=null;highlighted=null;msg=null;
+  route.pop();drawRoute();SFX.back(route.length-1);
+}
+function resetWithUndo(){
+  if(finished||!puz)return;
+  if(resetBackup){undoReset();return}
+  if(!route.length&&!highlighted)return;
+  const b={route:route.slice(),highlighted,correction,msg,acc:elapsed(),started:clockStarted};
+  route=[];highlighted=null;correction=null;resetClock();
+  resetBackup=b;msg=RESET_MSG;
+  clearTimeout(resetTimer);resetTimer=setTimeout(()=>invalidateResetUndo(true),8000);
+  drawRoute();
+}
+function undoReset(){
+  const b=resetBackup;if(!b)return;
+  invalidateResetUndo(false);
+  route=b.route;highlighted=b.highlighted;correction=b.correction;msg=b.msg;
+  clockAcc=b.acc;clockSeg=0;clockStarted=b.started;tickTimer();resumeClock();
+  drawRoute();
+}
+function invalidateResetUndo(redraw){
+  clearTimeout(resetTimer);const had=!!resetBackup;resetBackup=null;
+  if(msg===RESET_MSG)msg=null;
+  if(redraw&&had&&puz)drawRoute();
+}
+
+function fitBoard(){
+  // アプリと同じく、見出しと操作ボタンを置いた残りに正方形の盤面を入れる。狭すぎるときだけページをスクロール
+  const wrap=$('boardwrap'),b=$('board');
+  wrap.style.minHeight='';b.style.width=b.style.height='0px';
+  const w=wrap.clientWidth,h=wrap.clientHeight;
+  const side=Math.floor(Math.max(Math.min(w,240),Math.min(w,h,560)));
+  b.style.width=b.style.height=side+'px';wrap.style.minHeight=side+'px';
+  if(puz)$('cells').style.fontSize=Math.max(14,Math.floor(side/puz.C*0.38))+'px';
+}
+function render(){
+  const {R,C,clues}=puz;const cells=$('cells');cells.style.gridTemplateColumns=`repeat(${C},minmax(0,1fr))`;cells.style.gridTemplateRows=`repeat(${R},minmax(0,1fr))`;
+  const frag=document.createDocumentFragment();
+  for(let r=0;r<R;r++)for(let c=0;c<C;c++){
+    const d=document.createElement('div');d.className='c';d.dataset.r=r;d.dataset.c=c;d.dataset.k=r+','+c;
+    const s=document.createElement('span');s.className='n';d.appendChild(s);
+    if(clues.has(r+','+c)){d.classList.add('clue');s.textContent=clues.get(r+','+c)}
+    frag.appendChild(d);
+  }
+  cells.replaceChildren(frag);
+  fitBoard();drawRoute();
+}
+function setExtra(d,cls,text){
+  let el=d.querySelector('.'+cls);
+  if(text==null){el?.remove();return}
+  if(!el){el=document.createElement('span');el.className=cls;el.setAttribute('aria-hidden','true');d.appendChild(el)}
+  if(el.textContent!==String(text))el.textContent=text;
+}
+function drawRoute(){
+  if(!puz)return;
+  const {R,C,clues,path}=puz;const N=R*C;
+  const px=$('cells').clientWidth||300;
+  const w=Math.max(400/px,100/C*0.13);
+  const pts=route.map(([r,c])=>((c+0.5)*100/C).toFixed(2)+','+((r+0.5)*100/R).toFixed(2)).join(' ');
+  $('svg').innerHTML=route.length>1?`<polyline class="route" points="${pts}" style="stroke-width:${w.toFixed(2)}"/>`:'';
+  const order=new Map(route.map(([r,c],i)=>[r+','+c,i+1]));
+  const nc=nextClue(),hn=hintNumber();
+  const hk=highlighted?highlighted.join(','):null,ck=correction?correction.join(','):null;
+  const pk=mode==='tutorial'&&!finished?path[Math.min(correctPrefix(),N-1)].join(','):null;
+  for(const d of $('cells').children){
+    const key=d.dataset.k,i=order.get(key),clue=clues.get(key);
+    d.classList.toggle('vis',i!==undefined);
+    d.classList.toggle('target',clue!==undefined&&clue===nc);
+    d.classList.toggle('hl',key===hk);
+    d.classList.toggle('ret',key===ck);
+    d.classList.toggle('practice',key===pk&&key!==ck);
+    const num=clue??i;const n=d.firstChild,t=num===undefined?'':String(num);if(n.textContent!==t)n.textContent=t;
+    setExtra(d,'badge',key===hk?hn:null);
+    setExtra(d,'retlabel',key===ck?'戻る位置':null);
+  }
+  $('count').textContent=`${route.length}/${N}`;
+  syncGuide();syncControls();
+}
+function cellAt(x,y){const el=document.elementFromPoint(x,y);return el&&el.closest('.c')}
+function tryStep(r,c){
+  if(finished||!puz)return;
+  const key=r+','+c,last=route[route.length-1];
+  if(!last){
+    if(puz.clues.get(key)===1)advance(r,c,1);
+    else{flash(r,c);SFX.bad();setMsg('1のマスからはじめてね')}
+    return;
+  }
+  if(last[0]===r&&last[1]===c)return;
+  const prev=route[route.length-2];
+  if(prev&&prev[0]===r&&prev[1]===c){undoStep();return}   // backtrack
+  if(Math.abs(last[0]-r)+Math.abs(last[1]-c)!==1)return;
+  if(route.some(p=>p[0]===r&&p[1]===c)){mistakes++;flash(r,c);SFX.bad();return}
+  const k=puz.clues.get(key),step=route.length+1;
+  if(k!==undefined&&k!==step){mistakes++;flash(r,c);SFX.bad();buzz([20,30,20]);setMsg(`そのマスは${k}番目に通ってね`);return}
+  if(mode==='tutorial'&&!same(puz.path[route.length],[r,c])){flash(r,c);SFX.bad();setMsg('練習では、目印のマスへ進もう。数字は通る順番です');return}
+  advance(r,c,k);
+}
+function advance(r,c,k){
+  invalidateResetUndo(false);correction=null;
+  const keepsOpeningHint=route.length===0&&same(highlighted,puz.path[1]);
+  route.push([r,c]);startTimer();
+  if(keepsOpeningHint)msg=hintGuidance();else{highlighted=null;msg=null}
+  drawRoute();
+  const i=route.length-1;
+  if(i===0){SFX.start();popCell(r,c,'just');buzz(8)}
+  else if(k!==undefined){SFX.hit(i);popCell(r,c,'hit');buzz(15)}
+  else{SFX.step(i);popCell(r,c,'just');buzz(6)}
+  if(route.length===puz.R*puz.C)finish();
+}
+function popCell(r,c,cls){const d=$('cells').children[r*puz.C+c];d.classList.remove(cls);void d.offsetWidth;d.classList.add(cls);d.addEventListener('animationend',()=>d.classList.remove(cls),{once:true})}
+function flash(r,c){const d=$('cells').children[r*puz.C+c];d.classList.remove('bad');void d.offsetWidth;d.classList.add('bad')}
+function finish(){
+  if(finished||!puz)return;
+  haltClock();finished=true;finalMs=Math.max(0,clockAcc);
+  const ms=finalMs;tickTimer();
+  let improved=false;
+  if(mode!=='tutorial'){const best=store.get('best:'+mode);improved=best!==null&&ms<best;if(best===null||ms<best)store.set('best:'+mode,ms)}
+  if(mode==='tutorial')store.set('tut',1);
+  if(mode==='daily')store.set('daily:'+seed,ms);
+  highlighted=null;correction=null;msg=null;invalidateResetUndo(false);
+  doneMessage=mode==='tutorial'?'数字は、そのマスを何番目に通るか。つぎは、きょうの1問へ！'
+    :improved?'自己ベストを更新！'
+    :hintsUsed===0?'ヒントなしで、つながりました。':'考えた道が、一本につながりました。';
+  SFX.clear();buzz([30,40,30,40,80]);
+  drawRoute();
+  $('dock').classList.add('fin');
+  const tok=genToken;clearTimeout(doneTimer);
+  doneTimer=setTimeout(()=>{if(tok===genToken&&finished)openDone()},reduceMotion()?150:650);
+}
+// 完成画面で「もう一問」が向かう先。Web版で遊べないときはアプリへ案内する
+function nextMode(){return mode==='tutorial'?'daily':mode==='daily'?'medium':mode}
+function verdictText(ms){return ms<rival.ms?'あなたの勝ち！':ms===rival.ms?'引き分け！':'相手の勝ち。もう一度挑戦しよう！'}
+function openDone(){
+  if(!finished||!puz)return;
+  const ms=finalMs,{R,C}=puz;
+  $('doneMsg').textContent=doneMessage;
+  const v=$('verdict');v.hidden=!rival;
+  if(rival){v.textContent=verdictText(ms);const s=document.createElement('small');s.textContent=`相手 ${fmt(rival.ms)} ／ あなた ${fmt(ms)}`;v.appendChild(s)}
+  $('doneSummary').textContent=`${LABEL[mode]}  ${fmt(ms)}`+(hintsUsed?`  ・ヒント ${hintsUsed}回`:'');
+  const nm=nextMode();
+  $('next').textContent=mode==='tutorial'?'きょうの1問へ':webPlayable(nm)?'もう一問':'もう一問はアプリで';
+  $('retry').hidden=!rival;
+  $('dare').hidden=mode==='tutorial';$('share').hidden=mode==='tutorial';
+  $('share').textContent=rival?'対戦結果を返信':'結果を共有';
+  // 完成した一筆そのものを絵にする
+  const w=Math.max(300/176,100/C*0.16);
+  const pts=route.map(([r,c])=>((c+0.5)*100/C).toFixed(2)+','+((r+0.5)*100/R).toFixed(2)).join(' ');
+  $('art').innerHTML=`<rect class="bgr" width="100" height="100" rx="9"/><polyline class="line" pathLength="1" points="${pts}" style="stroke-width:${w.toFixed(2)}"/>`;
+  const d=$('done');
+  if(!d.open){if(typeof d.showModal==='function')d.showModal();else d.setAttribute('open','')}
+  $('showResult').hidden=true;
+  requestAnimationFrame(()=>$('doneTitle').focus({preventScroll:true}));
+}
+function closeDone(){const d=$('done');if(d.open){if(typeof d.close==='function')d.close();else d.removeAttribute('open')}}
+function emojiGrid(){
+  const rows=[];for(let r=0;r<puz.R;r++){let row='';for(let c=0;c<puz.C;c++)row+=puz.clues.has(r+','+c)?'🟧':'⬜';rows.push(row)}return rows.join('\n');
+}
+function modeCode(){return {easy:'e',medium:'m',hard:'h',daily:'d',oni:'o'}[mode]}
+function challengeLink(ms){return `${SHARE_URL}#c-${modeCode()}-${seed}-${Math.round(ms/1000)}`}
+const SHARE_TAG='#ヒトフデ @MinnanoIdeaGame';
+function shareText(withLink){
+  const ms=finalMs??elapsed();
+  const d=mode==='daily'?new Date(Math.floor(seed/10000),Math.floor(seed/100)%100-1,seed%100):new Date();
+  const head=mode==='daily'?`ヒトフデ きょうの1問 ${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`:`ヒトフデ ${LABEL[mode]} ${puz.R}×${puz.C}`;
+  const st=mode==='daily'?`  🔥${streakDays()}日`:'';
+  const perfect=(mistakes===0&&hintsUsed===0?' ✨パーフェクト':` ミス${mistakes}`)+(hintsUsed?` 💡${hintsUsed}`:'');
+  return `${head}\n⏱ ${fmt(ms)}${perfect}${st}\n${emojiGrid()}\n`+(withLink?`このタイムに挑む → ${challengeLink(ms)}`:SHARE_URL)+`\n${SHARE_TAG}`;
+}
+// Replying to a challenge is different from inviting a friend: send the score,
+// not a puzzle grid and another URL preview. Both times are labeled by role.
+function challengeResultText(){
+  const ms=finalMs??elapsed();
+  const delta=Math.abs(ms-rival.ms),sec=Math.floor(delta/1000);
+  const difference=delta===0?'同タイム':sec===0?'1秒未満':sec<60?sec+'秒':Math.floor(sec/60)+'分'+sec%60+'秒';
+  const outcome=ms<rival.ms?'🎉 挑戦した人の勝ち！':ms===rival.ms?'🤝 引き分け！':'🏆 リンクを送った人の勝ち！';
+  const extra=mistakes===0&&hintsUsed===0?'✨ ノーミス・ヒントなし':`ミス ${mistakes}回`+(hintsUsed?` ／ ヒント ${hintsUsed}回`:'');
+  return `ヒトフデ 対戦結果
+${LABEL[mode]} ${puz.R}×${puz.C}
+
+${outcome}
+📩 リンクを送った人：${fmt(rival.ms)}
+🎮 挑戦した人：${fmt(ms)}
+タイム差：${difference}
+${extra}
+${SHARE_TAG}`;
+}
+// ---------- streak / calendar ----------
+function dayKey(d){return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()}
+function streakDays(){
+  let n=0;const d=new Date();
+  if(store.get('daily:'+dayKey(d))===null)d.setDate(d.getDate()-1);   // 今日未クリアなら昨日から数える
+  while(store.get('daily:'+dayKey(d))!==null){n++;d.setDate(d.getDate()-1)}
+  return n;
+}
+function renderCalendar(){
+  const n=streakDays();$('streak').textContent=n?`${n}日連続`:'';
+  const now=new Date();const y=now.getFullYear(),m=now.getMonth();
+  $('calTitle').textContent=`達成カレンダー ${y}年${m+1}月`;
+  const lead=(new Date(y,m,1).getDay()+6)%7;const days=new Date(y,m+1,0).getDate();
+  let html=['月','火','水','木','金','土','日'].map(w=>`<div class="w" aria-hidden="true">${w}</div>`).join('');
+  for(let i=0;i<lead;i++)html+='<div aria-hidden="true"></div>';
+  for(let d=1;d<=days;d++){const k=y*10000+(m+1)*100+d;const done=store.get('daily:'+k)!==null;const today=d===now.getDate();
+    html+=`<div class="d${done?' done':''}${today?' today':''}" role="img" aria-label="${m+1}月${d}日${done?'、きょうの1問をクリア':''}${today?'（きょう）':''}">${d}<span class="m" aria-hidden="true">${done?'✓':''}</span></div>`}
+  $('calgrid').innerHTML=html;
+}
+// ---------- sheets (あそびかた・メニュー) ----------
+function openSheet(id){
+  closeDiff();const d=$(id);if(d.open)return;
+  if(typeof d.showModal==='function')d.showModal();else d.setAttribute('open','');
+  syncPause();
+}
+function closeSheet(d){if(typeof d.close==='function')d.close();else{d.removeAttribute('open');syncPause()}}
+for(const d of document.querySelectorAll('dialog')){
+  d.addEventListener('close',()=>{syncPause();if(d.id==='done')$('showResult').hidden=!finished});
+  // 背景（ダイアログの外側）を押したら閉じる
+  d.addEventListener('click',e=>{if(e.target===d)closeSheet(d)});
+  for(const b of d.querySelectorAll('[data-close]'))b.onclick=()=>closeSheet(d);
+}
+function openMenu(){
+  const best=store.get('best:'+mode);const mb=$('menuBest');
+  mb.hidden=best===null||mode==='tutorial';if(!mb.hidden)mb.textContent=`${LABEL[mode]}のベスト ${fmt(best)}`;
+  renderCalendar();openSheet('menuSheet');
+}
+// ---------- 難易度 ----------
+const DIFF_MODES=['daily','easy','medium','hard','oni'];
+function buildDiff(){
+  const menu=$('diffMenu');menu.replaceChildren();
+  for(const m of DIFF_MODES){
+    const b=document.createElement('button');b.type='button';b.setAttribute('role','menuitemradio');b.dataset.mode=m;b.tabIndex=-1;
+    const chk=document.createElement('span');chk.className='chk';chk.setAttribute('aria-hidden','true');b.appendChild(chk);
+    const t=document.createElement('span');t.textContent=LABEL[m];b.appendChild(t);
+    if(!webPlayable(m)){const tag=document.createElement('span');tag.className='tag';tag.textContent='アプリで';b.appendChild(tag);b.setAttribute('aria-label',LABEL[m]+'（アプリで遊べます）')}
+    b.onclick=()=>chooseMode(m);
+    menu.appendChild(b);
+  }
+  syncHeader();
+}
+function openDiff(){
+  const menu=$('diffMenu');menu.hidden=false;$('diff').setAttribute('aria-expanded','true');
+  (menu.querySelector('[aria-checked="true"]')||menu.firstChild).focus();
+}
+function closeDiff(focusButton){
+  const menu=$('diffMenu');if(menu.hidden)return;
+  menu.hidden=true;$('diff').setAttribute('aria-expanded','false');if(focusButton)$('diff').focus();
+}
+function chooseMode(m){
+  closeDiff(true);
+  if(!webPlayable(m)){showAppPromo();return}
+  if(m===mode&&!finished&&!rival)return;
+  newGame(m);
+}
+$('diff').onclick=()=>$('diffMenu').hidden?openDiff():closeDiff();
+$('diffMenu').addEventListener('keydown',e=>{
+  const items=[...$('diffMenu').children],i=items.indexOf(document.activeElement);
+  if(e.key==='Escape'){e.preventDefault();closeDiff(true)}
+  else if(e.key==='ArrowDown'){e.preventDefault();items[(i+1)%items.length].focus()}
+  else if(e.key==='ArrowUp'){e.preventDefault();items[(i-1+items.length)%items.length].focus()}
+  else if(e.key==='Tab')closeDiff();
+});
+document.addEventListener('pointerdown',e=>{if(!$('diffMenu').hidden&&!e.target.closest('.diffwrap'))closeDiff()},true);
+// ---------- input ----------
+const board=$('board');
+let activePointer=null,lastPointer=null,pageScrollLock=null;
+function lockPageScroll(){
+  if(pageScrollLock)return;
+  const scroller=$('appScroll');
+  pageScrollLock={x:scroller.scrollLeft,y:scroller.scrollTop,overflowY:scroller.style.overflowY};
+  // The document stays fixed; only this internal surface can scroll between games.
+  scroller.style.overflowY='hidden';
+}
+function endGesture(){
+  drawing=false;activePointer=null;lastPointer=null;
+  if(!pageScrollLock)return;
+  const saved=pageScrollLock;pageScrollLock=null;
+  const scroller=$('appScroll');scroller.style.overflowY=saved.overflowY;
+  scroller.scrollTo(saved.x,saved.y);
+}
+function pointerCell(point){
+  if(!puz)return null;
+  const rect=$('cells').getBoundingClientRect();
+  if(point.x<rect.left||point.y<rect.top||point.x>=rect.right||point.y>=rect.bottom)return null;
+  return [Math.floor((point.y-rect.top)/rect.height*puz.R),Math.floor((point.x-rect.left)/rect.width*puz.C)];
+}
+function tracePointer(point){
+  const target=pointerCell(point);
+  if(!target){lastPointer=null;return}
+  const from=lastPointer||point;
+  const rect=$('cells').getBoundingClientRect();
+  const spacing=Math.min(rect.width/puz.C,rect.height/puz.R)/4;
+  const steps=Math.max(1,Math.ceil(Math.hypot(point.x-from.x,point.y-from.y)/spacing));
+  // Sample only the actual pointer segment. tryStep still rejects diagonals, revisits and wrong clues.
+  let previous=pointerCell(from);
+  if(!lastPointer&&previous)tryStep(...previous);
+  for(let i=1;i<=steps;i++){
+    const cell=pointerCell({x:from.x+(point.x-from.x)*i/steps,y:from.y+(point.y-from.y)*i/steps});
+    if(cell&&(!previous||cell[0]!==previous[0]||cell[1]!==previous[1]))tryStep(...cell);
+    previous=cell;
+  }
+  lastPointer=point;
+}
+board.addEventListener('pointerdown',e=>{
+  if(!puz||finished||paused||activePointer!==null||!e.isPrimary||e.button!==0)return;
+  const point={x:e.clientX,y:e.clientY};if(!pointerCell(point))return;
+  SFX.init();SFX.resume();drawing=true;activePointer=e.pointerId;lastPointer=null;
+  if(e.pointerType==='touch')lockPageScroll();
+  if(e.cancelable)e.preventDefault();
+  board.setPointerCapture(e.pointerId);tracePointer(point);
+});
+function movePointer(e){
+  if(!drawing||e.pointerId!==activePointer)return;
+  if(e.cancelable)e.preventDefault();
+  const points=e.getCoalescedEvents?.()||[];
+  for(const p of points)tracePointer({x:p.clientX,y:p.clientY});
+  tracePointer({x:e.clientX,y:e.clientY});
+}
+function releasePointer(e){
+  if(e.pointerId!==activePointer)return;
+  endGesture();
+}
+// Safari needs an explicitly non-passive touch listener to cancel native panning.
+for(const type of ['touchstart','touchmove'])document.addEventListener(type,e=>{
+  if(drawing&&e.cancelable)e.preventDefault();
+},{passive:false,capture:true});
+window.addEventListener('blur',endGesture);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)endGesture();syncPause()});
+board.addEventListener('pointermove',movePointer);
+board.addEventListener('pointerup',e=>{movePointer(e);releasePointer(e)});
+board.addEventListener('pointercancel',releasePointer);
+board.addEventListener('lostpointercapture',releasePointer);
+// ---------- Web版は1日1問（アプリ誘導） ----------
+// アプリ公開後は、この2つ（text と url）だけを書き換える。例：{text:'たくさん遊ぶならアプリで',url:'https://apps.apple.com/...'}
+const APP_PROMO={text:'たくさん遊ぶならアプリで（近日公開）',url:''};
+// ブラウザで開いたWeb版だけ制限する。遊べるのは「れんしゅう」と「きょうの1問」（対戦リンクは start() で別扱い）
+const WEB_DAILY_ONLY=/^https?:$/.test(location.protocol);
+function webPlayable(m){return !WEB_DAILY_ONLY||m==='daily'||m==='tutorial'}
+function showAppPromo(){
+  if(!APP_PROMO.url){toast(APP_PROMO.text,3000);return}
+  const t=placeToast(),a=document.createElement('a');a.href=APP_PROMO.url;a.target='_blank';a.rel='noopener';a.textContent=APP_PROMO.text;
+  t.replaceChildren(a);t.classList.add('show','linked');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show','linked'),5000);
+}
+// アプリ公開後（APP_PROMO.url あり）は、クリア画面の一番上にアプリの案内を出す
+if(APP_PROMO.url){$('doneApp').href=APP_PROMO.url;$('doneApp').hidden=false}
+$('appLink').textContent=APP_PROMO.text;
+$('appLink').onclick=()=>{if(APP_PROMO.url)window.open(APP_PROMO.url,'_blank','noopener');else showAppPromo()};
+function playMode(m){if(webPlayable(m))newGame(m);else showAppPromo()}
+$('retryGeneration').onclick=()=>newGame(mode,seed);
+if(WEB_DAILY_ONLY)$('leaveGeneration').textContent='きょうの1問で遊ぶ';
+$('leaveGeneration').onclick=()=>playMode(WEB_DAILY_ONLY?'daily':'medium');
+$('undo').onclick=undoStep;
+$('clear').onclick=resetWithUndo;
+$('hint').onclick=useHint;
+$('help').onclick=()=>openSheet('helpSheet');
+$('more').onclick=openMenu;
+$('practice').onclick=$('practice2').onclick=()=>{closeSheet($('helpSheet'));closeSheet($('menuSheet'));newGame('tutorial')};
+$('another').onclick=()=>{const m=mode==='daily'||mode==='tutorial'?'medium':mode;if(webPlayable(m)){closeSheet($('menuSheet'));newGame(m)}else showAppPromo()};
+$('next').onclick=()=>{
+  const m=nextMode();
+  if(webPlayable(m)){closeDone();newGame(m);return}
+  if(APP_PROMO.url)window.open(APP_PROMO.url,'_blank','noopener');else showAppPromo();
+};
+$('stop').onclick=$('doneClose').onclick=closeDone;
+$('showResult').onclick=openDone;
+$('retry').onclick=()=>{closeDone();newGame(mode,seed)};
+$('calOpen').onclick=()=>{closeDone();openMenu()};
+async function copy(txt,okMsg){
+  try{
+    if(!navigator.clipboard?.writeText)throw new Error('clipboard unavailable');
+    await navigator.clipboard.writeText(txt);toast(okMsg);
+  }catch(e){
+    const ta=document.createElement('textarea');ta.value=txt;placeToast().parentNode.appendChild(ta);ta.select();
+    try{if(document.execCommand('copy'))toast(okMsg);else toast('コピーできませんでした')}
+    catch(error){toast('コピーできませんでした')}
+    finally{ta.remove()}
+  }
+}
+// Use the system share sheet for a one-tap LINE / Messages invitation.
+function challengeShareData(){
+  const ms=finalMs??elapsed();
+  return {
+    title:'ヒトフデで対戦しよう',
+    text:`${LABEL[mode]}・${fmt(ms)}・ヒント使用${hintsUsed}回。このタイムに挑戦！リンクを押すと同じ問題で始まるよ。`,
+    url:challengeLink(ms)
+  };
+}
+async function shareChallenge(){
+  const data=challengeShareData();
+  if(typeof navigator.share==='function'){
+    try{
+      // Must be called before any await to retain the user's click gesture.
+      await navigator.share(data);
+      return;
+    }catch(e){
+      if(e?.name==='AbortError')return; // User closed the share sheet.
+    }
+  }
+  await copy(data.url,'挑戦リンクをコピーしました');
+}
+$('dare').onclick=shareChallenge;
+async function shareResult(){
+  const text=rival&&finished?challengeResultText():shareText(false);
+  if(typeof navigator.share==='function'){
+    try{
+      // Call from the direct button gesture before awaiting anything.
+      await navigator.share({text});
+      return;
+    }catch(e){
+      if(e?.name==='AbortError')return;
+    }
+  }
+  await copy(text,rival&&finished?'対戦結果をコピーしました':'結果をコピーしました');
+}
+$('share').onclick=shareResult;
+SFX.on=store.get('sound2')!==false;
+const sndBtn=$('snd');
+const ICON_SND_ON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.2h3.6L12 5.3v13.4l-4.9-3.9H3.5z" fill="currentColor"/><path d="M15.4 9a4.3 4.3 0 0 1 0 6M17.9 6.6a7.8 7.8 0 0 1 0 10.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>';
+const ICON_SND_OFF='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.2h3.6L12 5.3v13.4l-4.9-3.9H3.5z" fill="currentColor"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>';
+function syncSnd(){sndBtn.innerHTML=SFX.on?ICON_SND_ON:ICON_SND_OFF;sndBtn.setAttribute('aria-pressed',String(SFX.on))}
+sndBtn.onclick=()=>{SFX.on=!SFX.on;store.set('sound2',SFX.on);syncSnd();if(SFX.on){SFX.init();SFX.resume();SFX.step(4)}};syncSnd();
+buildDiff();
+document.fonts?.ready?.then(()=>{if(puz){fitBoard();drawRoute()}});
+window.addEventListener('resize',()=>{fitBoard();if(puz)drawRoute()});
+
+// Configure real attribution here; empty fields do not produce placeholder links.
+const SITE_CREDITS={name:'',creatorUrl:'',worksUrl:''};
+function renderCredits(){
+  const footer=$('credits');footer.replaceChildren();
+  const link=(label,href)=>{
+    if(!href)return;
+    try{const url=new URL(href);if(url.protocol!=='https:')return;
+      const a=document.createElement('a');a.textContent=label;a.href=url.href;footer.appendChild(a);
+    }catch(e){}
+  };
+  if(SITE_CREDITS.name){const label=document.createElement('span');label.textContent='制作：'+SITE_CREDITS.name;footer.appendChild(label)}
+  link('制作者について',SITE_CREDITS.creatorUrl);link('ほかの作品',SITE_CREDITS.worksUrl);
+  footer.hidden=!footer.childElementCount;
+}
+renderCredits();
+
+// ---------- boot (hot-reload aware) ----------
+// SNS等から来た人の流入元（?s=x など）。計測はまだないので、最初の値だけ残しておく
+function readSource(){
+  let s=null;try{s=new URLSearchParams(location.search).get('s')}catch(e){}
+  if(s===null)return null;
+  s=s.slice(0,32).replace(/[^A-Za-z0-9_-]/g,'')||'unknown';
+  if(store.get('src')===null)store.set('src',{s,at:new Date().toISOString()});
+  return s;
+}
+const SOURCE=readSource();
+function start(data){
+  const m=/^#c-([emhdo])-(\d+)-(\d+)$/.exec(location.hash||'');
+  if(m){const md={e:'easy',m:'medium',h:'hard',d:'daily',o:'oni'}[m[1]];rival={seed:+m[2],ms:+m[3]*1000};newGame(md,+m[2]);toast('友だちからの挑戦です。同じ問題で挑もう',3000);return}
+  if(data&&data.seed&&data.mode){rival=data.rival||null;newGame(data.mode,data.seed).then(()=>{if(!puz)return;route=data.route||[];if(route.length)startTimer();drawRoute()})}
+  else if(SOURCE!==null)newGame('daily').then(()=>toast('1から順に、全部のマスを一筆で。数字は"何番目に通るか"',4000));
+  else newGame(store.get('tut')?'daily':'tutorial');
+}
+window.claude?.hot?.snapshot?.(()=>({mode,seed,route,rival}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+</script>
+
+</body>
+</html>
