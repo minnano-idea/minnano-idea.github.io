@@ -20,8 +20,8 @@
 <meta name="twitter:description" content="数字の手がかりをたよりに、すべてのマスを一筆でつなぐ無料パズル。">
 <meta name="twitter:image" content="https://minnano-idea.github.io/hitofude/assets/og-image.png">
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="apple-itunes-app" content="app-id=6831685266">
-<script>/* Safari のアプリ案内の帯：アプリが入っていれば、今の問題（挑戦リンク）のまま開く */try{document.querySelector('meta[name="apple-itunes-app"]').content='app-id=6831685266, app-argument='+location.href}catch(e){}</script>
+<meta name="apple-itunes-app" content="app-id=6831685266, affiliate-data=pt=129688056&amp;ct=web_banner">
+<script>/* Safari のアプリ案内の帯：アプリが入っていれば、今の問題（挑戦リンク）のまま開く */try{document.querySelector('meta[name="apple-itunes-app"]').content='app-id=6831685266, affiliate-data=pt=129688056&ct=web_banner, app-argument='+location.href}catch(e){}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
 <style>
 [hidden]{display:none!important}
@@ -853,7 +853,9 @@ board.addEventListener('pointercancel',releasePointer);
 board.addEventListener('lostpointercapture',releasePointer);
 // ---------- Web版は1日1問（アプリ誘導） ----------
 // アプリ公開後は、この2つ（text と url）だけを書き換える。例：{text:'たくさん遊ぶならアプリで',url:'https://apps.apple.com/...'}
-const APP_PROMO={text:'たくさん遊ぶならアプリで',url:'https://apps.apple.com/jp/app/id6831685266'};
+// App Store の計測用の名前（ct）：?s=yt で来た人は web_yt、挑戦リンクは web_challenge、それ以外は web
+const APP_CT=(()=>{let s='';try{s=(new URLSearchParams(location.search).get('s')||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,20)}catch(e){}return s?'web_'+s:/^#c-/.test(location.hash)?'web_challenge':'web'})();
+const APP_PROMO={text:'たくさん遊ぶならアプリで',url:'https://apps.apple.com/jp/app/id6831685266?pt=129688056&ct='+APP_CT+'&mt=8'};
 // ブラウザで開いたWeb版だけ制限する。遊べるのは「れんしゅう」と「きょうの1問」（対戦リンクは start() で別扱い）
 const WEB_DAILY_ONLY=/^https?:$/.test(location.protocol);
 function webPlayable(m){return !WEB_DAILY_ONLY||m==='daily'||m==='tutorial'}
