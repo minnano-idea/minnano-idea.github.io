@@ -179,7 +179,7 @@ dialog.result[open]{animation:rise .3s cubic-bezier(.2,1.2,.4,1)}
     <h1 data-en-html="Hito<span>fude</span>">ヒト<span>フデ</span></h1>
     <button class="icon" id="snd" aria-pressed="true" aria-label="効果音" data-en-aria="Sound effects"></button>
     <button class="icon" id="help" aria-haspopup="dialog" aria-label="あそびかた" data-en-aria="How to play"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.4 9.3a2.7 2.7 0 1 1 3.9 2.5c-.8.4-1.3 1-1.3 1.9v.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="17.2" r="1.15" fill="currentColor"/></svg></button>
-    <button class="icon" id="more" aria-haspopup="dialog" aria-label="記録とメニュー" data-en-aria="Stats and menu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="7.6" cy="12" r="1.35" fill="currentColor"/><circle cx="12" cy="12" r="1.35" fill="currentColor"/><circle cx="16.4" cy="12" r="1.35" fill="currentColor"/></svg></button>
+    <button class="icon" id="more" aria-haspopup="dialog" aria-label="記録とメニュー" data-en-aria="Records &amp; menu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="7.6" cy="12" r="1.35" fill="currentColor"/><circle cx="12" cy="12" r="1.35" fill="currentColor"/><circle cx="16.4" cy="12" r="1.35" fill="currentColor"/></svg></button>
   </div>
   <div class="srow"><span id="modeName">きょうの1問</span><span id="count" aria-label="通ったマス" data-en-aria="Squares visited">0/36</span><span id="timer" aria-label="経過時間" data-en-aria="Time">0:00</span></div>
   <p class="guide" id="guide" aria-live="polite">「1」からなぞってスタート</p>
@@ -204,8 +204,8 @@ dialog.result[open]{animation:rise .3s cubic-bezier(.2,1.2,.4,1)}
 <div class="dock" id="dock">
   <div class="bar">
     <button class="btn" id="hint"><span><span data-en="Hint">ヒント</span> <span id="hintLeft">3</span></span></button>
-    <button class="btn" id="undo" data-en="Back">戻す</button>
-    <button class="btn" id="clear" data-en="Restart">やり直す</button>
+    <button class="btn" id="undo" data-en="Undo">戻す</button>
+    <button class="btn" id="clear" data-en="Clear">やり直す</button>
   </div>
   <button class="btn" id="showResult" hidden data-en="See result">結果を表示</button>
 </div>
@@ -224,14 +224,14 @@ dialog.result[open]{animation:rise .3s cubic-bezier(.2,1.2,.4,1)}
     <p class="verdict" id="verdict" hidden></p>
     <p class="summary" id="doneSummary"></p>
     <div class="acts">
-      <button class="btn primary" id="next" data-en="Play another">もう一問</button>
+      <button class="btn primary" id="next" data-en="Next puzzle">もう一問</button>
       <button class="btn plain" id="stop" data-en="Done for today">今日はここまで</button>
     </div>
     <details class="shares" id="shares">
-      <summary data-en="Share &amp; stats">共有・記録</summary>
+      <summary data-en="Share &amp; records">共有・記録</summary>
       <div class="acts">
         <button class="btn plain" id="retry" hidden data-en="Retry the same puzzle">同じ問題で再挑戦</button>
-        <button class="btn plain" id="dare" data-en="Send a challenge link">挑戦リンクを送る</button>
+        <button class="btn plain" id="dare" data-en="Send challenge link">挑戦リンクを送る</button>
         <button class="btn plain" id="share" data-en="Share result">結果を共有</button>
         <button class="btn plain" id="calOpen" data-en="View calendar">達成カレンダーを見る</button>
       </div>
@@ -248,14 +248,14 @@ dialog.result[open]{animation:rise .3s cubic-bezier(.2,1.2,.4,1)}
     <p data-en="Each number shows when you pass that square: a “7” is your 7th square. Count the blank squares too. Visit every square exactly once to clear!">数字は、そのマスを何番目に通るかを表します。「7」のマスなら7番目。数字のないマスも数えて、すべてのマスを1回ずつ通ればクリア！</p>
     <p data-en="Move back onto the previous square to undo one step. You can also tap the squares one by one.">ひとつ前のマスへ戻ると、1手取り消せます。マスを順にタップしても遊べます。</p>
     <p data-en="On the web you can play the Daily and puzzles from a friend’s challenge link. The other levels are in the app. Turn sound effects on or off with the speaker button at the top.">Web版で遊べるのは、きょうの1問と、友だちから届いた挑戦リンクの問題です。ほかの難易度はアプリで遊べます。効果音は画面上のスピーカーで切り替えます。</p>
-    <p data-en="You get 3 hints per puzzle. Restarting doesn’t give them back.">ヒントは1問につき3回。やり直しても回数は戻りません。</p>
+    <p data-en="You get 3 hints per puzzle. Clearing doesn’t give them back.">ヒントは1問につき3回。やり直しても回数は戻りません。</p>
     <div class="menuacts"><button class="btn" id="practice" data-en="Play Practice">れんしゅうで遊ぶ</button></div>
     <p class="linkrow"><a href="privacy.html" data-en="Privacy Policy">プライバシーポリシー</a><a href="support.html" data-en="Support &amp; contact">サポート・お問い合わせ</a></p>
   </div>
 </dialog>
 
 <dialog class="sheet" id="menuSheet" aria-labelledby="menuTitle">
-  <div class="sheethead"><h2 id="menuTitle" data-en="Stats and menu">記録とメニュー</h2><button class="textbtn" data-close data-en="Close">閉じる</button></div>
+  <div class="sheethead"><h2 id="menuTitle" data-en="Records &amp; menu">記録とメニュー</h2><button class="textbtn" data-close data-en="Close">閉じる</button></div>
   <div class="sheetbody">
     <p id="menuBest" hidden></p>
     <section class="card" id="calCard" aria-labelledby="calTitle">
@@ -270,7 +270,7 @@ dialog.result[open]{animation:rise .3s cubic-bezier(.2,1.2,.4,1)}
       <button class="btn" id="practice2" data-en="Play Practice">れんしゅうで遊ぶ</button>
       <button class="btn" id="appLink"></button>
     </div>
-    <p class="note" data-en="Duel a friend: clear the Daily, then send a “challenge link” from the result screen. They get the same puzzle and your time.">友だちと対戦：きょうの1問をクリアすると、結果の画面から「挑戦リンク」を送れます。同じ問題とあなたのタイムが届きます。</p>
+    <p class="note" data-en="Challenge a friend: clear the Daily, then send a “challenge link” from the result screen. They get the same puzzle and your time.">友だちと対戦：きょうの1問をクリアすると、結果の画面から「挑戦リンク」を送れます。同じ問題とあなたのタイムが届きます。</p>
     <p class="note" data-en="You have 3 hints. The timer stops while the menu is open.">ヒントは3回。メニューを開いている間はタイマーが止まります。</p>
     <p class="linkrow"><a href="https://x.com/MinnanoIdeaGame" target="_blank" rel="noopener" data-en="X (@MinnanoIdeaGame)">X（@MinnanoIdeaGame）</a><a href="privacy.html" data-en="Privacy Policy">プライバシーポリシー</a><a href="support.html" data-en="Support">サポート</a></p>
     <footer class="credits" id="credits" hidden aria-label="制作者・作品一覧" data-en-aria="Credits"></footer>
@@ -438,7 +438,7 @@ const HINTS=3;let hintsLeft=HINTS,hintsUsed=0;
 let mode='daily',puz=null,route=[],seed=0,finished=false,drawing=false,mistakes=0,rival=null,finalMs=null;
 // アプリと同じ：msg はその場の一言（アクセント色）、highlighted はヒントの目印、correction は「戻る位置」
 let msg=null,highlighted=null,correction=null,resetBackup=null,resetTimer=0,doneMessage='',doneTimer=0;
-const RESET_MSG=tr('やり直しました。8秒間、取り消せます','Restarted. You can undo for 8 seconds');
+const RESET_MSG=tr('やり直しました。8秒間、取り消せます','Cleared. You can restore it for 8 seconds');
 const SHARE_URL=location.origin+location.pathname;
 const $=id=>document.getElementById(id);
 const store={get(k){try{return JSON.parse(localStorage.getItem('hitofude:'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('hitofude:'+k,JSON.stringify(v))}catch(e){}}};
@@ -472,7 +472,7 @@ function newGame(m,forcedSeed){
   puz=null;route=[];finished=false;finalMs=null;drawing=false;activePointer=null;lastPointer=null;mistakes=0;hintsLeft=HINTS;hintsUsed=0;
   msg=null;highlighted=null;correction=null;invalidateResetUndo(false);clearTimeout(doneTimer);
   if(!(forcedSeed!==undefined&&rival&&rival.seed===seed))rival=null;
-  $('challenge').hidden=!rival;if(rival)$('challenge').textContent=tr(`対戦中：相手 ${fmt(rival.ms)}`,`Duel: your rival’s time is ${fmt(rival.ms)}`);
+  $('challenge').hidden=!rival;if(rival)$('challenge').textContent=tr(`対戦中：相手 ${fmt(rival.ms)}`,`Challenge: their time is ${fmt(rival.ms)}`);
   closeDone();$('dock').classList.remove('fin');$('showResult').hidden=true;
   $('generationError').hidden=true;$('cells').replaceChildren();$('svg').replaceChildren();
   fitBoard();resetClock();syncHeader();
@@ -521,7 +521,7 @@ function syncControls(){
   $('hint').disabled=!puz||finished||hintsLeft<=0||!!highlighted||mode==='tutorial';
   $('undo').disabled=!puz||finished||!route.length;
   const cr=!!resetBackup,cl=$('clear');
-  cl.textContent=cr?tr('取り消す','Undo'):tr('やり直す','Restart');cl.setAttribute('aria-label',cr?tr('やり直しを取り消す','Undo restart'):tr('やり直す','Restart'));
+  cl.textContent=cr?tr('取り消す','Restore'):tr('やり直す','Clear');cl.setAttribute('aria-label',cr?tr('やり直しを取り消す','Restore the cleared board'):tr('やり直す','Clear the board'));
   cl.disabled=!puz||finished||(!cr&&!route.length&&!highlighted);
 }
 function useHint(){
@@ -669,16 +669,16 @@ function finish(){
 }
 // 完成画面で「もう一問」が向かう先。Web版で遊べないときはアプリへ案内する
 function nextMode(){return mode==='tutorial'?'daily':mode==='daily'?'medium':mode}
-function verdictText(ms){return ms<rival.ms?tr('あなたの勝ち！','You win!'):ms===rival.ms?tr('引き分け！','It’s a tie!'):tr('相手の勝ち。もう一度挑戦しよう！','Your rival wins. Try again!')}
+function verdictText(ms){return ms<rival.ms?tr('あなたの勝ち！','You win!'):ms===rival.ms?tr('引き分け！','It’s a tie!'):tr('相手の勝ち。もう一度挑戦しよう！','They win this time. Try again!')}
 function openDone(){
   if(!finished||!puz)return;
   const ms=finalMs,{R,C}=puz;
   $('doneMsg').textContent=doneMessage;
   const v=$('verdict');v.hidden=!rival;
-  if(rival){v.textContent=verdictText(ms);const s=document.createElement('small');s.textContent=tr(`相手 ${fmt(rival.ms)} ／ あなた ${fmt(ms)}`,`Rival ${fmt(rival.ms)} / You ${fmt(ms)}`);v.appendChild(s)}
+  if(rival){v.textContent=verdictText(ms);const s=document.createElement('small');s.textContent=tr(`相手 ${fmt(rival.ms)} ／ あなた ${fmt(ms)}`,`Them ${fmt(rival.ms)} / You ${fmt(ms)}`);v.appendChild(s)}
   $('doneSummary').textContent=`${LABEL[mode]}  ${fmt(ms)}`+(hintsUsed?tr(`  ・ヒント ${hintsUsed}回`,`  · ${hintsUsed} ${plural(hintsUsed,'hint','hints')}`):'');
   const nm=nextMode();
-  $('next').textContent=mode==='tutorial'?tr('きょうの1問へ','Go to the Daily'):webPlayable(nm)?tr('もう一問','Play another'):tr('もう一問はアプリで','More puzzles in the app');
+  $('next').textContent=mode==='tutorial'?tr('きょうの1問へ','Go to the Daily'):webPlayable(nm)?tr('もう一問','Next puzzle'):tr('もう一問はアプリで','More puzzles in the app');
   $('retry').hidden=!rival;
   $('dare').hidden=mode==='tutorial';$('share').hidden=mode==='tutorial';
   $('share').textContent=rival?tr('対戦結果を返信','Reply with your result'):tr('結果を共有','Share result');
@@ -715,7 +715,7 @@ function challengeResultText(){
     const difference=delta===0?'same time':sec===0?'under 1s':sec<60?sec+'s':Math.floor(sec/60)+'m '+sec%60+'s';
     const outcome=ms<rival.ms?'🎉 The challenger wins!':ms===rival.ms?'🤝 It’s a tie!':'🏆 The link sender wins!';
     const extra=mistakes===0&&hintsUsed===0?'✨ No mistakes, no hints':`Mistakes: ${mistakes}`+(hintsUsed?` / Hints: ${hintsUsed}`:'');
-    return `Hitofude duel result
+    return `Hitofude challenge result
 ${LABEL[mode]} ${puz.R}×${puz.C}
 
 ${outcome}
@@ -750,7 +750,7 @@ const MONTHS=['January','February','March','April','May','June','July','August',
 function renderCalendar(){
   const n=streakDays();$('streak').textContent=n?tr(`${n}日連続`,`${n}-day streak`):'';
   const now=new Date();const y=now.getFullYear(),m=now.getMonth();
-  $('calTitle').textContent=tr(`達成カレンダー ${y}年${m+1}月`,`${MONTHS[m]} ${y}`);
+  $('calTitle').textContent=tr(`達成カレンダー ${y}年${m+1}月`,`Calendar ${MONTHS[m]} ${y}`);
   const lead=(new Date(y,m,1).getDay()+6)%7;const days=new Date(y,m+1,0).getDate();
   let html=(EN?['Mo','Tu','We','Th','Fr','Sa','Su']:['月','火','水','木','金','土','日']).map(w=>`<div class="w" aria-hidden="true">${w}</div>`).join('');
   for(let i=0;i<lead;i++)html+='<div aria-hidden="true"></div>';
@@ -934,7 +934,7 @@ async function copy(txt,okMsg){
 function challengeShareData(){
   const ms=finalMs??elapsed();
   return {
-    title:tr('ヒトフデで対戦しよう','Duel me on Hitofude'),
+    title:tr('ヒトフデで対戦しよう','Challenge me on Hitofude'),
     text:tr(`${LABEL[mode]}・${fmt(ms)}・ヒント使用${hintsUsed}回。このタイムに挑戦！リンクを押すと同じ問題で始まるよ。`,`${LABEL[mode]} · ${fmt(ms)} · ${hintsUsed} ${plural(hintsUsed,'hint','hints')} used. Can you beat my time? Tap the link to play the same puzzle.`),
     url:challengeLink(ms)
   };
@@ -964,7 +964,7 @@ async function shareResult(){
       if(e?.name==='AbortError')return;
     }
   }
-  await copy(text,rival&&finished?tr('対戦結果をコピーしました','Duel result copied'):tr('結果をコピーしました','Result copied'));
+  await copy(text,rival&&finished?tr('対戦結果をコピーしました','Challenge result copied'):tr('結果をコピーしました','Result copied'));
 }
 $('share').onclick=shareResult;
 SFX.on=store.get('sound2')!==false;
