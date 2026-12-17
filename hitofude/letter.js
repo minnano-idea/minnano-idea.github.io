@@ -167,20 +167,36 @@ function difficultyBoard(count,difficulty,seed) {
 
 // ---------- interface ----------
 const $ = id => document.getElementById(id);
+// 日本語はそのまま。英語のとき（html lang="en"）だけ data-en* と tr(ja,en) で差し替える
+const EN = document.documentElement.lang === 'en';
+const tr = (ja, en) => EN ? en : ja;
+if (EN) {
+  for (const el of document.querySelectorAll('[data-en]')) el.textContent = el.dataset.en;
+  for (const el of document.querySelectorAll('[data-en-html]')) el.innerHTML = el.dataset.enHtml;
+  for (const el of document.querySelectorAll('[data-en-aria]')) el.setAttribute('aria-label', el.dataset.enAria);
+  for (const el of document.querySelectorAll('[data-en-ph]')) el.placeholder = el.dataset.enPh;
+  for (const el of document.querySelectorAll('[data-en-example]')) el.dataset.example = el.dataset.enExample;
+  document.title = 'One-stroke letter | Hitofude';
+  document.querySelector('meta[name="description"]')?.setAttribute('content','Wrap your words in a short one-stroke puzzle. A letter that opens without installing anything.');
+}
+// ?lang= で開いたときは、サイト内のリンク（手紙・サポート・プライバシー）にも引き継ぐ
+(function(){let l='';try{l=(new URLSearchParams(location.search).get('lang')||'').toLowerCase()}catch(e){}
+  if(l!=='en'&&l!=='ja')return;
+  for(const a of document.querySelectorAll('a[href]')){const h=a.getAttribute('href');if(/^(?:[a-z][a-z0-9+.-]*:|#|\/\/)/i.test(h))continue;const u=new URL(h,location.href);u.searchParams.set('lang',l);a.href=u.href}})();
 let letter = null, board = null, route = [], opened = false, previewing = false;
 let pointer = null, previousPoint = null, revealTimer = null;
 const random = new Uint32Array(1); crypto.getRandomValues(random);
 const draftPuzzle = random[0] % 4;
 let draftSeed = random[0];
-const difficultyNames={easy:"やさしい",normal:"ふつう",hard:"むずかしい"};
+const difficultyNames=EN?{easy:"Easy",normal:"Normal",hard:"Hard"}:{easy:"やさしい",normal:"ふつう",hard:"むずかしい"};
 function draftValue(){return {v:2,text:$("message").value.trim(),from:$("sender").value.trim(),puzzle:draftPuzzle,difficulty:$("difficulty").value,seed:draftSeed};}
 const status = text => { $('status').textContent = text; };
 function updateForm() {
   const count = letterCharacters($('message').value).length;
-  $('counter').textContent = `${count}文字`;
-  $('message').setCustomValidity(!$('message').value.trim() ? '届けたい言葉を書いてください。' : '');
-  if($('message').value.trim()){try{encodeLetter(draftValue());}catch{$('message').setCustomValidity('共有リンクに収まるよう、言葉を少し短くしてください。');}}
-  $('sender').setCustomValidity([...$('sender').value].length > 20 ? '名前は20文字以内で書いてください。' : '');
+  $('counter').textContent = tr(`${count}文字`, `${count} ${count === 1 ? 'character' : 'characters'}`);
+  $('message').setCustomValidity(!$('message').value.trim() ? tr('届けたい言葉を書いてください。','Please write your message.') : '');
+  if($('message').value.trim()){try{encodeLetter(draftValue());}catch{$('message').setCustomValidity(tr('共有リンクに収まるよう、言葉を少し短くしてください。','Please shorten your message so it fits in the share link.'));}}
+  $('sender').setCustomValidity([...$('sender').value].length > 20 ? tr('名前は20文字以内で書いてください。','Please keep your name to 20 characters or fewer.') : '');
   $('shareFallback').hidden = true;
   $('shareURL').value = '';
   status('');
@@ -189,7 +205,7 @@ function draft() {
   updateForm();
   if (!$('letterForm').reportValidity()) return null;
   const value = draftValue();
-  if (!validLetter(value)) { status('入力した文字を確認してください。'); return null; }
+  if (!validLetter(value)) { status(tr('入力した文字を確認してください。','Please check what you typed.')); return null; }
   return value;
 }
 function focusTitle(id) { $(id).setAttribute('tabindex','-1'); $(id).focus({preventScroll:true}); }
@@ -208,13 +224,13 @@ function showLetter(value, preview = false) {
   $('compose').hidden = true; $('receive').hidden = false; $('invalid').hidden = true;
   $('receiveIntro').hidden = false; $('previewBar').hidden = !preview; $('play').hidden = false; $('opened').hidden = true;
   $('letterBody').textContent = ''; $('signature').textContent = '';
-  $('difficultyLabel').textContent=value.difficulty?`難易度：${difficultyNames[value.difficulty]}`:'';
-  $('fromLabel').textContent = value.from ? `${value.from}さんから` : '言葉を包んだ、小さな贈りもの';
+  $('difficultyLabel').textContent=value.difficulty?tr(`難易度：${difficultyNames[value.difficulty]}`,`Difficulty: ${difficultyNames[value.difficulty]}`):'';
+  $('fromLabel').textContent = value.from ? tr(`${value.from}さんから`, `From ${value.from}`) : tr('言葉を包んだ、小さな贈りもの', 'A small gift of words');
   $('board').replaceChildren();
   $('board').style.gridTemplateColumns=`repeat(${board.cols},1fr)`;
   $('board').style.gridTemplateRows=`repeat(${board.rows},1fr)`;
   $('board').style.aspectRatio=`${board.cols} / ${board.rows}`;
-  $('board').setAttribute('aria-label',`${board.rows}かける${board.cols}の一筆パズル`);
+  $('board').setAttribute('aria-label',tr(`${board.rows}かける${board.cols}の一筆パズル`,`${board.rows} by ${board.cols} one-stroke puzzle`));
   document.querySelector('svg.route').setAttribute('viewBox',`0 0 ${board.cols*100} ${board.rows*100}`);
   for (let i = 0; i < board.path.length; i++) {
     const cell = document.createElement('button'); cell.type = 'button'; cell.className = 'cell'; cell.dataset.cell = String(i);
@@ -231,21 +247,21 @@ function redraw(note) {
     cell.textContent = clue || (order > 0 ? order : '');
     cell.classList.toggle('endpoint',!!endpoint);
     cell.classList.toggle('visited',order > 0); cell.classList.remove('tip');
-    cell.setAttribute('aria-label',`${Math.floor(i/board.cols)+1}行${i%board.cols+1}列、${clue ? clue+'番目に通るマス' : '空白'}${order ? '、通過済み'+order+'番目' : ''}`);
+    cell.setAttribute('aria-label',EN?`Row ${Math.floor(i/board.cols)+1}, column ${i%board.cols+1}, ${clue ? 'pass as step '+clue : 'blank'}${order ? ', visited as step '+order : ''}`:`${Math.floor(i/board.cols)+1}行${i%board.cols+1}列、${clue ? clue+'番目に通るマス' : '空白'}${order ? '、通過済み'+order+'番目' : ''}`);
   }
   $('thread').setAttribute('points',route.map(i=>`${i%board.cols*100+50},${Math.floor(i/board.cols)*100+50}`).join(' '));
   $('undo').disabled = !route.length; $('reset').disabled = !route.length;
   const next = [...board.clues.values()].filter(n=>n>route.length).sort((a,b)=>a-b)[0];
-  $('guidance').textContent = note || (route.length ? `${route.length} / ${board.path.length}マス。次の「${next}」まで、あと${next-route.length}マス。` : '「1」から、すべてのマスを一度ずつ。');
+  $('guidance').textContent = note || (route.length ? tr(`${route.length} / ${board.path.length}マス。次の「${next}」まで、あと${next-route.length}マス。`, `${route.length} / ${board.path.length} squares. ${next-route.length} more to “${next}”.`) : tr('「1」から、すべてのマスを一度ずつ。', 'From “1”, visit every square exactly once.'));
 }
 function takeStep(cell) {
   if (!letter || opened || $('receive').hidden || !Number.isInteger(cell) || cell < 0 || cell >= board.path.length) return;
   if (route.at(-1) === cell) return;
   if (route.length > 1 && route.at(-2) === cell) { route.pop(); redraw(); return; }
-  if (!route.length && board.clues.get(cell) !== 1) { redraw('「1」のマスからはじめてみて。'); return; }
+  if (!route.length && board.clues.get(cell) !== 1) { redraw(tr('「1」のマスからはじめてみて。','Start from the “1” square.')); return; }
   if (route.length && (!adjacent(route.at(-1),cell,board.cols) || route.includes(cell))) return;
   const clue = board.clues.get(cell);
-  if (clue && clue !== route.length+1) { redraw(`「${clue}」のマスは、${clue}番目に通ります。`); return; }
+  if (clue && clue !== route.length+1) { redraw(tr(`「${clue}」のマスは、${clue}番目に通ります。`,`The “${clue}” square must be step ${clue}.`)); return; }
   route.push(cell);
   if (route.length === board.path.length) { reveal(false); return; }
   redraw();
@@ -258,19 +274,19 @@ function reveal(skipped) {
   $('opened').hidden = true;
   $('opened').classList.toggle('animated',!skipped);
   $('unsealedThread').setAttribute('hidden','');
-  $('openCaption').textContent = skipped ? '手紙を開きました' : 'ひと筆、気持ちがつながりました。';
+  $('openCaption').textContent = skipped ? tr('手紙を開きました', 'Letter opened') : tr('ひと筆、気持ちがつながりました。', 'One stroke, and the feelings connect.');
   $('letterBody').textContent = letter.text;
-  $('signature').textContent = letter.from ? `${letter.from}より` : '';
-  $('createOwn').textContent = previewing ? '編集に戻って、この一通を送る' : '自分も一通つくる';
+  $('signature').textContent = letter.from ? tr(`${letter.from}より`, `— ${letter.from}`) : '';
+  $('createOwn').textContent = previewing ? tr('編集に戻って、この一通を送る', 'Back to editing to send it') : tr('自分も一通つくる', 'Write my own letter');
   const characters = letterCharacters(letter.text);
   if (!skipped) {
     redraw(); $('play').classList.add('delivered');
-    $('guidance').textContent = 'ひと筆、気持ちがつながりました。';
+    $('guidance').textContent = tr('ひと筆、気持ちがつながりました。', 'One stroke, and the feelings connect.');
     for (let step=0;step<route.length;step++) {
       const cell=$('board').children[route[step]];
       cell.disabled=true;cell.replaceChildren();
       const text=step===0?'1':step===route.length-1?String(route.length):characters[step-(route.length-1-characters.length)] || '';
-      cell.setAttribute('aria-label',text || '線でつながるマス');
+      cell.setAttribute('aria-label',text || tr('線でつながるマス','Square on the line'));
       const span=document.createElement('span'); span.textContent=text;
       if(step>=route.length-1-characters.length && step<route.length-1) {
         span.className='revealedCharacter';span.style.animationDelay=`${(step-(route.length-1-characters.length))*Math.min(180,2400/characters.length)}ms`;
@@ -316,7 +332,7 @@ $('reset').onclick=()=>{route=[];redraw();};
 $('hint').onclick=()=>{
   let correct=0; while(correct<route.length && route[correct]===board.path[correct]) correct++;
   const corrected=correct<route.length; route=route.slice(0,correct);
-  redraw((corrected?'つながる分岐点まで戻しました。':'')+'枠のマスへ進んでみて。');
+  redraw((corrected?tr('つながる分岐点まで戻しました。','Moved back to where it went wrong. '):'')+tr('枠のマスへ進んでみて。','Try the outlined square.'));
   $('board').children[board.path[correct]].classList.add('tip');
 };
 $('skip').onclick=()=>reveal(true);
@@ -327,7 +343,7 @@ $('createOwn').onclick=()=>{
 };
 $('message').addEventListener('input',updateForm); $('sender').addEventListener('input',updateForm);
 for (const button of document.querySelectorAll('[data-example]')) button.onclick=()=>{
-  if ($('message').value.trim() && !confirm('今の言葉を、この例文に置き換えますか？')) return;
+  if ($('message').value.trim() && !confirm(tr('今の言葉を、この例文に置き換えますか？','Replace your message with this example?'))) return;
   $('message').value=button.dataset.example.replaceAll('\\n','\n'); updateForm(); $('message').focus();
 };
 $('difficulty').addEventListener('change',updateForm);
@@ -336,17 +352,17 @@ $('preview').onclick=()=>{const value=draft();if(value)showLetter(value,true);};
 $('letterForm').onsubmit=async event=>{
   event.preventDefault(); const value=draft(); if(!value)return;
   const link=new URL('letter.html',location.href); link.search='';link.hash=encodeLetter(value);
-  const data={title:'あなたへ、一筆の手紙。',text:'ひと筆、つないで開けてみて。解かずに読むこともできます。',url:link.href};
+  const data={title:tr('あなたへ、一筆の手紙。','A one-stroke letter for you.'),text:tr('ひと筆、つないで開けてみて。解かずに読むこともできます。','Connect it in one stroke to open it. You can also read it without solving.'),url:link.href};
   if (typeof navigator.share==='function') {
-    try { await navigator.share(data);status('共有の操作が完了しました。');return; }
-    catch(error){if(error?.name==='AbortError'){status('共有を取りやめました。手紙は編集できます。');return;}}
+    try { await navigator.share(data);status(tr('共有の操作が完了しました。','Shared.'));return; }
+    catch(error){if(error?.name==='AbortError'){status(tr('共有を取りやめました。手紙は編集できます。','Sharing canceled. You can still edit your letter.'));return;}}
   }
   $('shareURL').value=link.href; $('shareFallback').hidden=false;
-  $('shareFallback').scrollIntoView({block:'nearest'});status('リンクをコピーして、いつものメッセージで送れます。');
+  $('shareFallback').scrollIntoView({block:'nearest'});status(tr('リンクをコピーして、いつものメッセージで送れます。','Copy the link and send it in any messaging app.'));
 };
 $('copyLink').onclick=async()=>{
-  try { await navigator.clipboard.writeText($('shareURL').value);status('リンクをコピーしました。'); }
-  catch { $('shareURL').focus();$('shareURL').select();status('自動コピーができませんでした。リンクを選択してコピーしてください。'); }
+  try { await navigator.clipboard.writeText($('shareURL').value);status(tr('リンクをコピーしました。','Link copied.')); }
+  catch { $('shareURL').focus();$('shareURL').select();status(tr('自動コピーができませんでした。リンクを選択してコピーしてください。','Couldn’t copy automatically. Select the link and copy it.')); }
 };
 function updateAppLinks(value) {
   const inApp=new URLSearchParams(location.search).get('inApp')==='1';
@@ -359,8 +375,8 @@ function updateAppLinks(value) {
   $('installApp').hidden=!(store || beta);
   if(store || beta){
     $('installApp').href=store || beta;
-    $('installApp').textContent=store?'App Storeで入手':'TestFlightで試す';
-    $('installHelp').textContent='インストール後は、この手紙のリンクをもう一度開いてください。';
+    $('installApp').textContent=store?tr('App Storeで入手','Get it on the App Store'):tr('TestFlightで試す','Try it on TestFlight');
+    $('installHelp').textContent=tr('インストール後は、この手紙のリンクをもう一度開いてください。','After installing, open this letter’s link again.');
   }
 }
 function loadHash() {

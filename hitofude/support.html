@@ -1,10 +1,25 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ヒトフデ｜サポート</title>
+<html lang="ja"><head><meta charset="utf-8"><script>/* 表示言語：?lang=en / ?lang=ja を優先。なければ端末の第一言語が日本語なら日本語、それ以外は英語（英語のときだけ html lang="en"） */(function(){var l="";try{l=(new URLSearchParams(location.search).get("lang")||"").toLowerCase()}catch(e){}if(l!=="en"&&l!=="ja"){var n=(navigator.languages&&navigator.languages[0])||navigator.language||"";l=/^ja/i.test(n)?"ja":"en"}if(l==="en")document.documentElement.lang="en"})()</script><meta name="viewport" content="width=device-width,initial-scale=1"><title>ヒトフデ｜サポート</title>
 <style>:root{color-scheme:light dark}body{font-family:system-ui,sans-serif;max-width:680px;margin:auto;padding:24px;line-height:1.8}a{color:inherit}h1{font-size:1.6rem}h2{font-size:1.2rem}</style></head>
-<body><main><h1>ヒトフデのサポート</h1><p>数字をたよりに、すべてのマスをひと筆でつなぐパズルです。</p>
+<body><main id="ja"><h1>ヒトフデのサポート</h1><p>数字をたよりに、すべてのマスをひと筆でつなぐパズルです。</p>
 <h2>途中から再開するには</h2><p>プレイ中の問題は端末に自動保存されます。アプリに戻ると続きから再開し、中断中の時間はタイマーに含まれません。別の問題を始めると、保存対象もその問題に切り替わります。</p>
 <h2>友だちと対戦するには</h2><p>クリア後に「挑戦リンクを送る」で共有できます。受け取った人がiPhoneでリンクを押すと、アプリが入っていればアプリが開き、確認のあと同じ問題で対戦が始まります。アプリが入っていないときはWeb版で遊べます。</p><p>アプリの右上の「…」（遊び方・記録・設定）→「友だちと対戦」からも、挑戦リンクを送ったり、受け取ったリンクで対戦を始めたりできます。</p>
 <h2>不具合・お問い合わせ</h2><p>アプリの右上の「…」（遊び方・記録・設定）→「不具合・感想を送る」で、種類と内容を書いて「送る」を押すと、アプリからそのまま送られます。問題番号やアプリ・iOSのバージョンなども自動で添えられます。送られるのは「送る」を押したときだけです。うまく送れなかったときは、報告文をコピーして下のフォームに貼り付けてください。</p>
 <p>不具合・感想・お問い合わせは<a href="https://docs.google.com/forms/d/e/1FAIpQLSfTL588xw2OuYpiyKbB4_TfbRErp8OAjiPblSyufe8CBvb3hA/viewform">こちらのフォーム</a>から送ってください。</p><p>TestFlightでお試しの方は、TestFlightの「ベータ版フィードバックを送信」を利用できます。</p>
 <p>端末名、iOSのバージョン、アプリのバージョン、難易度、問題のシード、操作手順があると調査しやすくなります。シードは結果の共有文面に含まれます。</p>
-<p><a href="privacy.html">プライバシーポリシー</a> · <a href="./">Web版ヒトフデ</a></p></main></body></html>
+<p><a href="privacy.html">プライバシーポリシー</a> · <a href="./">Web版ヒトフデ</a></p></main>
+<main id="en" lang="en" hidden><h1>Hitofude Support</h1><p>A puzzle where you use the numbers to connect every square in a single stroke.</p>
+<h2>Picking up where you left off</h2><p>The puzzle you are playing is saved on your device automatically. When you return to the app, you continue where you left off, and the time you were away does not count toward the timer. If you start a different puzzle, that puzzle becomes the one that is saved.</p>
+<h2>Playing against friends</h2><p>After you clear a puzzle, you can share it with “Send a challenge link.” When the person who receives it taps the link on an iPhone, the app opens if it is installed, and after a confirmation, a duel on the same puzzle begins. If the app is not installed, they can play on the web version.</p><p>You can also send a challenge link, or start a duel from a link you received, from “…” (How to play, records, settings) at the top right of the app → “Duel a friend.”</p>
+<h2>Bug reports and contact</h2><p>In the app, go to “…” (How to play, records, settings) at the top right → “Send feedback,” choose a type, write your message and tap “Send.” It is sent directly from the app. The puzzle number, the app version, the iOS version and similar details are attached automatically. Nothing is sent until you tap “Send.” If it could not be sent, copy the report text and paste it into the form below.</p>
+<p>Please send bug reports, feedback and questions through <a href="https://docs.google.com/forms/d/e/1FAIpQLSfTL588xw2OuYpiyKbB4_TfbRErp8OAjiPblSyufe8CBvb3hA/viewform">this form</a>. The form may be in Japanese, but messages in English are welcome.</p><p>If you are trying the app through TestFlight, you can also use “Send Beta Feedback” in TestFlight.</p>
+<p>Your device model, iOS version, app version, difficulty, puzzle seed and the steps you took make it easier for us to investigate. The seed is included in the shared result text.</p>
+<p><a href="privacy.html">Privacy Policy</a> · <a href="./">Hitofude on the web</a></p></main>
+<script>/* 英語のときは英語の本文に切り替える。?lang= で開いたときは、サイト内のリンクにも引き継ぐ */(function(){
+var l="";try{l=(new URLSearchParams(location.search).get("lang")||"").toLowerCase()}catch(e){}
+if(l==="en"||l==="ja")for(var a of document.querySelectorAll("a[href]")){var h=a.getAttribute("href");if(/^(?:[a-z][a-z0-9+.-]*:|#|\/\/)/i.test(h))continue;var u=new URL(h,location.href);u.searchParams.set("lang",l);a.href=u.href}
+if(document.documentElement.lang!=="en")return;
+document.getElementById("ja").hidden=true;document.getElementById("en").hidden=false;document.title="Hitofude | Support";
+var ja=document.getElementById("letters"),en=document.getElementById("letters-en");
+if(ja&&en){ja.removeAttribute("id");en.id="letters";if(location.hash==="#letters")en.scrollIntoView()}
+})()</script></body></html>
