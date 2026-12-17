@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<script>/* 表示言語：?lang=en / ?lang=ja を優先。なければ端末の第一言語が日本語なら日本語、それ以外は英語（英語のときだけ html lang="en"） */(function(){var l="";try{l=(new URLSearchParams(location.search).get("lang")||"").toLowerCase()}catch(e){}if(l!=="en"&&l!=="ja"){var n=(navigator.languages&&navigator.languages[0])||navigator.language||"";l=/^ja/i.test(n)?"ja":"en"}if(l==="en")document.documentElement.lang="en"})()</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <title>一筆の手紙｜ヒトフデ</title>
@@ -16,52 +17,52 @@
 <script src="letter.js" defer></script>
 </head>
 <body>
-<header><a class="brand" href="./">ヒト<span>フデ</span></a><span class="eyebrow">一筆の手紙</span></header>
+<header><a class="brand" href="./" data-en-html="Hito<span>fude</span>">ヒト<span>フデ</span></a><span class="eyebrow" data-en="ONE-STROKE LETTER">一筆の手紙</span></header>
 <main>
-<aside id="appLinks" class="paper" hidden aria-label="アプリで遊ぶ">
-<a id="openApp" class="secondary wide">アプリでこの手紙を開く</a>
+<aside id="appLinks" class="paper" hidden aria-label="アプリで遊ぶ" data-en-aria="Play in the app">
+<a id="openApp" class="secondary wide" data-en="Open this letter in the app">アプリでこの手紙を開く</a>
 <a id="installApp" class="primary wide" hidden></a>
-<p id="installHelp" class="fine">まだアプリを入れていない方も、このページで遊べます。</p>
+<p id="installHelp" class="fine" data-en="No app? You can play right here on this page.">まだアプリを入れていない方も、このページで遊べます。</p>
 </aside>
 <section id="compose" aria-labelledby="composeTitle">
-<div class="intro"><span class="eyebrow">ひと手間に、気持ちを込めて。</span><h1 id="composeTitle">言葉を、<br>一筆に包んで。</h1><p>いつもの「ありがとう」に、開く楽しみを。<br>短いパズルの先で、あなたの言葉が届きます。</p></div>
+<div class="intro"><span class="eyebrow" data-en="A LITTLE EFFORT, A LOT OF HEART.">ひと手間に、気持ちを込めて。</span><h1 id="composeTitle" data-en-html="Wrap your words<br>in one stroke.">言葉を、<br>一筆に包んで。</h1><p data-en-html="Turn a simple “thank you” into something fun to open.<br>Your words arrive at the end of a short puzzle.">いつもの「ありがとう」に、開く楽しみを。<br>短いパズルの先で、あなたの言葉が届きます。</p></div>
 <form id="letterForm" class="paper">
-<label for="message">届けたい言葉</label>
-<input id="message" required placeholder="いつもありがとう" aria-describedby="messageHelp" autocomplete="off">
-<div class="fieldHelp"><span id="messageHelp">文字数に合わせて盤面が大きくなります。</span><output id="counter" for="message">0文字</output></div>
-<details class="ideas"><summary>言葉に迷ったら</summary><div class="examples"><button type="button" data-example="おつかれさま">おつかれさま</button><button type="button" data-example="いつもありがとう">ありがとう</button><button type="button" data-example="お誕生日おめでとう">おめでとう</button></div></details>
-<label for="difficulty">パズルの難易度</label>
-<select id="difficulty" aria-describedby="difficultyHelp"><option value="easy">やさしい</option><option value="normal" selected>ふつう</option><option value="hard">むずかしい</option></select>
-<p id="difficultyHelp" class="fieldHelp">やさしい：手がかり多め。ふつう：道順を考える。むずかしい：大きな盤面でじっくり。</p>
-<label for="sender">あなたの名前 <span class="muted">（任意）</span></label><input id="sender" autocomplete="off" maxlength="40" placeholder="呼ばれている名前で" aria-describedby="senderHelp"><small id="senderHelp">20文字まで。名前は開く前から相手に見えます。</small>
-<p class="privacyNote">手紙は共有リンクに含まれます。リンクを知っている人は読めるので、秘密の情報は書かないでください。送信後の変更・取り消しはできません。</p>
-<button type="button" class="secondary wide" id="preview">受け取り方を試す</button><button type="submit" class="primary wide">この一通を送る <span aria-hidden="true">↗</span></button>
-<p class="fine">相手のインストール・ログインは不要です。</p>
+<label for="message" data-en="Your message">届けたい言葉</label>
+<input id="message" required placeholder="いつもありがとう" data-en-ph="Thanks for everything" aria-describedby="messageHelp" autocomplete="off">
+<div class="fieldHelp"><span id="messageHelp" data-en="The board grows with the length of your message.">文字数に合わせて盤面が大きくなります。</span><output id="counter" for="message">0文字</output></div>
+<details class="ideas"><summary data-en="Need ideas?">言葉に迷ったら</summary><div class="examples"><button type="button" data-example="おつかれさま" data-en-example="Great job today" data-en="Great job">おつかれさま</button><button type="button" data-example="いつもありがとう" data-en-example="Thanks for everything" data-en="Thank you">ありがとう</button><button type="button" data-example="お誕生日おめでとう" data-en-example="Happy birthday!" data-en="Birthday">おめでとう</button></div></details>
+<label for="difficulty" data-en="Puzzle difficulty">パズルの難易度</label>
+<select id="difficulty" aria-describedby="difficultyHelp"><option value="easy" data-en="Easy">やさしい</option><option value="normal" selected data-en="Normal">ふつう</option><option value="hard" data-en="Hard">むずかしい</option></select>
+<p id="difficultyHelp" class="fieldHelp" data-en="Easy: lots of clues. Normal: think about the route. Hard: a big board to take your time with.">やさしい：手がかり多め。ふつう：道順を考える。むずかしい：大きな盤面でじっくり。</p>
+<label for="sender" data-en-html="Your name <span class=&quot;muted&quot;>(optional)</span>">あなたの名前 <span class="muted">（任意）</span></label><input id="sender" autocomplete="off" maxlength="40" placeholder="呼ばれている名前で" data-en-ph="What they call you" aria-describedby="senderHelp"><small id="senderHelp" data-en="Up to 20 characters. Your name is visible before the letter is opened.">20文字まで。名前は開く前から相手に見えます。</small>
+<p class="privacyNote" data-en="The letter is stored in the share link. Anyone with the link can read it, so don’t write anything secret. It can’t be changed or taken back after you send it.">手紙は共有リンクに含まれます。リンクを知っている人は読めるので、秘密の情報は書かないでください。送信後の変更・取り消しはできません。</p>
+<button type="button" class="secondary wide" id="preview" data-en="Preview as the recipient">受け取り方を試す</button><button type="submit" class="primary wide" data-en-html="Send this letter <span aria-hidden=&quot;true&quot;>↗</span>">この一通を送る <span aria-hidden="true">↗</span></button>
+<p class="fine" data-en="They don’t need to install anything or sign in.">相手のインストール・ログインは不要です。</p>
 </form>
-<section id="shareFallback" class="paper" hidden aria-label="共有リンク"><label for="shareURL">このリンクを相手に送ってください</label><textarea id="shareURL" rows="3" readonly></textarea><button id="copyLink" class="primary wide">リンクをコピー</button><p class="fine">共有時のプレビューには、本文を表示しません。</p></section>
+<section id="shareFallback" class="paper" hidden aria-label="共有リンク" data-en-aria="Share link"><label for="shareURL" data-en="Send this link to them">このリンクを相手に送ってください</label><textarea id="shareURL" rows="3" readonly></textarea><button id="copyLink" class="primary wide" data-en="Copy link">リンクをコピー</button><p class="fine" data-en="Link previews don’t show your message.">共有時のプレビューには、本文を表示しません。</p></section>
 </section>
 <section id="receive" hidden aria-labelledby="receiveTitle">
-<div id="previewBar" class="previewBar" hidden><span>受け取り方のプレビュー</span><button id="newPuzzle" class="textButton">別の問題を試す</button><button id="backToEdit" class="textButton">編集に戻る</button></div>
-<div class="intro" id="receiveIntro"><span class="eyebrow" id="fromLabel"></span><h1 id="receiveTitle">あなたへ、<br>一筆の手紙。</h1><p>ひと筆、つないで開けてみて。</p></div>
+<div id="previewBar" class="previewBar" hidden><span data-en="Recipient preview">受け取り方のプレビュー</span><button id="newPuzzle" class="textButton" data-en="Try another puzzle">別の問題を試す</button><button id="backToEdit" class="textButton" data-en="Back to editing">編集に戻る</button></div>
+<div class="intro" id="receiveIntro"><span class="eyebrow" id="fromLabel"></span><h1 id="receiveTitle" data-en-html="A one-stroke<br>letter for you.">あなたへ、<br>一筆の手紙。</h1><p data-en="Connect it in one stroke to open it.">ひと筆、つないで開けてみて。</p></div>
 <div id="play" class="paper">
 <p id="difficultyLabel" class="fine"></p>
 <div class="seal" aria-hidden="true">✉</div>
-<p class="instruction">「1」から、すべてのマスを一度ずつ。<br>数字は、そのマスを<strong>何番目に通るか</strong>です。</p>
-<p class="fine">上下左右につなげます。順にタップしても遊べます。</p>
-<div class="boardFrame"><div id="board" class="board" role="group" aria-label="4かける4の一筆パズル"></div><svg class="route" viewBox="0 0 400 400" aria-hidden="true"><polyline id="thread" points=""/></svg></div>
-<p id="guidance" class="guidance" role="status">「1」から、すべてのマスを一度ずつ。</p>
-<div class="tools"><button id="undo" class="secondary">一つ戻す</button><button id="reset" class="secondary">はじめから</button><button id="hint" class="secondary">次の一歩</button></div>
-<button id="skip" class="textButton wide">解かずに手紙を読む</button>
+<p class="instruction" data-en-html="From “1”, visit every square exactly once.<br>Each number shows <strong>when you pass</strong> that square.">「1」から、すべてのマスを一度ずつ。<br>数字は、そのマスを<strong>何番目に通るか</strong>です。</p>
+<p class="fine" data-en="Move up, down, left or right. You can also tap the squares in order.">上下左右につなげます。順にタップしても遊べます。</p>
+<div class="boardFrame"><div id="board" class="board" role="group" aria-label="4かける4の一筆パズル" data-en-aria="4 by 4 one-stroke puzzle"></div><svg class="route" viewBox="0 0 400 400" aria-hidden="true"><polyline id="thread" points=""/></svg></div>
+<p id="guidance" class="guidance" role="status" data-en="From “1”, visit every square exactly once.">「1」から、すべてのマスを一度ずつ。</p>
+<div class="tools"><button id="undo" class="secondary" data-en="Undo">一つ戻す</button><button id="reset" class="secondary" data-en="Start over">はじめから</button><button id="hint" class="secondary" data-en="Next step">次の一歩</button></div>
+<button id="skip" class="textButton wide" data-en="Read the letter without solving">解かずに手紙を読む</button>
 </div>
 <article id="opened" class="paper opened" hidden aria-labelledby="openTitle">
 <svg id="unsealedThread" class="unsealed" viewBox="0 0 400 100" aria-hidden="true"><path d="M0 80 Q100 -15 200 50 T400 25"/></svg>
-<p class="eyebrow" id="openCaption"></p><h2 id="openTitle" tabindex="-1">あなたへの言葉です。</h2><p id="letterBody" class="letterBody"></p><p id="signature" class="signature"></p>
-<div class="reply"><p>今度は、あなたの言葉を。</p><button id="createOwn" class="primary wide">自分も一通つくる</button><a class="textButton wide" href="./">ヒトフデをもう一問</a></div>
+<p class="eyebrow" id="openCaption"></p><h2 id="openTitle" tabindex="-1" data-en="A message for you.">あなたへの言葉です。</h2><p id="letterBody" class="letterBody"></p><p id="signature" class="signature"></p>
+<div class="reply"><p data-en="Now it’s your turn to write one.">今度は、あなたの言葉を。</p><button id="createOwn" class="primary wide" data-en="Write my own letter">自分も一通つくる</button><a class="textButton wide" href="./" data-en="Play a Hitofude puzzle">ヒトフデをもう一問</a></div>
 </article>
 </section>
-<section id="invalid" class="paper" hidden><h1 tabindex="-1" id="invalidTitle">手紙を開けませんでした</h1><p>リンクが途中で切れているか、対応していない形式です。送り手にリンク全体をもう一度送ってもらってください。</p><a href="letter.html" class="primary wide">自分の手紙をつくる</a></section>
+<section id="invalid" class="paper" hidden><h1 tabindex="-1" id="invalidTitle" data-en="Couldn’t open the letter">手紙を開けませんでした</h1><p data-en="The link may be cut off or in a format we don’t support. Ask the sender to send the whole link again.">リンクが途中で切れているか、対応していない形式です。送り手にリンク全体をもう一度送ってもらってください。</p><a href="letter.html" class="primary wide" data-en="Write my own letter">自分の手紙をつくる</a></section>
 <p id="status" class="status" role="status" aria-live="polite"></p>
 </main>
-<footer><span>言葉をつなぐ、小さな寄り道。</span><a href="privacy.html#letters">プライバシー</a><a href="support.html">お問い合わせ</a></footer>
+<footer><span data-en="A little detour that connects words.">言葉をつなぐ、小さな寄り道。</span><a href="privacy.html#letters" data-en="Privacy">プライバシー</a><a href="support.html" data-en="Contact">お問い合わせ</a></footer>
 </body>
 </html>

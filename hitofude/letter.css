@@ -7,3 +7,5 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}#receive .intro{pad
 .cell.endpoint{color:var(--teal)}.delivered .instruction,.delivered .fine,.delivered .tools,.delivered #skip{display:none}.delivered .boardFrame{margin-top:0}.delivered .cell:disabled{opacity:1;cursor:default}.delivered .cell{font-size:clamp(18px,6vw,27px)}.revealedCharacter{display:inline-block;animation:letterAppear .35s ease-out both}@keyframes letterAppear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 
 select{font:inherit;width:100%;min-height:48px;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--fg)}.previewBar{flex-wrap:wrap}#difficultyHelp{margin-bottom:24px}
+
+html[lang="en"] .brand{letter-spacing:-.01em}
