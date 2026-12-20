@@ -243,7 +243,15 @@ function hitBase(b,d){b.hp-=d}
 function spawnTick(dt){const s=B.s;
  s.w.forEach((w,i)=>{const st=B.wv[i];if(B.t<w[0])return;if(w[3]&&st.n>=w[3])return;st.next-=dt;if(st.next<=0){st.next=w[2]*(B.bossOut?.7:1);st.n++;B.e.push(mkEnemy(w[1],s.m))}});
  if(s.bs!=null&&!B.bossOut&&B.eb.hp<=B.eb.max*s.bt){B.bossOut=true;B.e.push(mkBoss(s.bs,s.m));if(!B.sim)B.call={t:'主が現れた！　'+BV()[s.bs].n,d:2}}}
-function step(dt){if(!B||B.state!=='play')return;B.t+=dt;
+// はじめての人への案内（それぞれ一度だけ）
+function coach(){if(B.sim)return;G.tip=G.tip||{};const say=(k,t)=>{if(G.tip[k]||B.call)return;G.tip[k]=1;gSave();B.call={t,d:3.2}};
+ if(B.t>1.5)say('dep','下のボタンで仲間を出そう（お金がいる）');
+ if(B.t>8&&B.money>=(wCost(B.w)||1e9))say('wal','右上の「財布」で、お金が速くたまる');
+ if(B.cn>=B.cnMax&&!(B.s.rule&&B.s.rule.nocn))say('cn','奥義が撃てる！敵をまとめてふっとばす');
+ if(B.e.some(e=>e.fly))say('fly','空の敵には、近くを斬る仲間は届かない。札などで');
+ if(B.e.some(e=>e.pr))say('pr','頭の上の字は「性」。性に強い仲間で戦おう');
+ if(B.bossOut)say('boss','主が出た！咆哮で仲間がふっとぶ。壁を出して耐えよう')}
+function step(dt){if(!B||B.state!=='play')return;B.t+=dt;if(!B.sim)coach();
  B.money=Math.min(wCap(B.w),B.money+wRate(B.w)*(1+trB('money'))*dt*(1+.35*B.u.filter(u=>!u.dead&&u.ab.gold).length));
  B.cn=Math.min(B.cnMax,B.cn+dt*(1+trB('cn')));for(const k in B.cd)B.cd[k]=Math.max(0,B.cd[k]-dt);
  spawnTick(dt);
