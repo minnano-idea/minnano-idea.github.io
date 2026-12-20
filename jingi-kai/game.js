@@ -247,7 +247,7 @@ function hurtE(e,mult,o={}){
   if(e.boss&&g.area===5&&!S.clear[5]&&!SIM){if(g.fin)return;if(d>=e.hp){e.hp=1;g.fin=1;g.stop=.2;sfx('brk');setTimeout(()=>{if(g&&g.fin===1&&g.state==='play')finale();else if(g&&g.fin===1)g.fin=0},260);return}}
   if(e.boss&&g.pro)d=Math.min(d,e.max*.032,e.hp-e.max*.2);
   let dh=d,gu=0;if(e.boss&&kami()&&!e.p2)dh=Math.min(dh,Math.max(0,e.hp-e.max*.49));
-  e.hp-=dh;e.fl=.09;
+  e.hp-=dh;e.fl=.09;if(e.boss&&!e.p2&&!e.dead&&!g.first&&!g.pro&&e.hp>0&&e.hp<e.max*.5&&e.born<=0)bossP2(e);
   if(gu||kami()&&e.boss&&dh<1){if(gu&&!SIM&&!(g.gT>g.t)){g.gT=g.t+.7;num(e.x,e.y-e.r-8,'神の守り','#a9c4dc',1.1)}if(!S.tgu&&!SIM){S.tgu=1;coach('神は硬い。光る腹を貫いて、崩せ！')}}else if(o.sum)o.sum.v+=dh;else num(e.x,e.y-e.r-8,fe(dh),cr?'#ffe45e':el?EL[el].c:'#fff',cr?1.5:o.big?1.3:1);
   g.p.ult=Math.min(100,p.ult+(o.noult?0:(kami()&&g.boss?.16:.42)*Math.min(2,mult)*(1+st.ult/100)));
   if(o.kx!==undefined&&!e.boss){e.kx+=o.kx;e.ky+=o.ky}
@@ -464,10 +464,12 @@ function ai(e,dt){const p=P(),dx=p.x-e.x,dy=p.y-e.y,D=Math.hypot(dx,dy)||1,sp=e.
     case'charge':if(e.run>0){e.run-=dt;e.x+=e.rx*dt*430;e.y+=e.ry*dt*430}else if(e.wind>0){e.wind-=dt;if(e.wind<=0){e.run=.5}}else{mv(1);if(e.cd<=0&&D<260){e.cd=rnd(3,4.4);e.wind=.65;e.rx=dx/D;e.ry=dy/D;g.zn.push({line:1,x:e.x,y:e.y,x2:e.x+e.rx*215,y2:e.y+e.ry*215,t:.65,m:.65,w:e.r*1.3,c:'#ff4a4a',e})}}break;
     case'flee':{e.lf=(e.lf||13)-dt;const k=D<260?-1:-.2;e.x+=(dx/D*k+Math.cos(g.t*1.3+e.ph)*.8)*sp*dt;e.y+=(dy/D*k+Math.sin(g.t*1.7+e.ph)*.8)*sp*dt;if(e.lf<=0){e.dead=1;g.fx.push({k:'puff',x:e.x,y:e.y,t:0,d:.4,c:'#ffd85a'});call('黄金狸が逃げた','#b9b4c4',1)}}break}
   if(D<e.r+15&&e.hitT<=0){e.hitT=.9;hurtP(dm*(e.run>0?1.4:1),e.x,e.y)}}
+// 真の姿: 体力が半分を切ったら変わる。凍っていても崩れていても、攻撃が当たった時点で変わる（12/20）
+function bossP2(e){const p=P(),b=B[e.bi],dm=eDM(g.lv)*1.6*(g.area>5?1.4:1);e.p2=1;if(has('leap')){e.ar=1;if(!S.tar){S.tar=1;g.later.push({t:1.4,f:()=>coach('赤い鎧は「兜」で砕く')})}}e.act=null;e.belly=0;e.br=0;e.cd=1.2;e.s*=1.16;e.r*=1.08;g.sh=[];g.zn=g.zn.filter(z=>!z.own);call('真の姿',b.col,1.4,b.n+'が本気を出した');sfx('brk');sfx('ult');g.shake=22;g.flash=.5;g.slow=.5;parts(e.x,e.y,b.col,46,480,9);g.fx.push({k:'ring',x:e.x,y:e.y,t:0,d:.7,c:b.col,z:330});g.later.push({t:.9,f:()=>{if(!e.dead)for(let i=0;i<18;i++)shoot(e.x,e.y,i/18*TAU,150,dm*.6,b.col,10)}});}
 function bossAI(e,dt){const p=P(),b=B[e.bi],dx=p.x-e.x,dy=p.y-e.y,D=Math.hypot(dx,dy)||1,dm=eDM(g.lv)*(e.p2?1.95:1.6)*(g.area>5?1.4:1),rage=e.hp<e.max*.5;
   if(e.gd>0)e.gd-=dt;if(e.p2&&!e.ar&&e.art>0&&e.brk<=0&&(e.art-=dt)<=0){e.ar=1;sfx('warn');g.fx.push({k:'ring',x:e.x,y:e.y,t:0,d:.5,c:'#ff5a3a',z:170})}
+  if(!g.first&&!g.pro&&!e.p2&&e.hp<e.max*.5&&e.born<=0){bossP2(e);return}
   if(e.brk>0){e.brk-=dt;return}
-  if(!g.first&&!g.pro&&!e.p2&&e.hp<e.max*.5&&e.born<=0){e.p2=1;if(has('leap')){e.ar=1;if(!S.tar){S.tar=1;g.later.push({t:1.4,f:()=>coach('赤い鎧は「兜」で砕く')})}}e.act=null;e.belly=0;e.br=0;e.cd=1.2;e.s*=1.16;e.r*=1.08;g.sh=[];g.zn=g.zn.filter(z=>!z.own);call('真の姿',b.col,1.4,b.n+'が本気を出した');sfx('brk');sfx('ult');g.shake=22;g.flash=.5;g.slow=.5;parts(e.x,e.y,b.col,46,480,9);g.fx.push({k:'ring',x:e.x,y:e.y,t:0,d:.7,c:b.col,z:330});g.later.push({t:.9,f:()=>{if(!e.dead)for(let i=0;i<18;i++)shoot(e.x,e.y,i/18*TAU,150,dm*.6,b.col,10)}});return}
   if(g.first&&!e.t50&&e.hp<e.max*.6&&e.born<=0){e.t50=1;e.act={k:'big',t:0};e.belly=3;sfx('warn');g.sh=[];g.zn=[];coach('いまだ！ 光る腹へ はじけ')}
   if(kami()&&e.born<=0&&!(e.gd>0)&&(e.om=(e.om===undefined?1.4:e.om)-dt)<=0){e.om=e.p2?1.15:1.5;const q=Math.atan2(e.y-p.y,e.x-p.x),c=Math.cos(q),n=Math.sin(q),z1=(x,y,r)=>zone(x,y,r,.95,dm*GOM,b.col,{own:1,im:b.im,bolt:!b.im});z1(p.x,p.y,74);for(const l of e.p2?[150,275,400]:[170,310])z1(e.x+c*l+rnd(-24,24),e.y+n*l+rnd(-24,24),78);{const k=R()<.5?1:-1;z1(p.x-n*150*k,p.y+c*150*k,70);if(e.p2)z1(e.x+c*215+n*140*k,e.y+n*215-c*140*k,70)}sfx('warn')}
   if(!e.act&&Math.abs(dx)>10)e.face=dx<0?-1:1;
