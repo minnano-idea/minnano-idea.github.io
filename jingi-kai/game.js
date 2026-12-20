@@ -108,7 +108,7 @@ function calc(eq=S.eq,boon={}){
   s.HP=s.hp0*(1+.02*eK)*(1+s.hp/100)*(pw.x_heal?1.25:1);
   if(w&&w.j==='mumei')s.ATK*=NN()?[1,1.1,1.2,1.35,1.6][w.aw||0]*(1+.03*Math.min(20,muB())):[1,1.25,1.5,1.8,2.5][w.aw||0]*(1+.25*muB());
   if(TM){s.ATK*=TM.atk;s.HP*=TM.hp}
-  s.hhs=[];for(const q of (S.hqs||[]))if(q!=null&&hhN(q)>0){const sp=hhN(q)>=3;s.hhs.push({i:q,sup:sp});s.ATK*=NN()?(sp?1.3:1.2):(sp?1.8:1.5);s.HP*=NN()?(sp?1.2:1.1):(sp?1.4:1.2);s.shin=(s.shin||0)+2}s.hh=s.hhs[0]||null;
+  s.hhs=[];for(const q of (S.hqs||[]))if(q!=null&&hhN(q)>0){const sp=hhN(q)>=3;s.hhs.push({i:q,sup:sp});s.ATK*=NN()?(sp?1.3:1.2):(sp?1.8:1.5);s.HP*=NN()?(sp?1.2:1.1):(sp?1.4:1.2);s.shin=(s.shin||0)+2}s.hh=s.hhs[0]||null;if(NN()){let A=0,P=0;for(const id of Object.values(S.eq)){const it=S.inv.find(i=>i.id===id);if(it&&it.j){A+=it.aw||0;P+=it.sp||0}}s.bm=Math.min(2,1+.03*A+.02*P)}else s.bm=0;
   s.shin=s.shin||0;s.gm=Math.min(2,Math.pow(s.shin/SHIN,2));
   s.AS=(1+s.as/100)*(pw.x_fast?1.35:1);
   s.rng=pw.x_big?1.35:1;
@@ -249,7 +249,7 @@ function hurtE(e,mult,o={}){
   if(e.boss&&g.first&&(!e.t50||e.belly>0))d=Math.min(d,Math.max(0,e.hp-e.max*.35));
   if(e.boss&&g.area===5&&!S.clear[5]&&!SIM){if(g.fin)return;if(d>=e.hp){e.hp=1;g.fin=1;g.stop=.2;sfx('brk');setTimeout(()=>{if(g&&g.fin===1&&g.state==='play')finale();else if(g&&g.fin===1)g.fin=0},260);return}}
   if(e.boss&&g.pro)d=Math.min(d,e.max*.032,e.hp-e.max*.2);
-  let dh=d,gu=0;if(e.boss&&kami()&&!e.p2)dh=Math.min(dh,Math.max(0,e.hp-e.max*.49));
+  let dh=d,gu=0;if(st.bm&&NN()){const B=st.ATK*(window.__NBUD||NBUD)*st.bm*(e.boss?1:1),c=B*1.5;e.bq=Math.min(c,(e.bq==null?c:e.bq)+B*(g.t-(e.bt==null?g.t:e.bt)));e.bt=g.t;dh=Math.min(dh,Math.max(0,e.bq));e.bq-=dh}if(e.boss&&kami()&&!e.p2)dh=Math.min(dh,Math.max(0,e.hp-e.max*.49));
   e.hp-=dh;e.fl=.09;if(e.boss&&!e.p2&&!e.dead&&!g.first&&!g.pro&&e.hp>0&&e.hp<e.max*.5&&e.born<=0)bossP2(e);
   if(gu||kami()&&e.boss&&dh<1){if(gu&&!SIM&&!(g.gT>g.t)){g.gT=g.t+.7;num(e.x,e.y-e.r-8,'神の守り','#a9c4dc',1.1)}if(!S.tgu&&!SIM){S.tgu=1;coach('神は硬い。光る腹を貫いて、崩せ！')}}else if(o.sum)o.sum.v+=dh;else num(e.x,e.y-e.r-8,fe(dh),cr?'#ffe45e':el?EL[el].c:'#fff',cr?1.5:o.big?1.3:1);
   g.p.ult=Math.min(100,p.ult+(o.noult?0:(kami()&&g.boss?.16:.42)*Math.min(2,mult)*(1+st.ult/100)));
@@ -787,7 +787,7 @@ function openBoon(){g.state='boon';g.sh=[];const own=g.st.pw,L=BOON.filter(b=>!o
   $('#bo').querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{$('#bo').hidden=true;takeBoon(L[b.dataset.i])})}
 function takeBoon(b){g.boon[b.k]=1;const p=P();g.st=calc(S.eq,g.boon);combos();p.hp=b.k==='x_heal'?g.st.HP:Math.min(g.st.HP,p.hp+g.st.HP*.25);p.ch=g.st.maxD;g.state='play';inp.on=false;last=performance.now();sfx('forge');g.fx.push({k:'ring',x:p.x,y:p.y,t:0,d:.6,c:b.c,z:200});nextWave()}
 // 新しい数字（12/20試作、切り替え式）: window.__NN が真のときだけ。敵は基本×倍率、装備はレベルに比例、倍率は小さく、連鎖は1段と1秒8回まで
-const NN=()=>!!window.__NN,NHB=150,NDB=20,gNow=()=>{try{return g}catch(e){return null}};
+const NN=()=>!!window.__NN,NBUD=30,NHB=150,NDB=20,gNow=()=>{try{return g}catch(e){return null}};
 const nLv=it=>it.j?(it.nl||Math.max(1,Math.min(50,10+5*Math.min(4,it.aw||0)+4*(it.sp||0)))):Math.max(1,Math.min(30,1+Math.floor((it.lv||1)/12)));
 const KRATE=8,kTok=()=>{const t=g.t;g.kb=Math.min(KRATE,(g.kb===undefined?KRATE:g.kb)+(t-(g.kbt||0))*KRATE);g.kbt=t;if(g.kb>=1){g.kb--;return true}return false};
 // 攻撃の種類（12/20）: 属性、武器の種類、兜割り、霊札。神器の技（ch）は属性だけで決まる。奥義はすべて通る
