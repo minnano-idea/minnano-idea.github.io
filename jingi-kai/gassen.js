@@ -144,10 +144,11 @@ DLY.forEach((d,i)=>{const lv=[{m:1.5,k:'初'},{m:3,k:'中'},{m:5.5,k:'上'}];lv.
 const GK='jingi.gs';
 let G=null;
 const gFresh=()=>({v:1,ki:30,kt:Date.now(),xp:0,lv:{},team:START.slice(),clr:{},got:{},own:{},evo:{},orb:[0,0,0,0],day:'',dtry:{},pulls:0});
-function gLoad(){let raw=null;try{raw=localStorage.getItem(GK)}catch(e){}try{G=Object.assign(gFresh(),JSON.parse(raw||'{}'))}catch(e){G=gFresh()}if(!raw)G.team=defTeam()}
+function gLoad(){let raw=null;try{raw=localStorage.getItem(GK)}catch(e){}if(!raw){const m=mainS();if(m&&m.gs)raw=JSON.stringify(m.gs)}try{G=Object.assign(gFresh(),JSON.parse(raw||'{}'))}catch(e){G=gFresh()}if(!raw)G.team=defTeam()}
 // はじめの編成：壁2・速い1・あとは強い順
 function defTeam(){const O=owned(),ks=Object.keys(U).filter(k=>O[k]);const T=[];for(const k of['bokuto','fukai','senri','katana'])if(O[k]&&T.length<10)T.push(k);ks.filter(k=>!T.includes(k)).sort((a,b)=>U[a].c-U[b].c).forEach(k=>{if(T.length<10)T.push(k)});return T}
-function gSave(){try{localStorage.setItem(GK,JSON.stringify(G))}catch(e){}}
+// 本編の記録（jingi.v1）の中にも写しを入れる。本編の「記録を別の端末へ移す」で一緒に運ばれる
+function gSave(){try{localStorage.setItem(GK,JSON.stringify(G))}catch(e){}try{const m=mainS();if(m&&m.v===1){m.gs=G;localStorage.setItem('jingi.v1',JSON.stringify(m))}}catch(e){}}
 function mainS(){try{return JSON.parse(localStorage.getItem('jingi.v1')||'{}')||{}}catch(e){return {}}}
 function addFuku(n,w){const s=mainS();if(!s||s.v!==1)return false;if(n<0&&(s.gy||0)<-n)return false;s.gy=(s.gy||0)+n;const d=new Date();s.gyh=[{n,w:w||'神器合戦',d:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}].concat(s.gyh||[]).slice(0,40);try{localStorage.setItem('jingi.v1',JSON.stringify(s));return true}catch(e){return false}}
 // 持っている仲間：はじめの2体＋本編で手に入れた神器
