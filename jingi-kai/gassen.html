@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>神器合戦（試作）</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#0b0811;color:#f3ecff;font-family:"Hiragino Sans","Noto Sans JP",sans-serif;overscroll-behavior:none}
+body{display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+#gtop{display:flex;gap:10px;align-items:center;padding:8px 10px;background:#1a1226;font-size:13px;flex-wrap:wrap}
+#gtop b{color:#ffd85a}#gtop small{color:#b9a8d8}
+#gback{background:#2a1f3a;border-radius:8px;padding:4px 10px;margin-left:auto}
+.gpg{flex:1;overflow:auto;padding:10px 12px 20px}
+h2{margin:6px 0;font-size:20px}h3{margin:14px 0 6px;font-size:15px;color:#ffd85a}
+.gsub{color:#b9a8d8;font-size:12px;margin:2px 0 8px}
+.gst{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gst button{background:#251a36;border-radius:12px;padding:9px;text-align:left;display:flex;flex-direction:column;gap:3px;min-height:76px}
+.gst button:disabled{opacity:.35}
+.gst b{font-size:13px}.gst span i{font-style:normal;font-weight:900;margin-right:6px}.gst em{font-style:normal;font-size:11px;color:#b9a8d8}
+.gbar{display:flex;gap:8px;margin:10px 0}.gbar button{flex:1;background:#3a2a55;border-radius:12px;padding:12px;font-weight:900}
+.gbig{background:linear-gradient(#ff8a3a,#e04a2a)!important;color:#fff}
+.gunits{display:flex;flex-wrap:wrap;gap:6px}
+.gu{width:calc(20% - 5px);background:#251a36;border-radius:10px;padding:4px;text-align:center;font-size:10px;display:flex;flex-direction:column;align-items:center}
+.gu img{width:38px;height:38px;object-fit:contain}.gu b{font-size:10px;white-space:nowrap;overflow:hidden;max-width:100%}.gu small{color:#b9a8d8}
+.gu.empty{justify-content:center;color:#6f5f8a;min-height:66px}
+.gene{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.gene span{background:#251a36;border-radius:8px;padding:3px 6px;font-size:11px;display:flex;align-items:center;gap:4px}.gene img{width:30px;height:30px;object-fit:contain}
+#gprepT p{font-size:13px;margin:5px 0}#gprepT small{color:#b9a8d8}
+.glist{display:flex;flex-direction:column;gap:6px}
+.glist button{display:grid;grid-template-columns:44px 1fr;grid-template-rows:auto auto auto;column-gap:8px;text-align:left;background:#251a36;border-radius:12px;padding:7px;border:2px solid transparent}
+.glist button.on{border-color:#ffd85a;background:#3a2a20}.glist button:disabled{opacity:.45}
+.glist img{grid-row:1/4;width:44px;height:44px;object-fit:contain}.glist b{font-size:14px}.glist small{font-size:11px;color:#b9a8d8}.glist small i{font-style:normal;font-weight:900;margin-left:4px}.glist em{font-style:normal;font-size:11px;color:#e8dcff}
+#gbt{padding:0;display:flex;flex-direction:column;overflow:hidden}
+#gcv{flex:1;width:100%;touch-action:none;display:block;min-height:0}
+#gpanel{background:#140e1e;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+#ginfo{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+#gmoney{flex:1;font-weight:900;color:#ffd85a;font-size:15px}
+#gwal{background:#3a2a55;border-radius:10px;padding:6px 10px;font-weight:900;font-size:13px;display:flex;flex-direction:column;line-height:1.1}
+#gwal small{font-size:10px;color:#ffd85a}#gwal:disabled{opacity:.45}
+#gcn{--p:0%;width:64px;height:44px;border-radius:12px;font-weight:900;background:conic-gradient(#ffd85a var(--p),#3a2a55 0);color:#111}
+#gcn.ready{animation:pul .6s infinite alternate}@keyframes pul{to{filter:brightness(1.4)}}
+#gquit{background:#2a1f3a;border-radius:10px;padding:6px 8px;font-size:12px}
+#gunits{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+#gunits button{--cd:0%;position:relative;background:#2a2040;border-radius:10px;height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+#gunits button img{width:36px;height:36px;object-fit:contain}#gunits button b{font-size:12px;color:#ffd85a}
+#gunits button::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--cd);background:rgba(0,0,0,.6)}
+#gunits button.no{filter:grayscale(.8) brightness(.6)}
+#gres{text-align:center}#gres h2{font-size:30px;margin-top:30px}#gres p{font-size:15px}
+#gresB{background:#3a2a55;border-radius:12px;padding:12px 30px;font-weight:900;margin-top:14px}
+.gnote{background:#1d1530;border-radius:10px;padding:8px 10px;font-size:12px;color:#d8ccef;margin:8px 0}
+</style>
+</head>
+<body>
+<div id="gtop"><span>気力 <b id="gki"></b><small id="gkit"></small></span><span>福玉 <b id="ggy"></b></span><span>経験 <b id="gxp"></b></span><button id="gback">本編へ</button></div>
+<div id="ghome" class="gpg">
+ <h2>神器合戦</h2><p class="gsub">集めた神器が付喪神になって、一本道で押し合う。お金がたまったら仲間を出し、敵の陣を落とせ。</p>
+ <div class="gbar"><button id="gtoTeam">編成</button><button id="gtoUp">強化</button></div>
+ <div id="ghomeU" class="gunits"></div>
+ <div id="gmapL"></div>
+</div>
+<div id="gmap" class="gpg" hidden></div>
+<div id="gprep" class="gpg" hidden><div id="gprepT"></div><h3>編成</h3><div id="gprepU" class="gunits"></div><div class="gbar"><button id="gedit">編成を変える</button><button id="ggo" class="gbig">出陣</button></div></div>
+<div id="gteam" class="gpg" hidden><h2>編成 <small id="gteamN"></small></h2><p class="gsub">10体まで。押すと入れる・外す</p><div id="gteamL" class="glist"></div><div class="gnote" id="gteamMiss"></div><div class="gbar"><button id="gteamB">決める</button></div></div>
+<div id="gup" class="gpg" hidden><h2>強化</h2><p class="gsub">合戦で得た経験で、仲間のレベルを上げる。本編の覚醒と重ねは、レベルの上乗せになる</p><div id="gupL" class="glist"></div><div class="gbar"><button id="gupB">もどる</button></div></div>
+<div id="gbt" class="gpg" hidden><canvas id="gcv"></canvas><div id="gpanel"><div id="ginfo"><span id="gmoney"></span><button id="gwal"></button><button id="gcn">奥義</button><button id="gquit">退却</button></div><div id="gunits"></div></div></div>
+<div id="gres" class="gpg" hidden><div id="gresT"></div><button id="gresB">つづける</button></div>
+<script src="data.js"></script>
+<script>window.J=J;window.E=E;window.B=B;window.A=A;</script>
+<script src="gassen.js"></script>
+</body>
+</html>
