@@ -255,13 +255,15 @@ const CONDS=EN?{
 const condList=s=>s==='pair'?CONDS.pair:s==='any'?CONDS.any:CONDS.base;
 const needA=c=>['mult','ge','le','eq','mod','has'].includes(c);
 function sv(s,n){return s==='n'?n:s==='t'?T(n):s==='o'?O(n):s==='dp'?T(n)*O(n):s==='dd'?Math.abs(T(n)-O(n)):DS(n)}
+/* 1.0(25)までは「Nの倍数」に0を含めていなかった。標本の名前の番号を当時と同じにするときだけ true にする */
+let OLD0=false;
 function evalLine(L,n){
   if(L.s==='pair')return L.c==='eq'?T(n)===O(n):L.c==='ogt'?O(n)>T(n):T(n)>O(n);
   if(L.s==='any')return T(n)===L.a||O(n)===L.a;
   const v=sv(L.s,n);
   switch(L.c){
     case'even':return v%2===0;case'odd':return v%2===1;
-    case'mult':return L.a>0&&v%L.a===0;case'ge':return v>=L.a;case'le':return v<=L.a;case'eq':return v===L.a;
+    case'mult':return L.a>0&&(v>0||!OLD0)&&v%L.a===0;case'ge':return v>=L.a;case'le':return v<=L.a;case'eq':return v===L.a;
     case'mod':return L.a>0&&v%L.a===L.b;case'prime':return isPrime(v);case'square':return Number.isInteger(Math.sqrt(v));
   }
   return false;
@@ -514,11 +516,22 @@ function genHint(type,R){
 }
 const POOL=buildPool();
 /* 標本名：模様ごとに1つの名前と番号 */
-const SPEC={};let SPEC_N=0;
-function specAdd(t,r){const k=t+sig(t,r);if(!(k in SPEC))SPEC[k]=++SPEC_N}
-['lamp','num'].forEach(t=>POOL[t].forEach(x=>specAdd(t,x.r)));
+/* 名前の番号は1.0(25)までと同じにする（変えると、遊んだ装置の名前が変わってしまう）。
+   そのため、当時の「Nの倍数」の判定で一覧を作り直し、当時と同じ順で番号をつける */
+const SPEC={},SPEC_REP={},SPEC_NEW={};let SPEC_N=0;  /* SPEC：当時の模様→番号、SPEC_NEW：今の模様→番号 */
+const specKey=(t,r)=>{OLD0=true;try{return t+sig(t,r)}finally{OLD0=false}};
+{let P;OLD0=true;try{P=buildPool();['lamp','num'].forEach(t=>P[t].forEach(x=>{SPEC[t+sig(t,x.r)]=++SPEC_N}))}finally{OLD0=false}
+ let i=0;['lamp','num'].forEach(t=>P[t].forEach(x=>{const now=t+sig(t,x.r);SPEC_REP[++i]=now;if(!(now in SPEC_NEW))SPEC_NEW[now]=i}))}  /* 番号ごとに、その模様の今の判定での形 */
+function specId(t,r){
+  /* 当時の番号は、今の判定でも当時と同じ模様のときだけ使う（当時は同じだった別の模様と名前が重ならないように） */
+  const id=SPEC[specKey(t,r)],now=t+sig(t,r);
+  if(id&&SPEC_REP[id]===now)return id;
+  return SPEC_NEW[now]||null;
+}
+function specAdd(t,r){if(!specId(t,r))SPEC_NEW[t+sig(t,r)]=++SPEC_N}
+['lamp','num'].forEach(t=>POOL[t].forEach(x=>specAdd(t,x.r)));  /* 今の一覧にだけある模様にも番号をつける */
 function specimenName(type,rule){
-  const id=SPEC[type+sig(type,rule)];
+  const id=specId(type,rule);
   return id?NAMES[(id*7)%NAMES.length]+' 第'+id+'種':null;
 }
 /* 人が書いたヒント（模様ごと） */
