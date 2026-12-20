@@ -58,7 +58,7 @@ const J={
   gasha:{ch:1,n:'骸神鎧「骸の腕」',k:'b',i:31,pw:'fist',d:'2.4秒ごとに、巨大な骨の拳が叩き潰す'},
   yata:{ch:1,n:'鏡神靴「鏡渡り」',k:'f',i:32,pw:'warp',d:'疾走のあと、敵から敵へ5体を瞬時に斬る'},
   hi:{ch:1,n:'日神刀「天照」',k:'w',wt:'katana',el:1,i:33,pw:'sun',d:'12体斬るごとに、太陽がひとつ落ちる'},
-  mumei:{sec:1,n:'「無銘」',k:'w',wt:'katana',el:0,i:34,pw:'all',d:'疾走のたび、集めた神器の技が飛び出す。疾走4回ごとに時が止まる'}};
+  mumei:{sec:1,n:'「無銘」',k:'w',wt:'katana',el:0,i:34,pw:'all',d:'疾走のたび、集めた神器の技が飛び出す。主との戦いでは、疾走4回ごとに時が止まる'}};
 /* 敵 ai: chase / charge / shoot / flee */
 const E=[
   {n:'牙鼠',hp:.75,d:1,sp:92,r:20,s:62,ai:'chase',j:'senri'},
@@ -206,3 +206,9 @@ const HH=[
  {n:'骸神の手',d:'はじくと、骨の手が敵をつかんで叩きつける',d2:'骨の手が3本になる'},
  {n:'八咫の鏡',d:'鏡に映ったカイが、もう一人斬りかかる',d2:'鏡のカイが10体を斬る'},
  {n:'日神の冠',d:'疾走の先に、太陽を落とす',d2:'太陽が3つ落ちる'}];
+/* 神器の役割（12/20追加）: 同じ役割を1つでも着けていれば効く（重ねても増えない） */
+const RL={shu:{n:'周回',c:'#6fe3a0',d:'雑魚に2倍。足が30%速い'},nushi:{n:'主',c:'#ff7a5a',d:'主に2倍'},mamo:{n:'守り',c:'#8fc8ff',d:'受けるダメージが半分'},mure:{n:'群れ',c:'#c9a0ff',d:'まわりの敵が多いほど強い（最大2倍）'}};
+const JR={senri:'shu',kage:'shu',yata:'shu',kaze:'shu',homura:'shu',tama:'shu',naru:'nushi',ryu:'nushi',hi:'nushi',gasha:'nushi',funka:'nushi',raishin:'nushi',mumei:'nushi',fukai:'mamo',kagami:'mamo',hgoromo:'mamo',shura:'mamo',kara:'mamo',koori:'mamo',setsu:'mure',kuro:'mure',hoshi:'mure',ibara:'mure',shio:'mure',fukujin:'mure'};
+/* 曜日の地（12/20追加）: 日〜土。k は落ちやすい神器の部位（gy は福玉、all はどれも）。a は使う地（第二章がひらいていれば +6） */
+const YO=[{n:'日',k:'all',a:5,t:'どの部位の神器も落ちる'},{n:'月',k:'w',a:2,t:'武器の神器が落ちやすい'},{n:'火',k:'h',a:3,t:'兜の神器が落ちやすい'},{n:'水',k:'b',a:4,t:'鎧の神器が落ちやすい'},{n:'木',k:'f',a:1,t:'靴の神器が落ちやすい'},{n:'金',k:'c',a:0,t:'護符の神器が落ちやすい'},{n:'土',k:'gy',a:2,t:'福玉がたくさん手に入る'}];
+const YON=3,YOCOST=100,YOJ=.003,YOGY=150;
