@@ -1,8 +1,9 @@
-// 節を、編成を変えて自動で遊ばせる（12/20）。node jingi-kai/tools/fusim.js '[[節の番号,敵レベル,"A"|"B"|"F",攻撃倍率,回数,合わない攻撃の通り方],...]'
-// A=打・雷・火の編成、B=刃・氷の編成、F=霊札の編成。試験用の人物（レベル60）で測る。
+// 節を、編成を変えて自動で遊ばせる（12/20）。SMART=1 で陣に近い敵から斬るボット。
+// node jingi-kai/tools/fusim.js '[[節の番号,敵レベル,"A"|"B"|"F",攻撃倍率,回数,合わない攻撃の通り方],...]'
+// A=打・雷・火、B=刃・氷、F=霊札。試験用の人物（レベル60）。結果の jin は陣のいちばん減ったところ（10が満タン）、minHp は体力のいちばん減ったところ。
 // 節を、編成を変えて自動で遊ばせる
 const {chromium}=require('playwright');
-const runs=JSON.parse(process.argv[2]);// [[節番号, 敵レベル, 編成名, 攻撃倍率, 回数],...]
+const runs=JSON.parse(process.argv[2]);const SMART=process.env.SMART==='1';// [[節番号, 敵レベル, 編成名, 攻撃倍率, 回数],...]
 const LO={
  A:{w:'naru',c1:'raishin',c2:'tama',h:'funka',b:'hgoromo',f:'senri'},
  B:{w:'setsu',c1:'kagami',c2:'tama',h:'fukai',b:'shura',f:'koori'},
@@ -12,11 +13,11 @@ await p.addInitScript(()=>{window.NOTOUR=1});
 await p.route('**/game.js',async r=>{const res=await r.fetch();let t=await res.text();t=t.replace('if(TM){s.ATK*=TM.atk;s.HP*=TM.hp}','if(TM){s.ATK*=TM.atk;s.HP*=TM.hp}s.ATK*=window.__AX||1;');r.fulfill({response:res,body:t})});
 await p.goto('http://localhost:8765/jingi-kai/');await p.waitForTimeout(800);
 for(const [fi,lv,lo,ax,n,rf] of runs)for(let k=0;k<n;k++){
- const r=await p.evaluate(([fi,lv,L,ax,rf])=>{const J=__J;const s=J.fresh();s.intro=true;s.tut=99;s.lv=60;s.hi=60;s.clear={0:5,1:5,2:5,3:5,4:5,5:5};s.waza={dash:1,back:1,spin:1,dodge:1,leap:1,iai:1};s.heard={0:1,1:1,2:1,3:1,4:1,5:1};s.fu={};FU.forEach(f=>s.fu[f.id]=1);J.S=s;
+ const r=await p.evaluate(([fi,lv,L,ax,rf,SM])=>{const J=__J;const s=J.fresh();s.intro=true;s.tut=99;s.lv=60;s.hi=60;s.clear={0:5,1:5,2:5,3:5,4:5,5:5};s.waza={dash:1,back:1,spin:1,dodge:1,leap:1,iai:1};s.heard={0:1,1:1,2:1,3:1,4:1,5:1};s.fu={};FU.forEach(f=>s.fu[f.id]=1);J.S=s;
   for(const sl in L){const it=J.makeItem(60,4,{j:L[sl]});s.inv.push(it);s.jdex[L[sl]]=1;s.eq[sl]=it.id}
-  window.__AX=ax;J.SIM=true;window.__res=null;FU[fi].lv=lv;if(rf!=null)FU[fi].rf=rf;J.fuGo(fi);const g0=J.g;let t=0;const dt=1/30;
-  while(J.g&&t<120){const g=J.g,P=g.p;if(g.state==='play'){if(P.ult>=100)J.ult();if(!P.dash&&!P.leap&&P.ch>=1){let be=null,bd=1e9;for(const e of g.en){if(e.dead)continue;const q=Math.hypot(e.x-P.x,e.y-P.y);if(q<bd){bd=q;be=e}}if(be)J.dash(be.x-P.x,be.y-P.y)}}J.step(dt);t+=dt}
+  window.__AX=ax;window.__SMART=SM;J.SIM=true;window.__res=null;FU[fi].lv=lv;if(rf!=null)FU[fi].rf=rf;J.fuGo(fi);const g0=J.g;let t=0,mh=1,mj=99;const dt=1/30;
+  while(J.g&&t<120){const g=J.g,P=g.p;if(g.state==='play'){if(P.ult>=100)J.ult();if(!P.dash&&!P.leap&&P.ch>=1){let be=null,bd=1e9;for(const e of g.en){if(e.dead)continue;const q=window.__SMART&&g.jin!=null?Math.hypot(e.x-450,e.y-1240)+.35*Math.hypot(e.x-P.x,e.y-P.y):Math.hypot(e.x-P.x,e.y-P.y);if(q<bd){bd=q;be=e}}if(be)J.dash(be.x-P.x,be.y-P.y)}}J.step(dt);t+=dt;if(J.g&&J.g.p){mh=Math.min(mh,J.g.p.hp/J.g.st.HP);if(J.g.jin!=null)mj=Math.min(mj,J.g.jin)}}
   const res=window.__res,G=J.g;const info=G?{wave:G.wave,kills:G.kills,php:+(G.p.hp/G.st.HP).toFixed(2)}:null;if(J.g)J.g.state='x';J.SIM=false;window.__AX=1;
-  return {fu:FU[fi].id,lv,win:res?res.win:null,t:res?+res.t.toFixed(1):null,hp:res?+res.hp.toFixed(2):null,info}},[fi,lv,LO[lo],ax,rf]);
+  return {jin:mj,minHp:+mh.toFixed(2),fu:FU[fi].id,lv,win:res?res.win:null,t:res?+res.t.toFixed(1):null,hp:res?+res.hp.toFixed(2):null,info}},[fi,lv,LO[lo],ax,rf,SMART]);
  console.log(lo,'x'+ax,JSON.stringify(r))}
 console.log('errs',errs.slice(0,3));await b.close()})();
