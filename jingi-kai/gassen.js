@@ -189,13 +189,13 @@ function battle(sid,team,opt={}){const s=ST[sid],O=owned();
  for(const k of B.team)B.cd[k]=0;if(!B.sim)B.call={t:'合戦はじめ！',d:1.6};return B}
 const wRate=w=>30+15*(w-1),wCap=w=>600+450*(w-1),wCost=w=>w>=8?null:80*w;
 function canDep(k){const r=B&&B.s.rule;if(r&&r.maxc&&U[k].c>r.maxc)return false;return B&&B.state==='play'&&B.team.includes(k)&&B.cd[k]<=0&&B.money>=U[k].c}
-function deploy(k){if(!canDep(k))return false;misAdd('dep',1);if(!B.sim&&U[k].say&&R()<.35)B.say={t:U[k].say,k,d:1.6};const L=effL(k,B.O);B.money-=U[k].c;B.cd[k]=U[k].cd;const u=mkUnit(k,L);B.u.push(u);B.log.dep[k]=(B.log.dep[k]||0)+1;
+function deploy(k){if(!canDep(k))return false;snd('dep');misAdd('dep',1);if(!B.sim&&U[k].say&&R()<.35)B.say={t:U[k].say,k,d:1.6};const L=effL(k,B.O);B.money-=U[k].c;B.cd[k]=U[k].cd;const u=mkUnit(k,L);B.u.push(u);B.log.dep[k]=(B.log.dep[k]||0)+1;
  if(u.ab.twin){const v=mkUnit(k,L);v.hp=v.max=u.max*.6;v.atk*=.6;v.x=-u.x;v.y+=30;v.shadow=1;B.u.push(v)}
  if(u.ab.warp){const f=frontY(1);if(f!=null)u.y=Math.min(USP,f+90)}
  if(u.ab.sum)for(let i=0;i<u.ab.sum;i++){const v=mkUnit('bokuto',L);v.n='骨の兵';v.im='e10';v.hp=v.max=u.max*.35;v.atk=u.atk*.25;v.x=(i?1:-1)*50;v.y+=20+i*20;v.bone=1;B.u.push(v)}
  return true}
 function wallet(){const c=wCost(B.w);if(B.s.rule&&B.s.rule.wmax&&B.w>=B.s.rule.wmax)return false;if(c==null||B.money<c||B.state!=='play')return false;B.money-=c;B.w++;B.log.wal++;return true}
-function cannon(){if(B.s.rule&&B.s.rule.nocn)return false;if(B.cn<B.cnMax||B.state!=='play')return false;B.cn=0;B.log.cn++;B.fx.push({k:'cn',t:0,d:1.2});const base=40+25*B.w;
+function cannon(){if(B.s.rule&&B.s.rule.nocn)return false;if(B.cn<B.cnMax||B.state!=='play')return false;snd('cn');B.cn=0;B.log.cn++;B.fx.push({k:'cn',t:0,d:1.2});const base=40+25*B.w;
  for(const e of B.e){if(e.dead)continue;hit(e,base*(1+.08*avgL()),null,{cn:1});if(!e.dead&&!e.boss)knock(e)}return true}
 const avgL=()=>{let s=0,n=0;for(const k of B.team){s+=effL(k,B.O);n++}return n?s/n:1};
 function frontY(side){let f=null;const L=side?B.e:B.u;for(const a of L)if(!a.dead){if(side){if(f==null||a.y>f)f=a.y}else{if(f==null||a.y<f)f=a.y}}return f}
@@ -220,12 +220,12 @@ function hit(t,d,a,o={}){if(t.dead)return;let m=1;const strong=a&&a.st&&t.pr&&a.
  // ふっとぶ（体力の区切りを越えたら）
  const step=t.max/(t.kb+1),k0=Math.floor((t.max-before)/step),k1=Math.floor((t.max-t.hp)/step);if(k1>k0)knock(t)}
 function knock(t){t.stun=.55;t.fs=0;t.y+=t.side?-70:70;t.y=clamp(t.y,ESP-20,USP+20)}
-function die(t,a){t.dead=1;if(t.side===1){B.kills++;const g=Math.round((t.boss?400:15+t.max/400)*(1+.5*!!(a&&a.ab&&a.ab.gold))*(a&&a.ab&&a.ab.gold2?2:1));B.money=Math.min(wCap(B.w)*1.5,B.money+g);if(!B.sim)B.num.push({x:t.x,y:t.y-20,v:'+'+g,t:0,c:'#ffd85a'});
+function die(t,a){t.dead=1;if(t.side===1){B.kills++;const g=Math.round((t.boss?400:15+t.max/400)*(1+.5*!!(a&&a.ab&&a.ab.gold))*(a&&a.ab&&a.ab.gold2?2:1));B.money=Math.min(wCap(B.w)*1.5,B.money+g);if(!B.sim){B.num.push({x:t.x,y:t.y-20,v:'+'+g,t:0,c:'#ffd85a'});snd('coin')}
   if(a&&a.ab&&a.ab.soul){const n=B.e.find(x=>!x.dead&&x!==t&&Math.abs(x.y-t.y)<300);if(n)hit(n,a.atk*1.2,a)}
   if(a&&a.ab&&a.ab.moon){for(const x of B.e)if(!x.dead&&Math.abs(x.y-t.y)<120)hit(x,a.atk*.6,a)}
   if(!B.sim)B.fx.push({k:'pop',x:t.x,y:t.y,t:0,d:.4,c:t.boss?'#ffd85a':'#fff'})}}
 function act(a,dt){if(a.dead)return;if(a.weak>0)a.weak-=dt;
- if(a.boss&&a.roar!=null){a.roar-=dt;if(a.roar<1.5&&!a.rw){a.rw=1;if(!B.sim)B.call={t:'主の咆哮が来る！',d:1.4}}if(a.roar<=0){a.roar=12;a.rw=0;for(const u of B.u)if(!u.dead&&Math.abs(u.y-a.y)<300){knock(u);u.hp-=u.max*.08}if(!B.sim)B.fx.push({k:'roar',x:a.x,y:a.y,t:0,d:.6})}}
+ if(a.boss&&a.roar!=null){a.roar-=dt;if(a.roar<1.5&&!a.rw){a.rw=1;if(!B.sim)B.call={t:'主の咆哮が来る！',d:1.4}}if(a.roar<=0){a.roar=12;a.rw=0;for(const u of B.u)if(!u.dead&&Math.abs(u.y-a.y)<300){knock(u);u.hp-=u.max*.08}if(!B.sim){B.fx.push({k:'roar',x:a.x,y:a.y,t:0,d:.6});snd('roar')}}}
  if(a.stun>0){a.stun-=dt;return}if(a.frz>0){a.frz-=dt;return}
  const sl=a.slow>0?(a.slow-=dt,.4):1;
  // 前にいる相手を探す
@@ -244,7 +244,7 @@ function act(a,dt){if(a.dead)return;if(a.weak>0)a.weak-=dt;
  if(a.ab&&a.ab.wave)B.wv2.push({y:a.y,d:0,max:a.ab.wave,dmg:dmg*.6,a,hit:new Set()});
  if(a.ab&&a.ab.chain&&tg){let c=tg,used=new Set([tg]);for(let i=0;i<a.ab.chain;i++){let n=null,nd=220;for(const f of foes){if(f.dead||used.has(f))continue;const q=Math.abs(f.y-c.y);if(q<nd){nd=q;n=f}}if(!n)break;used.add(n);hit(n,dmg*.4,a);c=n}}
  if(!B.sim)B.fx.push({k:a.rng>150?'shot':'slash',x:a.x,y:a.y,y2:tg?tg.y:by,t:0,d:.22,c:a.side?'#ff6a6a':'#9fe8ff'})}
-function hitBase(b,d){b.hp-=d}
+function hitBase(b,d){b.hp-=d;if(b===B.hb)snd('base');else snd('hit')}
 function spawnTick(dt){const s=B.s;
  s.w.forEach((w,i)=>{const st=B.wv[i];if(B.t<w[0])return;if(w[3]&&st.n>=w[3])return;st.next-=dt;if(st.next<=0){st.next=w[2]*(B.bossOut?.7:1);st.n++;const e=mkEnemy(w[1],s.m);if(w[4]==='amb'){e.y=USP-330;if(st.n===1&&!B.sim)B.call={t:'後ろから奇襲！',d:1.8}}if(w[4]==='rush'&&st.n===1&&!B.sim)B.call={t:'大群が来た！',d:1.8};B.e.push(e)}});
  if(s.bs!=null&&!B.bossOut&&B.eb.hp<=B.eb.max*s.bt){B.bossOut=true;B.e.push(mkBoss(s.bs,s.m));if(!B.sim)B.call={t:'主が現れた！　'+BV()[s.bs].n,d:2}}}
@@ -292,6 +292,13 @@ function autoTeam(sid,mode){const s=ST[sid],O=owned(),r=s.rule,ks=Object.keys(U)
  ks.sort((a,b)=>(U[b].atk*mulL(effL(b,O))/U[b].ai)-(U[a].atk*mulL(effL(a,O))/U[a].ai)).filter(k=>mode!=='fixed'||!(U[k].st||[]).length).forEach(add);return T}
 function simRun(sid,team,o={}){battle(sid,team,{sim:1});const dt=1/30;while(B.state==='play'){bot(dt);step(dt)}return {win:B.state==='win',t:+B.t.toFixed(1),eb:+(B.eb.hp/B.eb.max).toFixed(2),hb:+(B.hb.hp/B.hb.max).toFixed(2),kills:B.kills,dep:B.log.dep,w:B.w,cn:B.log.cn}}
 
+// ===== 音（ファイルを使わず、その場で作る）=====
+let AC=null;const SL={};
+function snd(k){if(!G||G.mute||(B&&B.sim))return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){return}
+ const now=AC.currentTime;if(SL[k]&&now-SL[k]<.07)return;SL[k]=now;
+ const T=(f,d,ty,v,f2,at)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.setValueAtTime(f,now+(at||0));if(f2)o.frequency.exponentialRampToValueAtTime(f2,now+(at||0)+d);g.gain.setValueAtTime(v,now+(at||0));g.gain.exponentialRampToValueAtTime(.001,now+(at||0)+d);o.connect(g);g.connect(AC.destination);o.start(now+(at||0));o.stop(now+(at||0)+d+.02)};
+ if(k==='dep')T(520,.08,'square',.05,880);else if(k==='coin'){T(990,.06,'square',.03);T(1320,.08,'square',.03,null,.05)}else if(k==='base')T(120,.18,'sawtooth',.08,60);
+ else if(k==='cn')T(200,.6,'sawtooth',.07,1200);else if(k==='win')[523,659,784,1046].forEach((f,i)=>T(f,.18,'square',.05,null,i*.12));else if(k==='lose')[392,330,262].forEach((f,i)=>T(f,.25,'triangle',.06,null,i*.18));else if(k==='hit')T(300,.04,'square',.02,150);else if(k==='roar')T(90,.5,'sawtooth',.09,50)}
 // ===== 絵 =====
 const IMG={};function im(k){if(!IMG[k]){const i=new Image();i.src='art/'+k+'.webp';IMG[k]=i}return IMG[k]}
 // ===== 画面 =====
@@ -397,7 +404,7 @@ function tabiView(msg){const e=$('#gtabi');if(!e)return;const t=G.tabi;
  const left=t.end-Date.now();if(left<=0){e.innerHTML=`<img src="art/k3.webp"><div><b>狸が帰ってきた！</b><span><button id="gtabiG" class="gbig">おみやげを受け取る</button></span></div>`;$('#gtabiG').onclick=tabiGet;return}
  const h=Math.floor(left/3600e3),m=Math.ceil(left%3600e3/60e3);e.innerHTML=`<img src="art/k1.webp"><div><b>狸は旅の途中</b><small>あと ${h?h+'時間':''}${m}分で帰ってくる</small></div>`}
 function misView(){const e=$('#gmis');if(!e)return;e.innerHTML='<b>今日のおつとめ</b>　'+MIS.map(m=>`${(G.misd||{})[m.k]?'✔':'・'}${m.n}（${Math.min(m.goal,(G.mis||{})[m.k]||0)}/${m.goal}）福玉${m.gy}`).join('　')}
-function homePg(){misView();tabiView();pg('ghome');mapPg();pg('ghome');teamView('#ghomeU')}
+function homePg(){misView();tabiView();pg('ghome');$('#gtoUp').innerHTML='強化'+(G.team.some(k=>canUp(k))?'<b style="color:#ff7a7a"> ！</b>':'');mapPg();pg('ghome');teamView('#ghomeU')}
 // 戦いを始める
 function go(sid){kiTick();const s=ST[sid];if(G.ki<s.ki){const m=mainS();if((m.gy||0)>=30&&confirm('気力が足りない（'+G.ki+' / '+s.ki+'）。\n福玉30で気力を全部回復する？（いまの福玉 '+(m.gy||0)+'）')){if(!addFuku(-30,'合戦の気力を回復'))return;G.ki=Math.max(G.ki,KIMAX());G.kt=Date.now();gSave();top()}else{if((m.gy||0)<30)alert('気力が足りない（'+G.ki+' / '+s.ki+'）。1分に1ずつ回復する');return}}if(!G.team.length){alert('仲間を編成しよう');return}
  if(s.daily!=null){const n=G.dtry[s.id]||0;if(n>=3){alert('今日はもう3回あそんだ。また明日');return}G.dtry[s.id]=n+1}
@@ -417,16 +424,16 @@ function winAward(s,t,hbf){let gy0=0;const was=s.tower?0:G.clr[s.id]||0,n=1+(hbf
  let gy=0;if(!was&&s.daily==null&&s.evw==null&&!s.tower){gy=firstGy(s);if(!addFuku(gy,'合戦 '+s.id+' はじめて'))gy=0}
  if(s.evw!=null){const wk=weekNo();G.evc=G.evc&&G.evc.wk===wk?G.evc:{wk,d:{}};if(!G.evc.d[s.id]){G.evc.d[s.id]=1;const g2=EVQ[s.eq].gy;if(addFuku(g2,'イベント '+s.n))gy+=g2}const e=EVW[s.evw];G.evg=G.evg||{};if(s.eq===2&&!G.evg[e.n]){G.evg[e.n]=1;G.own[e.u]=(G.own[e.u]||0)+1;nu.push(e.u);if(G.team.length<10&&!G.team.includes(e.u))G.team.push(e.u)}}
  const ob=drops(s);const mg=G.misGot||[];G.misGot=[];gSave();return {n,xp,gy:gy+sg+gy0,nu,ob,mg,tq}}
-function result(){const s=B.s,win=B.state==='win';let h='';
+function result(){const s=B.s,win=B.state==='win';let h='';snd(win?'win':'lose');
  if(win){const r=winAward(s,B.t,B.hb.hp/B.hb.max);
   h=`<h2>勝った！</h2><p>${'★'.repeat(r.n)}${'☆'.repeat(3-r.n)}　${Math.round(B.t)}秒</p><p>経験 +${r.xp}${r.gy?`　福玉 +${r.gy}`:''}</p>${r.nu.map(k=>`<p class="gnew"><img src="${iconOf(k)}">あたらしい仲間「${U[k].n}」が加わった！<br><small>${U[k].r}</small></p>`).join('')}${r.mg.map(x=>`<p class="gsub">おつとめ達成：${x}</p>`).join('')}<p>${r.ob.map((c,i)=>c?`<img class="gorb" src="art/${ORB[i].im}.webp">${ORB[i].n}×${c}`:'').join('　')}</p>${r.tq?`<p class="gnew">お宝「${TR[s.a].n}」の${r.tq===2?'金':'銅'}を手に入れた！</p>`:''}<p class="gsub">★2 陣の体力を半分以上残す　★3 2分以内</p>`}
  else{const prs=[...new Set(s.w.map(w=>EV()[w[1]].pr).filter(Boolean))],miss=prs.filter(p=>!B.team.some(k=>(U[k].st||[]).includes(p)));
-  h=`<h2>負けた…</h2><p>敵の陣 残り ${Math.round(B.eb.hp/B.eb.max*100)}%</p>`+(miss.length?`<p>${miss.map(p=>`<b style="color:${PRC[p]}">${PRN[p]}</b>`).join('・')} に強い仲間が編成にいない。<br><small>${miss.map(p=>Object.keys(U).filter(k=>(U[k].st||[]).includes(p)).map(k=>U[k].n).join('・')).join(' ／ ')}</small></p>`:'<p>仲間のレベルを上げるか、出す順番と財布の使い方を変えてみよう</p>')}
- $('#gresT').innerHTML=h;pg('gres');$('#gresB').onclick=()=>{B=null;homePg()}}
+  h=`<h2>負けた…</h2><p>敵の陣 残り ${Math.round(B.eb.hp/B.eb.max*100)}%</p>`+(miss.length?`<p>${miss.map(p=>`<b style="color:${PRC[p]}">${PRN[p]}</b>`).join('・')} に強い仲間が編成にいない。<br><small>${miss.map(p=>Object.keys(U).filter(k=>(U[k].st||[]).includes(p)).map(k=>U[k].n).join('・')).join(' ／ ')}</small></p>`:'<p>仲間のレベルを上げるか、出す順番と財布の使い方を変えてみよう</p>')+(G.team.some(k=>canUp(k))?`<p class="gnew">経験が ${G.xp} ある。「強化」で仲間のレベルを上げよう<br><button id="gresUp" class="gbig" style="margin-top:6px;padding:8px 16px;border-radius:10px">強化へ</button></p>`:'')}
+ $('#gresT').innerHTML=h;pg('gres');$('#gresB').onclick=()=>{B=null;homePg()};if($('#gresUp'))$('#gresUp').onclick=()=>{B=null;upPg()}}
 // ===== 始める =====
 function init(){gLoad();kiTick();cv=$('#gcv');cx=cv.getContext('2d');addEventListener('resize',()=>{if(B)fit()});
  cv.addEventListener('pointerdown',e=>{drag={y:e.clientY,c:B?B.cam:0}});addEventListener('pointermove',e=>{if(drag&&B){B.cam=clamp(drag.c-(e.clientY-drag.y)/(H/700),0,LANE-700);B.camHold=2.5}});addEventListener('pointerup',()=>drag=null);
- $('#gtoUp').onclick=upPg;$('#gtoGa').onclick=gaPg;$('#ggaB').onclick=homePg;$('#gtoTeam').onclick=()=>teamPg(homePg);$('#gupB').onclick=homePg;$('#gback').onclick=()=>{location.href='index.html'};
+ $('#gtoUp').onclick=upPg;$('#gtoGa').onclick=gaPg;$('#ggaB').onclick=homePg;$('#gtoTeam').onclick=()=>teamPg(homePg);$('#gupB').onclick=homePg;$('#gback').onclick=()=>{location.href='index.html'};$('#gmute').textContent=G.mute?'音なし':'音あり';$('#gmute').onclick=()=>{G.mute=!G.mute;gSave();$('#gmute').textContent=G.mute?'音なし':'音あり';snd('dep')};
  homePg();const dg=daily();misView();if(dg){top();$('#gdaily').hidden=false;$('#gdaily').innerHTML=`今日のおみやげ：気力 +${dg.ki}${dg.gy?'　福玉 +'+dg.gy:''}`}setInterval(()=>{if(!B){top();if(!document.querySelector('#gtabi button'))tabiView()}},1000)}
 window.GS={TOWER,towerSet,C2START,TR,trB,trPt,EVW,ESTART,evNow,canUp,doUp,upOrb,tabiGift,TABI,winAward,misAdd,MIS,pullN,roll,drops,daily,DSTART,autoTeam,U,ST,battle,step,deploy,wallet,cannon,bot,simRun,owned,effL,get B(){return B},get G(){return G},set G(v){G=v},gLoad,gSave,mulL,upCost,lvOf};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
