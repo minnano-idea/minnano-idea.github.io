@@ -168,6 +168,9 @@ const mulL=L=>1+.15*(L-1);
 const upCost=L=>Math.round(40*Math.pow(L,1.5));
 // 限界突破：Lv30から先（50まで）は、経験に加えて玉がいる（仲間ごとの色2つ＋次の色1つ）
 const MAXL2=50,orbOf=k=>Object.keys(U).indexOf(k)%4,upOrb=(k,L)=>{if(L<MAXL)return null;const c=[0,0,0,0],i=orbOf(k);c[i]+=2;c[(i+1)%4]+=1;return c};
+// 本能：Lv30から、玉で1つ選んで身につける（選び直しも同じ玉）
+const HON=[{k:'atk',n:'力',t:'攻撃＋25%'},{k:'hp',n:'体',t:'体力＋30%'},{k:'cd',n:'速',t:'出撃の待ち時間−30%'}],honCost=k=>{const c=[0,0,0,0];c[orbOf(k)]=3;c[(orbOf(k)+2)%4]=3;return c},honOf=k=>(G.hon||{})[k];
+function setHon(k,h){const c=honCost(k);if(lvOf(k)<MAXL||!c.every((n,i)=>G.orb[i]>=n))return false;c.forEach((n,i)=>G.orb[i]-=n);G.hon=Object.assign({},G.hon,{[k]:h});gSave();return true}
 function canUp(k){const L=lvOf(k);if(L>=MAXL2)return false;if(G.xp<upCost(L))return false;const o=upOrb(k,L);return !o||o.every((n,i)=>G.orb[i]>=n)}
 function doUp(k){if(!canUp(k))return false;const L=lvOf(k),o=upOrb(k,L);G.xp-=upCost(L);if(o)o.forEach((n,i)=>G.orb[i]-=n);G.lv[k]=L+1;return true}
 // ===== 気力 =====
@@ -181,7 +184,7 @@ function kiTick(){const now=Date.now(),mx=KIMAX();if(G.ki>=mx){G.kt=now;return}c
 const LANE=1300,BASE_Y=1240,EBASE_Y=60,USP=1190,ESP=110;
 let B=null; // 戦いの状態
 const canEvo=k=>U[k].j&&window.J[U[k].j]&&window.J[U[k].j].si!=null,evoCost=k=>{const i=Object.keys(U).indexOf(k)%4;const c=[0,0,0,0];c[i]=6;c[(i+1)%4]+=3;return c};
-function mkUnit(k,L){const d=U[k],ev=G&&G.evo&&G.evo[k]&&canEvo(k),m=mulL(L)*(ev?1.6:1),th=1+trB('hp'),ta=1+trB('atk');return {side:0,k,d,ev,n:(ev?'超・':'')+d.n,im:ev?'s'+window.J[d.j].si:(d.im||('i'+window.J[d.j].i)),hp:d.hp*m*th,max:d.hp*m*th,atk:d.atk*m*ta,rng:d.rng,sp:d.sp,ai:d.ai,ar:!!d.ar,kb:d.kb,kbn:0,st:d.st||[],ab:d.ab||{},y:USP,x:(R()-.5)*170,at:R()*.3,fs:0,stun:0,frz:0,slow:0,guts:d.ab&&d.ab.guts?1:0}}
+function mkUnit(k,L){const d=U[k],ev=G&&G.evo&&G.evo[k]&&canEvo(k),m=mulL(L)*(ev?1.6:1),th=(1+trB('hp'))*(honOf(k)==='hp'?1.3:1),ta=(1+trB('atk'))*(honOf(k)==='atk'?1.25:1);return {side:0,k,d,ev,n:(ev?'超・':'')+d.n,im:ev?'s'+window.J[d.j].si:(d.im||('i'+window.J[d.j].i)),hp:d.hp*m*th,max:d.hp*m*th,atk:d.atk*m*ta,rng:d.rng,sp:d.sp,ai:d.ai,ar:!!d.ar,kb:d.kb,kbn:0,st:d.st||[],ab:d.ab||{},y:USP,x:(R()-.5)*170,at:R()*.3,fs:0,stun:0,frz:0,slow:0,guts:d.ab&&d.ab.guts?1:0}}
 function mkEnemy(i,m){const e=EV()[i];const sh=e.ai==='shoot';return {side:1,ei:i,n:e.n,im:'e'+i,hp:e.hp*260*m,max:e.hp*260*m,atk:e.d*22*m,rng:sh?230:65,sp:e.sp*.55,ai:sh?1.8:1.3,ar:false,kb:2,kbn:0,pr:e.pr||'',fly:!!e.fly&&e.pr!=='tetsu',y:ESP,x:(R()-.5)*170,at:R()*.5,fs:0,stun:0,frz:0,slow:0,sh:e.pr==='ko'?3:0,rv:e.pr==='so'?1:0,ab:e.ai==='charge'?{kn:.2}:sh&&e.pr==='rei'?{slow:[.3,1.5]}:{}}}
 function mkBoss(i,m){const b=BV()[i];return {side:1,boss:1,bi:i,n:b.n,im:'b'+i,hp:11000*m,max:11000*m,atk:85*m,rng:150,sp:22,ai:2.6,ar:true,kb:3,kbn:0,pr:'',y:ESP,x:0,at:1,fs:0,stun:0,frz:0,slow:0,sh:0,rv:0,big:1,ab:{},roar:9}}
 function battle(sid,team,opt={}){const s=ST[sid],O=owned();
@@ -189,7 +192,7 @@ function battle(sid,team,opt={}){const s=ST[sid],O=owned();
  for(const k of B.team)B.cd[k]=0;if(!B.sim)B.call={t:'合戦はじめ！',d:1.6};return B}
 const wRate=w=>30+15*(w-1),wCap=w=>600+450*(w-1),wCost=w=>w>=8?null:80*w;
 function canDep(k){const r=B&&B.s.rule;if(r&&r.maxc&&U[k].c>r.maxc)return false;return B&&B.state==='play'&&B.team.includes(k)&&B.cd[k]<=0&&B.money>=U[k].c}
-function deploy(k){if(!canDep(k))return false;snd('dep');misAdd('dep',1);if(!B.sim&&U[k].say&&R()<.35)B.say={t:U[k].say,k,d:1.6};const L=effL(k,B.O);B.money-=U[k].c;B.cd[k]=U[k].cd;const u=mkUnit(k,L);B.u.push(u);B.log.dep[k]=(B.log.dep[k]||0)+1;
+function deploy(k){if(!canDep(k))return false;snd('dep');misAdd('dep',1);if(!B.sim&&U[k].say&&R()<.35)B.say={t:U[k].say,k,d:1.6};const L=effL(k,B.O);B.money-=U[k].c;B.cd[k]=U[k].cd*(honOf(k)==='cd'?.7:1);const u=mkUnit(k,L);B.u.push(u);B.log.dep[k]=(B.log.dep[k]||0)+1;
  if(u.ab.twin){const v=mkUnit(k,L);v.hp=v.max=u.max*.6;v.atk*=.6;v.x=-u.x;v.y+=30;v.shadow=1;B.u.push(v)}
  if(u.ab.warp){const f=frontY(1);if(f!=null)u.y=Math.min(USP,f+90)}
  if(u.ab.sum)for(let i=0;i<u.ab.sum;i++){const v=mkUnit('bokuto',L);v.n='骨の兵';v.im='e10';v.hp=v.max=u.max*.35;v.atk=u.atk*.25;v.x=(i?1:-1)*50;v.y+=20+i*20;v.bone=1;B.u.push(v)}
@@ -376,7 +379,8 @@ function teamPg(back){pg('gteam');const O=owned();const ks=Object.keys(U).filter
  r();$('#gteamB').onclick=()=>(back||homePg)();
  $('#gteamMiss').innerHTML=`まだいない仲間：${Object.keys(U).filter(k=>!O[k]).map(k=>U[k].n).join('・')||'なし'}<br><small>神器は、本編の福引や主から手に入る</small>`}
 function upPg(){pg('gup');const O=owned();const ks=Object.keys(U).filter(k=>O[k]);
- const r=()=>{top();$('#gorbs').innerHTML=ORB.map((o,i)=>`<span><img class="gorb" src="art/${o.im}.webp">${o.n} ${G.orb[i]}</span>`).join('　');$('#gupL').innerHTML=ks.map(k=>{const L=lvOf(k),c=upCost(L),b=bonusOf(k,O),ev=canEvo(k)&&!G.evo[k],ec=ev?evoCost(k):null,eok=ev&&L>=10&&ec.every((n,i)=>G.orb[i]>=n);const uo=upOrb(k,L);return `<button data-k="${k}" ${canUp(k)?'':'disabled'}><img src="${iconOf(k)}"><b>${G.evo[k]?'超・':''}${U[k].n}</b><small>Lv${L}${b?`＋${b}（${O[k].dup!=null?'重なり':'覚醒と重ね'}）`:''}</small><em>${L>=MAXL2?'最大':'経験 '+c+(uo?'・'+uo.map((n,i)=>n?ORB[i].n+n:'').filter(Boolean).join('・')+'（限界突破）':'')+' で上げる'}</em></button>${ev?`<button class="gevo" data-e="${k}" ${eok?'':'disabled'}><b>進化する</b><small>Lv10と ${ec.map((n,i)=>n?ORB[i].n+n:'').filter(Boolean).join('・')}　→ 超神器の姿で1.6倍</small></button>`:''}`}).join('');
+ const r=()=>{top();$('#gorbs').innerHTML=ORB.map((o,i)=>`<span><img class="gorb" src="art/${o.im}.webp">${o.n} ${G.orb[i]}</span>`).join('　');$('#gupL').innerHTML=ks.map(k=>{const L=lvOf(k),c=upCost(L),b=bonusOf(k,O),ev=canEvo(k)&&!G.evo[k],ec=ev?evoCost(k):null,eok=ev&&L>=10&&ec.every((n,i)=>G.orb[i]>=n);const uo=upOrb(k,L);return `<button data-k="${k}" ${canUp(k)?'':'disabled'}><img src="${iconOf(k)}"><b>${G.evo[k]?'超・':''}${U[k].n}</b><small>Lv${L}${b?`＋${b}（${O[k].dup!=null?'重なり':'覚醒と重ね'}）`:''}</small><em>${L>=MAXL2?'最大':'経験 '+c+(uo?'・'+uo.map((n,i)=>n?ORB[i].n+n:'').filter(Boolean).join('・')+'（限界突破）':'')+' で上げる'}</em></button>${L>=MAXL?`<div class="ghon"><small>本能 ${honOf(k)?'「'+HON.find(h=>h.k===honOf(k)).n+'」':'（なし）'}　${honCost(k).map((n,i)=>n?ORB[i].n+n:'').filter(Boolean).join('・')}</small>${HON.map(h=>`<button data-h="${k}:${h.k}" class="${honOf(k)===h.k?'on':''}">${h.n}<i>${h.t}</i></button>`).join('')}</div>`:''}${ev?`<button class="gevo" data-e="${k}" ${eok?'':'disabled'}><b>進化する</b><small>Lv10と ${ec.map((n,i)=>n?ORB[i].n+n:'').filter(Boolean).join('・')}　→ 超神器の姿で1.6倍</small></button>`:''}`}).join('');
+  document.querySelectorAll('#gupL [data-h]').forEach(b=>b.onclick=()=>{const [k,h]=b.dataset.h.split(':');if(honOf(k)===h)return;if(!setHon(k,h))alert('玉が足りない');r()});
   document.querySelectorAll('#gupL [data-e]').forEach(b=>b.onclick=()=>{const k=b.dataset.e,ec=evoCost(k);if(lvOf(k)<10||!ec.every((n,i)=>G.orb[i]>=n))return;ec.forEach((n,i)=>G.orb[i]-=n);G.evo[k]=1;gSave();r()});
   document.querySelectorAll('#gupL [data-k]').forEach(b=>b.onclick=()=>{doUp(b.dataset.k);gSave();r()})};r()}
 // ===== 合戦の福引（福玉は本編と同じもの）=====
@@ -435,6 +439,6 @@ function init(){gLoad();kiTick();cv=$('#gcv');cx=cv.getContext('2d');addEventLis
  cv.addEventListener('pointerdown',e=>{drag={y:e.clientY,c:B?B.cam:0}});addEventListener('pointermove',e=>{if(drag&&B){B.cam=clamp(drag.c-(e.clientY-drag.y)/(H/700),0,LANE-700);B.camHold=2.5}});addEventListener('pointerup',()=>drag=null);
  $('#gtoUp').onclick=upPg;$('#gtoGa').onclick=gaPg;$('#ggaB').onclick=homePg;$('#gtoTeam').onclick=()=>teamPg(homePg);$('#gupB').onclick=homePg;$('#gback').onclick=()=>{location.href='index.html'};$('#gmute').textContent=G.mute?'音なし':'音あり';$('#gmute').onclick=()=>{G.mute=!G.mute;gSave();$('#gmute').textContent=G.mute?'音なし':'音あり';snd('dep')};
  homePg();const dg=daily();misView();if(dg){top();$('#gdaily').hidden=false;$('#gdaily').innerHTML=`今日のおみやげ：気力 +${dg.ki}${dg.gy?'　福玉 +'+dg.gy:''}`}setInterval(()=>{if(!B){top();if(!document.querySelector('#gtabi button'))tabiView()}},1000)}
-window.GS={TOWER,towerSet,C2START,TR,trB,trPt,EVW,ESTART,evNow,canUp,doUp,upOrb,tabiGift,TABI,winAward,misAdd,MIS,pullN,roll,drops,daily,DSTART,autoTeam,U,ST,battle,step,deploy,wallet,cannon,bot,simRun,owned,effL,get B(){return B},get G(){return G},set G(v){G=v},gLoad,gSave,mulL,upCost,lvOf};
+window.GS={setHon,honOf,TOWER,towerSet,C2START,TR,trB,trPt,EVW,ESTART,evNow,canUp,doUp,upOrb,tabiGift,TABI,winAward,misAdd,MIS,pullN,roll,drops,daily,DSTART,autoTeam,U,ST,battle,step,deploy,wallet,cannon,bot,simRun,owned,effL,get B(){return B},get G(){return G},set G(v){G=v},gLoad,gSave,mulL,upCost,lvOf};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
