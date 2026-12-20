@@ -17,7 +17,7 @@
 - **main への取り込みは、変更の中身をオーナーに見せて承認をもらってから**。作業は `claude/` で始まるブランチで行う。
 - 家族だけで遊ぶ間は検索に出さない：`index.html` の `<meta name="robots" content="noindex,nofollow">` を消さない。サイトのトップ（`/index.html`）や README からもリンクしない。
 - 元はClaudeのアーティファクト「神器狩りのカイ」 https://claude.ai/artifact/5sDGP5ttpAYsmZs1sE5MBU 。2026-12-18版（version `1797626899-4964`）をそのまま移した。**これからはこのフォルダが正本**で、アーティファクトは直さない（直す場合はオーナーに確かめる）。
-- 中身の一覧と方針は Claude Doc「神器狩りのカイ 1.0（第一章）と第二章アップデートの中身」 https://claude.ai/artifact/1SqpYtrzVYuXD4Cv7JMryU 。
+- 中身の一覧と方針は Claude Doc「神器狩りのカイ 1.0（第一章・第二章）の中身と方針」 https://claude.ai/artifact/1SqpYtrzVYuXD4Cv7JMryU 。
 - 管理表 https://claude.ai/artifact/WGL3vfFM1jDKx8xXgihUgj の「タスク」シートに、カイの行（92・93行目ほか）がある。作業が終わったら該当する行の状態とメモを直す。
 
 ## ファイル
