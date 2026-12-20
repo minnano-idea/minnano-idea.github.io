@@ -41,15 +41,15 @@ const U={
 };
 // 合戦の福引だけで出る仲間。ex＝激レア（天の付喪神）、ub＝超激レア（秘宝の付喪神）
 Object.assign(U,{
- tkatana:{n:'天刀「白鷺」',say:'白鷺のように、すっと',im:'t0',ga:'ex',c:380,cd:8,hp:420,atk:85,rng:80,sp:80,ai:.9,kb:3,st:['so'],ab:{crit:.25},r:'速い斬り手。会心で鉄も切る。蘇に強い'},
+ tkatana:{n:'天刀「白鷺」',say:'白鷺のように、すっと',im:'t0',ga:'ex',c:380,cd:8,hp:700,atk:140,rng:85,sp:80,ai:.8,kb:3,st:['so'],ab:{crit:.3},r:'速い斬り手。会心で鉄も切る。蘇に強い'},
  tgreat:{n:'天大剣「岩砕」',say:'岩も殻も、まっぷたつ',im:'t1',ga:'ex',c:700,cd:16,hp:900,atk:230,rng:100,sp:50,ai:2.2,ar:1,kb:3,st:['ko'],ab:{kn:.5},r:'殻ごと砕いてふっとばす。甲に強い'},
- ttwin:{n:'天双剣「燕」',say:'燕返し！',im:'t2',ga:'ex',c:450,cd:9,hp:380,atk:40,rng:80,sp:110,ai:.35,kb:3,st:['hi'],r:'目にもとまらぬ連撃。空の敵にも届く。飛に強い'},
+ ttwin:{n:'天双剣「燕」',say:'燕返し！',im:'t2',ga:'ex',c:450,cd:9,hp:650,atk:62,rng:85,sp:110,ai:.35,kb:3,st:['hi'],r:'目にもとまらぬ連撃。空の敵にも届く。飛に強い'},
  tspear:{n:'天槍「月影」',say:'月までとどけ',im:'t3',ga:'ex',c:520,cd:11,hp:560,atk:110,rng:170,sp:60,ai:1.3,kb:3,st:['rei'],r:'長い槍で2列向こうまで突く。霊に強い'},
- tscythe:{n:'天鎌「刈穂」',say:'力、もらっていくね',im:'t4',ga:'ex',c:600,cd:14,hp:600,atk:90,rng:110,sp:58,ai:1.4,ar:1,kb:3,ab:{weak:[.5,3]},r:'範囲攻撃。当たった敵の力を半分にする'},
+ tscythe:{n:'天鎌「刈穂」',say:'力、もらっていくね',im:'t4',ga:'ex',c:560,cd:13,hp:850,atk:150,rng:120,sp:58,ai:1.3,ar:1,kb:3,ab:{weak:[.6,3]},r:'範囲攻撃。当たった敵の力を半分にする'},
  tfuda:{n:'天札「八咫」',say:'遠くから失礼します',im:'t5',ga:'ex',c:780,cd:18,hp:340,atk:210,rng:460,sp:48,ai:2.6,ar:1,kb:2,st:['tetsu'],ab:{far:180},r:'とても遠くだけを撃つ（近くは打てない）。鉄に強い'},
  thelm:{n:'天兜「鉄壁」',say:'ここは通さん',im:'t6',ga:'ex',c:200,cd:7,hp:2200,atk:15,rng:60,sp:42,ai:1.6,kb:1,ab:{tough:.5},r:'とてもかたい壁。どの敵からも傷が半分'},
  tarmor:{n:'天鎧「金剛」',say:'金剛不壊！',im:'t7',ga:'ex',c:650,cd:15,hp:2600,atk:120,rng:90,sp:40,ai:1.5,ar:1,kb:2,ab:{tough:.5},r:'歩くとりで。かたくて範囲攻撃'},
- tboots:{n:'天靴「韋駄天」',say:'いちばん乗り〜！',im:'t8',ga:'ex',c:400,cd:5,hp:300,atk:180,rng:70,sp:270,ai:.7,kb:4,ab:{kn:.3},r:'いちばん速い。すぐ出せて強い。周回の主役'},
+ tboots:{n:'天靴「韋駄天」',say:'いちばん乗り〜！',im:'t8',ga:'ex',c:420,cd:5,hp:900,atk:280,rng:90,sp:260,ai:.6,kb:4,ar:1,ab:{kn:.35},r:'いちばん速い。すぐ出せて、範囲で斬ってふっとばす。周回の主役'},
  tcharm:{n:'天符「鈴鳴」',say:'チリーン…止まって',im:'t9',ga:'ex',c:560,cd:16,hp:420,atk:20,rng:300,sp:52,ai:2,ar:1,kb:2,ab:{frz:[.45,1.8]},r:'鈴の音で、遠くの敵の群れを止める'},
  z0:{n:'鬼熊の爪',say:'主はどこだ？',im:'z0',ga:'ub',c:1100,cd:28,hp:1800,atk:300,rng:90,sp:60,ai:1.4,kb:3,ab:{boss:4},r:'主に4倍の傷。主を倒すための爪'},
  z1:{n:'氷竜の瓢箪',say:'ふぶけ〜',im:'z1',ga:'ub',c:1300,cd:32,hp:900,atk:120,rng:420,sp:46,ai:2.8,ar:1,kb:2,ab:{frz:[.8,2.5]},r:'遠くまで吹雪。ほとんどの敵を凍らせる'},
@@ -268,22 +268,22 @@ function step(dt){if(!B||B.state!=='play')return;B.t+=dt;if(!B.sim)coach();
  if(!B.sim){for(const f of B.fx)f.t+=dt;B.fx=B.fx.filter(f=>f.t<f.d);for(const n of B.num)n.t+=dt;B.num=B.num.filter(n=>n.t<.8);if(B.call){B.call.d-=dt;if(B.call.d<=0)B.call=null}}}
 // ===== 自動で遊ぶ（測るため。人に見える情報だけを使う）=====
 function bot(dt){if(B.state!=='play')return;B.bt=(B.bt||0)-dt;if(B.bt>0)return;B.bt=.25;
- const fe=frontY(1),fu=frontY(0),gap=fe==null?9e9:(fu==null?BASE_Y:fu)-fe,danger=fe!=null&&fe>BASE_Y-420;
- if(B.cn>=B.cnMax&&(B.e.length>=5||danger||B.bossOut))cannon();
- const WL=['bokuto','fukai','thelm'],walls=B.u.filter(u=>WL.includes(u.k)).length;
- // はじめは財布を上げる（敵が近いときを除く）
- const alive=k=>B.u.filter(u=>u.k===k).length;
+ const fe=frontY(1),fu=frontY(0),gap=fe==null?9e9:(fu==null?BASE_Y:fu)-fe,danger=fe!=null&&fe>BASE_Y-260,severe=fe!=null&&fe>BASE_Y-130;
+ const rule=B.s.rule||{};if(B.cn>=B.cnMax&&(B.e.length>=5||danger||B.bossOut))cannon();
+ const WL=['bokuto','fukai','thelm','bhelm','barmor'],walls=B.u.filter(u=>WL.includes(u.k)).length,alive=k=>B.u.filter(u=>u.k===k).length;
  if(B.w<3&&!danger&&gap>250){wallet();return}
- if(B.w<5&&!danger&&gap>400&&B.money>=wCost(B.w)){wallet();return}
  // 敵が近く、壁が少なければ壁
- if(fe!=null&&gap<350&&walls<4){for(const k of WL)if(B.team.includes(k)&&canDep(k)&&alive(k)<4){deploy(k);return}}
- // 敵の性に強い仲間を優先して出す（高い順に、買えるまで待つ）
- const prs=new Set(B.e.map(e=>e.pr).filter(Boolean)),fl=B.e.some(e=>e.fly);
- const ord=B.team.filter(k=>!WL.includes(k)&&score(k)>0&&(alive(k)<3||danger)).sort((a,b)=>score(b)-score(a));
- for(const k of ord){if(B.cd[k]>0)continue;if(canDep(k)){deploy(k);return}if(U[k].c<=wCap(B.w)&&B.money>=U[k].c*.75)break}
- if(B.w<8&&B.money>=wCap(B.w)*.8)wallet()}
-function score(k){const d=U[k];const base=d.atk*mulL(effL(k,B.O))/d.ai*(d.ar?1.6:1)/Math.sqrt(d.c);const E2=B.e.length?B.e:null;if(!E2)return base;let v=0;const st=d.st||[];
- for(const e of E2){if(e.fly&&d.rng<150&&!st.includes('hi'))continue;let m=1;if(e.pr&&st.includes(e.pr))m=3;else if(e.pr==='tetsu')m=(d.ab&&d.ab.crit)?d.ab.crit:.06;else if(e.pr==='rei')m=.5;v+=m*(e.boss?3:1)}return base*v/E2.length}
+ if(fe!=null&&gap<250&&walls<3){for(const k of WL)if(B.team.includes(k)&&canDep(k)&&alive(k)<4){deploy(k);return}}
+ const cand=B.team.filter(k=>!WL.includes(k)&&score(k)>0&&(alive(k)<3||danger)&&!(rule.maxc&&U[k].c>rule.maxc)).sort((a,b)=>score(b)-score(a));
+ const ready=cand.filter(k=>B.cd[k]<=0),best=ready[0];
+ if(best&&canDep(best)){deploy(best);return}
+ // いちばん強い仲間のために貯める（危ないときは、買える中でいちばん良いもの）
+ if(best&&U[best].c<=wCap(B.w)&&(!danger||!severe&&B.money>=U[best].c*.5)){if(B.money>=wCap(B.w)*.95&&B.w<8)wallet();return}
+ if(B.w<5&&!danger&&B.money>=(wCost(B.w)||1e9)){wallet();return}
+ for(const k of ready)if(canDep(k)){deploy(k);return}
+ if(B.w<8&&B.money>=wCap(B.w)*.85)wallet()}
+function score(k){const d=U[k];const base=d.atk*mulL(effL(k,B.O))/d.ai*(d.ar?1.6:1)*Math.sqrt(d.hp/300);const E2=B.e.length?B.e:null;if(!E2)return base;let v=0;const st=d.st||[];
+ for(const e of E2){if(e.fly&&d.rng<150&&!st.includes('hi'))continue;if(d.ab&&d.ab.far&&!B.e.some(x=>(USP-x.y)>0))continue;let m=1;if(e.pr&&st.includes(e.pr))m=3;else if(e.pr==='tetsu')m=(d.ab&&d.ab.crit)?d.ab.crit+.12:.12;else if(e.pr==='rei')m=.5;v+=m*(e.boss?3*((d.ab&&d.ab.boss)||1):1)}return base*v/E2.length}
 // 測るための編成：節の性に合わせる（smart）／合わせない（fixed）
 function autoTeam(sid,mode){const s=ST[sid],O=owned(),r=s.rule,ks=Object.keys(U).filter(k=>O[k]&&!(r&&r.maxc&&U[k].c>r.maxc));const prs=[...new Set(s.w.map(w=>EV()[w[1]].pr).filter(Boolean))],fl=s.w.some(w=>EV()[w[1]].fly);
  const T=[];const add=k=>{if(k&&O[k]&&ks.includes(k)&&!T.includes(k)&&T.length<10)T.push(k)};
@@ -362,8 +362,9 @@ function prep(sid){const s=ST[sid];pg('gprep');const prs=[...new Set(s.w.map(w=>
  teamView('#gprepU');$('#ggo').onclick=()=>go(sid);$('#gedit').onclick=()=>teamPg(()=>prep(sid))}
 const PRT={tetsu:'強い仲間でないと、ほとんど効かない（会心なら通る）',rei:'強い仲間でないと、半分しか効かない',hi:'空を飛ぶ。近くを斬る仲間は届かない',so:'倒しても一度よみがえる。強い仲間で倒すと、よみがえらない',ko:'殻があり、はじめの3回は効きにくい'};
 function teamView(sel){const O=owned();$(sel).innerHTML=G.team.map(k=>`<span class="gu"><img src="${iconOf(k)}"><b>${U[k].n}</b><small>Lv${effL(k,O)}　${U[k].c}</small></span>`).join('')+(G.team.length<10?`<span class="gu empty">あき ${10-G.team.length}</span>`:'')}
+const statTxt=(k,O)=>{const d=U[k],m=mulL(effL(k,O))*(G.evo&&G.evo[k]&&canEvo(k)?1.6:1);return `体力${Math.round(d.hp*m)}　攻撃${Math.round(d.atk*m)}${d.ar?'（範囲）':''}　届く${d.rng}　速さ${d.sp}　待ち${d.cd}秒`};
 function teamPg(back){pg('gteam');const O=owned();const ks=Object.keys(U).filter(k=>O[k]);
- const r=()=>{$('#gteamL').innerHTML=ks.map(k=>{const d=U[k],on=G.team.includes(k);return `<button data-k="${k}" class="${on?'on':''}"><img src="${iconOf(k)}"><b>${d.n}</b><small>Lv${effL(k,O)}　費用${d.c}　${d.st?d.st.map(p=>`<i style="color:${PRC[p]}">${PRN[p]}</i>`).join(''):''}</small><em>${d.r}</em></button>`}).join('');
+ const r=()=>{$('#gteamL').innerHTML=ks.map(k=>{const d=U[k],on=G.team.includes(k);return `<button data-k="${k}" class="${on?'on':''}"><img src="${iconOf(k)}"><b>${d.n}</b><small>Lv${effL(k,O)}　費用${d.c}　${d.st?d.st.map(p=>`<i style="color:${PRC[p]}">${PRN[p]}</i>`).join(''):''}</small><em>${d.r}</em><i class="gstat">${statTxt(k,O)}</i></button>`}).join('');
   $('#gteamN').textContent=G.team.length+' / 10';document.querySelectorAll('#gteamL [data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,i=G.team.indexOf(k);if(i>=0)G.team.splice(i,1);else if(G.team.length<10)G.team.push(k);gSave();r()})};
  r();$('#gteamB').onclick=()=>(back||homePg)();
  $('#gteamMiss').innerHTML=`まだいない仲間：${Object.keys(U).filter(k=>!O[k]).map(k=>U[k].n).join('・')||'なし'}<br><small>神器は、本編の福引や主から手に入る</small>`}
