@@ -332,7 +332,7 @@ function step(dt){if(!B||B.state!=='play')return;B.t+=dt;if(B.inv>0)B.inv-=dt;if
  B.u=B.u.filter(a=>!a.dead);B.e=B.e.filter(a=>!a.dead);
  if(B.s.dojo&&B.t>=DOJO_T){B.state='win';if(!B.sim)B.call={t:'それまで！',d:2}}else if(B.eb.hp<=0){B.state='win';B.eb.hp=0;if(!B.sim)B.call={t:'勝ちどき！',d:3}}else if(B.hb.hp<=0){if(!B.sim&&!B.revived&&!B.offer&&!B.s.dojo){B.offer=1;B.pause=1;B.hb.hp=1;offerRevive();return}B.state='lose';B.hb.hp=0}
  else if(B.t>600)B.state='lose';
- if(!B.sim){for(const f of B.fx)f.t+=dt;B.fx=B.fx.filter(f=>f.t<f.d);if(B.fx.length>140)B.fx.splice(0,B.fx.length-140);if(B.num.length>40)B.num.splice(0,B.num.length-40);for(const n of B.num)n.t+=dt;B.num=B.num.filter(n=>n.t<.8);if(B.call){B.call.d-=dt;if(B.call.d<=0)B.call=null}}}
+ if(!B.sim){for(const f of B.fx)f.t+=dt;B.fx=B.fx.filter(f=>f.t<f.d);if(B.fx.length>140)B.fx.splice(0,B.fx.length-140);if(B.num.length>18)B.num.splice(0,B.num.length-18);for(const n of B.num)n.t+=dt;B.num=B.num.filter(n=>n.t<.8);if(B.call){B.call.d-=dt;if(B.call.d<=0)B.call=null}}}
 // ===== 自動で遊ぶ（測るため。人に見える情報だけを使う）=====
 function bot(dt){if(B.state!=='play')return;B.bt=(B.bt||0)-dt;if(B.bt>0)return;B.bt=.25;
  const fe=frontY(1),fu=frontY(0),gap=fe==null?9e9:(fu==null?BASE_Y:fu)-fe,danger=fe!=null&&fe>BASE_Y-260,severe=fe!=null&&fe>BASE_Y-130;
