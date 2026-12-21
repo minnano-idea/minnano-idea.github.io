@@ -194,7 +194,7 @@ function doUp(k){if(!canUp(k))return false;const L=lvOf(k),o=upOrb(k,L);G.xp-=up
 const KIMAX=()=>30+Math.min(60,Object.keys(G.clr).filter(k=>k[0]!=='曜'&&k[0]!=='催').length),KIRATE=60e3;
 const MIS=[{k:'win',n:'節を3回越える',goal:3,gy:10},{k:'dly',n:'修行を1回する',goal:1,gy:10},{k:'dep',n:'仲間を30体出す',goal:30,gy:10}];
 function misAdd(k,n){if(typeof feat==='function'&&!feat('mis'))return;G.mis=G.mis||{};G.mis[k]=(G.mis[k]||0)+n;for(const m of MIS)if(m.k===k&&G.mis[k]>=m.goal&&!(G.misd||{})[k]){G.misd=Object.assign({},G.misd,{[k]:1});if(addFuku(m.gy,'合戦のおつとめ：'+m.n))G.misGot=(G.misGot||[]).concat(m.n+' 福玉+'+m.gy)}}
-function daily(){const d=new Date(),k=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();if(G.day===k)return null;G.day=k;G.dtry={};G.mis={};G.misd={};G.ki+=10;const gy=addFuku(5,'合戦の毎日のおみやげ')?5:0;gSave();return {ki:10,gy}}
+function daily(){const d=new Date(),k=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();if(G.day===k)return null;G.day=k;G.dtry={};G.mis={};G.misd={};G.ki+=10;const sx=seaNow(),g5=5+(sx?sx.gy:0);const gy=addFuku(g5,'合戦の毎日のおみやげ')?g5:0;gSave();return {ki:10,gy,sea:sx}}
 function kiTick(){const now=Date.now(),mx=KIMAX();if(G.ki>=mx){G.kt=now;return}const n=Math.floor((now-G.kt)/KIRATE);if(n>0){G.ki=Math.min(mx,G.ki+n);G.kt+=n*KIRATE;if(G.ki>=mx)G.kt=now}}
 
 // ===== 戦い =====
@@ -438,15 +438,19 @@ function upPg(){pg('gup');const O=owned();const ks=Object.keys(U).filter(k=>O[k]
   document.querySelectorAll('#gupL [data-e]').forEach(b=>b.onclick=()=>{const k=b.dataset.e,ec=evoCost(k);if(lvOf(k)<10||!ec.every((n,i)=>G.orb[i]>=n))return;ec.forEach((n,i)=>G.orb[i]-=n);G.evo[k]=1;gSave();r()});
   document.querySelectorAll('#gupL [data-k]').forEach(b=>b.onclick=()=>{doUp(b.dataset.k);gSave();r()})};r()}
 // ===== 合戦の福引（福玉は本編と同じもの）=====
-const GA=[{k:'ub',n:'超激レア（秘宝の付喪神）',p:.05,c:'#ff8af0'},{k:'ex',n:'激レア（天の付喪神）',p:.25,c:'#ffd85a'},{k:'ra',n:'レア（玉・経験）',p:.70,c:'#9fe8ff'}];
+// 季節の催し（日付で自動に切りかわる）
+const SEA=[{n:'お正月の催し',from:[1,1],to:[1,7],ub2:1,gy:20,t:'超激レアが2倍・毎日のおみやげに福玉+20'},{n:'クリスマスの催し',from:[12,24],to:[12,25],gy:10,t:'毎日のおみやげに福玉+10'}];
+const seaNow=()=>{const d=new Date(),v=(d.getMonth()+1)*100+d.getDate();return SEA.find(x=>v>=x.from[0]*100+x.from[1]&&v<=x.to[0]*100+x.to[1])||null},seaLeft=x=>{const d=new Date(),e=new Date(d.getFullYear(),x.to[0]-1,x.to[1]);return Math.max(1,Math.ceil((e-d)/864e5)+1)};
+const GA0=[{k:'ub',n:'超激レア（秘宝の付喪神）',p:.05,c:'#ff8af0'},{k:'ex',n:'激レア（天の付喪神）',p:.25,c:'#ffd85a'},{k:'ra',n:'レア（玉・経験）',p:.70,c:'#9fe8ff'}];
+const gaR=()=>{const x=seaNow();if(x&&x.ub2)return [{...GA0[0],p:.10},GA0[1],{...GA0[2],p:.65}];return GA0};let GA=GA0;
 const gaPool=r=>Object.keys(U).filter(k=>U[k].ga===r);
 const puNow=()=>{const L=gaPool('ub'),w=weekNo();return [L[(w*2)%L.length],L[(w*2+1)%L.length]]},PUX=3;
 const ubW=()=>{const L=gaPool('ub'),pu=puNow();return L.map(k=>[k,pu.includes(k)?PUX:1])};
-function roll(sure){let x=R();if(sure&&x>=GA[0].p+GA[1].p)x=GA[0].p+R()*GA[1].p;if(x<GA[0].p){const W=ubW(),T=W.reduce((a,b)=>a+b[1],0);let q=R()*T;for(const [k,w] of W){q-=w;if(q<0)return {k}}return {k:W[0][0]}}if(x<GA[0].p+GA[1].p){const L=gaPool('ex');return {k:L[Math.floor(R()*L.length)]}}
+function roll(sure){GA=gaR();let x=R();if(sure&&x>=GA[0].p+GA[1].p)x=GA[0].p+R()*GA[1].p;if(x<GA[0].p){const W=ubW(),T=W.reduce((a,b)=>a+b[1],0);let q=R()*T;for(const [k,w] of W){q-=w;if(q<0)return {k}}return {k:W[0][0]}}if(x<GA[0].p+GA[1].p){const L=gaPool('ex');return {k:L[Math.floor(R()*L.length)]}}
  return R()<.5?{xp:800}:{orb:Math.floor(R()*4),n:3}}
 function pullN(n){const c=n===1?150:1500;if(!addFuku(-c,'合戦の福引'))return alert('福玉が足りない（1回150、11回1500）');const out=[];for(let i=0;i<n;i++){const r=roll(n>1&&i===n-1);if(r.k){const was=G.own[r.k]||0;G.own[r.k]=was+1;r.dup=was>0}else if(r.xp)G.xp+=r.xp;else G.orb[r.orb]+=r.n;out.push(r)}G.pulls+=n;gSave();
  $('#ggaR').innerHTML=out.map(r=>r.k?`<span class="gpr ${U[r.k].ga}"><img src="${iconOf(r.k)}"><b>${U[r.k].n}</b><small>${r.dup?'重なり ＋1':'あたらしい仲間！'}</small></span>`:r.xp?`<span class="gpr"><b>経験 ${r.xp}</b></span>`:`<span class="gpr"><img src="art/${ORB[r.orb].im}.webp"><b>${ORB[r.orb].n}×${r.n}</b></span>`).join('');top()}
-function gaPg(){pg('gga');const f=x=>(x*100).toFixed(2)+'%';
+function gaPg(){pg('gga');GA=gaR();const f=x=>(x*100).toFixed(2)+'%';
  $('#ggaT').innerHTML=`<p class="gsub">福玉は本編と同じもの。1回150、11回1500（11回目は激レア以上が必ず出る）。同じ仲間が出たら、その仲間が＋1強くなる（＋10まで）</p>
  <p class="gnote">今週のピックアップ：<b>${puNow().map(k=>U[k].n).join('・')}</b>（超激レアの中で3倍出やすい）</p><details><summary>提供割合（どれが、どのくらい出るか）</summary>${GA.map(g=>{const L=g.k==='ra'?null:gaPool(g.k);const W=g.k==='ub'?ubW():L?L.map(k=>[k,1]):null,T=W?W.reduce((a,b)=>a+b[1],0):1;return `<p style="color:${g.c}"><b>${g.n}　${f(g.p)}</b></p>`+(W?`<p class="gsub">${W.map(([k,w])=>U[k].n+' '+f(g.p*w/T)).join('　')}</p>`:'<p class="gsub">玉3個（4色のどれか）35.00%　経験800 35.00%</p>')}).join('')}</details>
  <div class="gunits">${[...gaPool('ub'),...gaPool('ex')].map(k=>`<span class="gu ${G.own[k]?'':'miss'}"><img src="${iconOf(k)}"><b>${U[k].n.replace(/「.*」/,'')}</b><small>${G.own[k]?'＋'+(G.own[k]-1):'まだ'}</small></span>`).join('')}</div>`;
@@ -473,7 +477,7 @@ function dexPg(){pg('gdex');const O=owned(),ks=Object.keys(U),have=ks.filter(k=>
  h+=`<h3>敵</h3><div class="gdexL">`+E2.map((e,i)=>se[i]?`<div class="gdx"><img src="art/e${i}.webp"><b>${e.n}</b><small>${e.pr?PRN[e.pr]+'　':''}${e.fly?'空を飛ぶ　':''}${EAB[i]?EAB[i].t:''}</small></div>`:`<div class="gdx no"><img src="art/e${i}.webp"><b>？？？</b></div>`).join('')+'</div>';
  h+=`<h3>主</h3><div class="gdexL">`+BV().map((b,i)=>sb[i]?`<div class="gdx"><img src="art/b${i}.webp"><b>${b.n}</b><small>${BSK[i].n}</small></div>`:`<div class="gdx no"><img src="art/b${i}.webp"><b>？？？</b></div>`).join('')+'</div>';
  $('#gdexT').innerHTML=h;$('#gdexB').onclick=homePg}
-function homePg(){misView();tabiView();pg('ghome');$('#gtoUp').hidden=!feat('up');$('#gtoGa').hidden=!feat('ga');$('#gtoUp').innerHTML='強化'+(G.team.some(k=>canUp(k))?'<b style="color:#ff7a7a"> ！</b>':'');mapPg();pg('ghome');teamView('#ghomeU')}
+function homePg(){misView();tabiView();pg('ghome');{const x=seaNow(),e=$('#gsea');if(e){e.hidden=!x;if(x)e.innerHTML=`<b>${x.n}</b>　あと${seaLeft(x)}日<br><small>${x.t}</small>`}}$('#gtoUp').hidden=!feat('up');$('#gtoGa').hidden=!feat('ga');$('#gtoUp').innerHTML='強化'+(G.team.some(k=>canUp(k))?'<b style="color:#ff7a7a"> ！</b>':'');mapPg();pg('ghome');teamView('#ghomeU')}
 // 戦いを始める
 function go(sid){kiTick();const s=ST[sid];if(G.ki<s.ki){const m=mainS();if((m.gy||0)>=30&&confirm('気力が足りない（'+G.ki+' / '+s.ki+'）。\n福玉30で気力を全部回復する？（いまの福玉 '+(m.gy||0)+'）')){if(!addFuku(-30,'合戦の気力を回復'))return;G.ki=Math.max(G.ki,KIMAX());G.kt=Date.now();gSave();top()}else{if((m.gy||0)<30)alert('気力が足りない（'+G.ki+' / '+s.ki+'）。1分に1ずつ回復する');return}}if(!G.team.length){alert('仲間を編成しよう');return}
  if(s.daily!=null){const n=G.dtry[s.id]||0;if(n>=3){alert('今日はもう3回あそんだ。また明日');return}G.dtry[s.id]=n+1}
@@ -503,7 +507,7 @@ function result(){const s=B.s,win=B.state==='win';let h='';snd(win?'win':'lose')
 function init(){gLoad();kiTick();cv=$('#gcv');cx=cv.getContext('2d');addEventListener('resize',()=>{if(B)fit()});
  cv.addEventListener('pointerdown',e=>{drag={y:e.clientY,c:B?B.cam:0}});addEventListener('pointermove',e=>{if(drag&&B){B.cam=clamp(drag.c-(e.clientY-drag.y)/(H/VIEW),0,LANE-VIEW);B.camHold=2.5}});addEventListener('pointerup',()=>drag=null);
  $('#gtoUp').onclick=upPg;$('#gtoDex').onclick=dexPg;$('#gtoGa').onclick=gaPg;$('#ggaB').onclick=homePg;$('#gtoTeam').onclick=()=>teamPg(homePg);$('#gupB').onclick=homePg;$('#gback').onclick=()=>{location.href='index.html'};$('#gmute').textContent=G.mute?'♪×':'♪';$('#gmute').onclick=()=>{G.mute=!G.mute;gSave();$('#gmute').textContent=G.mute?'♪×':'♪';snd('dep')};
- homePg();const dg=daily();misView();if(dg){top();$('#gdaily').hidden=false;$('#gdaily').innerHTML=`今日のおみやげ：気力 +${dg.ki}${dg.gy?'　福玉 +'+dg.gy:''}`}setInterval(()=>{if(!B){top();if(!document.querySelector('#gtabi button'))tabiView()}},1000)}
+ homePg();const dg=daily();misView();if(dg){top();$('#gdaily').hidden=false;$('#gdaily').innerHTML=`今日のおみやげ：気力 +${dg.ki}${dg.gy?'　福玉 +'+dg.gy:''}${dg.sea?'（'+dg.sea.n+'）':''}`}setInterval(()=>{if(!B){top();if(!document.querySelector('#gtabi button'))tabiView()}},1000)}
 window.GS={setHon,honOf,TOWER,towerSet,C2START,TR,trB,trPt,EVW,ESTART,evNow,canUp,doUp,upOrb,tabiGift,TABI,winAward,misAdd,MIS,pullN,roll,drops,daily,DSTART,autoTeam,U,ST,battle,step,deploy,wallet,cannon,bot,simRun,owned,effL,get B(){return B},get G(){return G},set G(v){G=v},gLoad,gSave,mulL,upCost,lvOf};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
