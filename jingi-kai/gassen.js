@@ -310,7 +310,7 @@ function act(a,dt){if(a.dead)return;if(a.weak>0)a.weak-=dt;if(a.atkT>0)a.atkT-=d
  if(a.ab&&a.ab.wave)B.wv2.push({y:a.y,d:0,max:a.ab.wave,dmg:dmg*.6,a,hit:new Set()});
  if(a.ab&&a.ab.chain&&tg){let c=tg,used=new Set([tg]);for(let i=0;i<a.ab.chain;i++){let n=null,nd=220;for(const f of foes){if(f.dead||used.has(f))continue;const q=Math.abs(f.y-c.y);if(q<nd){nd=q;n=f}}if(!n)break;used.add(n);hit(n,dmg*.4,a);c=n}}
  if(!B.sim)B.fx.push({k:a.rng>150?'shot':'slash',x:a.x,y:a.y,y2:tg?tg.y:by,t:0,d:.22,c:a.side?'#ff6a6a':'#9fe8ff'})}
-function hitBase(b,d){if(b===B.hb&&B.inv>0)return;b.hp-=d;if(B.s.dojo&&b===B.eb)B.score=(B.score||0)+d;if(b===B.hb)snd('base');else snd('hit')}
+function hitBase(b,d){if(b===B.hb&&B.inv>0)return;b.hp-=d;if(b===B.hb)B.hbHit=1.2;if(B.s.dojo&&b===B.eb)B.score=(B.score||0)+d;if(b===B.hb)snd('base');else snd('hit')}
 function spawnTick(dt){const s=B.s;
  s.w.forEach((w,i)=>{const st=B.wv[i];if(w[4]==='rush'&&!st.warn&&B.t>=w[0]-4&&B.t<w[0]){st.warn=1;if(!B.sim)B.call={t:'大群が来る！壁と範囲攻撃の仲間を用意しよう',d:3.5}}if(B.t<w[0])return;if(w[3]&&st.n>=w[3])return;st.next-=dt;if(st.next<=0&&B.e.length<60){st.next=w[2]*(B.bossOut?.7:1);st.n++;const e=mkEnemy(w[1],s.m);if(B.rage)e.atk*=1+.5*B.rage;if(w[4]==='amb'){e.y=USP-330;if(st.n===1&&!B.sim)B.call={t:'後ろから奇襲！',d:1.8}}if(w[4]==='rush'&&st.n===1&&!B.sim)B.call={t:'大群が来た！',d:1.8};B.e.push(e)}});
  if(s.bs!=null&&!B.bossOut&&B.eb.hp<=B.eb.max*s.bt){B.bossOut=true;B.bossT=B.t;B.e.push(mkBoss(s.bs,s.m));if(!B.sim)B.call={t:'主が現れた！　'+BV()[s.bs].n,d:2}}}
@@ -322,7 +322,7 @@ function coach(){if(B.sim)return;G.tip=G.tip||{};const say=(k,t)=>{if(G.tip[k]||
  if(B.e.some(e=>e.fly))say('fly','空の敵には、近くを斬る仲間は届かない。札などで');
  if(B.e.some(e=>e.pr))say('pr','頭の上の字は「性」。性に強い仲間で戦おう');
  if(B.bossOut)say('boss','主が出た！咆哮で仲間がふっとぶ。壁を出して耐えよう')}
-function step(dt){if(!B||B.state!=='play')return;B.t+=dt;if(B.inv>0)B.inv-=dt;{const r0=B.bossT!=null?Math.min(180,B.bossT+60):180,rl=B.t>r0&&!B.s.tower&&!B.s.dojo&&B.state==='play'?1+Math.floor((B.t-r0)/60):0;if(rl>(B.rage||0)){B.rage=rl;if(!B.sim){B.call={t:rl>1?'怒りが強まる！味方の勢いも増す！':'敵の陣が怒った！味方も奮い立つ！',d:2.2};snd('roar')}}}if(!B.sim)coach();
+function step(dt){if(!B||B.state!=='play')return;B.t+=dt;if(B.inv>0)B.inv-=dt;if(B.hbHit>0)B.hbHit-=dt;{const r0=B.bossT!=null?Math.min(180,B.bossT+60):180,rl=B.t>r0&&!B.s.tower&&!B.s.dojo&&B.state==='play'?1+Math.floor((B.t-r0)/60):0;if(rl>(B.rage||0)){B.rage=rl;if(!B.sim){B.call={t:rl>1?'怒りが強まる！味方の勢いも増す！':'敵の陣が怒った！味方も奮い立つ！',d:2.2};snd('roar')}}}if(!B.sim)coach();
  B.money=B.money>=wCap(B.w)?B.money:Math.min(wCap(B.w),B.money+wRate(B.w)*(1+.25*(B.rage||0))*(1+trB('money')+enB(B.team,'money'))*(B.sim?1:1+.05*bupLv('money'))*dt*(1+.35*B.u.filter(u=>!u.dead&&u.ab.gold).length));
  B.cn=Math.min(B.cnMax,B.cn+dt*(1+trB('cn')));if(B.buff>0)B.buff-=dt;for(const k in B.cd)B.cd[k]=Math.max(0,B.cd[k]-dt);
  spawnTick(dt);
@@ -392,7 +392,7 @@ function face(a,x,ey,sc,now){const L=x-6*sc,Rr=x+6*sc,r=5*sc;cx.lineCap='round';
  else if(hurt){cx.strokeStyle='#111';cx.lineWidth=1.8*sc;cx.beginPath();cx.moveTo(L-5*sc,ey-5*sc);cx.lineTo(L+4*sc,ey-7*sc);cx.moveTo(Rr+5*sc,ey-5*sc);cx.lineTo(Rr-4*sc,ey-7*sc);cx.stroke();cx.fillStyle='#8fd8ff';cx.beginPath();cx.ellipse(Rr+8*sc,ey-2*sc,1.8*sc,3*sc,0,0,6.3);cx.fill()}}
 function draw(){if(!B)return;cx.setTransform(DPR,0,0,DPR,0,0);const sc=H/VIEW;
  // カメラ：前線を追う（指で動かしたら少し止まる）
- const fu=frontY(0),fe=frontY(1);let want=LANE-VIEW;const mid=fu!=null&&fe!=null?(fu+fe)/2:fe!=null?fe:fu!=null?fu:LANE;want=clamp(mid-VIEW*.62,0,LANE-VIEW);if(B.camHold>0)B.camHold-=1/60;else B.cam+=(want-B.cam)*.04;
+ const fu=frontY(0),fe=frontY(1);let want=LANE-VIEW;const mid=fu!=null&&fe!=null?(fu+fe)/2:fe!=null?fe:fu!=null?fu:LANE;want=clamp(B.hbHit>0||fu==null?LANE-VIEW:fe==null?fu-VIEW*.7:fu-fe<=VIEW*.8?mid-VIEW*.55:fu-VIEW*.8,0,LANE-VIEW);if(B.camHold>0)B.camHold-=1/60;else B.cam+=(want-B.cam)*.04;
  const ty=y=>(y-B.cam)*sc,X=x=>W/2+x*sc;
  const bg=im('g'+B.s.a);cx.fillStyle='#0b0811';cx.fillRect(0,0,W,H);if(bg.complete&&bg.naturalWidth){const bh=LANE*sc,bw=bh*bg.naturalWidth/bg.naturalHeight;cx.globalAlpha=.55;cx.drawImage(bg,(W-bw)/2,ty(0),bw,bh);cx.globalAlpha=1}
  cx.fillStyle='rgba(0,0,0,.3)';cx.fillRect(W/2-170*sc,0,340*sc,H);
@@ -429,6 +429,10 @@ function draw(){if(!B)return;cx.setTransform(DPR,0,0,DPR,0,0);const sc=H/VIEW;
   else if(f.k==='cn'){const yy=ty(BASE_Y-(LANE)*p);cx.fillStyle='rgba(255,216,90,'+(.5*(1-p))+')';cx.fillRect(0,yy-30,W,60);cx.fillStyle='rgba(255,255,255,'+(.3*(1-p))+')';cx.fillRect(0,0,W,H)}}
  for(const n of B.num){cx.globalAlpha=1-n.t/.8;cx.fillStyle=n.c;cx.font=`900 ${Math.round(12*sc+6)}px sans-serif`;cx.textAlign='center';cx.fillText(n.v,X(n.x),ty(n.y)-n.t*40);cx.globalAlpha=1}
  if(B.say){B.say.d-=1/60;if(B.say.d<=0)B.say=null;else{cx.fillStyle='rgba(255,255,255,.92)';const tw=Math.min(W-20,cx.measureText(B.say.t).width+30);cx.font='900 14px sans-serif';const w2=cx.measureText(U[B.say.k].n+'「'+B.say.t+'」').width+20;cx.fillRect(W/2-w2/2,H-70,w2,30);cx.fillStyle='#222';cx.textAlign='center';cx.fillText(U[B.say.k].n+'「'+B.say.t+'」',W/2,H-50)}}
+{const mx=W-12,y0=46,y1=H-16,Y=v=>y0+(y1-y0)*v/LANE;cx.fillStyle='rgba(0,0,0,.45)';cx.fillRect(mx-6,y0-6,12,y1-y0+12);cx.strokeStyle='rgba(255,255,255,.55)';cx.lineWidth=1;cx.strokeRect(mx-7,Y(B.cam),14,Y(B.cam+VIEW)-Y(B.cam));
+   for(const e of B.e){cx.fillStyle=e.boss?'#ffd85a':'#ff6a6a';cx.fillRect(mx-(e.boss?4:2),Y(e.y)-(e.boss?4:1),e.boss?8:4,e.boss?8:3)}for(const u of B.u){cx.fillStyle='#7ad0ff';cx.fillRect(mx-2,Y(u.y)-1,4,3)}
+   const hbF=B.hb.hp/B.hb.max,ebF=B.eb.hp/B.eb.max;cx.fillStyle='#7a1f2a';cx.fillRect(mx-6,y0-14,12,8);cx.fillStyle='#ff6a6a';cx.fillRect(mx-6,y0-14,12*Math.max(0,Math.min(1,ebF)),8);cx.fillStyle='#1f4a7a';cx.fillRect(mx-6,y1+2,12,8);cx.fillStyle='#7ad0ff';cx.fillRect(mx-6,y1+2,12*Math.max(0,hbF),8);
+   if(B.hbHit>0&&ty(BASE_Y)>H-10&&B.state==='play'){cx.fillStyle=`rgba(255,60,60,${.55+.35*Math.sin(performance.now()/90)})`;cx.fillRect(0,H-34,W,30);cx.fillStyle='#fff';cx.font='900 16px sans-serif';cx.textAlign='center';cx.fillText('▼ 陣が攻められている！（下へなぞる）',W/2,H-13)}}
  if(B.call){const big=B.call.t.length<=6;cx.fillStyle='rgba(0,0,0,.5)';cx.fillRect(0,H*.3-(big?40:26),W,big?72:44);cx.fillStyle='#ffd85a';cx.font=`900 ${big?38:18}px sans-serif`;cx.textAlign='center';cx.fillText(B.call.t,W/2,H*.3+(big?12:4))}}
 function offerRevive(){const s=mainS(),B0=B;const box=$('#grev');box.hidden=false;box.innerHTML=`<p><b>陣が落ちる！</b></p><p>福玉50で立て直す？（陣の体力が全部もどり、雑魚を全部吹き飛ばし、主は敵の陣の近くまで押し戻す。お金と奥義も満タン、6秒のあいだ陣は無傷、10秒は新しい敵が来ない。1戦に1回）</p><p class="gsub">いまの福玉 ${s.gy||0}</p><div class="gbar"><button id="grevN">あきらめる</button><button id="grevY" class="gbig" ${(s.gy||0)<50?'disabled':''}>立て直す（福玉50）</button></div>`;
  $('#grevN').onclick=()=>{box.hidden=true;B.pause=0;B.state='lose';B.hb.hp=0};$('#grevY').onclick=()=>{if(B!==B0||!B||B.state!=='play'){box.hidden=true;return}if(!addFuku(-50,'合戦で立て直す'))return;box.hidden=true;B.revived=1;B.hb.hp=B.hb.max;B.inv=6;for(const st of B.wv)st.next=Math.max(st.next,10);B.money=Math.max(B.money,wCap(B.w));B.cn=B.cnMax;for(const e of B.e)if(!e.dead){e.y=Math.min(e.y,e.boss?ESP+260:ESP+120+Math.random()*300);e.stun=Math.max(e.stun||0,3);e.frz=0;if(!e.boss){const P=[];for(let i=0;i<10;i++){const a2=Math.random()*6.28,v=80+Math.random()*160;P.push([Math.cos(a2)*v,Math.sin(a2)*v-120])}B.fx.push({k:'burst',x:e.x,y:e.y,t:0,d:.6,P,c:'#ffd85a'});e.dead=1}}B.call={t:'立て直した！ 雑魚は吹き飛び、主は押し戻された。6秒のあいだ陣は無傷、10秒は新しい敵が来ない',d:2.6};B.pause=0;top()}}
