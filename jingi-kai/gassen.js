@@ -125,7 +125,7 @@ const ST=[];const xpS=s=>{const i=ST.indexOf(s);return i>=0&&i<48?1+i/20:s.ch2?1
  // 日輪の座（全部）
  [{n:'日輪の階',m:34,eb:50000,w:[[2,23,6,0],[3,16,6,0],[5,10,7,0]]},{n:'光の兵',m:36,eb:52000,w:[[2,21,5,0],[3,15,3,0],[6,14,8,0]]},{n:'すべての性',m:38,eb:55000,w:[[2,5,6,0],[3,20,6,0],[4,13,6,0],[5,19,6,0],[6,2,8,0]]},{n:'日神の座',m:41,eb:60000,w:[[2,23,6,0],[3,22,5,0],[5,19,6,0],[7,14,8,0]],bs:11,bt:.8}]];
 // 節ごとの手直し（はじめたばかりの人が、基本の仲間を育てて越えられる坂になるよう、測って決めた。tools/gassen_reqL.js）
- const MADJ=[1, 1, 1, 0.55, 1.09, 1.1, 1.23, 1.25, 1.16, 1.8, 0.64, 0.67, 1.8, 1.8, 1.8, 0.6, 1.77, 1.8, 1.29, 0.49, 1.8, 0.6, 0.39, 0.5, 0.89, 0.9, 1.47, 0.95, 0.67, 1.8, 0.83, 0.49, 1.59, 1.23, 1.8, 0.7, 1.8, 1.8, 1.8, 1.22, 0.96, 1.08, 1.8, 0.54, 0.48, 1.8, 0.62, 0.48];
+ const MADJ=[1.0,1.0,1.0,0.55,1.44,1.16,1.8,1.25,0.87,1.8,0.7,0.67,1.8,1.8,1.8,0.64,1.57,1.8,1.46,0.54,1.8,0.6,0.43,0.42,0.99,0.9,1.08,0.56,0.67,1.8,0.82,0.4,1.6,1.19,1.8,0.51,1.8,1.8,1.8,0.9,0.87,1.08,1.8,0.44,0.45,1.8,0.38,0.49];
  A.forEach((L,a)=>L.forEach((s,k)=>{const m=+((1+.42*a)*(1+.08*k)*MADJ[a*4+k]).toFixed(2);ST.push(Object.assign({id:(a+1)+'-'+(k+1),a,k,ki:5+Math.floor(a*.8)+(s.bs!=null?3:0)},s,{m,eb:Math.round(1500*m*(1+.15*k))}))}))})();
 // 曜日の修行：1日3回まで。日＝経験、月火＝赤玉・金玉、水木＝虹玉・禍玉、金土＝経験と玉すべて
 const DAYN=['日','月','火','水','木','金','土'];
@@ -309,7 +309,7 @@ function act(a,dt){if(a.dead)return;if(a.weak>0)a.weak-=dt;if(a.atkT>0)a.atkT-=d
 function hitBase(b,d){b.hp-=d;if(b===B.hb)snd('base');else snd('hit')}
 function spawnTick(dt){const s=B.s;
  s.w.forEach((w,i)=>{const st=B.wv[i];if(w[4]==='rush'&&!st.warn&&B.t>=w[0]-4&&B.t<w[0]){st.warn=1;if(!B.sim)B.call={t:'大群が来る！壁と範囲攻撃の仲間を用意しよう',d:3.5}}if(B.t<w[0])return;if(w[3]&&st.n>=w[3])return;st.next-=dt;if(st.next<=0&&B.e.length<60){st.next=w[2]*(B.bossOut?.7:1);st.n++;const e=mkEnemy(w[1],s.m);if(B.rage)e.atk*=1+.5*B.rage;if(w[4]==='amb'){e.y=USP-330;if(st.n===1&&!B.sim)B.call={t:'後ろから奇襲！',d:1.8}}if(w[4]==='rush'&&st.n===1&&!B.sim)B.call={t:'大群が来た！',d:1.8};B.e.push(e)}});
- if(s.bs!=null&&!B.bossOut&&B.eb.hp<=B.eb.max*s.bt){B.bossOut=true;B.e.push(mkBoss(s.bs,s.m));if(!B.sim)B.call={t:'主が現れた！　'+BV()[s.bs].n,d:2}}}
+ if(s.bs!=null&&!B.bossOut&&B.eb.hp<=B.eb.max*s.bt){B.bossOut=true;B.bossT=B.t;B.e.push(mkBoss(s.bs,s.m));if(!B.sim)B.call={t:'主が現れた！　'+BV()[s.bs].n,d:2}}}
 // はじめての人への案内（それぞれ一度だけ）
 function coach(){if(B.sim)return;G.tip=G.tip||{};const say=(k,t)=>{if(G.tip[k]||B.call)return;G.tip[k]=1;gSave();B.call={t,d:3.2}};
  if(B.t>1.5)say('dep','下のボタンで仲間を出そう（お金がいる）');
@@ -318,8 +318,8 @@ function coach(){if(B.sim)return;G.tip=G.tip||{};const say=(k,t)=>{if(G.tip[k]||
  if(B.e.some(e=>e.fly))say('fly','空の敵には、近くを斬る仲間は届かない。札などで');
  if(B.e.some(e=>e.pr))say('pr','頭の上の字は「性」。性に強い仲間で戦おう');
  if(B.bossOut)say('boss','主が出た！咆哮で仲間がふっとぶ。壁を出して耐えよう')}
-function step(dt){if(!B||B.state!=='play')return;B.t+=dt;{const rl=B.t>180&&!B.s.tower?1+Math.floor((B.t-180)/120):0;if(rl>(B.rage||0)){B.rage=rl;if(!B.sim){B.call={t:rl>1?'怒りが強まる！味方の勢いも増す！':'敵の陣が怒った！味方も奮い立つ！',d:2.2};snd('roar')}}}if(!B.sim)coach();
- B.money=B.money>=wCap(B.w)?B.money:Math.min(wCap(B.w),B.money+wRate(B.w)*(1+(B.rage||0))*(1+trB('money')+enB(B.team,'money'))*(B.sim?1:1+.05*bupLv('money'))*dt*(1+.35*B.u.filter(u=>!u.dead&&u.ab.gold).length));
+function step(dt){if(!B||B.state!=='play')return;B.t+=dt;{const r0=B.bossT!=null?Math.min(180,B.bossT+60):180,rl=B.t>r0&&!B.s.tower?1+Math.floor((B.t-r0)/60):0;if(rl>(B.rage||0)){B.rage=rl;if(!B.sim){B.call={t:rl>1?'怒りが強まる！味方の勢いも増す！':'敵の陣が怒った！味方も奮い立つ！',d:2.2};snd('roar')}}}if(!B.sim)coach();
+ B.money=B.money>=wCap(B.w)?B.money:Math.min(wCap(B.w),B.money+wRate(B.w)*(1+.25*(B.rage||0))*(1+trB('money')+enB(B.team,'money'))*(B.sim?1:1+.05*bupLv('money'))*dt*(1+.35*B.u.filter(u=>!u.dead&&u.ab.gold).length));
  B.cn=Math.min(B.cnMax,B.cn+dt*(1+trB('cn')));if(B.buff>0)B.buff-=dt;for(const k in B.cd)B.cd[k]=Math.max(0,B.cd[k]-dt);
  spawnTick(dt);
  for(const w of B.wv2){const d0=w.d,dir=w.a.side?1:-1;w.d+=900*dt;for(const e of (w.a.side?B.u:B.e)){if(e.dead||w.hit.has(e))continue;const q=(e.y-w.y)*dir;if(q>=d0-10&&q<=w.d){w.hit.add(e);hit(e,w.dmg,w.a)}}}B.wv2=B.wv2.filter(w=>w.d<w.max);if(!B.sim)for(const w of B.wv2)B.fx.push({k:'wave',x:0,y:w.y+(w.a.side?1:-1)*w.d,t:0,d:.05,c:w.a.side});
