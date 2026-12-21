@@ -80,13 +80,14 @@ details{background:#1d1530;border-radius:10px;padding:6px 10px;margin:6px 0;font
 #gmoney{white-space:nowrap}
 @media (max-width:380px){#gmoney{font-size:13px}#ginfo button{padding:5px 6px;font-size:11px}#gwal small{font-size:9px}#gcn{width:54px}.gbar button{padding:10px 4px;font-size:14px;white-space:nowrap}}
 .gen{font-size:11px;color:#b9a8d8;margin:4px 0}.gen.on{color:#9fffb0}.gen b{color:#ffd85a}
+.ghelpb{float:right;background:#2a1f3a;border-radius:10px;padding:5px 10px;font-size:12px}.ghelp{font-size:13px;line-height:1.6;color:#e8dcff;margin:2px 0 8px}
 .gnote{background:#1d1530;border-radius:10px;padding:8px 10px;font-size:12px;color:#d8ccef;margin:8px 0}
 </style>
 </head>
 <body>
 <div id="gtop"><span>気力 <b id="gki"></b><small id="gkit"></small></span><span>福玉 <b id="ggy"></b></span><span>経験 <b id="gxp"></b></span><button id="gmute">音あり</button><button id="gback">本編へ</button></div>
 <div id="ghome" class="gpg">
- <h2>神器合戦</h2><p class="gsub">集めた神器が付喪神になって、一本道で押し合う。お金がたまったら仲間を出し、敵の陣を落とせ。</p>
+ <h2>神器合戦 <button id="gtoHelp" class="ghelpb">遊び方</button></h2><p class="gsub">集めた神器が付喪神になって、一本道で押し合う。お金がたまったら仲間を出し、敵の陣を落とせ。</p>
  <button id="gnext" class="gnext" hidden></button>
  <div id="gsea" class="gnote" style="background:#4a1f2a;color:#ffd8a8" hidden></div>
  <div id="gdaily" class="gnote" hidden></div>
@@ -104,6 +105,7 @@ details{background:#1d1530;border-radius:10px;padding:6px 10px;margin:6px 0;font
 <div id="gbt" class="gpg" hidden><canvas id="gcv"></canvas><div id="grev" class="grev" hidden></div><div id="gtip" class="gtip" hidden></div><div id="gpanel"><div id="ginfo"><span id="gmoney"></span><button id="gwal"></button><button id="gcn">奥義</button><button id="gauto" hidden>おまかせ</button><button id="gx2">ふつう</button><button id="gquit">退却</button></div><div id="gunits"></div></div></div>
 <div id="gga" class="gpg" hidden><h2>合戦の福引</h2><div id="ggaR" class="gunits"></div><button id="ggaTk" class="gbig" style="width:100%;border-radius:12px;padding:12px;font-weight:900;margin:6px 0" hidden></button><div class="gbar"><button id="gga1">1回 150</button><button id="gga11" class="gbig">11回 1500</button></div><div id="ggaT"></div><div class="gbar"><button id="ggaB">もどる</button></div></div>
 <div id="gdex" class="gpg" hidden><h2>図鑑</h2><div id="gdexT"></div><div class="gbar"><button id="gdexB">もどる</button></div></div>
+<div id="ghelp" class="gpg" hidden><h2>遊び方</h2><div id="ghelpT"></div><div class="gbar"><button id="ghelpB">もどる</button></div></div>
 <div id="gres" class="gpg" hidden><div id="gresT"></div><button id="gresB">つづける</button></div>
 <script src="data.js"></script>
 <script>window.J=J;window.E=E;window.B=B;window.A=A;</script>
