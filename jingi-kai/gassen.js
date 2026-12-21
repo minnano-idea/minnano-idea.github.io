@@ -98,7 +98,7 @@ const orbOfArea=a=>Math.min(3,Math.floor(a/3));
 const EV=()=>window.E,BV=()=>window.B;
 // ===== 節（ステージ）=====
 // w:[出はじめ(秒), 敵の番号, 間隔(秒), 最大数]  bs:主の番号 bt:主が出る(敵の陣の残り割合) m:強さの倍率 eb:敵の陣の体力 ki:気力
-const ST=[];const xpS=s=>{const i=ST.indexOf(s);return i>=0&&i<48?1+i/20:s.ch2?1+s.src/20:1};const xpF=()=>1+ST.slice(0,48).filter(t=>G.clr[t.id]).length/20;
+const ST=[];const xpS=s=>{const i=ST.indexOf(s);return i>=0&&i<48?1+i/40:s.ch2?1+s.src/40:1};const xpF=()=>1+ST.slice(0,48).filter(t=>G.clr[t.id]).length/40;
 (function(){const A=[
  // 宵の竹林（性なし。基本を覚える）
  [{n:'竹林の入口',m:1,eb:1500,w:[[2,0,6,0]]},{n:'鬼火の夜',m:1.1,eb:2000,w:[[2,0,5,0],[15,1,12,0]]},{n:'群れる牙',m:1.2,eb:2500,w:[[1,0,2.5,0],[20,3,10,0]]},{n:'鬼熊の巣',m:1.3,eb:3200,w:[[2,0,4,0],[10,7,9,0]],bs:0,bt:.8}],
