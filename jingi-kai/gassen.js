@@ -501,7 +501,7 @@ function go(sid){kiTick();const s=ST[sid];if(G.ki<s.ki){const m=mainS();if((m.gy
  if(s.daily!=null){const n=G.dtry[s.id]||0;if(n>=3){alert('今日はもう3回あそんだ。また明日');return}G.dtry[s.id]=n+1}
  G.ki-=s.ki;if(G.ki<KIMAX()&&G.ki+s.ki>=KIMAX())G.kt=Date.now();gSave();battle(sid,G.team);pg('gbt');fit();
  $('#gunits').innerHTML=B.team.map(k=>`<button data-k="${k}"><img src="${iconOf(k)}"><b>${U[k].c}</b></button>`).join('');
- document.querySelectorAll('#gunits [data-k]').forEach(b=>b.onclick=()=>deploy(b.dataset.k));
+ document.querySelectorAll('#gunits [data-k]').forEach(b=>{let tm=0,lp=false;const tip=$('#gtip');b.onpointerdown=()=>{lp=false;tm=setTimeout(()=>{lp=true;const d=U[b.dataset.k];tip.hidden=false;tip.innerHTML=`<b>${(G.evo&&G.evo[b.dataset.k]&&canEvo(b.dataset.k)?'超・':'')+d.n}</b>　費用${d.c}　待ち${d.cd}秒<br>${d.r}`},450)};const up=()=>{clearTimeout(tm);setTimeout(()=>tip.hidden=true,lp?1200:0)};b.onpointerup=up;b.onpointerleave=up;b.onclick=()=>{if(lp){lp=false;return}deploy(b.dataset.k)};b.oncontextmenu=e=>e.preventDefault()});
  $('#gwal').onclick=()=>wallet();$('#gx2').textContent=G.x2?'2倍速':'ふつう';$('#gx2').onclick=()=>{G.x2=!G.x2;gSave();$('#gx2').textContent=G.x2?'2倍速':'ふつう'};$('#gcn').onclick=()=>{if(cannon())B.cnFlash=.8};$('#gquit').onclick=()=>{if(confirm('退却する？（気力はもどらない）')){B.state='lose';}};
  last=0;if(!raf)raf=requestAnimationFrame(loop)}
 // 勝ったときのごほうび（本番と測る道具で同じものを使う）
