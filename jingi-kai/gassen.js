@@ -157,8 +157,8 @@ const C2START=ST.length;ST.slice(0,48).forEach((s,i)=>{const f=2.6-1.25*(i/47);S
 const trPt=a=>{let p=0;for(let k=0;k<4;k++){const q=(G.tr||{})['真'+(a+1)+'-'+(k+1)]||0;p+=q===2?3:q===1?1:0}return p},trB=key=>{const a=TR.findIndex(t=>t.k===key);return a<0?0:trPt(a)*.025};
 // ===== 奈落の塔：終わりのない登り。階ごとに＋6%、10階ごとに主。敵の組み合わせは階で決まる（同じ階はいつも同じ）=====
 const TOWER=ST.length;ST.push({id:'塔',n:'奈落の塔',a:5,k:0,tower:1,m:1,eb:3000,ki:6,w:[]});
-function towerSet(f){const s=ST[TOWER],rng=(()=>{let x=f*9301+49297;return()=>(x=(x*9301+49297)%233280)/233280})();const pool=[...Array(24).keys()].filter(i=>i!==11);const n=2+Math.min(3,Math.floor(f/15));const w=[];for(let i=0;i<n;i++){const e=pool[Math.floor(rng()*pool.length)];w.push([1+i*3,e,2.5+rng()*5,0])}
- Object.assign(s,{n:'奈落の塔 '+f+'階',fl:f,m:+(2.2*Math.pow(1.06,f-1)).toFixed(2),eb:Math.round(3000*Math.pow(1.05,f-1)),w,bs:f%10===0?(f/10-1)%12:undefined,bt:.75,a:(f-1)%12});return s}
+function towerSet(f){const s=ST[TOWER],rng=(()=>{let x=f*9301+49297;return()=>(x=(x*9301+49297)%233280)/233280})();const pool=[...Array(24).keys()].filter(i=>i!==11);const n=2+Math.min(3,Math.floor(f/15));const w=[];const isFly=i=>!!EV()[i].fly&&EV()[i].pr!=='tetsu',isNasty=i=>[9,13,18,22].includes(i);let nf=0,nn=0;for(let i=0;i<n;i++){let e,t=0;do{e=pool[Math.floor(rng()*pool.length)];t++}while(t<30&&(f<=50&&(isFly(e)&&nf>=1||isNasty(e)&&nn>=1)||w.some(x=>x[1]===e)));if(isFly(e))nf++;if(isNasty(e))nn++;w.push([1+i*3,e,3+rng()*4,0])}
+ Object.assign(s,{n:'奈落の塔 '+f+'階',fl:f,m:+(2.2*Math.pow(1.03,f-1)).toFixed(2),eb:Math.round(3000*Math.pow(1.025,f-1)),w,bs:f%10===0?(f/10-1)%12:undefined,bt:.75,a:(f-1)%12});return s}
 const DSTART=ST.length;
 DLY.forEach((d,i)=>{const lv=[{m:1.5,k:'初'},{m:3,k:'中'},{m:5.5,k:'上'}];lv.forEach((q,j)=>ST.push({id:'曜'+i+'-'+(j+1),n:d.n+'（'+q.k+'）',a:[0,3,6,1,4,8,10][i],k:j,daily:i,dq:j,m:q.m,eb:Math.round(3000*q.m),ki:0,w:[[2,[11,0,3,7][j%4],4,0],[3,[0,17,10,23][(i+j)%4],6,0],[8,11,9,0]]}))});
 // ===== 記録 =====
@@ -429,7 +429,7 @@ function mapPg(){pg('gmap');const A=window.A;let h='';const prevMain=i=>{let j=i
 const meyasu=s=>{if(s.tower)return null;if(s.ch2)return Math.round(45+(s.src/47)*5);if(s.daily!=null||s.evw!=null)return null;const i=s.a*4+s.k;return Math.round(1+40*Math.pow(i/47,1.4)+(i%4===3?3:0))};
 const firstGy=s=>(10+5*s.a+(s.bs!=null?20:0))*(s.rule?2:1);
 // 玉が出る：ふつうの節は地の色を1〜2個（主の節は＋2）、曜日の修行は決まった色をたくさん
-function drops(s){const c=[0,0,0,0];if(s.daily!=null){const o=DLY[s.daily].orb,n=2+2*s.dq;if(o===-1){for(let i=0;i<4;i++)c[i]+=1+s.dq}else if(o!=null)c[o]+=n+1}else{c[orbOfArea(s.a)]+=1+(R()<.5?1:0)+(s.bs!=null?2:0)}for(let i=0;i<4;i++)G.orb[i]+=c[i];return c}
+function drops(s){const c=[0,0,0,0];if(s.tower){const n=2+(R()<.5?1:0);for(let i=0;i<n;i++)c[Math.floor(R()*4)]++}else if(s.daily!=null){const o=DLY[s.daily].orb,n=2+2*s.dq;if(o===-1){for(let i=0;i<4;i++)c[i]+=1+s.dq}else if(o!=null)c[o]+=n+1}else{c[orbOfArea(s.a)]+=1+(R()<.5?1:0)+(s.bs!=null?2:0)}for(let i=0;i<4;i++)G.orb[i]+=c[i];return c}
 function prep(sid){const s=ST[sid];pg('gprep');const prs=[...new Set(s.w.map(w=>EV()[w[1]].pr).filter(Boolean))],fl=s.w.some(w=>EV()[w[1]].fly);
  const O=owned(),inT=k=>G.team.includes(k);const tips=prs.map(p=>{const ks=Object.keys(U).filter(k=>(U[k].st||[]).includes(p)),have=ks.filter(k=>O[k]),miss=ks.filter(k=>!O[k]);return `<p><b style="color:${PRC[p]}">${PRN[p]}</b>　${PRT[p]}<br><small>強い仲間：${have.length?have.map(k=>inT(k)?`<b style="color:#7dffb0">${U[k].n}（編成中）</b>`:U[k].n).join('・'):'<b style="color:#ff8a8a">持っていない</b>'}${miss.length?`<span style="color:#7a6f8f">　まだいない：${miss.map(k=>U[k].n).join('・')}</span>`:''}</small></p>`}).join('')+(fl?`<p><b style="color:${PRC.hi}">空</b>　空を飛ぶ敵には、近くを斬る仲間は届かない。遠くから打つ仲間か、飛に強い仲間で</p>`:'');
  $('#gprepT').innerHTML=`<h2>${s.id}　${s.n}</h2><p class="gsub">${window.A[s.a].n}　${meyasu(s)?'目安 Lv'+meyasu(s)+'（基本の仲間だけで勝つなら）':'敵の強さ '+Math.round(s.m*100)+'%'}　気力 ${s.ki}</p><div class="gene">${[...new Set(s.w.map(w=>w[1]))].map(i=>`<span><img src="art/e${i}.webp"><b>${EV()[i].n}</b>${EAB[i]?`<small>${EAB[i].t}</small>`:''}</span>`).join('')}${s.bs!=null?`<span><img src="art/b${s.bs}.webp"><b>${BV()[s.bs].n}</b><small>${BSK[s.bs].n}</small></span>`:''}</div>${tips||'<p>性のない敵。基本の戦い方を覚えよう</p>'}${s.rule?`<p class="gnote" style="color:#ffb07a">条件：${ruleTxt(s.rule)}${s.rule.maxc&&G.team.some(k=>U[k].c>s.rule.maxc)?'<br>この節では出せない仲間：'+G.team.filter(k=>U[k].c>s.rule.maxc).map(k=>U[k].n).join('・'):''}</p>`:''}`;
@@ -503,7 +503,7 @@ function winAward(s,t,hbf){let gy0=0;const was=s.tower?0:G.clr[s.id]||0,n=1+(hbf
  if(s.daily==null&&s.evw==null&&!s.tower&&n>was){for(let q=Math.max(2,was+1);q<=n;q++)sg+=q===2?5:10;if(sg&&!addFuku(sg,'合戦 '+s.id+' ★'))sg=0}
  misAdd('win',1);if(s.daily!=null)misAdd('dly',1);
  const nu=Object.keys(U).filter(k=>U[k].ul===s.id&&!was);const nf=was?[]:UNL.filter(u=>u.at===s.id);for(const k of nu)if(G.team.length<10&&!G.team.includes(k))G.team.push(k);
- const xp=s.tower?Math.round(250*s.m):s.evw!=null?Math.round(300*s.m):s.daily!=null?DLY[s.daily].xp*(1+s.dq):Math.round(220*s.m*(was?1:3));G.xp+=xp+Math.round(xp*trB('xp'));
+ const xp=s.tower?Math.round(600*s.m):s.evw!=null?Math.round(300*s.m):s.daily!=null?DLY[s.daily].xp*(1+s.dq):Math.round(220*s.m*(was?1:3));G.xp+=xp+Math.round(xp*trB('xp'));
  if(s.tower){G.tw=Math.max(G.tw||0,s.fl);if(s.fl%10===0&&!(G.twg||{})[s.fl]){G.twg=Object.assign({},G.twg,{[s.fl]:1});const g3=20+s.fl;if(addFuku(g3,'奈落の塔 '+s.fl+'階'))gy0+=g3}}
  let tq=0;if(s.ch2){G.tr=G.tr||{};const q=n>=3?2:1;if((G.tr[s.id]||0)<q){G.tr[s.id]=q;tq=q}}
  let gy=0;if(!was&&s.daily==null&&s.evw==null&&!s.tower){gy=firstGy(s);if(!addFuku(gy,'合戦 '+s.id+' はじめて'))gy=0}
