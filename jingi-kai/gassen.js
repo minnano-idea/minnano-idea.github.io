@@ -356,6 +356,13 @@ function snd(k){if(!G||G.mute||(B&&B.sim))return;try{AC=AC||new (window.AudioCon
  const T=(f,d,ty,v,f2,at)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.setValueAtTime(f,now+(at||0));if(f2)o.frequency.exponentialRampToValueAtTime(f2,now+(at||0)+d);g.gain.setValueAtTime(v,now+(at||0));g.gain.exponentialRampToValueAtTime(.001,now+(at||0)+d);o.connect(g);g.connect(AC.destination);o.start(now+(at||0));o.stop(now+(at||0)+d+.02)};
  if(k==='dep')T(520,.08,'square',.05,880);else if(k==='coin'){T(990,.06,'square',.03);T(1320,.08,'square',.03,null,.05)}else if(k==='base')T(120,.18,'sawtooth',.08,60);
  else if(k==='cn')T(200,.6,'sawtooth',.07,1200);else if(k==='win')[523,659,784,1046].forEach((f,i)=>T(f,.18,'square',.05,null,i*.12));else if(k==='lose')[392,330,262].forEach((f,i)=>T(f,.25,'triangle',.06,null,i*.18));else if(k==='hit')T(300,.04,'square',.02,150);else if(k==='roar')T(90,.5,'sawtooth',.09,50)}
+// 戦いの音楽：和風の五音の旋律を小さく。主が出るとテンポが上がる
+let BGM=null;const MEL=[0,2,4,7,9,7,4,2, 0,4,7,9,12,9,7,4, 2,4,7,4,2,0,-3,0, 0,2,4,2,0,-3,-5,-3],BASS=[0,0,-5,-5,-3,-3,-5,-5];
+function bgmTick(){if(!B||B.sim||B.state!=='play'||G.mute||!AC||B.pause){return}const now=AC.currentTime,b=BGM;const spb=B.bossOut?.17:.22;if(b.next<now-.3)b.next=now+.05;while(b.next<now+.3){const i=b.i%MEL.length,f=330*Math.pow(2,MEL[i]/12);const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.025,b.next);g.gain.exponentialRampToValueAtTime(.001,b.next+spb*.9);o.connect(g);g.connect(AC.destination);o.start(b.next);o.stop(b.next+spb);
+  if(i%4===0){const o2=AC.createOscillator(),g2=AC.createGain();o2.type='sine';o2.frequency.value=110*Math.pow(2,BASS[(i/4|0)%BASS.length]/12);g2.gain.setValueAtTime(.04,b.next);g2.gain.exponentialRampToValueAtTime(.001,b.next+spb*3.5);o2.connect(g2);g2.connect(AC.destination);o2.start(b.next);o2.stop(b.next+spb*4)}
+  if(i%2===0){const o3=AC.createOscillator(),g3=AC.createGain();o3.type='square';o3.frequency.setValueAtTime(90,b.next);o3.frequency.exponentialRampToValueAtTime(40,b.next+.06);g3.gain.setValueAtTime(.025,b.next);g3.gain.exponentialRampToValueAtTime(.001,b.next+.07);o3.connect(g3);g3.connect(AC.destination);o3.start(b.next);o3.stop(b.next+.08)}
+  b.next+=spb;b.i++}}
+function bgmStart(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){return}BGM={i:0,next:AC.currentTime+.1}}
 // ===== 絵 =====
 const IMG={};function im(k){if(!IMG[k]){const i=new Image();i.src='art/'+k+'.webp';IMG[k]=i}return IMG[k]}
 // ===== 画面 =====
@@ -415,7 +422,7 @@ function offerRevive(){const s=mainS();const box=$('#grev');box.hidden=false;box
 function hudB(){if(!B)return;const m=Math.floor(B.money);$('#gmoney').textContent=m+' / '+wCap(B.w);const c=wCost(B.w);const wb=$('#gwal');wb.innerHTML=`財布 Lv${B.w}<small>${c==null?'最大':'→ '+c}</small>`;wb.disabled=c==null||B.money<c;
  const cn=$('#gcn');cn.style.setProperty('--p',(B.cn/B.cnMax*100).toFixed(0)+'%');cn.disabled=B.cn<B.cnMax;cn.classList.toggle('ready',B.cn>=B.cnMax);
  document.querySelectorAll('#gunits [data-k]').forEach(b=>{const k=b.dataset.k,cd=B.cd[k];b.style.setProperty('--cd',(cd/U[k].cd*100).toFixed(0)+'%');b.classList.toggle('no',B.money<U[k].c||cd>0||!!(B.s.rule&&B.s.rule.maxc&&U[k].c>B.s.rule.maxc))})}
-function loop(ts){raf=requestAnimationFrame(loop);const dt=Math.min(.05,(ts-(last||ts))/1000);last=ts;if(!B)return;if(B.state==='play'&&!B.pause){if(B.auto)bot(dt*(G.x2?2:1));step(dt);if(G.x2&&B.state==='play'&&!B.pause)step(dt);if(B.cnFlash>0)B.cnFlash-=dt}draw();hudB();if(B.state!=='play'&&!B.shown){B.shown=1;setTimeout(result,700)}}
+function loop(ts){raf=requestAnimationFrame(loop);if(BGM)bgmTick();const dt=Math.min(.05,(ts-(last||ts))/1000);last=ts;if(!B)return;if(B.state==='play'&&!B.pause){if(B.auto)bot(dt*(G.x2?2:1));step(dt);if(G.x2&&B.state==='play'&&!B.pause)step(dt);if(B.cnFlash>0)B.cnFlash-=dt}draw();hudB();if(B.state!=='play'&&!B.shown){B.shown=1;setTimeout(result,700)}}
 // ===== 画面のつくり =====
 function iconOf(k){const d=U[k];if(G&&G.evo&&G.evo[k]&&canEvo(k))return 'art/s'+window.J[d.j].si+'.webp';return 'art/'+(d.im||('i'+window.J[d.j].i))+'.webp'}
 function pg(id){document.querySelectorAll('.gpg').forEach(p=>p.hidden=p.id!==id);top()}
@@ -504,7 +511,7 @@ function go(sid){kiTick();const s=ST[sid];if(G.ki<s.ki){const m=mainS();if((m.gy
  document.querySelectorAll('#gunits [data-k]').forEach(b=>{let tm=0,lp=false;const tip=$('#gtip');b.onpointerdown=()=>{lp=false;tm=setTimeout(()=>{lp=true;const d=U[b.dataset.k];tip.hidden=false;tip.innerHTML=`<b>${(G.evo&&G.evo[b.dataset.k]&&canEvo(b.dataset.k)?'超・':'')+d.n}</b>　費用${d.c}　待ち${d.cd}秒<br>${d.r}`},450)};const up=()=>{clearTimeout(tm);setTimeout(()=>tip.hidden=true,lp?1200:0)};b.onpointerup=up;b.onpointerleave=up;b.onclick=()=>{if(lp){lp=false;return}deploy(b.dataset.k)};b.oncontextmenu=e=>e.preventDefault()});
  {const ok=!!G.clr['4-4']&&!!G.clr[ST[sid].id]&&!ST[sid].tower;const ab=$('#gauto');ab.hidden=!ok;ab.textContent='おまかせ';ab.classList.remove('on');ab.onclick=()=>{B.auto=!B.auto;ab.classList.toggle('on',!!B.auto);ab.textContent=B.auto?'おまかせ中':'おまかせ'}}
  $('#gwal').onclick=()=>wallet();$('#gx2').textContent=G.x2?'2倍速':'ふつう';$('#gx2').onclick=()=>{G.x2=!G.x2;gSave();$('#gx2').textContent=G.x2?'2倍速':'ふつう'};$('#gcn').onclick=()=>{if(cannon())B.cnFlash=.8};$('#gquit').onclick=()=>{if(confirm('退却する？（気力はもどらない）')){B.state='lose';}};
- last=0;if(!raf)raf=requestAnimationFrame(loop)}
+ last=0;bgmStart();if(!raf)raf=requestAnimationFrame(loop)}
 // 勝ったときのごほうび（本番と測る道具で同じものを使う）
 function winAward(s,t,hbf){let gy0=0;const was=s.tower?0:G.clr[s.id]||0,n=1+(hbf>=.5?1:0)+(t<=120?1:0);if(!s.tower)G.clr[s.id]=Math.max(was,n);let sg=0;
  if(s.daily==null&&s.evw==null&&!s.tower&&n>was){for(let q=Math.max(2,was+1);q<=n;q++)sg+=q===2?5:10;if(sg&&!addFuku(sg,'合戦 '+s.id+' ★'))sg=0}
