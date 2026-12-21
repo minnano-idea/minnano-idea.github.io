@@ -1,3 +1,4 @@
+// はじめての子どもの1日目：画面のボタンだけで、気力がなくなるまで遊ぶ（12/21）。SAVE=記録.json node gassen_kid_day1.js
 // はじめての子どもの1日目：画面のボタンだけで、気力がなくなるまで遊ぶ
 const {chromium,devices}=require('playwright');const fs=require('fs');const SAVE=fs.readFileSync(process.env.SAVE,'utf8');
 (async()=>{const b=await chromium.launch();const c=await b.newContext({...devices['iPhone 13'],deviceScaleFactor:1});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>{errs.push('dialog:'+d.message().slice(0,40));d.dismiss()});
