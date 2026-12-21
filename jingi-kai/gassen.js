@@ -159,6 +159,9 @@ const trPt=a=>{let p=0;for(let k=0;k<4;k++){const q=(G.tr||{})['真'+(a+1)+'-'+(
 const TOWER=ST.length;ST.push({id:'塔',n:'奈落の塔',a:5,k:0,tower:1,m:1,eb:3000,ki:6,w:[]});
 function towerSet(f){const s=ST[TOWER],rng=(()=>{let x=f*9301+49297;return()=>(x=(x*9301+49297)%233280)/233280})();const pool=[...Array(24).keys()].filter(i=>i!==11);const n=2+Math.min(3,Math.floor(f/15));const w=[];const isFly=i=>!!EV()[i].fly&&EV()[i].pr!=='tetsu',isNasty=i=>[9,13,18,22].includes(i);let nf=0,nn=0;const prs=new Set();for(let i=0;i<n;i++){let e,t=0;do{e=pool[Math.floor(rng()*pool.length)];t++}while(t<40&&(f<=50&&(isFly(e)&&nf>=1||isNasty(e)&&nn>=1)||w.some(x=>x[1]===e)||EV()[e].pr&&!prs.has(EV()[e].pr)&&prs.size>=2));if(EV()[e].pr)prs.add(EV()[e].pr);if(isFly(e))nf++;if(isNasty(e))nn++;w.push([1+i*3,e,(3+rng()*4)*Math.max(1,n/3),0])}
  Object.assign(s,{n:'奈落の塔 '+f+'階',fl:f,m:+(2.2*Math.pow(1.03,f-1)).toFixed(2),eb:Math.round(3000*Math.pow(1.025,f-1)),w,bs:f%10===0?(f/10-1)%12:undefined,bt:.75,a:(f-1)%12});return s}
+// ゲリラ：毎日12〜13時と19〜20時だけ開く。黄金狸の群れで、経験がたくさん
+const GUER=ST.length;ST.push({id:'ゲリラ',n:'黄金狸のゲリラ',a:0,k:0,guer:1,m:2.5,eb:6000,ki:5,w:[[1,11,1.6,0],[6,0,3,0]]});
+const guerNow=()=>{const h=new Date().getHours();return h===12||h===19?h:null},guerKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()+'-'+d.getHours()};
 const DSTART=ST.length;
 DLY.forEach((d,i)=>{const lv=[{m:1.5,k:'初'},{m:3,k:'中'},{m:5.5,k:'上'}];lv.forEach((q,j)=>ST.push({id:'曜'+i+'-'+(j+1),n:d.n+'（'+q.k+'）',a:[0,3,6,1,4,8,10][i],k:j,daily:i,dq:j,m:q.m,eb:Math.round(3000*q.m),ki:0,w:[[2,[11,0,3,7][j%4],4,0],[3,[0,17,10,23][(i+j)%4],6,0],[8,11,9,0]]}))});
 // ===== 記録 =====
@@ -429,17 +432,18 @@ function pg(id){document.querySelectorAll('.gpg').forEach(p=>p.hidden=p.id!==id)
 function top(){kiTick();gSave();const s=mainS();$('#gki').textContent=G.ki+' / '+KIMAX();$('#ggy').textContent=s.gy||0;$('#gxp').textContent=G.xp;
  const r=G.ki>=KIMAX()?'':' ('+Math.max(0,Math.ceil((KIRATE-(Date.now()-G.kt))/1000))+'秒)';$('#gkit').textContent=r}
 function mapPg(){pg('gmap');const A=window.A;let h='';const prevMain=i=>{let j=i-1;while(j>=0&&ST[j].rule)j--;return j},open=sid=>sid===0||prevMain(sid)<0||!!G.clr[ST[prevMain(sid)].id];
- for(let a=0;a<12;a++){const L=ST.filter(s=>s.a===a&&s.daily==null&&s.evw==null&&!s.ch2);if(!open(ST.indexOf(L[0])))break;h+=`<h3>${A[a].n}</h3><div class="gst">`;
+ for(let a=0;a<12;a++){const L=ST.filter(s=>s.a===a&&s.daily==null&&s.evw==null&&!s.ch2&&!s.tower&&!s.guer);if(!open(ST.indexOf(L[0])))break;h+=`<h3>${A[a].n}</h3><div class="gst">`;
   for(const s of L){const i=ST.indexOf(s),op=open(i),c=G.clr[s.id]||0;const prs=[...new Set(s.w.map(w=>EV()[w[1]].pr).filter(Boolean))];const fl=s.w.some(w=>EV()[w[1]].fly);
    h+=`<button data-s="${i}" ${op?'':'disabled'}><b>${s.id}　${s.n}</b><span>${prs.map(p=>`<i style="color:${PRC[p]}">${PRN[p]}</i>`).join('')}${fl?`<i style="color:${PRC.hi}">空</i>`:''}${s.bs!=null?'<i style="color:#ffd85a">主</i>':''}</span><em>${s.rule?'<b style="color:#ff9a5a">寄り道・条件</b>　':''}${s.surp?'<b style="color:#ff7aa8">！</b>　':''}目安Lv${meyasu(s)}　気力${s.ki}　${c?'★'.repeat(c)+'☆'.repeat(3-c):'はじめて：福玉'+firstGy(s)}</em></button>`}
   h+='</div>'}
+ if(G.clr['1-4']){const gh=guerNow();if(gh!=null){const done=G.gdone===guerKey();h=`<h3 style="color:#ffd85a">ゲリラ！ いまだけ（${gh}時〜${gh+1}時）</h3><div class="gst"><button data-s="${GUER}" ${done?'disabled':''}><b>黄金狸のゲリラ</b><span>逃げ足の速い黄金狸の群れ</span><em>${done?'この時間はもう遊んだ':'経験10000・福玉15　気力5'}</em></button></div>`+h}else h=`<p class="gnote">黄金狸のゲリラ：毎日12時〜13時と19時〜20時だけ開く（経験がたくさん）</p>`+h}
  if(G.clr['4-4']){const f=(G.tw||0)+1;h=`<h3>奈落の塔　いちばん上 ${G.tw||0}階</h3><p class="gsub">終わりのない登り。1階ごとに敵が少しずつ強くなる。10階ごとに主と福玉</p><div class="gst"><button data-tw="${f}"><b>${f}階に挑む</b><span>${f%10===0?'主の階':'敵の組み合わせは階ごとに決まっている'}</span><em>気力6${f%10===0&&!(G.twg||{})[f]?'　はじめて：福玉'+(20+f):''}</em></button>${G.tw?`<button data-tw="${G.tw}"><b>${G.tw}階（もう一度）</b><span>経験を稼ぐ</span><em>気力6</em></button>`:''}</div>`+h}
  if(G.clr['12-4']){const A=window.A;h+=`<h2 style="margin-top:18px">第二章</h2><p class="gsub">同じ地が2.6倍の強さで戻ってきた。節ごとにお宝（はじめて越えると銅、★3で金）。地ごとに4つそろうほど、ずっと強くなる</p>`;const op2=i=>{let j=i-1;while(j>=C2START&&ST[j].rule)j--;return i===C2START||j<C2START||!!G.clr[ST[j].id]};for(let a=0;a<12;a++){const L=ST.map((x,i)=>[x,i]).filter(([x])=>x.ch2&&x.a===a);if(!op2(L[0][1]))break;h+=`<h3>真・${A[a].n}　<small>お宝「${TR[a].n}」+${Math.round(trPt(a)*2.5)}%</small></h3><div class="gst">`+L.map(([x,i])=>{const q=(G.tr||{})[x.id]||0,c=G.clr[x.id]||0;return `<button data-s="${i}" ${op2(i)?'':'disabled'}><b>${x.id}　${x.n}</b><span>第二章</span><em>気力${x.ki}　${c?'★'.repeat(c)+'☆'.repeat(3-c):''}　お宝：${q===2?'金':q===1?'銅（★3で金）':'まだ'}</em></button>`}).join('')+'</div>'}}
  const td=new Date().getDay(),dl=ST.filter(s=>s.daily===td);if(G.clr['1-4']){h=`<h3>今日の修行（${DAYN[td]}曜日）　1日3回まで</h3><div class="gst">`+dl.map(s=>{const i=ST.indexOf(s),n=G.dtry[s.id]||0,d=DLY[s.daily];return `<button data-s="${i}" ${n>=3?'disabled':''}><b>${s.n}</b><span>敵の強さ ${Math.round(s.m*100)}%</span><em>経験 ${d.xp*(1+s.dq)}${d.orb==null?'':d.orb===-1?'　玉すべて':'　'+ORB[d.orb].n}　のこり${3-n}回</em></button>`}).join('')+'</div>'+h}else h='<p class="gnote">1-4 を越えると、毎日の「修行」が開く（経験と玉がたくさん）</p>'+h;
  if(G.clr['2-4']){const ei=evNow(),e=EVW[ei],wk=weekNo();G.evc=G.evc&&G.evc.wk===wk?G.evc:{wk,d:{}};const L=ST.map((s,i)=>[s,i]).filter(([s])=>s.evw===ei);h=`<h3>今週のイベント「${e.n}」　あと${evLeft()}日</h3><p class="gsub">${e.d}。極をはじめて越えると「${U[e.u].n}」が仲間に（もう持っていれば＋1）</p><div class="gst">`+L.map(([s,i])=>`<button data-s="${i}"><b>${s.n}</b><span>敵の強さ ${Math.round(s.m*100)}%　気力${s.ki}</span><em>${G.evc.d[s.id]?'今週は越えた':'今週はじめて：福玉'+EVQ[s.eq].gy}${s.eq===2&&!(G.evg||{})[e.n]?'　＋'+U[e.u].n:''}</em></button>`).join('')+'</div>'+h}
  $('#gmapL').innerHTML=h;document.querySelectorAll('#gmapL [data-s]').forEach(b=>b.onclick=()=>prep(+b.dataset.s));document.querySelectorAll('#gmapL [data-tw]').forEach(b=>b.onclick=()=>{towerSet(+b.dataset.tw);prep(TOWER)})}
 // 目安レベル：はじめたばかりの人（基本の仲間だけ）が、全員このレベルなら勝てる、として節を合わせた
-const meyasu=s=>{if(s.tower||s.ch2)return null;if(s.daily!=null||s.evw!=null)return null;const i=s.a*4+s.k;return Math.round(1+40*Math.pow(i/47,1.4)+(i%4===3?3:0))};
+const meyasu=s=>{if(s.tower||s.ch2||s.guer)return null;if(s.daily!=null||s.evw!=null)return null;const i=s.a*4+s.k;return Math.round(1+40*Math.pow(i/47,1.4)+(i%4===3?3:0))};
 const firstGy=s=>(10+5*s.a+(s.bs!=null?20:0))*(s.rule?2:1);
 // 玉が出る：ふつうの節は地の色を1〜2個（主の節は＋2）、曜日の修行は決まった色をたくさん
 function drops(s){const c=[0,0,0,0];if(s.tower){const n=2+(R()<.5?1:0);for(let i=0;i<n;i++)c[Math.floor(R()*4)]++}else if(s.daily!=null){const o=DLY[s.daily].orb,n=2+2*s.dq;if(o===-1){for(let i=0;i<4;i++)c[i]+=1+s.dq}else if(o!=null)c[o]+=n+1}else{c[orbOfArea(s.a)]+=1+(R()<.5?1:0)+(s.bs!=null?2:0)}for(let i=0;i<4;i++)G.orb[i]+=c[i];return c}
@@ -482,7 +486,7 @@ function gaPg(){pg('gga');GA=gaR();$('#ggaTk').hidden=!(G.tk>0);$('#ggaTk').text
  $('#gga1').onclick=()=>pullN(1);$('#gga11').onclick=()=>pullN(11);$('#ggaR').innerHTML=''}
 // ===== 狸の旅：黄金狸を旅に出すと、経験・玉・福玉を持ち帰る（一度に1匹）=====
 const TABI=[{h:1,gy:1},{h:3,gy:4},{h:8,gy:12}];
-const maxArea=()=>{let a=0;for(const s of ST)if(s.daily==null&&s.evw==null&&!s.ch2&&G.clr[s.id])a=Math.max(a,s.a);return a};
+const maxArea=()=>{let a=0;for(const s of ST)if(s.daily==null&&s.evw==null&&!s.ch2&&!s.guer&&!s.tower&&G.clr[s.id])a=Math.max(a,s.a);return a};
 function tabiGo(i){if(G.tabi)return;const t=TABI[i];G.tabi={end:Date.now()+t.h*3600e3,i,a:maxArea()};gSave();tabiView()}
 function tabiGift(t){const T=TABI[t.i],xp=Math.round(250*T.h*(1+.3*t.a)),c=[0,0,0,0];const top=orbOfArea(t.a);for(let k=0;k<T.h;k++)c[Math.floor(R()*(top+1))]++;return {xp,c,gy:T.gy}}
 function tabiGet(){const t=G.tabi;if(!t||Date.now()<t.end)return;const r=tabiGift(t);G.xp+=r.xp;r.c.forEach((n,i)=>G.orb[i]+=n);const gy=addFuku(r.gy,'狸の旅のおみやげ')?r.gy:0;G.tabi=null;gSave();top();tabiView(`狸が帰ってきた！　経験 +${r.xp}　${r.c.map((n,i)=>n?ORB[i].n+'×'+n:'').filter(Boolean).join('・')}${gy?'　福玉 +'+gy:''}`)}
@@ -502,10 +506,11 @@ function dexPg(){pg('gdex');const O=owned(),ks=Object.keys(U),have=ks.filter(k=>
  h+=`<h3>敵</h3><div class="gdexL">`+E2.map((e,i)=>se[i]?`<div class="gdx"><img src="art/e${i}.webp"><b>${e.n}</b><small>${e.pr?PRN[e.pr]+'　':''}${e.fly?'空を飛ぶ　':''}${EAB[i]?EAB[i].t:''}</small></div>`:`<div class="gdx no"><img src="art/e${i}.webp"><b>？？？</b></div>`).join('')+'</div>';
  h+=`<h3>主</h3><div class="gdexL">`+BV().map((b,i)=>sb[i]?`<div class="gdx"><img src="art/b${i}.webp"><b>${b.n}</b><small>${BSK[i].n}</small></div>`:`<div class="gdx no"><img src="art/b${i}.webp"><b>？？？</b></div>`).join('')+'</div>';
  $('#gdexT').innerHTML=h;$('#gdexB').onclick=homePg}
-function nextMain(){for(let i=0;i<ST.length;i++){const x=ST[i];if(x.daily!=null||x.evw!=null||x.tower||x.rule)continue;if(x.ch2&&!G.clr['12-4'])break;if(!G.clr[x.id])return i}return -1}
+function nextMain(){for(let i=0;i<ST.length;i++){const x=ST[i];if(x.daily!=null||x.evw!=null||x.tower||x.rule||x.guer)continue;if(x.ch2&&!G.clr['12-4'])break;if(!G.clr[x.id])return i}return -1}
 function homePg(){misView();tabiView();pg('ghome');{const n=nextMain(),e=$('#gnext');if(n>=0){const x=ST[n];e.hidden=false;e.innerHTML=`<b>つづきから</b><span>${x.id}　${x.n}</span><small>${meyasu(x)?'目安Lv'+meyasu(x)+'　':''}気力${x.ki}</small>`;e.onclick=()=>prep(n)}else{e.hidden=false;e.innerHTML='<b>奈落の塔へ</b><span>'+((G.tw||0)+1)+'階に挑む</span>';e.onclick=()=>{towerSet((G.tw||0)+1);prep(TOWER)}}}{const x=seaNow(),e=$('#gsea');if(e){e.hidden=!x;if(x)e.innerHTML=`<b>${x.n}</b>　あと${seaLeft(x)}日<br><small>${x.t}</small>`}}$('#gtoUp').hidden=!feat('up');$('#gtoGa').hidden=!feat('ga');$('#gtoUp').innerHTML='強化'+(G.team.some(k=>canUp(k))?'<b style="color:#ff7a7a"> ！</b>':'');mapPg();pg('ghome');teamView('#ghomeU')}
 // 戦いを始める
 function go(sid){kiTick();const s=ST[sid];if(G.ki<s.ki){const m=mainS();if((m.gy||0)>=30&&confirm('気力が足りない（'+G.ki+' / '+s.ki+'）。\n福玉30で気力を全部回復する？（いまの福玉 '+(m.gy||0)+'）')){if(!addFuku(-30,'合戦の気力を回復'))return;G.ki=Math.max(G.ki,KIMAX());G.kt=Date.now();gSave();top()}else{if((m.gy||0)<30)alert('気力が足りない（'+G.ki+' / '+s.ki+'）。1分に1ずつ回復する');return}}if(!G.team.length){alert('仲間を編成しよう');return}
+ if(s.guer&&(guerNow()==null||G.gdone===guerKey())){alert('ゲリラはいま遊べない（毎日12時〜13時と19時〜20時に1回）');return}
  if(s.daily!=null){const n=G.dtry[s.id]||0;if(n>=3){alert('今日はもう3回あそんだ。また明日');return}G.dtry[s.id]=n+1}
  G.ki-=s.ki;if(G.ki<KIMAX()&&G.ki+s.ki>=KIMAX())G.kt=Date.now();gSave();battle(sid,G.team);pg('gbt');fit();
  $('#gunits').innerHTML=B.team.map(k=>`<button data-k="${k}"><img src="${iconOf(k)}"><b>${U[k].c}</b></button>`).join('');
@@ -514,14 +519,15 @@ function go(sid){kiTick();const s=ST[sid];if(G.ki<s.ki){const m=mainS();if((m.gy
  $('#gwal').onclick=()=>wallet();$('#gx2').textContent=G.x2?'2倍速':'ふつう';$('#gx2').onclick=()=>{G.x2=!G.x2;gSave();$('#gx2').textContent=G.x2?'2倍速':'ふつう'};$('#gcn').onclick=()=>{if(cannon())B.cnFlash=.8};$('#gquit').onclick=()=>{if(confirm('退却する？（気力はもどらない）')){B.state='lose';}};
  last=0;bgmStart();if(!raf)raf=requestAnimationFrame(loop)}
 // 勝ったときのごほうび（本番と測る道具で同じものを使う）
-function winAward(s,t,hbf){let gy0=0;const was=s.tower?0:G.clr[s.id]||0,n=1+(hbf>=.5?1:0)+(t<=120?1:0);if(!s.tower)G.clr[s.id]=Math.max(was,n);let sg=0;
- if(s.daily==null&&s.evw==null&&!s.tower&&n>was){for(let q=Math.max(2,was+1);q<=n;q++)sg+=q===2?5:10;if(sg&&!addFuku(sg,'合戦 '+s.id+' ★'))sg=0}
+function winAward(s,t,hbf){let gy0=0;const was=s.tower||s.guer?0:G.clr[s.id]||0,n=1+(hbf>=.5?1:0)+(t<=120?1:0);if(!s.tower&&!s.guer)G.clr[s.id]=Math.max(was,n);let sg=0;
+ if(s.daily==null&&s.evw==null&&!s.tower&&!s.guer&&n>was){for(let q=Math.max(2,was+1);q<=n;q++)sg+=q===2?5:10;if(sg&&!addFuku(sg,'合戦 '+s.id+' ★'))sg=0}
  misAdd('win',1);if(s.daily!=null)misAdd('dly',1);
  const nu=Object.keys(U).filter(k=>U[k].ul===s.id&&!was);const nf=was?[]:UNL.filter(u=>u.at===s.id);for(const k of nu)if(G.team.length<10&&!G.team.includes(k))G.team.push(k);
- const xp=s.tower?Math.round(600*s.m):s.evw!=null?Math.round(300*s.m):s.daily!=null?DLY[s.daily].xp*(1+s.dq):Math.round(220*s.m*(was?1:3));G.xp+=xp+Math.round(xp*trB('xp'));
+ const xp=s.guer?10000:s.tower?Math.round(600*s.m):s.evw!=null?Math.round(300*s.m):s.daily!=null?DLY[s.daily].xp*(1+s.dq):Math.round(220*s.m*(was?1:3));G.xp+=xp+Math.round(xp*trB('xp'));
  if(s.tower){G.tw=Math.max(G.tw||0,s.fl);if(s.fl%10===0&&!(G.twg||{})[s.fl]){G.twg=Object.assign({},G.twg,{[s.fl]:1});const g3=20+s.fl;if(addFuku(g3,'奈落の塔 '+s.fl+'階'))gy0+=g3}}
  let tq=0;if(s.ch2){G.tr=G.tr||{};const q=n>=3?2:1;if((G.tr[s.id]||0)<q){G.tr[s.id]=q;tq=q}}
- let gy=0;if(!was&&s.daily==null&&s.evw==null&&!s.tower){gy=firstGy(s);if(!addFuku(gy,'合戦 '+s.id+' はじめて'))gy=0}
+ if(s.guer){G.gdone=guerKey();if(addFuku(15,'黄金狸のゲリラ'))gy0+=15}
+ let gy=0;if(!was&&s.daily==null&&s.evw==null&&!s.tower&&!s.guer){gy=firstGy(s);if(!addFuku(gy,'合戦 '+s.id+' はじめて'))gy=0}
  if(s.evw!=null){const wk=weekNo();G.evc=G.evc&&G.evc.wk===wk?G.evc:{wk,d:{}};if(!G.evc.d[s.id]){G.evc.d[s.id]=1;const g2=EVQ[s.eq].gy;if(addFuku(g2,'イベント '+s.n))gy+=g2}const e=EVW[s.evw];G.evg=G.evg||{};if(s.eq===2&&!G.evg[e.n]){G.evg[e.n]=1;G.own[e.u]=(G.own[e.u]||0)+1;nu.push(e.u);if(G.team.length<10&&!G.team.includes(e.u))G.team.push(e.u)}}
  let big=null;if(!was&&s.daily==null&&s.evw==null&&!s.tower&&s.bs!=null&&!s.rule){const A=window.A;if(!s.ch2&&s.id==='12-4'){if(addFuku(300,'第一章を終えた'))gy+=300;G.tk=(G.tk||0)+1;big={t:'第一章 完！',d:'第二章が開いた。福玉+300と、激レア以上の福引券1枚'}}else if(s.ch2&&s.id==='真12-4'){if(addFuku(500,'第二章を終えた'))gy+=500;G.tk=(G.tk||0)+2;big={t:'第二章 完！',d:'福玉+500と、激レア以上の福引券2枚。奈落の塔の上をめざそう'}}else{if(addFuku(50,(s.ch2?'真・':'')+A[s.a].n+'を制した'))gy+=50;big={t:(s.ch2?'真・':'')+A[s.a].n+'を制した！',d:'福玉+50'}}}
  const ob=drops(s);const mg=G.misGot||[];G.misGot=[];gSave();return {n,xp,gy:gy+sg+gy0,nu,ob,mg,tq,nf,big}}
@@ -530,7 +536,7 @@ function result(){const s=B.s,win=B.state==='win';let h='';snd(win?'win':'lose')
   h=(r.big?`<div class="gbigwin"><b>${r.big.t}</b><small>${r.big.d}</small></div>`:'')+`<h2>勝った！</h2><p>${'★'.repeat(r.n)}${'☆'.repeat(3-r.n)}　${Math.round(B.t)}秒</p><p>経験 +${r.xp}${r.gy?`　福玉 +${r.gy}`:''}</p>${r.nu.map(k=>`<p class="gnew"><img src="${iconOf(k)}">あたらしい仲間「${U[k].n}」が加わった！<br><small>${U[k].r}</small></p>`).join('')}${r.mg.map(x=>`<p class="gsub">おつとめ達成：${x}</p>`).join('')}${(r.nf||[]).map(u=>`<p class="gnew" style="background:#1f3a4a">新しくできること：<b>${u.n}</b></p>`).join('')}<p>${r.ob.map((c,i)=>c?`<img class="gorb" src="art/${ORB[i].im}.webp">${ORB[i].n}×${c}`:'').join('　')}</p>${r.tq?`<p class="gnew">お宝「${TR[s.a].n}」の${r.tq===2?'金':'銅'}を手に入れた！</p>`:''}<p class="gsub">★2 陣の体力を半分以上残す　★3 2分以内</p>`}
  else{const prs=[...new Set(s.w.map(w=>EV()[w[1]].pr).filter(Boolean))],miss=prs.filter(p=>!B.team.some(k=>(U[k].st||[]).includes(p)));
   h=`<h2>負けた…</h2><p>敵の陣 残り ${Math.round(B.eb.hp/B.eb.max*100)}%</p>`+(miss.length?`<p>${miss.map(p=>`<b style="color:${PRC[p]}">${PRN[p]}</b>`).join('・')} に強い仲間が編成にいない。<br><small>${miss.map(p=>Object.keys(U).filter(k=>(U[k].st||[]).includes(p)).map(k=>U[k].n).join('・')).join(' ／ ')}</small></p>`:'<p>仲間のレベルを上げるか、出す順番と財布の使い方を変えてみよう</p>')+(G.team.some(k=>canUp(k))?`<p class="gnew">経験が ${G.xp} ある。「強化」で仲間のレベルを上げよう<br><button id="gresUp" class="gbig" style="margin-top:6px;padding:8px 16px;border-radius:10px">強化へ</button></p>`:'')}
- const sid0=B.sid,nxt=(()=>{if(s.daily!=null||s.evw!=null||s.tower)return -1;for(let i=sid0+1;i<ST.length;i++){const x=ST[i];if(x.daily!=null||x.evw!=null||x.tower||!!x.ch2!==!!s.ch2)return -1;if(!x.rule)return G.clr[x.id]!=null||true?i:-1}return -1})();
+ const sid0=B.sid,nxt=(()=>{if(s.daily!=null||s.evw!=null||s.tower||s.guer)return -1;for(let i=sid0+1;i<ST.length;i++){const x=ST[i];if(x.daily!=null||x.evw!=null||x.tower||x.guer||!!x.ch2!==!!s.ch2)return -1;if(!x.rule)return G.clr[x.id]!=null||true?i:-1}return -1})();
  h+=`<div class="gbar"><button id="gresR">もう一度</button>${win&&nxt>=0?'<button id="gresN" class="gbig">次の節へ</button>':''}</div>`;
  $('#gresT').innerHTML=h;pg('gres');$('#gresB').onclick=()=>{B=null;homePg()};$('#gresR').onclick=()=>{B=null;if(s.tower)towerSet(s.fl);prep(sid0)};if($('#gresN'))$('#gresN').onclick=()=>{B=null;prep(nxt)};if($('#gresUp'))$('#gresUp').onclick=()=>{B=null;upPg()}}
 // ===== 始める =====

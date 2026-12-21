@@ -6,7 +6,7 @@ const SAVE=process.env.SAVE?fs.readFileSync(process.env.SAVE,'utf8'):JSON.string
 await p.addInitScript(s=>{if(!sessionStorage.x){localStorage.setItem('jingi.v1',s);localStorage.removeItem('jingi.gs');sessionStorage.x=1}},SAVE);
 await p.goto('http://localhost:8765/jingi-kai/gassen.html');await p.waitForTimeout(800);
 for(let d=1;d<=DAYS;d++){
- const r=await p.evaluate(([d,KI])=>{const G=GS.G,U=GS.U,ST=GS.ST;const norm=ST.filter(s=>s.daily==null&&s.evw==null&&!s.tower&&!s.rule);let ki=KI,plays=0,wins=0,loss=0,log=[];
+ const r=await p.evaluate(([d,KI])=>{const G=GS.G,U=GS.U,ST=GS.ST;const norm=ST.filter(s=>s.daily==null&&s.evw==null&&!s.tower&&!s.rule&&!s.guer);let ki=KI,plays=0,wins=0,loss=0,log=[];
   GS.G.day='';GS.daily();const next=()=>norm.findIndex(s=>!G.clr[s.id]);
   const levelUp=()=>{let k=0;while(k++<300){const t=G.team.filter(x=>GS.lvOf(x)<50).sort((a,b)=>GS.lvOf(a)-GS.lvOf(b))[0];if(!t||!GS.doUp(t))break}
    for(const k of G.team){if(G.evo[k]||!GS.U[k].j)continue;const J=window.J[GS.U[k].j];if(!J||J.si==null||GS.lvOf(k)<10)continue;const i=Object.keys(U).indexOf(k)%4;const c=[0,0,0,0];c[i]=6;c[(i+1)%4]+=3;if(c.every((n,j)=>G.orb[j]>=n)){c.forEach((n,j)=>G.orb[j]-=n);G.evo[k]=1}}};
