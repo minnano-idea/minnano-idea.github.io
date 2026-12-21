@@ -205,7 +205,7 @@ function misAdd(k,n){if(typeof feat==='function'&&!feat('mis'))return;G.mis=G.mi
 const STAMP=[{n:'福玉10',gy:10},{n:'赤玉3',orb:[0,3]},{n:'経験2000',xp:2000},{n:'福玉20',gy:20},{n:'金玉3',orb:[1,3]},{n:'経験5000',xp:5000},{n:'激レア以上の福引券',tk:1}];
 function stampGive(){const n=((G.stamp||0)%7)+1;G.stamp=n;const r=STAMP[n-1];if(r.gy)addFuku(r.gy,'ログインスタンプ'+n+'日目');if(r.orb)G.orb[r.orb[0]]+=r.orb[1];if(r.xp)G.xp+=r.xp;if(r.tk)G.tk=(G.tk||0)+1;return {n,r}}
 function stampView(st){const e=$('#gstamp');if(!e)return;e.innerHTML=`<b>ログインスタンプ</b>${st?'　今日のごほうび：<b style="color:#ffd85a">'+st.r.n+'</b>':''}<div class="gstp">${STAMP.map((x,i)=>`<span class="${i<(G.stamp||0)?'on':''}${i===6?' big':''}"><i>${i+1}日目</i>${x.n}</span>`).join('')}</div>`}
-function daily(){const d=new Date(),k=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();if(G.day===k)return null;G.day=k;G.dtry={};G.mis={};G.misd={};G.ki+=10;const sx=seaNow(),g5=5+(sx?sx.gy:0);const gy=addFuku(g5,'合戦の毎日のおみやげ')?g5:0;const st=stampGive();gSave();return {ki:10,gy,sea:sx,st}}
+function daily(){const d=new Date(),k=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();if(G.day===k)return null;G.day=k;G.dtry={};G.mis={};G.misd={};G.ki+=10;const sx=seaNow(),g5=5+(sx&&sx.gy||0);const gy=addFuku(g5,'合戦の毎日のおみやげ')?g5:0;const st=stampGive();gSave();return {ki:10,gy,sea:sx,st}}
 function kiTick(){const now=Date.now(),mx=KIMAX();if(G.ki>=mx){G.kt=now;return}const n=Math.floor((now-G.kt)/KIRATE);if(n>0){G.ki=Math.min(mx,G.ki+n);G.kt+=n*KIRATE;if(G.ki>=mx)G.kt=now}}
 
 // ===== 戦い =====
@@ -477,7 +477,7 @@ function upPg(){pg('gup');const O=owned();const ks=Object.keys(U).filter(k=>O[k]
 // ===== 合戦の福引（福玉は本編と同じもの）=====
 // 季節の催し（日付で自動に切りかわる）
 const SEA=[{n:'お正月の催し',from:[1,1],to:[1,7],ub2:1,ub11:1,gy:20,t:'超激レアが2倍・11回引きの最後は超激レア確定・おみやげに福玉+20'},{n:'クリスマスの催し',from:[12,24],to:[12,25],gy:10,t:'毎日のおみやげに福玉+10'}];
-const seaNow=()=>{const d=new Date(),v=(d.getMonth()+1)*100+d.getDate();return SEA.find(x=>v>=x.from[0]*100+x.from[1]&&v<=x.to[0]*100+x.to[1])||null},seaLeft=x=>{const d=new Date(),e=new Date(d.getFullYear(),x.to[0]-1,x.to[1]);return Math.max(1,Math.ceil((e-d)/864e5)+1)};
+const seaNow=()=>{const d=new Date(),v=(d.getMonth()+1)*100+d.getDate();const m=d.getMonth()+1,dd=d.getDate();return SEA.find(x=>v>=x.from[0]*100+x.from[1]&&v<=x.to[0]*100+x.to[1])||(dd>=15&&dd<=17?{n:'福引祭',from:[m,15],to:[m,17],ub2:1,t:'毎月15〜17日は、合戦の福引の超激レアが2倍'}:null)},seaLeft=x=>{const d=new Date(),e=new Date(d.getFullYear(),x.to[0]-1,x.to[1]);return Math.max(1,Math.ceil((e-d)/864e5)+1)};
 const GA0=[{k:'ub',n:'超激レア（秘宝の付喪神）',p:.05,c:'#ff8af0'},{k:'ex',n:'激レア（天の付喪神）',p:.25,c:'#ffd85a'},{k:'ra',n:'レア（神器の付喪神）',p:.70,c:'#9fe8ff'}];
 const gaR=()=>{const x=seaNow();if(x&&x.ub2)return [{...GA0[0],p:.10},GA0[1],{...GA0[2],p:.65}];return GA0};let GA=GA0;
 const gaPool=r=>r==='ra'?Object.keys(U).filter(k=>U[k].j&&!['mumei','tetsu1','tetsu2'].includes(k)):Object.keys(U).filter(k=>U[k].ga===r);
