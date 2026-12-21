@@ -121,7 +121,7 @@ const ST=[];
  // 日輪の座（全部）
  [{n:'日輪の階',m:34,eb:50000,w:[[2,23,6,0],[3,16,6,0],[5,10,7,0]]},{n:'光の兵',m:36,eb:52000,w:[[2,21,5,0],[3,15,3,0],[6,14,8,0]]},{n:'すべての性',m:38,eb:55000,w:[[2,5,6,0],[3,20,6,0],[4,13,6,0],[5,19,6,0],[6,2,8,0]]},{n:'日神の座',m:41,eb:60000,w:[[2,23,6,0],[3,22,5,0],[5,19,6,0],[7,14,8,0]],bs:11,bt:.8}]];
 // 節ごとの手直し（はじめたばかりの人が、基本の仲間を育てて越えられる坂になるよう、測って決めた。tools/gassen_reqL.js）
- const MADJ=[1, 1, 1, 0.87, 1.09, 1.1, 1.23, 1.27, 1.16, 2.33, 0.64, 0.67, 2.72, 2.45, 3.36, 0.59, 1.22, 3.51, 1.29, 0.49, 2.6, 0.6, 0.4, 0.42, 0.89, 0.9, 1.2, 0.57, 0.67, 1.91, 0.78, 0.38, 1.59, 1.23, 4.28, 0.46, 5.05, 4.08, 2.14, 0.63, 0.96, 1.08, 2.86, 0.44, 0.44, 2.29, 0.36, 0.48];
+ const MADJ=[1, 1, 1, 0.87, 1.09, 1.1, 1.23, 0.95, 1.16, 1.8, 0.64, 0.67, 1.8, 1.8, 1.8, 0.6, 1.22, 1.8, 1.29, 0.49, 1.8, 0.6, 0.39, 0.38, 0.89, 0.9, 1.2, 0.6, 0.67, 1.8, 0.78, 0.38, 1.59, 1.23, 1.8, 0.44, 1.8, 1.8, 1.8, 0.63, 0.96, 1.08, 1.8, 0.42, 0.42, 1.8, 0.42, 0.42];
  A.forEach((L,a)=>L.forEach((s,k)=>{const m=+((1+.42*a)*(1+.08*k)*MADJ[a*4+k]).toFixed(2);ST.push(Object.assign({id:(a+1)+'-'+(k+1),a,k,ki:5+Math.floor(a*.8)+(s.bs!=null?3:0)},s,{m,eb:Math.round(1500*m*(1+.15*k))}))}))})();
 // 曜日の修行：1日3回まで。日＝経験、月火＝赤玉・金玉、水木＝虹玉・禍玉、金土＝経験と玉すべて
 const DAYN=['日','月','火','水','木','金','土'];
@@ -338,8 +338,9 @@ function score(k){const d=U[k];const base=d.atk*mulL(effL(k,B.O))/d.ai*(d.ar?1.6
 function autoTeam(sid,mode){const s=ST[sid],O=owned(),r=s.rule,ks=Object.keys(U).filter(k=>O[k]&&!(r&&r.maxc&&U[k].c>r.maxc));const prs=[...new Set(s.w.map(w=>EV()[w[1]].pr).filter(Boolean))],fl=s.w.some(w=>EV()[w[1]].fly);
  const T=[];const add=k=>{if(k&&O[k]&&ks.includes(k)&&!T.includes(k)&&T.length<10)T.push(k)};
  add('bokuto');add('fukai');add('senri');
- if(mode!=='fixed'){for(const p of prs)ks.filter(k=>(U[k].st||[]).includes(p)).sort((a,b)=>U[a].c-U[b].c).slice(0,2).forEach(add);if(fl)ks.filter(k=>U[k].rng>=200).slice(0,2).forEach(add)}
- ks.sort((a,b)=>(U[b].atk*mulL(effL(b,O))/U[b].ai)-(U[a].atk*mulL(effL(a,O))/U[a].ai)).filter(k=>mode!=='fixed'||!(U[k].st||[]).length).forEach(add);return T}
+ const eff=k=>U[k].atk*mulL(effL(k,O))/U[k].ai*(U[k].ar?1.6:1)/Math.sqrt(U[k].c);
+ if(mode!=='fixed'){for(const p of prs)ks.filter(k=>(U[k].st||[]).includes(p)&&U[k].c<=1300).sort((a,b)=>eff(b)-eff(a)).slice(0,3).forEach(add);if(fl)ks.filter(k=>U[k].rng>=200).sort((a,b)=>eff(b)-eff(a)).slice(0,2).forEach(add)}
+ ks.slice().sort((a,b)=>eff(b)-eff(a)).filter(k=>mode!=='fixed'||!(U[k].st||[]).length).forEach(add);return T}
 function simRun(sid,team,o={}){battle(sid,team,{sim:1});const dt=1/30;while(B.state==='play'){bot(dt);step(dt)}return {win:B.state==='win',t:+B.t.toFixed(1),eb:+(B.eb.hp/B.eb.max).toFixed(2),hb:+(B.hb.hp/B.hb.max).toFixed(2),kills:B.kills,dep:B.log.dep,w:B.w,cn:B.log.cn}}
 
 // ===== 音（ファイルを使わず、その場で作る）=====
