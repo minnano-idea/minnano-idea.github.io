@@ -164,7 +164,11 @@ const TOWER=ST.length;ST.push({id:'塔',n:'奈落の塔',a:5,k:0,tower:1,m:1,eb:
 function towerSet(f){const s=ST[TOWER],rng=(()=>{let x=f*9301+49297;return()=>(x=(x*9301+49297)%233280)/233280})();const pool=[...Array(24).keys()].filter(i=>i!==11);const n=2+Math.min(3,Math.floor(f/15));const w=[];const isFly=i=>!!EV()[i].fly&&EV()[i].pr!=='tetsu',isNasty=i=>[9,13,18,22].includes(i);let nf=0,nn=0;const prs=new Set();for(let i=0;i<n;i++){let e,t=0;do{e=pool[Math.floor(rng()*pool.length)];t++}while(t<40&&(f<=50&&(isFly(e)&&nf>=1||isNasty(e)&&nn>=1)||w.some(x=>x[1]===e)||EV()[e].pr&&!prs.has(EV()[e].pr)&&prs.size>=2));if(EV()[e].pr)prs.add(EV()[e].pr);if(isFly(e))nf++;if(isNasty(e))nn++;w.push([1+i*3,e,(3+rng()*4)*Math.max(1,n/3),0])}
  Object.assign(s,{n:'奈落の塔 '+f+'階',fl:f,m:+(2.2*Math.pow(1.03,f-1)).toFixed(2),eb:Math.round(3000*Math.pow(1.025,f-1)),w,bs:f%10===0?(f/10-1)%12:undefined,bt:.75,a:(f-1)%12});return s}
 // ゲリラ：毎日12〜13時と19〜20時だけ開く。黄金狸の群れで、経験がたくさん
-const GUER=ST.length;ST.push({id:'ゲリラ',n:'黄金狸のゲリラ',a:0,k:0,guer:1,m:2.5,eb:6000,ki:5,w:[[1,11,1.6,0],[6,0,3,0]]});
+// 腕比べ道場：週替わりの相手に2分で与えた傷が点数。自分の最高点が節目を越えると、その週のごほうび
+const DOJO_T=120,DJT=[{s:2e4,t:'福玉10',g:{gy:10}},{s:5e4,t:'赤玉3・金玉3',g:{orb:[3,3,0,0]}},{s:1e5,t:'福玉20',g:{gy:20}},{s:2e5,t:'虹玉3・禍玉3',g:{orb:[0,0,3,3]}},{s:3e5,t:'福引券1枚',g:{tk:1}},{s:45e4,t:'福玉50',g:{gy:50}}];
+function djNow(){const w=weekNo();if(!G.dj||G.dj.w!==w)G.dj={w,best:0,got:0};return G.dj}
+function dojoSet(){const s=ST[DOJO],w=weekNo(),pool=[...Array(24).keys()].filter(i=>i!==11&&i!==9&&i!==22);const a=pool[(w*7)%pool.length],b=pool[(w*11+5)%pool.length];s.bs=w%12;s.a=w%12;s.w=[[1,a,4,0],[3,b===a?pool[(w+1)%pool.length]:b,6,0]];s.n='腕比べ道場（'+BV()[s.bs].n+'）'}
+const GUER=ST.length;ST.push({id:'ゲリラ',n:'黄金狸のゲリラ',a:0,k:0,guer:1,m:2.5,eb:6000,ki:5,w:[[1,11,1.6,0],[6,0,3,0]]});const DOJO=ST.length;ST.push({id:'道場',n:'腕比べ道場',a:0,k:0,dojo:1,m:3,eb:1e12,ki:5,bt:1,bs:0,w:[[1,0,4,0]]});
 const guerNow=()=>{const h=new Date().getHours();return h===12||h===19?h:null},guerKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()+'-'+d.getHours()};
 const DSTART=ST.length;
 DLY.forEach((d,i)=>{const lv=[{m:1.5,k:'初'},{m:3,k:'中'},{m:5.5,k:'上'}];lv.forEach((q,j)=>ST.push({id:'曜'+i+'-'+(j+1),n:d.n+'（'+q.k+'）',a:[0,3,6,1,4,8,10][i],k:j,daily:i,dq:j,m:q.m,eb:Math.round(3000*q.m),ki:0,w:[[2,[11,0,3,7][j%4],4,0],[3,[0,17,10,23][(i+j)%4],6,0],[8,11,9,0]]}))});
@@ -192,7 +196,7 @@ const mulL=L=>1+.15*(L-1);
 const upCost=L=>Math.round(40*Math.pow(L,1.5));
 // 限界突破：Lv30から先（50まで）は、経験に加えて玉がいる（仲間ごとの色2つ＋次の色1つ）
 const MAXL2=50,orbOf=k=>Object.keys(U).indexOf(k)%4,upOrb=(k,L)=>{if(L<MAXL)return null;const c=[0,0,0,0],i=orbOf(k);c[i]+=2;c[(i+1)%4]+=1;return c};
-// 本能：Lv30から、玉で1つ選んで身につける（選び直しも同じ玉）。真の姿：Lv30で、赤・金・虹・禍の玉5つずつ。金の光をまとって1.3倍（進化できる仲間は進化のあと）。段位：仲間みんなのレベルの合計。25ごとにごほうび、50ごとに気力の上限が1増える
+// 本能：Lv30から、玉で1つ選んで身につける（選び直しも同じ玉）。真の姿：Lv30で、赤・金・虹・禍の玉5つずつ。金の光をまとって1.3倍（進化できる仲間は進化のあと）。段位：仲間みんなのレベルの合計。25ごとにごほうび、50ごとに気力の上限が1増える。腕比べ道場（4-4のあと）：週替わりの相手に2分でどれだけ傷を与えられるか。今週の最高点が節目を越えるとごほうび（月曜に新しくなる）
 const HON=[{k:'atk',n:'力',t:'攻撃＋25%'},{k:'hp',n:'体',t:'体力＋30%'},{k:'cd',n:'速',t:'出撃の待ち時間−30%'}],honCost=k=>{const c=[0,0,0,0];c[orbOf(k)]=3;c[(orbOf(k)+2)%4]=3;return c},honOf=k=>(G.hon||{})[k];
 function setHon(k,h){const c=honCost(k);if(lvOf(k)<MAXL||!c.every((n,i)=>G.orb[i]>=n))return false;c.forEach((n,i)=>G.orb[i]-=n);G.hon=Object.assign({},G.hon,{[k]:h});gSave();return true}
 function canUp(k){const L=lvOf(k);if(L>=MAXL2)return false;if(G.xp<upCost(L))return false;const o=upOrb(k,L);return !o||o.every((n,i)=>G.orb[i]>=n)}
@@ -268,7 +272,7 @@ function hit(t,d,a,o={}){if(t.dead)return;let m=1;const strong=a&&a.st&&t.pr&&a.
   if(t.ab.thorn&&a&&a.rng<150&&!a.dead&&!o.refl)hit(a,d*t.ab.thorn,t,{refl:1});
  }
  if(a&&a.ab&&a.ab.rage&&a.side===0)m*=1+1.5*(1-a.hp/a.max);if(a&&a.side===0&&B.buff>0)m*=1.5;
- const dd=d*m*DMGX;const before=t.hp;t.hp-=dd;t.fl=.12;if(!B.sim&&dd>0)B.num.push({x:t.x,y:t.y-40,v:Math.round(dd),t:0,c:strong?'#ffd85a':m<.3?'#8a8a9a':'#fff'});
+ const dd=d*m*DMGX;const before=t.hp;t.hp-=dd;if(B.s.dojo&&t.side===1&&before>0)B.score=(B.score||0)+Math.min(dd,before);t.fl=.12;if(!B.sim&&dd>0)B.num.push({x:t.x,y:t.y-40,v:Math.round(dd),t:0,c:strong?'#ffd85a':m<.3?'#8a8a9a':'#fff'});
  if(a&&a.ab&&a.ab.psn&&t.side===0)t.psn=Math.max(t.psn||0,a.ab.psn);if(a&&a.ab&&a.ab.lol&&t.side===0&&R()<a.ab.lol[0])t.stun=Math.max(t.stun,a.ab.lol[1]);
  if(a&&t.ref&&a.rng<150&&!o.refl&&!a.dead)hit(a,d*t.ref,t,{refl:1});
  if(a&&a.ab){if(a.ab.kill&&!t.boss&&t.side===1&&R()<a.ab.kill)t.hp=0;if(a.ab.weak&&R()<a.ab.weak[0])t.weak=Math.max(t.weak||0,a.ab.weak[1]);if(a.ab.frz&&R()<a.ab.frz[0]&&!t.boss)t.frz=Math.max(t.frz,a.ab.frz[1]);if(a.ab.slow&&R()<a.ab.slow[0])t.slow=Math.max(t.slow,a.ab.slow[1]);if(a.ab.kn&&R()<a.ab.kn&&!t.boss)knock(t)}
@@ -306,7 +310,7 @@ function act(a,dt){if(a.dead)return;if(a.weak>0)a.weak-=dt;if(a.atkT>0)a.atkT-=d
  if(a.ab&&a.ab.wave)B.wv2.push({y:a.y,d:0,max:a.ab.wave,dmg:dmg*.6,a,hit:new Set()});
  if(a.ab&&a.ab.chain&&tg){let c=tg,used=new Set([tg]);for(let i=0;i<a.ab.chain;i++){let n=null,nd=220;for(const f of foes){if(f.dead||used.has(f))continue;const q=Math.abs(f.y-c.y);if(q<nd){nd=q;n=f}}if(!n)break;used.add(n);hit(n,dmg*.4,a);c=n}}
  if(!B.sim)B.fx.push({k:a.rng>150?'shot':'slash',x:a.x,y:a.y,y2:tg?tg.y:by,t:0,d:.22,c:a.side?'#ff6a6a':'#9fe8ff'})}
-function hitBase(b,d){b.hp-=d;if(b===B.hb)snd('base');else snd('hit')}
+function hitBase(b,d){b.hp-=d;if(B.s.dojo&&b===B.eb)B.score=(B.score||0)+d;if(b===B.hb)snd('base');else snd('hit')}
 function spawnTick(dt){const s=B.s;
  s.w.forEach((w,i)=>{const st=B.wv[i];if(w[4]==='rush'&&!st.warn&&B.t>=w[0]-4&&B.t<w[0]){st.warn=1;if(!B.sim)B.call={t:'大群が来る！壁と範囲攻撃の仲間を用意しよう',d:3.5}}if(B.t<w[0])return;if(w[3]&&st.n>=w[3])return;st.next-=dt;if(st.next<=0&&B.e.length<60){st.next=w[2]*(B.bossOut?.7:1);st.n++;const e=mkEnemy(w[1],s.m);if(B.rage)e.atk*=1+.5*B.rage;if(w[4]==='amb'){e.y=USP-330;if(st.n===1&&!B.sim)B.call={t:'後ろから奇襲！',d:1.8}}if(w[4]==='rush'&&st.n===1&&!B.sim)B.call={t:'大群が来た！',d:1.8};B.e.push(e)}});
  if(s.bs!=null&&!B.bossOut&&B.eb.hp<=B.eb.max*s.bt){B.bossOut=true;B.bossT=B.t;B.e.push(mkBoss(s.bs,s.m));if(!B.sim)B.call={t:'主が現れた！　'+BV()[s.bs].n,d:2}}}
@@ -325,7 +329,7 @@ function step(dt){if(!B||B.state!=='play')return;B.t+=dt;{const r0=B.bossT!=null
  for(const w of B.wv2){const d0=w.d,dir=w.a.side?1:-1;w.d+=900*dt;for(const e of (w.a.side?B.u:B.e)){if(e.dead||w.hit.has(e))continue;const q=(e.y-w.y)*dir;if(q>=d0-10&&q<=w.d){w.hit.add(e);hit(e,w.dmg,w.a)}}}B.wv2=B.wv2.filter(w=>w.d<w.max);if(!B.sim)for(const w of B.wv2)B.fx.push({k:'wave',x:0,y:w.y+(w.a.side?1:-1)*w.d,t:0,d:.05,c:w.a.side});
  for(const a of B.u)act(a,dt);for(const a of B.e)act(a,dt);
  B.u=B.u.filter(a=>!a.dead);B.e=B.e.filter(a=>!a.dead);
- if(B.eb.hp<=0){B.state='win';B.eb.hp=0;if(!B.sim)B.call={t:'勝ちどき！',d:3}}else if(B.hb.hp<=0){if(!B.sim&&!B.revived&&!B.offer){B.offer=1;B.pause=1;B.hb.hp=1;offerRevive();return}B.state='lose';B.hb.hp=0}
+ if(B.s.dojo&&B.t>=DOJO_T){B.state='win';if(!B.sim)B.call={t:'それまで！',d:2}}else if(B.eb.hp<=0){B.state='win';B.eb.hp=0;if(!B.sim)B.call={t:'勝ちどき！',d:3}}else if(B.hb.hp<=0){if(!B.sim&&!B.revived&&!B.offer){B.offer=1;B.pause=1;B.hb.hp=1;offerRevive();return}B.state='lose';B.hb.hp=0}
  else if(B.t>600)B.state='lose';
  if(!B.sim){for(const f of B.fx)f.t+=dt;B.fx=B.fx.filter(f=>f.t<f.d);if(B.fx.length>140)B.fx.splice(0,B.fx.length-140);if(B.num.length>40)B.num.splice(0,B.num.length-40);for(const n of B.num)n.t+=dt;B.num=B.num.filter(n=>n.t<.8);if(B.call){B.call.d-=dt;if(B.call.d<=0)B.call=null}}}
 // ===== 自動で遊ぶ（測るため。人に見える情報だけを使う）=====
@@ -355,7 +359,7 @@ function autoTeam(sid,mode){const s=ST[sid],O=owned(),r=s.rule,ks=Object.keys(U)
  const eff=k=>U[k].atk*mulL(effL(k,O))/U[k].ai*(U[k].ar?1.6:1)/Math.sqrt(U[k].c);
  if(mode!=='fixed'){for(const p of prs)ks.filter(k=>(U[k].st||[]).includes(p)&&U[k].c<=1300).sort((a,b)=>eff(b)-eff(a)).slice(0,3).forEach(add);if(fl)ks.filter(k=>U[k].rng>=200).sort((a,b)=>eff(b)-eff(a)).slice(0,2).forEach(add)}
  ks.slice().sort((a,b)=>eff(b)-eff(a)).filter(k=>mode!=='fixed'||!(U[k].st||[]).length).forEach(add);return T}
-function simRun(sid,team,o={}){battle(sid,team,{sim:1});const dt=1/30;while(B.state==='play'){bot(dt);step(dt)}return {win:B.state==='win',t:+B.t.toFixed(1),eb:+(B.eb.hp/B.eb.max).toFixed(2),hb:+(B.hb.hp/B.hb.max).toFixed(2),kills:B.kills,dep:B.log.dep,w:B.w,cn:B.log.cn}}
+function simRun(sid,team,o={}){battle(sid,team,{sim:1});const dt=1/30;while(B.state==='play'){bot(dt);step(dt)}return {win:B.state==='win',t:+B.t.toFixed(1),eb:+(B.eb.hp/B.eb.max).toFixed(2),hb:+(B.hb.hp/B.hb.max).toFixed(2),kills:B.kills,dep:B.log.dep,w:B.w,cn:B.log.cn,score:Math.round(B.score||0)}}
 
 // ===== 音（ファイルを使わず、その場で作る）=====
 let AC=null;const SL={};
@@ -394,7 +398,7 @@ function draw(){if(!B)return;cx.setTransform(DPR,0,0,DPR,0,0);const sc=H/VIEW;
  cx.fillStyle='rgba(0,0,0,.3)';cx.fillRect(W/2-170*sc,0,340*sc,H);
  // 陣
  const gate=(y,c,lab,b)=>{const top=y<LANE/2;cx.fillStyle=c;cx.fillRect(W/2-120*sc,ty(y)-30*sc,240*sc,60*sc);cx.beginPath();if(top){cx.moveTo(W/2-140*sc,ty(y)-30*sc);cx.lineTo(W/2,ty(y)-80*sc);cx.lineTo(W/2+140*sc,ty(y)-30*sc)}else{cx.moveTo(W/2-150*sc,ty(y)-30*sc);cx.lineTo(W/2+150*sc,ty(y)-30*sc);cx.lineTo(W/2+150*sc,ty(y)-40*sc);cx.lineTo(W/2-150*sc,ty(y)-40*sc);cx.moveTo(W/2-100*sc,ty(y)-30*sc);cx.rect(W/2-100*sc,ty(y)-30*sc,10*sc,0);}cx.fill();if(!top){cx.fillStyle='#c0392b';cx.fillRect(W/2-110*sc,ty(y)-30*sc,12*sc,60*sc);cx.fillRect(W/2+98*sc,ty(y)-30*sc,12*sc,60*sc)}else{cx.fillStyle='#2a0d12';cx.fillRect(W/2-20*sc,ty(y)-5*sc,40*sc,35*sc)}cx.fillStyle='#fff';cx.font=`900 ${Math.round(18*sc+6)}px sans-serif`;cx.textAlign='center';cx.fillText(lab,W/2,ty(y)+7);const f=b.hp/b.max;cx.fillStyle='#000a';cx.fillRect(W/2-120*sc,ty(y)+34*sc,240*sc,8);cx.fillStyle=c;cx.fillRect(W/2-120*sc,ty(y)+34*sc,240*sc*f,8)};
- gate(EBASE_Y,'#7a1f2a','敵の陣 '+Math.ceil(B.eb.hp),B.eb);
+ gate(EBASE_Y,'#7a1f2a',B.s.dojo?'点数 '+Math.round(B.score||0)+'　のこり'+Math.max(0,Math.ceil(DOJO_T-B.t))+'秒':'敵の陣 '+Math.ceil(B.eb.hp),B.eb);
  // カイ（自分の陣）
  const kai=im('h'+(B.state==='win'?5:B.state==='lose'?3:B.state==='play'&&B.cnFlash>0?4:B.hb.hp<B.hb.max*.3?(Math.floor(performance.now()/300)%2?1:2):B.state==='lose'?3:0));if(kai.complete&&kai.naturalWidth){const z=120*sc;cx.drawImage(kai,W/2-z*.5,ty(BASE_Y)-z*1.05,z*kai.naturalWidth/kai.naturalHeight,z)}
  gate(BASE_Y,'#1f4a7a','カイの陣 '+Math.ceil(B.hb.hp),B.hb);
@@ -438,11 +442,12 @@ function pg(id){if(typeof revT!=="undefined")revT++;document.querySelectorAll('.
 function top(){kiTick();gSave();const s=mainS();$('#gki').textContent=G.ki+' / '+KIMAX();$('#ggy').textContent=s.gy||0;$('#gxp').textContent=G.xp;
  const r=G.ki>=KIMAX()?'':' ('+Math.max(0,Math.ceil((KIRATE-(Date.now()-G.kt))/1000))+'秒)';$('#gkit').textContent=r}
 function mapPg(){pg('gmap');const A=window.A;let h='';const prevMain=i=>{let j=i-1;while(j>=0&&ST[j].rule)j--;return j},open=sid=>sid===0||prevMain(sid)<0||!!G.clr[ST[prevMain(sid)].id];
- for(let a=0;a<12;a++){const L=ST.filter(s=>s.a===a&&s.daily==null&&s.evw==null&&!s.ch2&&!s.tower&&!s.guer);if(!open(ST.indexOf(L[0])))break;h+=`<h3>${A[a].n}</h3><div class="gst">`;
+ for(let a=0;a<12;a++){const L=ST.filter(s=>s.a===a&&s.daily==null&&s.evw==null&&!s.ch2&&!s.tower&&!s.guer&&!s.dojo);if(!open(ST.indexOf(L[0])))break;h+=`<h3>${A[a].n}</h3><div class="gst">`;
   for(const s of L){const i=ST.indexOf(s),op=open(i),c=G.clr[s.id]||0;const prs=[...new Set(s.w.map(w=>EV()[w[1]].pr).filter(Boolean))];const fl=s.w.some(w=>EV()[w[1]].fly);
    h+=`<button data-s="${i}" ${op?'':'disabled'}><b>${s.id}　${s.n}</b><span>${prs.map(p=>`<i style="color:${PRC[p]}">${PRN[p]}</i>`).join('')}${fl?`<i style="color:${PRC.hi}">空</i>`:''}${s.bs!=null?'<i style="color:#ffd85a">主</i>':''}</span><em>${s.rule?'<b style="color:#ff9a5a">寄り道・条件</b>　':''}${s.surp?'<b style="color:#ff7aa8">！</b>　':''}目安Lv${meyasu(s)}　気力${s.ki}　${c?'★'.repeat(c)+'☆'.repeat(3-c):'はじめて：福玉'+firstGy(s)}</em></button>`}
   h+='</div>'}
  if(G.clr['1-4']){const gh=guerNow();if(gh!=null){const done=G.gdone===guerKey();h=`<h3 style="color:#ffd85a">ゲリラ！ いまだけ（${gh}時〜${gh+1}時）</h3><div class="gst"><button data-s="${GUER}" ${done?'disabled':''}><b>黄金狸のゲリラ</b><span>逃げ足の速い黄金狸の群れ</span><em>${done?'この時間はもう遊んだ':'経験10000・福玉15　気力5'}</em></button></div>`+h}else h=`<p class="gnote">黄金狸のゲリラ：毎日12時〜13時と19時〜20時だけ開く（経験がたくさん）</p>`+h}
+ if(G.clr['4-4']){dojoSet();const dj=djNow();h=`<h3>腕比べ道場</h3><p class="gsub">週替わりの相手に、2分でどれだけ傷を与えられるか。今週の相手：${BV()[ST[DOJO].bs].n}と${EV()[ST[DOJO].w[0][1]].n}・${EV()[ST[DOJO].w[1][1]].n}　（あと${evLeft()}日）</p><div class="gst"><button data-s="${DOJO}"><b>腕比べに挑む</b><span>今週の最高 ${dj.best.toLocaleString()} 点</span><em>気力5　${dj.got<DJT.length?'次のごほうび '+DJT[dj.got].s.toLocaleString()+'点：'+DJT[dj.got].t:'今週のごほうびは全部もらった'}</em></button></div>`+h}
  if(G.clr['4-4']){const f=(G.tw||0)+1;h=`<h3>奈落の塔　いちばん上 ${G.tw||0}階</h3><p class="gsub">終わりのない登り。1階ごとに敵が少しずつ強くなる。10階ごとに主と福玉</p><div class="gst"><button data-tw="${f}"><b>${f}階に挑む</b><span>${f%10===0?'主の階':'敵の組み合わせは階ごとに決まっている'}</span><em>気力6${f%10===0&&!(G.twg||{})[f]?'　はじめて：福玉'+(20+f):''}</em></button>${G.tw?`<button data-tw="${G.tw}"><b>${G.tw}階（もう一度）</b><span>経験を稼ぐ</span><em>気力6</em></button>`:''}</div>`+h}
  if(G.clr['12-4']){const A=window.A;h+=`<h2 style="margin-top:18px">第二章</h2><p class="gsub">同じ地が2.6倍の強さで戻ってきた。節ごとにお宝（はじめて越えると銅、★3で金）。地ごとに4つそろうほど、ずっと強くなる</p>`;const op2=i=>{let j=i-1;while(j>=C2START&&ST[j].rule)j--;return i===C2START||j<C2START||!!G.clr[ST[j].id]};for(let a=0;a<12;a++){const L=ST.map((x,i)=>[x,i]).filter(([x])=>x.ch2&&x.a===a);if(!op2(L[0][1]))break;h+=`<h3>真・${A[a].n}　<small>お宝「${TR[a].n}」+${Math.round(trPt(a)*2.5)}%</small></h3><div class="gst">`+L.map(([x,i])=>{const q=(G.tr||{})[x.id]||0,c=G.clr[x.id]||0;return `<button data-s="${i}" ${op2(i)?'':'disabled'}><b>${x.id}　${x.n}</b><span>第二章</span><em>気力${x.ki}　${c?'★'.repeat(c)+'☆'.repeat(3-c):''}　お宝：${q===2?'金':q===1?'銅（★3で金）':'まだ'}</em></button>`}).join('')+'</div>'}}
  const td=new Date().getDay(),dl=ST.filter(s=>s.daily===td);if(G.clr['1-4']){h=`<h3>今日の修行（${DAYN[td]}曜日）　1日3回まで</h3><div class="gst">`+dl.map(s=>{const i=ST.indexOf(s),n=G.dtry[s.id]||0,d=DLY[s.daily];return `<button data-s="${i}" ${n>=3?'disabled':''}><b>${s.n}</b><span>敵の強さ ${Math.round(s.m*100)}%</span><em>経験 ${d.xp*(1+s.dq)}${d.orb==null?'':d.orb===-1?'　玉すべて':'　'+ORB[d.orb].n}　のこり${3-n}回</em></button>`}).join('')+'</div>'+h}else h='<p class="gnote">1-4 を越えると、毎日の「修行」が開く（経験と玉がたくさん）</p>'+h;
@@ -453,7 +458,7 @@ const meyasu=s=>{if(s.tower||s.ch2||s.guer)return null;if(s.daily!=null||s.evw!=
 const firstGy=s=>(10+5*s.a+(s.bs!=null?20:0))*(s.rule?2:1);
 // 玉が出る：ふつうの節は地の色を1〜2個（主の節は＋2）、曜日の修行は決まった色をたくさん
 function drops(s){const c=[0,0,0,0];if(s.tower){const n=2+(R()<.5?1:0);for(let i=0;i<n;i++)c[Math.floor(R()*4)]++}else if(s.daily!=null){const o=DLY[s.daily].orb,n=2+2*s.dq;if(o===-1){for(let i=0;i<4;i++)c[i]+=1+s.dq}else if(o!=null)c[o]+=n+1}else{c[orbOfArea(s.a)]+=1+(R()<.5?1:0)+(s.bs!=null?2:0)}for(let i=0;i<4;i++)G.orb[i]+=c[i];return c}
-function prep(sid){const s=ST[sid];pg('gprep');const prs=[...new Set(s.w.map(w=>EV()[w[1]].pr).filter(Boolean))],fl=s.w.some(w=>EV()[w[1]].fly);
+function prep(sid){if(sid===DOJO)dojoSet();const s=ST[sid];pg('gprep');const prs=[...new Set(s.w.map(w=>EV()[w[1]].pr).filter(Boolean))],fl=s.w.some(w=>EV()[w[1]].fly);
  const O=owned(),inT=k=>G.team.includes(k);const tips=prs.map(p=>{const ks=Object.keys(U).filter(k=>(U[k].st||[]).includes(p)),have=ks.filter(k=>O[k]),miss=ks.filter(k=>!O[k]);return `<p><b style="color:${PRC[p]}">${PRN[p]}</b>　${PRT[p]}<br><small>強い仲間：${have.length?have.map(k=>inT(k)?`<b style="color:#7dffb0">${U[k].n}（編成中）</b>`:U[k].n).join('・'):'<b style="color:#ff8a8a">持っていない</b>'}${miss.length?`<span style="color:#7a6f8f">　まだいない：${miss.map(k=>U[k].n).join('・')}</span>`:''}</small></p>`}).join('')+(fl?`<p><b style="color:${PRC.hi}">空</b>　空を飛ぶ敵には、近くを斬る仲間は届かない。遠くから打つ仲間か、飛に強い仲間で</p>`:'');
  $('#gprepT').innerHTML=`<h2>${s.id}　${s.n}</h2><p class="gsub">${window.A[s.a].n}　${meyasu(s)?'目安 Lv'+meyasu(s)+'（基本の仲間だけで勝つなら）':'敵の強さ '+Math.round(s.m*100)+'%'}　気力 ${s.ki}</p>${(()=>{const my=G.team.length?Math.round(G.team.reduce((a,k)=>a+effL(k),0)/G.team.length):0,me=meyasu(s);return me?`<p class="gnote" style="${my<me?'color:#ff9a9a':'color:#9fffb0'}">いまの編成の平均 Lv${my}　${my<me?'→ 強化してから挑むと勝ちやすい':'→ じゅうぶん！'}</p>`:''})()}<div class="gene">${[...new Set(s.w.map(w=>w[1]))].map(i=>`<span><img src="art/e${i}.webp"><b>${EV()[i].n}</b>${EAB[i]?`<small>${EAB[i].t}</small>`:''}</span>`).join('')}${s.bs!=null?`<span><img src="art/b${s.bs}.webp"><b>${BV()[s.bs].n}</b><small>${BSK[s.bs].n}</small></span>`:''}</div>${tips||'<p>性のない敵。基本の戦い方を覚えよう</p>'}${s.rule?`<p class="gnote" style="color:#ffb07a">条件：${ruleTxt(s.rule)}${s.rule.maxc&&G.team.some(k=>U[k].c>s.rule.maxc)?'<br>この節では出せない仲間：'+G.team.filter(k=>U[k].c>s.rule.maxc).map(k=>U[k].n).join('・'):''}</p>`:''}`;
  teamView('#gprepU');$('#gprepEn').innerHTML=enView(G.team);{const L=CNK.filter(cnOpen);$('#gcnk').innerHTML=L.length>1?`<h3>奥義</h3><div class="gcnk">${L.map(c=>`<button data-c="${c.k}" class="${cnNow().k===c.k?'on':''}"><b>${c.n}</b><small>${c.t}</small></button>`).join('')}</div>`:'';document.querySelectorAll('#gcnk [data-c]').forEach(b=>b.onclick=()=>{G.cnk=b.dataset.c;gSave();prep(sid)})}
@@ -498,7 +503,7 @@ function gaPg(){pg('gga');GA=gaR();$('#ggaTk').hidden=!(G.tk>0);$('#ggaTk').text
  $('#gga1').onclick=()=>pullN(1);$('#gga11').onclick=()=>pullN(11);$('#ggaR').innerHTML=''}
 // ===== 狸の旅：黄金狸を旅に出すと、経験・玉・福玉を持ち帰る（一度に1匹）=====
 const TABI=[{h:1,gy:1},{h:3,gy:4},{h:8,gy:12}];
-const maxArea=()=>{let a=0;for(const s of ST)if(s.daily==null&&s.evw==null&&!s.ch2&&!s.guer&&!s.tower&&G.clr[s.id])a=Math.max(a,s.a);return a};
+const maxArea=()=>{let a=0;for(const s of ST)if(s.daily==null&&s.evw==null&&!s.ch2&&!s.guer&&!s.dojo&&!s.tower&&G.clr[s.id])a=Math.max(a,s.a);return a};
 function tabiGo(i){if(G.tabi)return;const t=TABI[i];G.tabi={end:Date.now()+t.h*3600e3,i,a:maxArea()};gSave();tabiView()}
 function tabiGift(t){const T=TABI[t.i],xp=Math.round(250*T.h*(1+.3*t.a)),c=[0,0,0,0];const top=orbOfArea(t.a);for(let k=0;k<T.h;k++)c[Math.floor(R()*(top+1))]++;return {xp,c,gy:T.gy}}
 function tabiGet(){const t=G.tabi;if(!t||Date.now()<t.end)return;const r=tabiGift(t);G.xp+=r.xp;r.c.forEach((n,i)=>G.orb[i]+=n);const gy=addFuku(r.gy,'狸の旅のおみやげ')?r.gy:0;G.tabi=null;gSave();top();tabiView(`狸が帰ってきた！　経験 +${r.xp}　${r.c.map((n,i)=>n?ORB[i].n+'×'+n:'').filter(Boolean).join('・')}${gy?'　福玉 +'+gy:''}`)}
@@ -518,7 +523,7 @@ function dexPg(){pg('gdex');const O=owned(),ks=Object.keys(U),have=ks.filter(k=>
  h+=`<h3>敵</h3><div class="gdexL">`+E2.map((e,i)=>se[i]?`<div class="gdx"><img src="art/e${i}.webp"><b>${e.n}</b><small>${e.pr?PRN[e.pr]+'　':''}${e.fly?'空を飛ぶ　':''}${EAB[i]?EAB[i].t:''}</small></div>`:`<div class="gdx no"><img src="art/e${i}.webp"><b>？？？</b></div>`).join('')+'</div>';
  h+=`<h3>主</h3><div class="gdexL">`+BV().map((b,i)=>sb[i]?`<div class="gdx"><img src="art/b${i}.webp"><b>${b.n}</b><small>${BSK[i].n}</small></div>`:`<div class="gdx no"><img src="art/b${i}.webp"><b>？？？</b></div>`).join('')+'</div>';
  $('#gdexT').innerHTML=h;$('#gdexB').onclick=homePg}
-function nextMain(){for(let i=0;i<ST.length;i++){const x=ST[i];if(x.daily!=null||x.evw!=null||x.tower||x.rule||x.guer)continue;if(x.ch2&&!G.clr['12-4'])break;if(!G.clr[x.id])return i}return -1}
+function nextMain(){for(let i=0;i<ST.length;i++){const x=ST[i];if(x.daily!=null||x.evw!=null||x.tower||x.rule||x.guer||x.dojo)continue;if(x.ch2&&!G.clr['12-4'])break;if(!G.clr[x.id])return i}return -1}
 // 遊び方
 const HELP=[['戦い方','下のボタンを押すと、お金を使って仲間が出る。仲間は上へ歩いて、敵の陣をこわせば勝ち。カイの陣がこわされたら負け。ボタンを長押しすると、その仲間の説明が出る'],['お金と財布','お金は時間でたまる。「財布」を上げると、たまる速さと上限が上がる。はじめに財布を上げると、あとが楽'],['奥義','ボタンが光ったら撃てる。カイの技で敵をまとめてふっとばす。節を進むと、ほかの奥義も選べる'],['性（敵の頭の字）','鉄・霊・飛・蘇・甲。その性に「強い」仲間なら、傷が3倍で、受ける傷は半分。出陣の画面に、強い仲間が出る'],['空を飛ぶ敵','近くを斬る仲間は届かない。遠くから打つ仲間（届く距離150以上）か、飛に強い仲間で'],['主','敵の陣が削れると出てくる。それぞれの大技を持っている。倒すと敵の陣が大きく揺らぐ'],['縁','決まった2体を一緒に編成すると、全体が少し強くなる。編成の画面に「あと1体で」が出る'],['強化と進化','勝つと経験がたまる。「強化」で仲間のレベルを上げる。玉を集めると、神器の仲間は超神器の姿に進化する'],['福引','福玉で新しい仲間を引く。いつも仲間が1体出る。同じ仲間が出たら＋1強くなる。どれがどのくらい出るかは「提供割合」で見られる'],['毎日のこと','気力は1分に1回復。毎日のおみやげ・ログインスタンプ・おつとめ・修行・狸の旅・週替わりのイベント・ゲリラ（12時と19時）がある']];
 function helpPg(){pg('ghelp');$('#ghelpT').innerHTML=HELP.map(([h,t])=>`<h3>${h}</h3><p class="ghelp">${t}</p>`).join('');$('#ghelpB').onclick=homePg}
@@ -539,24 +544,26 @@ function go(sid){kiTick();const s=ST[sid];if(s.guer&&(guerNow()==null||G.gdone==
  $('#gwal').onclick=()=>wallet();$('#gx2').textContent=G.x2?'2倍速':'ふつう';$('#gx2').onclick=()=>{G.x2=!G.x2;gSave();$('#gx2').textContent=G.x2?'2倍速':'ふつう'};$('#gcn').onclick=()=>{if(cannon())B.cnFlash=.8};$('#gquit').onclick=()=>{if(confirm('退却する？（気力はもどらない）')){$('#grev').hidden=true;B.pause=0;B.state='lose';}};
  last=0;bgmStart();if(!raf)raf=requestAnimationFrame(loop)}
 // 勝ったときのごほうび（本番と測る道具で同じものを使う）
-function winAward(s,t,hbf){let gy0=0;const was=s.tower||s.guer?0:G.clr[s.id]||0,n=1+(hbf>=.5?1:0)+(t<=120?1:0);if(!s.tower&&!s.guer)G.clr[s.id]=Math.max(was,n);let sg=0;
- if(s.daily==null&&s.evw==null&&!s.tower&&!s.guer&&n>was){for(let q=Math.max(2,was+1);q<=n;q++)sg+=q===2?5:10;if(sg&&!addFuku(sg,'合戦 '+s.id+' ★'))sg=0}
+function winAward(s,t,hbf){let gy0=0;const was=s.tower||s.guer?0:G.clr[s.id]||0,n=1+(hbf>=.5?1:0)+(t<=120?1:0);if(!s.tower&&!s.guer&&!s.dojo)G.clr[s.id]=Math.max(was,n);let sg=0;
+ if(s.daily==null&&s.evw==null&&!s.tower&&!s.guer&&!s.dojo&&n>was){for(let q=Math.max(2,was+1);q<=n;q++)sg+=q===2?5:10;if(sg&&!addFuku(sg,'合戦 '+s.id+' ★'))sg=0}
  misAdd('win',1);if(s.daily!=null)misAdd('dly',1);
  const nu=Object.keys(U).filter(k=>U[k].ul===s.id&&!was);const nf=was?[]:UNL.filter(u=>u.at===s.id);for(const k of nu)if(G.team.length<10&&!G.team.includes(k))G.team.push(k);
  const xp=s.guer?10000:s.tower?Math.round(600*s.m):s.evw!=null?Math.round(300*s.m):s.daily!=null?Math.round(DLY[s.daily].xp*(1+s.dq)*xpF()):Math.round(220*s.m*(was?1:3)*xpS(s));G.xp+=xp+Math.round(xp*trB('xp'));
  if(s.tower){G.tw=Math.max(G.tw||0,s.fl);if(s.fl%10===0&&!(G.twg||{})[s.fl]){G.twg=Object.assign({},G.twg,{[s.fl]:1});const g3=20+s.fl;if(addFuku(g3,'奈落の塔 '+s.fl+'階'))gy0+=g3}}
  let tq=0;if(s.ch2){G.tr=G.tr||{};const q=n>=3?2:1;if((G.tr[s.id]||0)<q){G.tr[s.id]=q;tq=q}}
  if(s.guer){G.gdone=guerKey();if(addFuku(15,'黄金狸のゲリラ'))gy0+=15}
- let gy=0;if(!was&&s.daily==null&&s.evw==null&&!s.tower&&!s.guer){gy=firstGy(s);if(!addFuku(gy,'合戦 '+s.id+' はじめて'))gy=0}
+ let gy=0;if(!was&&s.daily==null&&s.evw==null&&!s.tower&&!s.guer&&!s.dojo){gy=firstGy(s);if(!addFuku(gy,'合戦 '+s.id+' はじめて'))gy=0}
  if(s.evw!=null){const wk=weekNo();G.evc=G.evc&&G.evc.wk===wk?G.evc:{wk,d:{}};if(!G.evc.d[s.id]){G.evc.d[s.id]=1;const g2=EVQ[s.eq].gy;if(addFuku(g2,'イベント '+s.n))gy+=g2}const e=EVW[s.evw];G.evg=G.evg||{};if(s.eq===2&&!G.evg[e.n]){G.evg[e.n]=1;G.own[e.u]=(G.own[e.u]||0)+1;nu.push(e.u);if(G.team.length<10&&!G.team.includes(e.u))G.team.push(e.u)}}
  let big=null;if(!was&&s.daily==null&&s.evw==null&&!s.tower&&s.k===3&&!s.rule){const A=window.A;if(!s.ch2&&s.id==='12-4'){if(addFuku(300,'第一章を終えた'))gy+=300;G.tk=(G.tk||0)+1;big={t:'第一章 完！',d:'第二章が開いた。福玉+300と、激レア以上の福引券1枚'}}else if(s.ch2&&s.id==='真12-4'){if(addFuku(500,'第二章を終えた'))gy+=500;G.tk=(G.tk||0)+2;big={t:'第二章 完！',d:'福玉+500と、激レア以上の福引券2枚。奈落の塔の上をめざそう'}}else{if(addFuku(50,(s.ch2?'真・':'')+A[s.a].n+'を制した'))gy+=50;big={t:(s.ch2?'真・':'')+A[s.a].n+'を制した！',d:'福玉+50'}}}
  const ob=drops(s);const mg=G.misGot||[];G.misGot=[];gSave();return {n,xp,gy:gy+sg+gy0,nu,ob,mg,tq,nf,big}}
 function result(){$('#grev').hidden=true;const s=B.s,win=B.state==='win';let h='';snd(win?'win':'lose');
- if(win){const r=winAward(s,B.t,B.hb.hp/B.hb.max);
+ if(s.dojo){const dj=djNow(),sc=Math.round(B.score||0),nb=sc>dj.best;if(nb)dj.best=sc;const got=[];while(dj.got<DJT.length&&dj.best>=DJT[dj.got].s){const g=DJT[dj.got].g;if(g.gy)addFuku(g.gy,'腕比べ道場');if(g.orb)g.orb.forEach((n,i)=>G.orb[i]+=n);if(g.tk)G.tk=(G.tk||0)+g.tk;got.push(DJT[dj.got].t);dj.got++}const xp=Math.min(20000,Math.round(sc/20));G.xp+=xp;gSave();
+  h=`<h2>${win?'それまで！':'陣が落ちた…'}</h2><p style="font-size:28px;color:#ffd85a"><b>${sc.toLocaleString()}</b> 点</p><p>${nb?'今週の最高点！':'今週の最高 '+dj.best.toLocaleString()+' 点'}　経験 +${xp}</p>${got.map(t=>`<p class="gnew">ごほうび：${t}</p>`).join('')}<p class="gsub">${dj.got<DJT.length?'次のごほうび：'+DJT[dj.got].s.toLocaleString()+'点で'+DJT[dj.got].t:'今週のごほうびは全部もらった'}</p>`}
+ else if(win){const r=winAward(s,B.t,B.hb.hp/B.hb.max);
   h=(r.big?`<div class="gbigwin"><b>${r.big.t}</b><small>${r.big.d}</small></div>`:'')+`<h2>勝った！</h2><p>${'★'.repeat(r.n)}${'☆'.repeat(3-r.n)}　${Math.round(B.t)}秒</p><p>経験 +${r.xp}${r.gy?`　福玉 +${r.gy}`:''}</p>${r.nu.map(k=>`<p class="gnew"><img src="${iconOf(k)}">あたらしい仲間「${U[k].n}」が加わった！<br><small>${U[k].r}</small></p>`).join('')}${r.mg.map(x=>`<p class="gsub">おつとめ達成：${x}</p>`).join('')}${(r.nf||[]).map(u=>`<p class="gnew" style="background:#1f3a4a">新しくできること：<b>${u.n}</b></p>`).join('')}<p>${r.ob.map((c,i)=>c?`<img class="gorb" src="art/${ORB[i].im}.webp">${ORB[i].n}×${c}`:'').join('　')}</p>${r.tq?`<p class="gnew">お宝「${TR[s.a].n}」の${r.tq===2?'金':'銅'}を手に入れた！</p>`:''}<p class="gsub">★2 陣の体力を半分以上残す　★3 2分以内</p>`}
  else{const prs=[...new Set(s.w.map(w=>EV()[w[1]].pr).filter(Boolean))],miss=prs.filter(p=>!B.team.some(k=>(U[k].st||[]).includes(p)));
   h=`<h2>負けた…</h2><p>敵の陣 残り ${Math.round(B.eb.hp/B.eb.max*100)}%</p>`+(s.w.some(w=>w[4]==='rush')?'<p class="gnote">この節は<b>大群</b>が来る。大剣・鎌などの<b>範囲攻撃</b>と、壁（木刀・兜）を、大群の前に出しておこう</p>':'')+(s.w.some(w=>w[4]==='amb')?'<p class="gnote">この節は<b>奇襲</b>がある。陣の近くにも<b>壁</b>を残しておこう</p>':'')+(miss.length?`<p>${miss.map(p=>`<b style="color:${PRC[p]}">${PRN[p]}</b>`).join('・')} に強い仲間が編成にいない。<br><small>${miss.map(p=>Object.keys(U).filter(k=>(U[k].st||[]).includes(p)).map(k=>U[k].n).join('・')).join(' ／ ')}</small></p>`:'<p>仲間のレベルを上げるか、出す順番と財布の使い方を変えてみよう</p>')+(G.team.some(k=>canUp(k))?`<p class="gnew">経験が ${G.xp} ある。「強化」で仲間のレベルを上げよう<br><button id="gresUp" class="gbig" style="margin-top:6px;padding:8px 16px;border-radius:10px">強化へ</button></p>`:'')}
- const sid0=B.sid,nxt=(()=>{if(s.daily!=null||s.evw!=null||s.tower||s.guer)return -1;for(let i=sid0+1;i<ST.length;i++){const x=ST[i];if(x.daily!=null||x.evw!=null||x.tower||x.guer||!!x.ch2!==!!s.ch2)return -1;if(!x.rule)return G.clr[x.id]!=null||true?i:-1}return -1})();
+ const sid0=B.sid,nxt=(()=>{if(s.daily!=null||s.evw!=null||s.tower||s.guer||s.dojo)return -1;for(let i=sid0+1;i<ST.length;i++){const x=ST[i];if(x.daily!=null||x.evw!=null||x.tower||x.guer||x.dojo||!!x.ch2!==!!s.ch2)return -1;if(!x.rule)return G.clr[x.id]!=null||true?i:-1}return -1})();
  h+=`<div class="gbar">${s.guer?'':'<button id="gresR">もう一度</button>'}${win&&nxt>=0?'<button id="gresN" class="gbig">次の節へ</button>':''}</div>`;
  $('#gresT').innerHTML=h;pg('gres');$('#gresB').onclick=()=>{B=null;homePg()};if($('#gresR'))$('#gresR').onclick=()=>{B=null;if(s.tower)towerSet(s.fl);prep(sid0)};if($('#gresN'))$('#gresN').onclick=()=>{B=null;prep(nxt)};if($('#gresUp'))$('#gresUp').onclick=()=>{B=null;upPg()}}
 // ===== 始める =====
@@ -564,6 +571,6 @@ function init(){gLoad();kiTick();cv=$('#gcv');cx=cv.getContext('2d');addEventLis
  cv.addEventListener('pointerdown',e=>{drag={y:e.clientY,c:B?B.cam:0}});addEventListener('pointermove',e=>{if(drag&&B){B.cam=clamp(drag.c-(e.clientY-drag.y)/(H/VIEW),0,LANE-VIEW);B.camHold=2.5}});addEventListener('pointerup',()=>drag=null);
  $('#gtoUp').onclick=upPg;$('#gtoHelp').onclick=helpPg;$('#gtoDex').onclick=dexPg;$('#gtoGa').onclick=gaPg;$('#ggaB').onclick=homePg;$('#gtoTeam').onclick=()=>teamPg(homePg);$('#gupB').onclick=homePg;$('#gback').onclick=()=>{location.href='index.html'};$('#gmute').textContent=G.mute?'♪×':'♪';$('#gmute').onclick=()=>{G.mute=!G.mute;gSave();$('#gmute').textContent=G.mute?'♪×':'♪';snd('dep')};
  homePg();const dg=daily();misView();stampView(dg&&dg.st);if(dg){top();$('#gdaily').hidden=false;$('#gdaily').innerHTML=`今日のおみやげ：気力 +${dg.ki}${dg.gy?'　福玉 +'+dg.gy:''}${dg.sea?'（'+dg.sea.n+'）':''}`}setInterval(()=>{if(!B){const dg2=daily();if(dg2){stampView(dg2.st);homePg();$('#gdaily').hidden=false;$('#gdaily').innerHTML=`今日のおみやげ：気力 +${dg2.ki}${dg2.gy?'　福玉 +'+dg2.gy:''}${dg2.sea?'（'+dg2.sea.n+'）':''}`}top();if(!document.querySelector('#gtabi button'))tabiView()}},1000)}
-window.GS={stampGive,setHon,honOf,TOWER,towerSet,C2START,TR,trB,trPt,EVW,ESTART,evNow,canUp,doUp,upOrb,tabiGift,TABI,winAward,misAdd,MIS,pullN,roll,drops,daily,DSTART,autoTeam,U,ST,battle,step,deploy,wallet,cannon,bot,simRun,owned,effL,get B(){return B},get G(){return G},set G(v){G=v},gLoad,gSave,mulL,upCost,lvOf};
+window.GS={DOJO,dojoSet,djNow,DJT,stampGive,setHon,honOf,TOWER,towerSet,C2START,TR,trB,trPt,EVW,ESTART,evNow,canUp,doUp,upOrb,tabiGift,TABI,winAward,misAdd,MIS,pullN,roll,drops,daily,DSTART,autoTeam,U,ST,battle,step,deploy,wallet,cannon,bot,simRun,owned,effL,get B(){return B},get G(){return G},set G(v){G=v},gLoad,gSave,mulL,upCost,lvOf};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
