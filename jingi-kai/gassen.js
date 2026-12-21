@@ -152,7 +152,7 @@ for(const s of ST)if(RULE[s.id])s.rule=RULE[s.id];
 const SURP={'2-3':[[35,0,.25,10,'rush']],'3-3':[[25,3,1.5,4,'amb']],'4-2':[[30,7,.3,8,'rush']],'5-3':[[30,9,1.2,4,'amb']],'6-1':[[40,15,.25,10,'rush']],'7-1':[[25,12,1.5,4,'amb']],'8-2':[[35,15,.2,14,'rush']],'9-1':[[30,17,1.2,5,'amb']],'10-3':[[20,19,1.6,4,'amb']],'11-1':[[30,22,1,5,'amb'],[50,23,.3,10,'rush']],'12-1':[[25,19,.25,12,'rush'],[45,9,1,5,'amb']]};
 for(const s of ST)if(SURP[s.id]){s.w=s.w.concat(SURP[s.id]);s.surp=1}
 ST.filter(s=>s.id==='6-3').forEach(s=>{if(s.bs==null){s.bs=5;s.bt=1;s.surp=1}});
-const C2START=ST.length;ST.slice(0,48).forEach((s,i)=>ST.push(Object.assign({},s,{id:'真'+s.id,ch2:1,src:i,m:+(s.m*2.6).toFixed(2),eb:Math.round(s.eb*2.6),ki:s.ki+4})));
+const C2START=ST.length;ST.slice(0,48).forEach((s,i)=>{const f=2.6-1.25*(i/47);ST.push(Object.assign({},s,{id:'真'+s.id,ch2:1,src:i,m:+(s.m*f).toFixed(2),eb:Math.round(s.eb*f),ki:s.ki+4}))});
 // お宝の力：地ごとに（銅1・金3）×4節＝最大12点、1点につき2.5%（最大30%）
 const trPt=a=>{let p=0;for(let k=0;k<4;k++){const q=(G.tr||{})['真'+(a+1)+'-'+(k+1)]||0;p+=q===2?3:q===1?1:0}return p},trB=key=>{const a=TR.findIndex(t=>t.k===key);return a<0?0:trPt(a)*.025};
 // ===== 奈落の塔：終わりのない登り。階ごとに＋6%、10階ごとに主。敵の組み合わせは階で決まる（同じ階はいつも同じ）=====
