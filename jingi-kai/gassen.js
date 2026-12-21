@@ -520,7 +520,7 @@ function tabiView(msg){const e=$('#gtabi');if(!e)return;e.hidden=!feat('tabi');i
  const left=t.end-Date.now();if(left<=0){e.innerHTML=`<img src="art/k3.webp"><div><b>狸が帰ってきた！</b><span><button id="gtabiG" class="gbig">おみやげを受け取る</button></span></div>`;$('#gtabiG').onclick=tabiGet;return}
  const mm=Math.ceil(left/60e3),h=Math.floor(mm/60),m=mm%60;e.innerHTML=`<img src="art/k1.webp"><div><b>狸は旅の途中</b><small>あと ${h?h+'時間':''}${m||!h?m+'分':''}で帰ってくる</small></div>`}
 // 仕組みを少しずつ開く（はじめての子どもが迷わないように）
-const UNL=[{k:'auto',at:'4-4',n:'おまかせ（一度越えた節を、自動で戦ってくれる）'},{k:'up',at:'1-1',n:'強化（経験で仲間のレベルを上げる）'},{k:'mis',at:'1-2',n:'毎日のおつとめ（福玉がもらえる）'},{k:'ga',at:'1-3',n:'合戦の福引（新しい仲間）'},{k:'tabi',at:'2-2',n:'狸の旅（おみやげ）'},{k:'evo',at:'3-4',n:'進化（超神器の姿で1.6倍）'}];
+const UNL=[{k:'auto',at:'4-4',n:'おまかせ（一度越えた節を、自動で戦ってくれる）'},{k:'up',at:'1-1',n:'強化（経験で仲間のレベルを上げる）'},{k:'mis',at:'1-2',n:'毎日のおつとめ（福玉がもらえる）'},{k:'ga',at:'1-3',n:'合戦の福引（新しい仲間）。はじめてのおくりもの：激レア以上が必ず出る福引券1枚！'},{k:'tabi',at:'2-2',n:'狸の旅（おみやげ）'},{k:'evo',at:'3-4',n:'進化（超神器の姿で1.6倍）'}];
 const feat=k=>{const u=UNL.find(x=>x.k===k);return !u||!!G.clr[u.at]};
 function misView(){const e=$('#gmis');if(!e)return;e.hidden=!feat('mis');e.innerHTML='<b>今日のおつとめ</b>　'+MIS.map(m=>`${(G.misd||{})[m.k]?'✔':'・'}${m.n}（${Math.min(m.goal,(G.mis||{})[m.k]||0)}/${m.goal}）福玉${m.gy}`).join('　')}
 // ===== 図鑑：仲間（せりふつき）と、出会った敵（特技つき）=====
@@ -555,7 +555,7 @@ function go(sid){kiTick();const s=ST[sid];if(s.guer&&(guerNow()==null||G.gdone==
 function winAward(s,t,hbf){let gy0=0;const was=s.tower||s.guer?0:G.clr[s.id]||0,n=1+(hbf>=.5?1:0)+(t<=120?1:0);if(!s.tower&&!s.guer&&!s.dojo)G.clr[s.id]=Math.max(was,n);let sg=0;
  if(s.daily==null&&s.evw==null&&!s.tower&&!s.guer&&!s.dojo&&n>was){for(let q=Math.max(2,was+1);q<=n;q++)sg+=q===2?5:10;if(sg&&!addFuku(sg,'合戦 '+s.id+' ★'))sg=0}
  misAdd('win',1);if(s.daily!=null)misAdd('dly',1);
- const nu=Object.keys(U).filter(k=>U[k].ul===s.id&&!was);const nf=was?[]:UNL.filter(u=>u.at===s.id);for(const k of nu)if(G.team.length<10&&!G.team.includes(k))G.team.push(k);
+ const nu=Object.keys(U).filter(k=>U[k].ul===s.id&&!was);const nf=was?[]:UNL.filter(u=>u.at===s.id);if(nf.some(u=>u.k==='ga'))G.tk=(G.tk||0)+1;for(const k of nu)if(G.team.length<10&&!G.team.includes(k))G.team.push(k);
  const xp=s.guer?10000:s.tower?Math.round(600*s.m):s.evw!=null?Math.round(300*s.m):s.daily!=null?Math.round(DLY[s.daily].xp*(1+s.dq)*xpF()):Math.round(220*s.m*(was?1:3)*xpS(s));G.xp+=xp+Math.round(xp*trB('xp'));
  if(s.tower){G.tw=Math.max(G.tw||0,s.fl);if(s.fl%10===0&&!(G.twg||{})[s.fl]){G.twg=Object.assign({},G.twg,{[s.fl]:1});const g3=20+s.fl;if(addFuku(g3,'奈落の塔 '+s.fl+'階'))gy0+=g3}}
  let tq=0;if(s.ch2){G.tr=G.tr||{};const q=n>=3?2:1;if((G.tr[s.id]||0)<q){G.tr[s.id]=q;tq=q}}
