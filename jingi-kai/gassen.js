@@ -315,7 +315,7 @@ function step(dt){if(!B||B.state!=='play')return;B.t+=dt;if(!B.sim)coach();
  B.u=B.u.filter(a=>!a.dead);B.e=B.e.filter(a=>!a.dead);
  if(B.eb.hp<=0){B.state='win';B.eb.hp=0;if(!B.sim)B.call={t:'勝ちどき！',d:3}}else if(B.hb.hp<=0){if(!B.sim&&!B.revived&&!B.offer){B.offer=1;B.pause=1;B.hb.hp=1;offerRevive();return}B.state='lose';B.hb.hp=0}
  else if(B.t>600)B.state='lose';
- if(!B.sim){for(const f of B.fx)f.t+=dt;B.fx=B.fx.filter(f=>f.t<f.d);for(const n of B.num)n.t+=dt;B.num=B.num.filter(n=>n.t<.8);if(B.call){B.call.d-=dt;if(B.call.d<=0)B.call=null}}}
+ if(!B.sim){for(const f of B.fx)f.t+=dt;B.fx=B.fx.filter(f=>f.t<f.d);if(B.fx.length>140)B.fx.splice(0,B.fx.length-140);if(B.num.length>40)B.num.splice(0,B.num.length-40);for(const n of B.num)n.t+=dt;B.num=B.num.filter(n=>n.t<.8);if(B.call){B.call.d-=dt;if(B.call.d<=0)B.call=null}}}
 // ===== 自動で遊ぶ（測るため。人に見える情報だけを使う）=====
 function bot(dt){if(B.state!=='play')return;B.bt=(B.bt||0)-dt;if(B.bt>0)return;B.bt=.25;
  const fe=frontY(1),fu=frontY(0),gap=fe==null?9e9:(fu==null?BASE_Y:fu)-fe,danger=fe!=null&&fe>BASE_Y-260,severe=fe!=null&&fe>BASE_Y-130;
@@ -355,6 +355,16 @@ const IMG={};function im(k){if(!IMG[k]){const i=new Image();i.src='art/'+k+'.web
 // ===== 画面 =====
 let cv,cx,W=0,H=0,DPR=1,raf=0,last=0,drag=null;
 function fit(){const r=cv.getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR}
+// 付喪神の顔：ふだん・まばたき・攻撃（つり目）・痛い（困り顔と汗）・ふっとび（×）・勝ち（にっこり）
+function face(a,x,ey,sc,now){const L=x-6*sc,Rr=x+6*sc,r=5*sc;cx.lineCap='round';
+ const win=B.state==='win',hurt=a.hp<a.max*.35,blink=!win&&a.frz<=0&&((now*1.3+a.x*.01)%3.2)<.12;
+ if(a.stun>0){cx.strokeStyle='#111';cx.lineWidth=2*sc;for(const cx0 of [L,Rr]){cx.beginPath();cx.moveTo(cx0-3*sc,ey-3*sc);cx.lineTo(cx0+3*sc,ey+3*sc);cx.moveTo(cx0+3*sc,ey-3*sc);cx.lineTo(cx0-3*sc,ey+3*sc);cx.stroke()}return}
+ if(win){cx.strokeStyle='#111';cx.lineWidth=2.2*sc;for(const cx0 of [L,Rr]){cx.beginPath();cx.arc(cx0,ey+1.5*sc,3.2*sc,Math.PI*1.1,Math.PI*1.9);cx.stroke()}cx.beginPath();cx.arc(x,ey+6*sc,3.5*sc,.15,Math.PI-.15);cx.stroke();return}
+ if(blink){cx.strokeStyle='#111';cx.lineWidth=2*sc;cx.beginPath();cx.moveTo(L-4*sc,ey);cx.lineTo(L+4*sc,ey);cx.moveTo(Rr-4*sc,ey);cx.lineTo(Rr+4*sc,ey);cx.stroke();return}
+ cx.fillStyle='#fff';cx.beginPath();cx.arc(L,ey,r,0,6.3);cx.arc(Rr,ey,r,0,6.3);cx.fill();
+ const lk=a.atkT>0?-2.2:-1.4;cx.fillStyle='#111';cx.beginPath();cx.arc(L,ey+lk*sc,2.4*sc,0,6.3);cx.arc(Rr,ey+lk*sc,2.4*sc,0,6.3);cx.fill();
+ if(a.atkT>0){cx.strokeStyle='#111';cx.lineWidth=2*sc;cx.beginPath();cx.moveTo(L-5*sc,ey-7*sc);cx.lineTo(L+4*sc,ey-4*sc);cx.moveTo(Rr+5*sc,ey-7*sc);cx.lineTo(Rr-4*sc,ey-4*sc);cx.stroke()}
+ else if(hurt){cx.strokeStyle='#111';cx.lineWidth=1.8*sc;cx.beginPath();cx.moveTo(L-5*sc,ey-5*sc);cx.lineTo(L+4*sc,ey-7*sc);cx.moveTo(Rr+5*sc,ey-5*sc);cx.lineTo(Rr-4*sc,ey-7*sc);cx.stroke();cx.fillStyle='#8fd8ff';cx.beginPath();cx.ellipse(Rr+8*sc,ey-2*sc,1.8*sc,3*sc,0,0,6.3);cx.fill()}}
 function draw(){if(!B)return;cx.setTransform(DPR,0,0,DPR,0,0);const sc=H/VIEW;
  // カメラ：前線を追う（指で動かしたら少し止まる）
  const fu=frontY(0),fe=frontY(1);let want=LANE-VIEW;const mid=fu!=null&&fe!=null?(fu+fe)/2:fe!=null?fe:fu!=null?fu:LANE;want=clamp(mid-VIEW*.62,0,LANE-VIEW);if(B.camHold>0)B.camHold-=1/60;else B.cam+=(want-B.cam)*.04;
@@ -369,7 +379,7 @@ function draw(){if(!B)return;cx.setTransform(DPR,0,0,DPR,0,0);const sc=H/VIEW;
  gate(BASE_Y,'#1f4a7a','カイの陣 '+Math.ceil(B.hb.hp),B.hb);
  // 付喪神と敵
  const L=[...B.e,...B.u].sort((a,b)=>a.y-b.y);const now=performance.now()/1000;
- for(const a of L){const img=im(a.im);const z=(a.boss?190:a.side?84:78)*sc;const hop=a.side===0&&a.stun<=0&&a.frz<=0&&!(a.atkT>0)?Math.abs(Math.sin(now*9+a.x))*9*sc:0;
+ for(const a of L){const img=im(a.im);const z=(a.boss?190:a.side?84:78)*sc;const hop=a.side===0&&a.stun<=0&&a.frz<=0&&!(a.atkT>0)?Math.abs(Math.sin(now*(B.state==='win'?14:9)+a.x))*(B.state==='win'?22:9)*sc:0;
   const ap=a.atkT>0?1-a.atkT/.24:0,lunge=a.atkT>0?Math.sin(Math.PI*ap)*(a.rng>150?6:18)*sc:0;const y=ty(a.y)-hop+(a.side?lunge:-lunge),x=X(a.x);
   cx.fillStyle='rgba(0,0,0,.35)';cx.beginPath();cx.ellipse(x,ty(a.y)+z*.06,z*.3,z*.07,0,0,6.3);cx.fill();
   cx.save();const fl=[];if(a.frz>0)fl.push('hue-rotate(160deg) brightness(1.3)');if(a.fl>0)fl.push('brightness(2.6)');if(fl.length)cx.filter=fl.join(' ');if(a.shadow)cx.globalAlpha=.6;
@@ -378,7 +388,7 @@ function draw(){if(!B)return;cx.setTransform(DPR,0,0,DPR,0,0);const sc=H/VIEW;
   else if(a.side===1&&a.atkT>0){cx.translate(x,y);cx.scale(1+.12*Math.sin(Math.PI*ap),1-.08*Math.sin(Math.PI*ap));cx.translate(-x,-y)}
   if(img.complete&&img.naturalWidth){const w=z*img.naturalWidth/img.naturalHeight;cx.drawImage(img,x-w/2,y-z*.9,w,z)}else{cx.fillStyle=a.side?'#f66':'#6cf';cx.fillRect(x-10,y-20,20,20)}
   cx.restore();
-  if(a.side===0){const ey=y-z*.5;cx.fillStyle='#fff';cx.beginPath();cx.arc(x-6*sc,ey,5*sc,0,6.3);cx.arc(x+6*sc,ey,5*sc,0,6.3);cx.fill();cx.fillStyle='#111';cx.beginPath();const lk=a.atkT>0?-2.2:-1.4;cx.arc(x-6*sc,ey+lk*sc,2.4*sc,0,6.3);cx.arc(x+6*sc,ey+lk*sc,2.4*sc,0,6.3);cx.fill()}
+  if(a.side===0)face(a,x,y-z*.5,sc,now);
   const tag=a.pr?PRN[a.pr]+(a.sh>0?'殻':''):a.fly?'空':'';if(tag){const c=a.pr?PRC[a.pr]:PRC.hi;cx.font=`900 ${Math.round(11*sc+5)}px sans-serif`;const tw=cx.measureText(tag).width+8;const lx=x-z*.32,ly=y-z*.9;cx.fillStyle='rgba(0,0,0,.75)';cx.fillRect(lx-tw/2,ly-12,tw,15);cx.fillStyle=c;cx.textAlign='center';cx.fillText(tag,lx,ly)}
   const f=a.hp/a.max;if(f<1){cx.fillStyle='#000a';cx.fillRect(x-z*.3,y+3,z*.6,5);cx.fillStyle=a.side?'#ff5a5a':'#5aff8a';cx.fillRect(x-z*.3,y+3,z*.6*f,5)}}
  for(const f of B.fx){const p=f.t/f.d;if(f.k==='slash'&&f.c!=='#ff6a6a'){cx.strokeStyle=f.c;cx.globalAlpha=1-p;cx.lineWidth=6*sc;cx.beginPath();cx.arc(X(f.x),ty(f.y)-34*sc,34*sc,-2.6+p,-0.5+p);cx.stroke();cx.globalAlpha=1}
