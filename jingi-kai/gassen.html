@@ -74,6 +74,7 @@ details{background:#1d1530;border-radius:10px;padding:6px 10px;margin:6px 0;font
 .gbigwin{background:linear-gradient(#5a3a10,#3a2008);border:2px solid #ffd85a;border-radius:14px;padding:14px;margin:10px 0;display:flex;flex-direction:column;gap:6px;animation:pul .7s infinite alternate}.gbigwin b{font-size:26px;color:#ffd85a}.gbigwin small{color:#ffe9c0}
 .gtip{position:absolute;left:10px;right:10px;bottom:150px;background:rgba(20,14,30,.95);border:1px solid #9fe8ff;border-radius:10px;padding:8px 10px;font-size:12px;z-index:6;pointer-events:none}
 #gunits button{-webkit-touch-callout:none;user-select:none}
+#gauto{background:#2a1f3a;border-radius:10px;padding:6px 8px;font-size:12px}#gauto.on{background:#3a7a3a;color:#fff}
 .gnote{background:#1d1530;border-radius:10px;padding:8px 10px;font-size:12px;color:#d8ccef;margin:8px 0}
 </style>
 </head>
@@ -94,7 +95,7 @@ details{background:#1d1530;border-radius:10px;padding:6px 10px;margin:6px 0;font
 <div id="gprep" class="gpg" hidden><div id="gprepT"></div><h3>編成</h3><div id="gprepU" class="gunits"></div><div id="gcnk"></div><div class="gbar"><button id="gedit">編成を変える</button><button id="ggo" class="gbig">出陣</button></div></div>
 <div id="gteam" class="gpg" hidden><h2>編成 <small id="gteamN"></small></h2><div id="gteamS" class="gts"></div><p class="gsub">10体まで。押すと入れる・外す</p><div id="gteamL" class="glist"></div><div class="gnote" id="gteamMiss"></div><div class="gbar"><button id="gteamB">決める</button></div></div>
 <div id="gup" class="gpg" hidden><h2>強化</h2><p class="gsub">合戦で得た経験で、仲間のレベルを上げる。本編の覚醒と重ねは、レベルの上乗せになる</p><p id="gorbs" class="gsub"></p><div id="gbup" class="glist"></div><div id="gupL" class="glist"></div><div class="gbar"><button id="gupB">もどる</button></div></div>
-<div id="gbt" class="gpg" hidden><canvas id="gcv"></canvas><div id="grev" class="grev" hidden></div><div id="gtip" class="gtip" hidden></div><div id="gpanel"><div id="ginfo"><span id="gmoney"></span><button id="gwal"></button><button id="gcn">奥義</button><button id="gx2">ふつう</button><button id="gquit">退却</button></div><div id="gunits"></div></div></div>
+<div id="gbt" class="gpg" hidden><canvas id="gcv"></canvas><div id="grev" class="grev" hidden></div><div id="gtip" class="gtip" hidden></div><div id="gpanel"><div id="ginfo"><span id="gmoney"></span><button id="gwal"></button><button id="gcn">奥義</button><button id="gauto" hidden>おまかせ</button><button id="gx2">ふつう</button><button id="gquit">退却</button></div><div id="gunits"></div></div></div>
 <div id="gga" class="gpg" hidden><h2>合戦の福引</h2><div id="ggaR" class="gunits"></div><button id="ggaTk" class="gbig" style="width:100%;border-radius:12px;padding:12px;font-weight:900;margin:6px 0" hidden></button><div class="gbar"><button id="gga1">1回 150</button><button id="gga11" class="gbig">11回 1500</button></div><div id="ggaT"></div><div class="gbar"><button id="ggaB">もどる</button></div></div>
 <div id="gdex" class="gpg" hidden><h2>図鑑</h2><div id="gdexT"></div><div class="gbar"><button id="gdexB">もどる</button></div></div>
 <div id="gres" class="gpg" hidden><div id="gresT"></div><button id="gresB">つづける</button></div>
