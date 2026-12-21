@@ -392,7 +392,7 @@ function draw(){if(!B)return;cx.setTransform(DPR,0,0,DPR,0,0);const sc=H/VIEW;
  const gate=(y,c,lab,b)=>{const top=y<LANE/2;cx.fillStyle=c;cx.fillRect(W/2-120*sc,ty(y)-30*sc,240*sc,60*sc);cx.beginPath();if(top){cx.moveTo(W/2-140*sc,ty(y)-30*sc);cx.lineTo(W/2,ty(y)-80*sc);cx.lineTo(W/2+140*sc,ty(y)-30*sc)}else{cx.moveTo(W/2-150*sc,ty(y)-30*sc);cx.lineTo(W/2+150*sc,ty(y)-30*sc);cx.lineTo(W/2+150*sc,ty(y)-40*sc);cx.lineTo(W/2-150*sc,ty(y)-40*sc);cx.moveTo(W/2-100*sc,ty(y)-30*sc);cx.rect(W/2-100*sc,ty(y)-30*sc,10*sc,0);}cx.fill();if(!top){cx.fillStyle='#c0392b';cx.fillRect(W/2-110*sc,ty(y)-30*sc,12*sc,60*sc);cx.fillRect(W/2+98*sc,ty(y)-30*sc,12*sc,60*sc)}else{cx.fillStyle='#2a0d12';cx.fillRect(W/2-20*sc,ty(y)-5*sc,40*sc,35*sc)}cx.fillStyle='#fff';cx.font=`900 ${Math.round(18*sc+6)}px sans-serif`;cx.textAlign='center';cx.fillText(lab,W/2,ty(y)+7);const f=b.hp/b.max;cx.fillStyle='#000a';cx.fillRect(W/2-120*sc,ty(y)+34*sc,240*sc,8);cx.fillStyle=c;cx.fillRect(W/2-120*sc,ty(y)+34*sc,240*sc*f,8)};
  gate(EBASE_Y,'#7a1f2a','敵の陣 '+Math.ceil(B.eb.hp),B.eb);
  // カイ（自分の陣）
- const kai=im('h'+(B.cnFlash>0?4:0));if(kai.complete&&kai.naturalWidth){const z=120*sc;cx.drawImage(kai,W/2-z*.5,ty(BASE_Y)-z*1.05,z*kai.naturalWidth/kai.naturalHeight,z)}
+ const kai=im('h'+(B.state==='win'?5:B.cnFlash>0?4:B.hb.hp<B.hb.max*.3?(Math.floor(performance.now()/300)%2?1:2):B.state==='lose'?3:0));if(kai.complete&&kai.naturalWidth){const z=120*sc;cx.drawImage(kai,W/2-z*.5,ty(BASE_Y)-z*1.05,z*kai.naturalWidth/kai.naturalHeight,z)}
  gate(BASE_Y,'#1f4a7a','カイの陣 '+Math.ceil(B.hb.hp),B.hb);
  // 付喪神と敵
  const L=[...B.e,...B.u].sort((a,b)=>a.y-b.y);const now=performance.now()/1000;
