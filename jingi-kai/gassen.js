@@ -77,7 +77,16 @@ Object.assign(U,{
  bbeads:{n:'数珠',say:'なむなむ…止まれ〜',im:'i15',ul:'6-4',c:320,cd:12,hp:260,atk:12,rng:220,sp:50,ai:1.8,ar:1,kb:2,ab:{frz:[.35,1.2]},r:'遠くの群れを、ときどき止める'}
 });
 // 週替わりのイベントでだけ手に入る仲間
-Object.assign(U,{fukudanuki:{n:'福狸',say:'ぽんぽこ！お金ちょうだい',im:'k2',evu:1,c:150,cd:30,hp:500,atk:10,rng:60,sp:40,ai:1.5,kb:2,ab:{gold:1,gold2:1},r:'いるとお金が速くたまる。倒した敵の小判が3倍。本人はほとんど戦わない'}});
+Object.assign(U,{
+ x0:{n:'大波丸',im:'x0',evu:1,say:'ざっぱーん！',c:900,cd:22,hp:900,atk:160,rng:200,sp:50,ai:2,ar:1,kb:3,st:['hi'],ab:{wave:500,kn:.4},r:'大波が一本道を走り、ふっとばす。飛に強い'},
+ x1:{n:'竜巻坊',im:'x1',evu:1,say:'ぐるぐる〜',c:700,cd:18,hp:700,atk:70,rng:220,sp:55,ai:.9,ar:1,kb:3,st:['hi'],ab:{slow:[.8,2.5]},r:'群れをまとめて遅くする。飛に強い'},
+ x2:{n:'薔薇姫',im:'x2',evu:1,say:'きれいなバラにはトゲがあるの',c:600,cd:16,hp:1800,atk:60,rng:90,sp:45,ai:1.2,ar:1,kb:2,st:['so'],ab:{thorn:.6,tough:.7},r:'かたくて、殴られるとトゲで返す。蘇に強い'},
+ x3:{n:'骨火',im:'x3',evu:1,say:'あついけど、骨だから平気',c:800,cd:20,hp:800,atk:150,rng:150,sp:58,ai:1.3,ar:1,kb:3,st:['rei'],ab:{sum:1},r:'紫の火で焼く。骨の兵を1体呼ぶ。霊に強い'},
+ x4:{n:'火の玉',im:'x4',evu:1,say:'ひゅーん、ぼっ！',c:450,cd:9,hp:300,atk:120,rng:280,sp:90,ai:1.2,kb:2,st:['so'],r:'速く飛んで、遠くから火の玉。蘇に強い'},
+ x5:{n:'水晶',im:'x5',evu:1,say:'カチーン',c:650,cd:16,hp:1400,atk:40,rng:120,sp:45,ai:1.4,ar:1,kb:2,st:['tetsu'],ab:{frz:[.5,1.6],tough:.6},r:'かたい水晶。まわりを凍らせる。鉄に強い'},
+ x6:{n:'光の剣',im:'x6',evu:1,say:'光あれ！',c:850,cd:20,hp:700,atk:260,rng:170,sp:60,ai:1.5,kb:3,st:['rei','tetsu'],ab:{crit:.2},r:'長い光の刃で突く。霊・鉄に強い'},
+ x7:{n:'日輪',im:'x7',evu:1,say:'まぶしいでしょ',c:1100,cd:26,hp:1000,atk:220,rng:200,sp:50,ai:2,ar:1,kb:3,st:['so','rei'],ab:{heal:.05},r:'光で焼き、仲間を少し治す。蘇・霊に強い'},
+ fukudanuki:{n:'福狸',say:'ぽんぽこ！お金ちょうだい',im:'k2',evu:1,c:150,cd:30,hp:500,atk:10,rng:60,sp:40,ai:1.5,kb:2,ab:{gold:1,gold2:1},r:'いるとお金が速くたまる。倒した敵の小判が3倍。本人はほとんど戦わない'}});
 const START=['bokuto','katana'];
 const ORB=[{n:'赤玉',im:'o0'},{n:'金玉',im:'o1'},{n:'虹玉',im:'o2'},{n:'禍玉',im:'o3'}];
 const orbOfArea=a=>Math.min(3,Math.floor(a/3));
@@ -112,13 +121,21 @@ const ST=[];
  // 日輪の座（全部）
  [{n:'日輪の階',m:34,eb:50000,w:[[2,23,6,0],[3,16,6,0],[5,10,7,0]]},{n:'光の兵',m:36,eb:52000,w:[[2,21,5,0],[3,15,3,0],[6,14,8,0]]},{n:'すべての性',m:38,eb:55000,w:[[2,5,6,0],[3,20,6,0],[4,13,6,0],[5,19,6,0],[6,2,8,0]]},{n:'日神の座',m:41,eb:60000,w:[[2,23,6,0],[3,22,5,0],[5,19,6,0],[7,14,8,0]],bs:11,bt:.8}]];
 // 節ごとの手直し（はじめたばかりの人が、基本の仲間を育てて越えられる坂になるよう、測って決めた。tools/gassen_reqL.js）
- const MADJ=[1, 1, 1, 0.87, 1.09, 1.1, 1.23, 0.78, 1.16, 2.33, 0.89, 0.67, 2.72, 2.45, 3.36, 0.59, 1.22, 3.51, 1.03, 0.49, 2.6, 0.6, 0.4, 0.36, 0.89, 2.09, 1.03, 0.57, 0.67, 1.6, 0.9, 0.43, 1.94, 1.37, 4.28, 0.51, 4.53, 4.08, 2.39, 0.73, 0.86, 1.0, 2.31, 0.54, 0.52, 2.02, 0.28, 0.54];
+ const MADJ=[1, 1, 1, 0.87, 1.09, 1.1, 1.23, 0.78, 1.16, 2.33, 0.89, 0.67, 2.72, 2.45, 3.36, 0.59, 1.22, 3.51, 1.03, 0.49, 2.6, 0.6, 0.4, 0.36, 0.89, 1.04, 1.03, 0.57, 0.67, 1.6, 0.69, 0.38, 1.94, 1.37, 4.28, 0.51, 4.53, 4.08, 2.39, 0.73, 0.86, 1.0, 2.64, 0.54, 0.44, 2.51, 0.39, 0.54];
  A.forEach((L,a)=>L.forEach((s,k)=>{const m=+((1+.42*a)*(1+.08*k)*MADJ[a*4+k]).toFixed(2);ST.push(Object.assign({id:(a+1)+'-'+(k+1),a,k,ki:5+Math.floor(a*.8)+(s.bs!=null?3:0)},s,{m,eb:Math.round(2500*m*(1+.15*k))}))}))})();
 // 曜日の修行：1日3回まで。日＝経験、月火＝赤玉・金玉、水木＝虹玉・禍玉、金土＝経験と玉すべて
 const DAYN=['日','月','火','水','木','金','土'];
 const DLY=[{n:'経験の道場',xp:4000,orb:null},{n:'赤玉の洞',xp:600,orb:0},{n:'金玉の洞',xp:600,orb:1},{n:'虹玉の洞',xp:800,orb:2},{n:'禍玉の洞',xp:800,orb:3},{n:'大修行',xp:2500,orb:-1},{n:'大修行',xp:2500,orb:-1}];
 // ===== 週替わりのイベント（月曜に切りかわる。サーバーなしで日付から決める）=====
-const EVW=[{n:'鉄の砦',a:2,u:'tetsu1',d:'空を飛ぶ鉄が出る。鉄に強く、空にも届く仲間で',w:[[[2,5,6,0],[4,23,10,0]],[[2,23,7,0],[3,5,5,0],[6,21,9,0]],[[1,23,5,0],[3,21,6,0],[5,5,4,0]]],bs:2},
+const EVW=[{n:'大波の浜',a:6,u:'x0',d:'空を飛ぶ群れ。遠くから打つ仲間で',w:[[[2,13,5,0],[4,12,6,0]],[[2,13,4,0],[3,16,6,0],[6,14,10,0]],[[1,13,3,0],[3,16,4,0],[5,14,7,0],[7,6,7,0]]],bs:6},
+ {n:'竜巻の崖',a:7,u:'x1',d:'速い鎌鼬の群れ。止める・遅くする仲間で',w:[[[1,15,3,0],[6,3,6,0]],[[1,15,2.2,0],[4,16,6,0]],[[1,15,1.6,0],[3,16,4,0],[6,6,6,0]]],bs:7},
+ {n:'茨の森',a:8,u:'x2',d:'倒しても起き上がる森の群れ。蘇に強い仲間で',w:[[[2,17,4,0],[5,18,7,0]],[[1,17,3,0],[3,18,5,0],[6,19,6,0]],[[1,17,2.4,0],[3,18,4,0],[5,19,4,0],[7,10,8,0]]],bs:8},
+ {n:'鬼火の夜',a:4,u:'x3',d:'霊の群れ。札や霊に強い仲間で',w:[[[2,1,4,0],[5,20,7,0]],[[2,1,3,0],[3,20,5,0],[6,22,7,0]],[[1,1,2.5,0],[3,20,4,0],[5,22,5,0],[7,9,6,0]]],bs:4},
+ {n:'火の山',a:3,u:'x4',d:'殻と炎の群れ。打つ仲間で殻を割ろう',w:[[[2,7,4,0],[5,8,10,0]],[[2,7,3,0],[3,8,8,0],[6,2,7,0]],[[1,7,2.5,0],[3,8,6,0],[5,2,5,0],[7,14,9,0]]],bs:3},
+ {n:'水晶の谷',a:1,u:'x5',d:'鉄と氷の群れ。鉄に強い仲間で',w:[[[2,3,4,0],[5,5,7,0]],[[2,3,3,0],[3,5,5,0],[6,21,8,0]],[[1,3,2.5,0],[3,5,4,0],[5,21,6,0],[7,4,6,0]]],bs:1},
+ {n:'光の宮',a:10,u:'x6',d:'鏡と影の群れ。壁を飛びこえる敵に気をつけて',w:[[[2,21,6,0],[5,22,7,0]],[[2,21,5,0],[3,22,5,0],[6,9,6,0]],[[1,21,4,0],[3,22,4,0],[5,9,5,0],[7,23,8,0]]],bs:10},
+ {n:'日輪の祭',a:11,u:'x7',d:'すべての性がそろう大祭り',w:[[[2,10,5,0],[4,20,6,0]],[[2,10,4,0],[3,20,5,0],[6,13,6,0],[8,5,8,0]],[[1,10,3,0],[3,20,4,0],[5,13,5,0],[7,5,6,0],[9,14,8,0]]],bs:11},
+ {n:'鉄の砦',a:2,u:'tetsu1',d:'空を飛ぶ鉄が出る。鉄に強く、空にも届く仲間で',w:[[[2,5,6,0],[4,23,10,0]],[[2,23,7,0],[3,5,5,0],[6,21,9,0]],[[1,23,5,0],[3,21,6,0],[5,5,4,0]]],bs:2},
  {n:'福狸の行列',a:0,u:'fukudanuki',d:'逃げ足の速い黄金狸の群れ。速い仲間と、止める仲間で',w:[[[2,11,4,0],[5,0,4,0]],[[1,11,3,0],[4,15,4,0]],[[1,11,2.2,0],[3,15,3,0],[6,6,6,0]]]},
  {n:'蘇の夜',a:9,u:'tetsu2',d:'倒しても起き上がる骨の群れ。蘇に強い仲間で',w:[[[2,10,6,0],[4,19,6,0]],[[2,19,4,0],[3,10,5,0],[6,17,6,0]],[[1,19,3,0],[3,10,4,0],[5,17,4,0],[7,18,7,0]]],bs:9}];
 const weekNo=()=>{const d=new Date();d.setHours(0,0,0,0);const mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));return Math.floor(mon.getTime()/(7*864e5))};
@@ -187,7 +204,7 @@ const canEvo=k=>U[k].j&&window.J[U[k].j]&&window.J[U[k].j].si!=null,evoCost=k=>{
 function mkUnit(k,L){const d=U[k],ev=G&&G.evo&&G.evo[k]&&canEvo(k),m=mulL(L)*(ev?1.6:1),th=(1+trB('hp'))*(honOf(k)==='hp'?1.3:1),ta=(1+trB('atk'))*(honOf(k)==='atk'?1.25:1);return {side:0,k,d,ev,n:(ev?'超・':'')+d.n,im:ev?'s'+window.J[d.j].si:(d.im||('i'+window.J[d.j].i)),hp:d.hp*m*th,max:d.hp*m*th,atk:d.atk*m*ta,rng:d.rng,sp:d.sp,ai:d.ai,ar:!!d.ar,kb:d.kb,kbn:0,st:d.st||[],ab:d.ab||{},y:USP,x:(R()-.5)*250,at:R()*.3,fs:0,stun:0,frz:0,slow:0,guts:d.ab&&d.ab.guts?1:0}}
 // 敵ごとの特技：t＝出陣の画面に出す説明
 const EAB={2:{ab:{kn:.3},t:'突進でふっとばす'},3:{ab:{frz:[.25,1.2]},t:'かむと凍らせる'},4:{ar:1,t:'氷の弾が広がる（範囲）'},5:{rng:300,t:'とても遠くから撃つ'},6:{ab:{kn:.35},sp:1.6,t:'速い突撃でふっとばす'},7:{ar:1,t:'火を吐く（範囲）'},8:{ar:1,ab:{kn:.45},t:'地ならし（範囲でふっとばす）'},9:{warp:1,t:'壁を飛びこえて後ろを襲う'},11:{gx:5,sp:1.4,t:'倒すとお金が5倍'},12:{rng:140,t:'長い槍で2列向こうまで突く'},13:{ab:{psn:3},t:'毒で体力が減りつづける'},14:{nokb:1,t:'ふっとばない'},15:{ai:.85,t:'すばやい連撃'},16:{ewave:320,t:'一本道を走る波で撃つ'},18:{ab:{lol:[.22,1]},t:'笑わせて、しばらく動けなくする'},20:{ab:{weak:[.45,3]},t:'呪いで力を半分にする'},21:{ref:.2,t:'近くで斬ると、傷を跳ね返す'},22:{warp:1,t:'壁を飛びこえて後ろを襲う'},23:{ab:{kn:.3},t:'空飛ぶ鉄の兵'}};
-function mkEnemy(i,m){const e=EV()[i];const sh=e.ai==='shoot';const o={side:1,ei:i,n:e.n,im:'e'+i,hp:e.hp*260*m,max:e.hp*260*m,atk:e.d*22*m,rng:sh?230:65,sp:e.sp*.55,ai:sh?1.8:1.3,ar:false,kb:2,kbn:0,pr:e.pr||'',fly:!!e.fly&&e.pr!=='tetsu',y:ESP,x:(R()-.5)*250,at:R()*.5,fs:0,stun:0,frz:0,slow:0,sh:e.pr==='ko'?3:0,rv:e.pr==='so'?1:0,ab:e.ai==='charge'?{kn:.2}:sh&&e.pr==='rei'?{slow:[.3,1.5]}:{}};const x=EAB[i];if(x){if(x.ab)o.ab=Object.assign({},o.ab,x.ab);if(x.ar)o.ar=true;if(x.rng)o.rng=x.rng;if(x.sp)o.sp*=x.sp;if(x.ai)o.ai=x.ai;if(x.warp)o.warp=1;if(x.gx)o.gx=x.gx;if(x.nokb){o.nokb=1;o.kb=0}if(x.ewave)o.ewave=x.ewave;if(x.ref)o.ref=x.ref}return o}
+function mkEnemy(i,m){if(G&&!(B&&B.sim)){G.seen=G.seen||{};G.seen[i]=1}const e=EV()[i];const sh=e.ai==='shoot';const o={side:1,ei:i,n:e.n,im:'e'+i,hp:e.hp*260*m,max:e.hp*260*m,atk:e.d*22*m,rng:sh?230:65,sp:e.sp*.55,ai:sh?1.8:1.3,ar:false,kb:2,kbn:0,pr:e.pr||'',fly:!!e.fly&&e.pr!=='tetsu',y:ESP,x:(R()-.5)*250,at:R()*.5,fs:0,stun:0,frz:0,slow:0,sh:e.pr==='ko'?3:0,rv:e.pr==='so'?1:0,ab:e.ai==='charge'?{kn:.2}:sh&&e.pr==='rei'?{slow:[.3,1.5]}:{}};const x=EAB[i];if(x){if(x.ab)o.ab=Object.assign({},o.ab,x.ab);if(x.ar)o.ar=true;if(x.rng)o.rng=x.rng;if(x.sp)o.sp*=x.sp;if(x.ai)o.ai=x.ai;if(x.warp)o.warp=1;if(x.gx)o.gx=x.gx;if(x.nokb){o.nokb=1;o.kb=0}if(x.ewave)o.ewave=x.ewave;if(x.ref)o.ref=x.ref}return o}
 // 主ごとの大技（11秒ごと、1.5秒前に予告）
 const BSK=[{k:'charge',n:'鬼熊の突進'},{k:'freeze',n:'氷竜の吹雪'},{k:'bolt',n:'雷神の雷'},{k:'fwave',n:'炎帝の炎の波'},{k:'summon',n:'禍王の呼び声'},{k:'roar',n:'神狼の咆哮'},{k:'tide',n:'海神の大波'},{k:'gale',n:'風神の竜巻'},{k:'heal',n:'樹神の再生'},{k:'bones',n:'骸神の骨の兵'},{k:'mirror',n:'鏡神の鏡の兵'},{k:'sun',n:'日神の日輪'}];
 function bossSkill(a){const k=BSK[a.bi].k,near=u=>!u.dead&&Math.abs(u.y-a.y)<330;let fx='roar';
@@ -203,7 +220,7 @@ function bossSkill(a){const k=BSK[a.bi].k,near=u=>!u.dead&&Math.abs(u.y-a.y)<330
  else if(k==='bones'||k==='mirror'){for(let i=0;i<3;i++){const e=mkEnemy(k==='bones'?10:21,B.s.m);e.y=a.y+30;e.x=(i-1)*80;B.e.push(e)}}
  else if(k==='sun'){for(const u of B.u)if(!u.dead){u.hp-=u.max*.15;if(u.hp<=0)die(u,a)}fx='sun'}
  if(!B.sim){B.fx.push({k:fx,x:a.x,y:a.y,t:0,d:.7});snd('roar')}}
-function mkBoss(i,m){const b=BV()[i];return {side:1,boss:1,bi:i,n:b.n,im:'b'+i,hp:11000*m,max:11000*m,atk:85*m,rng:150,sp:22,ai:2.6,ar:true,kb:3,kbn:0,pr:'',y:ESP,x:0,at:1,fs:0,stun:0,frz:0,slow:0,sh:0,rv:0,big:1,ab:{},roar:9}}
+function mkBoss(i,m){if(G&&!(B&&B.sim)){G.seenB=G.seenB||{};G.seenB[i]=1}const b=BV()[i];return {side:1,boss:1,bi:i,n:b.n,im:'b'+i,hp:11000*m,max:11000*m,atk:85*m,rng:150,sp:22,ai:2.6,ar:true,kb:3,kbn:0,pr:'',y:ESP,x:0,at:1,fs:0,stun:0,frz:0,slow:0,sh:0,rv:0,big:1,ab:{},roar:9}}
 function battle(sid,team,opt={}){const s=ST[sid],O=owned();
  B={sid,s,t:0,team:team.filter(k=>U[k]),O,u:[],e:[],fx:[],num:[],money:0,w:1,cd:{},cn:0,cnMax:32,hb:{hp:4000*(1+trB('base')),max:4000*(1+trB('base'))},eb:{hp:s.eb,max:s.eb},wv:s.w.map(()=>({n:0,next:0})),wv2:[],bossOut:false,state:'play',kills:0,log:{dep:{},wal:0,cn:0},sim:!!opt.sim,cam:LANE-VIEW,camHold:0};
  for(const k of B.team)B.cd[k]=0;if(!B.sim)B.call={t:'合戦はじめ！',d:1.6};return B}
@@ -439,6 +456,14 @@ function tabiView(msg){const e=$('#gtabi');if(!e)return;e.hidden=!feat('tabi');i
 const UNL=[{k:'up',at:'1-1',n:'強化（経験で仲間のレベルを上げる）'},{k:'mis',at:'1-2',n:'毎日のおつとめ（福玉がもらえる）'},{k:'ga',at:'1-3',n:'合戦の福引（新しい仲間）'},{k:'tabi',at:'2-2',n:'狸の旅（おみやげ）'},{k:'evo',at:'3-4',n:'進化（超神器の姿で1.6倍）'}];
 const feat=k=>{const u=UNL.find(x=>x.k===k);return !u||!!G.clr[u.at]};
 function misView(){const e=$('#gmis');if(!e)return;e.hidden=!feat('mis');e.innerHTML='<b>今日のおつとめ</b>　'+MIS.map(m=>`${(G.misd||{})[m.k]?'✔':'・'}${m.n}（${Math.min(m.goal,(G.mis||{})[m.k]||0)}/${m.goal}）福玉${m.gy}`).join('　')}
+// ===== 図鑑：仲間（せりふつき）と、出会った敵（特技つき）=====
+function dexPg(){pg('gdex');const O=owned(),ks=Object.keys(U),have=ks.filter(k=>O[k]).length,E2=EV(),se=G.seen||{},sb=G.seenB||{};
+ const grp=[['はじめの仲間・基本',k=>!U[k].j&&!U[k].ga&&!U[k].evu],['神器（本編で手に入る）',k=>!!U[k].j],['天の付喪神（激レア）',k=>U[k].ga==='ex'],['秘宝の付喪神（超激レア）',k=>U[k].ga==='ub'],['イベント限定',k=>!!U[k].evu]];
+ let h=`<p class="gsub">仲間 ${have} / ${ks.length}　敵 ${Object.keys(se).length} / ${E2.length}　主 ${Object.keys(sb).length} / 12</p>`;
+ for(const [n,f] of grp){const L=ks.filter(f);h+=`<h3>${n}　${L.filter(k=>O[k]).length}/${L.length}</h3><div class="gdexL">`+L.map(k=>{const d=U[k];return O[k]?`<div class="gdx"><img src="${iconOf(k)}"><b>${(G.evo&&G.evo[k]&&canEvo(k)?'超・':'')+d.n}</b><small>${d.r}</small>${d.say?`<i>「${d.say}」</i>`:''}</div>`:`<div class="gdx no"><img src="${iconOf(k)}"><b>？？？</b><small>${d.ga?'合戦の福引で':d.evu||d.ul?'節やイベントで':'本編で'}手に入る</small></div>`}).join('')+'</div>'}
+ h+=`<h3>敵</h3><div class="gdexL">`+E2.map((e,i)=>se[i]?`<div class="gdx"><img src="art/e${i}.webp"><b>${e.n}</b><small>${e.pr?PRN[e.pr]+'　':''}${e.fly?'空を飛ぶ　':''}${EAB[i]?EAB[i].t:''}</small></div>`:`<div class="gdx no"><img src="art/e${i}.webp"><b>？？？</b></div>`).join('')+'</div>';
+ h+=`<h3>主</h3><div class="gdexL">`+BV().map((b,i)=>sb[i]?`<div class="gdx"><img src="art/b${i}.webp"><b>${b.n}</b><small>${BSK[i].n}</small></div>`:`<div class="gdx no"><img src="art/b${i}.webp"><b>？？？</b></div>`).join('')+'</div>';
+ $('#gdexT').innerHTML=h;$('#gdexB').onclick=homePg}
 function homePg(){misView();tabiView();pg('ghome');$('#gtoUp').hidden=!feat('up');$('#gtoGa').hidden=!feat('ga');$('#gtoUp').innerHTML='強化'+(G.team.some(k=>canUp(k))?'<b style="color:#ff7a7a"> ！</b>':'');mapPg();pg('ghome');teamView('#ghomeU')}
 // 戦いを始める
 function go(sid){kiTick();const s=ST[sid];if(G.ki<s.ki){const m=mainS();if((m.gy||0)>=30&&confirm('気力が足りない（'+G.ki+' / '+s.ki+'）。\n福玉30で気力を全部回復する？（いまの福玉 '+(m.gy||0)+'）')){if(!addFuku(-30,'合戦の気力を回復'))return;G.ki=Math.max(G.ki,KIMAX());G.kt=Date.now();gSave();top()}else{if((m.gy||0)<30)alert('気力が足りない（'+G.ki+' / '+s.ki+'）。1分に1ずつ回復する');return}}if(!G.team.length){alert('仲間を編成しよう');return}
@@ -468,7 +493,7 @@ function result(){const s=B.s,win=B.state==='win';let h='';snd(win?'win':'lose')
 // ===== 始める =====
 function init(){gLoad();kiTick();cv=$('#gcv');cx=cv.getContext('2d');addEventListener('resize',()=>{if(B)fit()});
  cv.addEventListener('pointerdown',e=>{drag={y:e.clientY,c:B?B.cam:0}});addEventListener('pointermove',e=>{if(drag&&B){B.cam=clamp(drag.c-(e.clientY-drag.y)/(H/VIEW),0,LANE-VIEW);B.camHold=2.5}});addEventListener('pointerup',()=>drag=null);
- $('#gtoUp').onclick=upPg;$('#gtoGa').onclick=gaPg;$('#ggaB').onclick=homePg;$('#gtoTeam').onclick=()=>teamPg(homePg);$('#gupB').onclick=homePg;$('#gback').onclick=()=>{location.href='index.html'};$('#gmute').textContent=G.mute?'♪×':'♪';$('#gmute').onclick=()=>{G.mute=!G.mute;gSave();$('#gmute').textContent=G.mute?'♪×':'♪';snd('dep')};
+ $('#gtoUp').onclick=upPg;$('#gtoDex').onclick=dexPg;$('#gtoGa').onclick=gaPg;$('#ggaB').onclick=homePg;$('#gtoTeam').onclick=()=>teamPg(homePg);$('#gupB').onclick=homePg;$('#gback').onclick=()=>{location.href='index.html'};$('#gmute').textContent=G.mute?'♪×':'♪';$('#gmute').onclick=()=>{G.mute=!G.mute;gSave();$('#gmute').textContent=G.mute?'♪×':'♪';snd('dep')};
  homePg();const dg=daily();misView();if(dg){top();$('#gdaily').hidden=false;$('#gdaily').innerHTML=`今日のおみやげ：気力 +${dg.ki}${dg.gy?'　福玉 +'+dg.gy:''}`}setInterval(()=>{if(!B){top();if(!document.querySelector('#gtabi button'))tabiView()}},1000)}
 window.GS={setHon,honOf,TOWER,towerSet,C2START,TR,trB,trPt,EVW,ESTART,evNow,canUp,doUp,upOrb,tabiGift,TABI,winAward,misAdd,MIS,pullN,roll,drops,daily,DSTART,autoTeam,U,ST,battle,step,deploy,wallet,cannon,bot,simRun,owned,effL,get B(){return B},get G(){return G},set G(v){G=v},gLoad,gSave,mulL,upCost,lvOf};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();

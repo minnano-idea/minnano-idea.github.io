@@ -66,6 +66,7 @@ details{background:#1d1530;border-radius:10px;padding:6px 10px;margin:6px 0;font
 .grev{position:absolute;left:12px;right:12px;top:30%;background:#1d1530;border:2px solid #ffd85a;border-radius:14px;padding:12px;z-index:5;text-align:center}
 #gbt{position:relative}
 .ghon{display:flex;flex-wrap:wrap;gap:4px;align-items:center;background:#1d2a1d;border-radius:10px;padding:6px;margin-top:-4px}.ghon small{width:100%;font-size:11px;color:#bfe8bf}.ghon button{flex:1;background:#2a3a2a;border-radius:8px;padding:5px;font-weight:900;font-size:12px;display:flex;flex-direction:column}.ghon button i{font-style:normal;font-size:9px;font-weight:400}.ghon button.on{background:#4a7a3a}
+.gdexL{display:grid;grid-template-columns:1fr 1fr;gap:6px}.gdx{background:#251a36;border-radius:10px;padding:6px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}.gdx img{width:54px;height:54px;object-fit:contain}.gdx b{font-size:12px}.gdx small{font-size:10px;color:#b9a8d8}.gdx i{font-size:10px;color:#ffe9a8;font-style:normal}.gdx.no img{filter:brightness(0) opacity(.5)}
 .gnote{background:#1d1530;border-radius:10px;padding:8px 10px;font-size:12px;color:#d8ccef;margin:8px 0}
 </style>
 </head>
@@ -76,7 +77,7 @@ details{background:#1d1530;border-radius:10px;padding:6px 10px;margin:6px 0;font
  <div id="gdaily" class="gnote" hidden></div>
  <div id="gmis" class="gnote"></div>
  <div id="gtabi" class="gtabi"></div>
- <div class="gbar"><button id="gtoTeam">編成</button><button id="gtoUp">強化</button><button id="gtoGa">福引</button></div>
+ <div class="gbar"><button id="gtoTeam">編成</button><button id="gtoUp">強化</button><button id="gtoGa">福引</button><button id="gtoDex">図鑑</button></div>
  <div id="ghomeU" class="gunits"></div>
  <div id="gmapL"></div>
 </div>
@@ -86,6 +87,7 @@ details{background:#1d1530;border-radius:10px;padding:6px 10px;margin:6px 0;font
 <div id="gup" class="gpg" hidden><h2>強化</h2><p class="gsub">合戦で得た経験で、仲間のレベルを上げる。本編の覚醒と重ねは、レベルの上乗せになる</p><p id="gorbs" class="gsub"></p><div id="gupL" class="glist"></div><div class="gbar"><button id="gupB">もどる</button></div></div>
 <div id="gbt" class="gpg" hidden><canvas id="gcv"></canvas><div id="grev" class="grev" hidden></div><div id="gpanel"><div id="ginfo"><span id="gmoney"></span><button id="gwal"></button><button id="gcn">奥義</button><button id="gx2">ふつう</button><button id="gquit">退却</button></div><div id="gunits"></div></div></div>
 <div id="gga" class="gpg" hidden><h2>合戦の福引</h2><div id="ggaT"></div><div class="gbar"><button id="gga1">1回 150</button><button id="gga11" class="gbig">11回 1500</button></div><div id="ggaR" class="gunits"></div><div class="gbar"><button id="ggaB">もどる</button></div></div>
+<div id="gdex" class="gpg" hidden><h2>図鑑</h2><div id="gdexT"></div><div class="gbar"><button id="gdexB">もどる</button></div></div>
 <div id="gres" class="gpg" hidden><div id="gresT"></div><button id="gresB">つづける</button></div>
 <script src="data.js"></script>
 <script>window.J=J;window.E=E;window.B=B;window.A=A;</script>
