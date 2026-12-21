@@ -300,7 +300,7 @@ function act(a,dt){if(a.dead)return;if(a.weak>0)a.weak-=dt;if(a.atkT>0)a.atkT-=d
  if(!B.sim)B.fx.push({k:a.rng>150?'shot':'slash',x:a.x,y:a.y,y2:tg?tg.y:by,t:0,d:.22,c:a.side?'#ff6a6a':'#9fe8ff'})}
 function hitBase(b,d){b.hp-=d;if(b===B.hb)snd('base');else snd('hit')}
 function spawnTick(dt){const s=B.s;
- s.w.forEach((w,i)=>{const st=B.wv[i];if(B.t<w[0])return;if(w[3]&&st.n>=w[3])return;st.next-=dt;if(st.next<=0){st.next=w[2]*(B.bossOut?.7:1)*(B.rage?.6:1);st.n++;const e=mkEnemy(w[1],s.m);if(B.rage)e.atk*=1+.5*B.rage;if(w[4]==='amb'){e.y=USP-330;if(st.n===1&&!B.sim)B.call={t:'後ろから奇襲！',d:1.8}}if(w[4]==='rush'&&st.n===1&&!B.sim)B.call={t:'大群が来た！',d:1.8};B.e.push(e)}});
+ s.w.forEach((w,i)=>{const st=B.wv[i];if(B.t<w[0])return;if(w[3]&&st.n>=w[3])return;st.next-=dt;if(st.next<=0){st.next=w[2]*(B.bossOut?.7:1);st.n++;const e=mkEnemy(w[1],s.m);if(B.rage)e.atk*=1+.5*B.rage;if(w[4]==='amb'){e.y=USP-330;if(st.n===1&&!B.sim)B.call={t:'後ろから奇襲！',d:1.8}}if(w[4]==='rush'&&st.n===1&&!B.sim)B.call={t:'大群が来た！',d:1.8};B.e.push(e)}});
  if(s.bs!=null&&!B.bossOut&&B.eb.hp<=B.eb.max*s.bt){B.bossOut=true;B.e.push(mkBoss(s.bs,s.m));if(!B.sim)B.call={t:'主が現れた！　'+BV()[s.bs].n,d:2}}}
 // はじめての人への案内（それぞれ一度だけ）
 function coach(){if(B.sim)return;G.tip=G.tip||{};const say=(k,t)=>{if(G.tip[k]||B.call)return;G.tip[k]=1;gSave();B.call={t,d:3.2}};
@@ -328,13 +328,15 @@ function bot(dt){if(B.state!=='play')return;B.bt=(B.bt||0)-dt;if(B.bt>0)return;B
  if(B.w<3&&!danger&&gap>250){wallet();return}
  // 敵が近く、壁が少なければ壁
  if(fe!=null&&gap<250&&walls<3){for(const k of WL)if(B.team.includes(k)&&canDep(k)&&alive(k)<4){deploy(k);return}}
- const cand=B.team.filter(k=>!WL.includes(k)&&score(k)>0&&(alive(k)<3||danger)&&!(rule.maxc&&U[k].c>rule.maxc)).sort((a,b)=>score(b)-score(a));
+ const rich=B.money>=wCap(B.w)*.9&&B.w>=8||B.money>=wCap(B.w)*.98;
+ const cand=B.team.filter(k=>!WL.includes(k)&&score(k)>0&&(alive(k)<3||danger||rich)&&!(rule.maxc&&U[k].c>rule.maxc)).sort((a,b)=>score(b)-score(a));
  const ready=cand.filter(k=>B.cd[k]<=0),best=ready[0];
  if(best&&canDep(best)){deploy(best);return}
  // いちばん強い仲間のために貯める（危ないときは、買える中でいちばん良いもの）
  if(best&&U[best].c<=wCap(B.w)&&(!danger||!severe&&B.money>=U[best].c*.5)){if(B.money>=wCap(B.w)*.95&&B.w<8)wallet();return}
  if(B.w<5&&!danger&&B.money>=(wCost(B.w)||1e9)){wallet();return}
  for(const k of ready)if(canDep(k)){deploy(k);return}
+ if(rich){for(const k of B.team)if(canDep(k)){deploy(k);return}}
  if(B.w<8&&B.money>=wCap(B.w)*.85)wallet()}
 function score(k){const d=U[k];const base=d.atk*mulL(effL(k,B.O))/d.ai*(d.ar?1.6:1)*Math.sqrt(d.hp/300);const E2=B.e.length?B.e:null;if(!E2)return base;let v=0;const st=d.st||[];
  for(const e of E2){if(e.fly&&d.rng<150&&!st.includes('hi'))continue;if(d.ab&&d.ab.far&&!B.e.some(x=>(USP-x.y)>0))continue;let m=1;if(e.pr&&st.includes(e.pr))m=3;else if(e.pr==='tetsu')m=(d.ab&&d.ab.crit)?d.ab.crit+.12:.12;else if(e.pr==='rei')m=.5;v+=m*(e.boss?3*((d.ab&&d.ab.boss)||1):1)}return base*v/E2.length}
