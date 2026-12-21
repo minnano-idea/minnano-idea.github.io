@@ -208,7 +208,7 @@ function misAdd(k,n){if(typeof feat==='function'&&!feat('mis'))return;G.mis=G.mi
 // ログインスタンプ：7日でひと回り。7日目は激レア以上が必ず出る福引券
 const STAMP=[{n:'福玉10',gy:10},{n:'赤玉3',orb:[0,3]},{n:'経験2000',xp:2000},{n:'福玉20',gy:20},{n:'金玉3',orb:[1,3]},{n:'経験5000',xp:5000},{n:'激レア以上の福引券',tk:1}];
 function stampGive(){const n=((G.stamp||0)%7)+1;G.stamp=n;const r=STAMP[n-1];if(r.gy)addFuku(r.gy,'ログインスタンプ'+n+'日目');if(r.orb)G.orb[r.orb[0]]+=r.orb[1];if(r.xp)G.xp+=r.xp;if(r.tk)G.tk=(G.tk||0)+1;return {n,r}}
-function stampView(st){const e=$('#gstamp');if(!e)return;e.innerHTML=`<b>ログインスタンプ</b>${st?'　今日のごほうび：<b style="color:#ffd85a">'+st.r.n+'</b>':''}<div class="gstp">${STAMP.map((x,i)=>`<span class="${i<(G.stamp||0)?'on':''}${i===6?' big':''}"><i>${i+1}日目</i>${x.n}</span>`).join('')}</div>`}
+function stampView(st){const e=$('#gstamp');if(!e)return;e.classList.toggle('open',!!st);e.onclick=()=>e.classList.toggle('open');e.innerHTML=`<b>ログインスタンプ</b>　${G.stamp||0}/7日目${st?'　今日のごほうび：<b style="color:#ffd85a">'+st.r.n+'</b>':''} <small class="gfa">▼</small><div class="gstp gfold">${STAMP.map((x,i)=>`<span class="${i<(G.stamp||0)?'on':''}${i===6?' big':''}"><i>${i+1}日目</i>${x.n}</span>`).join('')}</div>`}
 function daily(){const d=new Date(),k=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();if(G.day===k)return null;G.day=k;G.dtry={};G.mis={};G.misd={};G.ki+=10;const sx=seaNow(),g5=5+(sx&&sx.gy||0);const gy=addFuku(g5,'合戦の毎日のおみやげ')?g5:0;const st=stampGive();gSave();return {ki:10,gy,sea:sx,st}}
 function kiTick(){const now=Date.now(),mx=KIMAX();if(G.ki>=mx){G.kt=now;return}const n=Math.floor((now-G.kt)/KIRATE);if(n>0){G.ki=Math.min(mx,G.ki+n);G.kt+=n*KIRATE;if(G.ki>=mx)G.kt=now}}
 
@@ -524,7 +524,7 @@ function tabiView(msg){const e=$('#gtabi');if(!e)return;e.hidden=!feat('tabi');i
 // 仕組みを少しずつ開く（はじめての子どもが迷わないように）
 const UNL=[{k:'auto',at:'4-4',n:'おまかせ（一度越えた節を、自動で戦ってくれる）'},{k:'up',at:'1-1',n:'強化（経験で仲間のレベルを上げる）'},{k:'mis',at:'1-2',n:'毎日のおつとめ（福玉がもらえる）'},{k:'ga',at:'1-3',n:'合戦の福引（新しい仲間）。はじめてのおくりもの：激レア以上が必ず出る福引券1枚！'},{k:'tabi',at:'2-2',n:'狸の旅（おみやげ）'},{k:'evo',at:'3-4',n:'進化（超神器の姿で1.6倍）'}];
 const feat=k=>{const u=UNL.find(x=>x.k===k);return !u||!!G.clr[u.at]};
-function misView(){const e=$('#gmis');if(!e)return;e.hidden=!feat('mis');e.innerHTML='<b>今日のおつとめ</b>　'+MIS.map(m=>`${(G.misd||{})[m.k]?'✔':'・'}${m.n}（${Math.min(m.goal,(G.mis||{})[m.k]||0)}/${m.goal}）福玉${m.gy}`).join('　')}
+function misView(){const e=$('#gmis');if(!e)return;e.hidden=!feat('mis');const dn=MIS.filter(m=>(G.misd||{})[m.k]).length;e.innerHTML=`<b>今日のおつとめ</b>　${dn}/${MIS.length} 達成 <small class="gfa">▼ くわしく</small><div class="gfold">`+MIS.map(m=>`${(G.misd||{})[m.k]?'✔':'・'}${m.n}（${Math.min(m.goal,(G.mis||{})[m.k]||0)}/${m.goal}）福玉${m.gy}`).join('<br>')+'</div>';e.onclick=()=>e.classList.toggle('open')}
 // ===== 図鑑：仲間（せりふつき）と、出会った敵（特技つき）=====
 function dexPg(){pg('gdex');const O=owned(),ks=Object.keys(U),have=ks.filter(k=>O[k]).length,E2=EV(),se=G.seen||{},sb=G.seenB||{};
  const grp=[['はじめの仲間・基本',k=>!U[k].j&&!U[k].ga&&!U[k].evu],['神器（本編で手に入る）',k=>!!U[k].j],['天の付喪神（激レア）',k=>U[k].ga==='ex'],['秘宝の付喪神（超激レア）',k=>U[k].ga==='ub'],['イベント限定',k=>!!U[k].evu]];
