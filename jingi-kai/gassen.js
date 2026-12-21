@@ -450,19 +450,19 @@ function upPg(){pg('gup');const O=owned();const ks=Object.keys(U).filter(k=>O[k]
   document.querySelectorAll('#gupL [data-k]').forEach(b=>b.onclick=()=>{doUp(b.dataset.k);gSave();r()})};r()}
 // ===== 合戦の福引（福玉は本編と同じもの）=====
 // 季節の催し（日付で自動に切りかわる）
-const SEA=[{n:'お正月の催し',from:[1,1],to:[1,7],ub2:1,gy:20,t:'超激レアが2倍・毎日のおみやげに福玉+20'},{n:'クリスマスの催し',from:[12,24],to:[12,25],gy:10,t:'毎日のおみやげに福玉+10'}];
+const SEA=[{n:'お正月の催し',from:[1,1],to:[1,7],ub2:1,ub11:1,gy:20,t:'超激レアが2倍・11回引きの最後は超激レア確定・おみやげに福玉+20'},{n:'クリスマスの催し',from:[12,24],to:[12,25],gy:10,t:'毎日のおみやげに福玉+10'}];
 const seaNow=()=>{const d=new Date(),v=(d.getMonth()+1)*100+d.getDate();return SEA.find(x=>v>=x.from[0]*100+x.from[1]&&v<=x.to[0]*100+x.to[1])||null},seaLeft=x=>{const d=new Date(),e=new Date(d.getFullYear(),x.to[0]-1,x.to[1]);return Math.max(1,Math.ceil((e-d)/864e5)+1)};
 const GA0=[{k:'ub',n:'超激レア（秘宝の付喪神）',p:.05,c:'#ff8af0'},{k:'ex',n:'激レア（天の付喪神）',p:.25,c:'#ffd85a'},{k:'ra',n:'レア（玉・経験）',p:.70,c:'#9fe8ff'}];
 const gaR=()=>{const x=seaNow();if(x&&x.ub2)return [{...GA0[0],p:.10},GA0[1],{...GA0[2],p:.65}];return GA0};let GA=GA0;
 const gaPool=r=>Object.keys(U).filter(k=>U[k].ga===r);
 const puNow=()=>{const L=gaPool('ub'),w=weekNo();return [L[(w*2)%L.length],L[(w*2+1)%L.length]]},PUX=3;
 const ubW=()=>{const L=gaPool('ub'),pu=puNow();return L.map(k=>[k,pu.includes(k)?PUX:1])};
-function roll(sure){GA=gaR();let x=R();if(sure&&x>=GA[0].p+GA[1].p)x=GA[0].p+R()*GA[1].p;if(x<GA[0].p){const W=ubW(),T=W.reduce((a,b)=>a+b[1],0);let q=R()*T;for(const [k,w] of W){q-=w;if(q<0)return {k}}return {k:W[0][0]}}if(x<GA[0].p+GA[1].p){const L=gaPool('ex');return {k:L[Math.floor(R()*L.length)]}}
+function roll(sure){GA=gaR();let x=R();if(sure==='ub')x=R()*GA[0].p;else if(sure&&x>=GA[0].p+GA[1].p)x=GA[0].p+R()*GA[1].p;if(x<GA[0].p){const W=ubW(),T=W.reduce((a,b)=>a+b[1],0);let q=R()*T;for(const [k,w] of W){q-=w;if(q<0)return {k}}return {k:W[0][0]}}if(x<GA[0].p+GA[1].p){const L=gaPool('ex');return {k:L[Math.floor(R()*L.length)]}}
  return R()<.5?{xp:800}:{orb:Math.floor(R()*4),n:3}}
-function pullN(n){const c=n===1?150:1500;if(!addFuku(-c,'合戦の福引'))return alert('福玉が足りない（1回150、11回1500）');const out=[];for(let i=0;i<n;i++){const r=roll(n>1&&i===n-1);if(r.k){const was=G.own[r.k]||0;G.own[r.k]=was+1;r.dup=was>0}else if(r.xp)G.xp+=r.xp;else G.orb[r.orb]+=r.n;out.push(r)}G.pulls+=n;gSave();
+function pullN(n){const c=n===1?150:1500;if(!addFuku(-c,'合戦の福引'))return alert('福玉が足りない（1回150、11回1500）');const out=[];for(let i=0;i<n;i++){const sx=seaNow(),r=roll(n>1&&i===n-1?(sx&&sx.ub11?'ub':true):false);if(r.k){const was=G.own[r.k]||0;G.own[r.k]=was+1;r.dup=was>0}else if(r.xp)G.xp+=r.xp;else G.orb[r.orb]+=r.n;out.push(r)}G.pulls+=n;gSave();
  $('#ggaR').innerHTML=out.map(r=>r.k?`<span class="gpr ${U[r.k].ga}"><img src="${iconOf(r.k)}"><b>${U[r.k].n}</b><small>${r.dup?'重なり ＋1':'あたらしい仲間！'}</small></span>`:r.xp?`<span class="gpr"><b>経験 ${r.xp}</b></span>`:`<span class="gpr"><img src="art/${ORB[r.orb].im}.webp"><b>${ORB[r.orb].n}×${r.n}</b></span>`).join('');top()}
 function gaPg(){pg('gga');GA=gaR();const f=x=>(x*100).toFixed(2)+'%';
- $('#ggaT').innerHTML=`<p class="gsub">福玉は本編と同じもの。1回150、11回1500（11回目は激レア以上が必ず出る）。同じ仲間が出たら、その仲間が＋1強くなる（＋10まで）</p>
+ $('#ggaT').innerHTML=`${seaNow()&&seaNow().ub11?`<p class="gnote" style="background:#4a1f2a;color:#ffd8a8"><b>${seaNow().n}</b>：11回引きの最後の1回は<b>超激レアが必ず出る</b>（あと${seaLeft(seaNow())}日）</p>`:''}<p class="gsub">福玉は本編と同じもの。1回150、11回1500（11回目は激レア以上が必ず出る）。同じ仲間が出たら、その仲間が＋1強くなる（＋10まで）</p>
  <p class="gnote">今週のピックアップ：<b>${puNow().map(k=>U[k].n).join('・')}</b>（超激レアの中で3倍出やすい）</p><details><summary>提供割合（どれが、どのくらい出るか）</summary>${GA.map(g=>{const L=g.k==='ra'?null:gaPool(g.k);const W=g.k==='ub'?ubW():L?L.map(k=>[k,1]):null,T=W?W.reduce((a,b)=>a+b[1],0):1;return `<p style="color:${g.c}"><b>${g.n}　${f(g.p)}</b></p>`+(W?`<p class="gsub">${W.map(([k,w])=>U[k].n+' '+f(g.p*w/T)).join('　')}</p>`:'<p class="gsub">玉3個（4色のどれか）35.00%　経験800 35.00%</p>')}).join('')}</details>
  <div class="gunits">${[...gaPool('ub'),...gaPool('ex')].map(k=>`<span class="gu ${G.own[k]?'':'miss'}"><img src="${iconOf(k)}"><b>${U[k].n.replace(/「.*」/,'')}</b><small>${G.own[k]?'＋'+(G.own[k]-1):'まだ'}</small></span>`).join('')}</div>`;
  $('#gga1').onclick=()=>pullN(1);$('#gga11').onclick=()=>pullN(11);$('#ggaR').innerHTML=''}
