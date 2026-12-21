@@ -121,7 +121,7 @@ const ST=[];
  // 日輪の座（全部）
  [{n:'日輪の階',m:34,eb:50000,w:[[2,23,6,0],[3,16,6,0],[5,10,7,0]]},{n:'光の兵',m:36,eb:52000,w:[[2,21,5,0],[3,15,3,0],[6,14,8,0]]},{n:'すべての性',m:38,eb:55000,w:[[2,5,6,0],[3,20,6,0],[4,13,6,0],[5,19,6,0],[6,2,8,0]]},{n:'日神の座',m:41,eb:60000,w:[[2,23,6,0],[3,22,5,0],[5,19,6,0],[7,14,8,0]],bs:11,bt:.8}]];
 // 節ごとの手直し（はじめたばかりの人が、基本の仲間を育てて越えられる坂になるよう、測って決めた。tools/gassen_reqL.js）
- const MADJ=[1, 1, 1, 0.55, 1.09, 1.1, 1.23, 0.67, 1.16, 1.8, 0.64, 0.67, 1.8, 1.8, 1.8, 0.6, 1.77, 1.8, 1.29, 0.49, 1.8, 0.6, 0.39, 0.38, 0.89, 0.9, 1.2, 0.6, 0.67, 1.8, 0.67, 0.38, 1.59, 1.23, 1.8, 0.44, 1.8, 1.8, 1.8, 1.12, 0.96, 1.08, 1.8, 0.42, 0.42, 1.8, 0.62, 0.5];
+ const MADJ=[1, 1, 1, 0.55, 1.09, 1.1, 1.23, 1.25, 1.16, 1.8, 0.64, 0.67, 1.8, 1.8, 1.8, 0.6, 1.77, 1.8, 1.29, 0.49, 1.8, 0.6, 0.39, 0.5, 0.89, 0.9, 1.47, 0.95, 0.67, 1.8, 0.83, 0.49, 1.59, 1.23, 1.8, 0.7, 1.8, 1.8, 1.8, 1.22, 0.96, 1.08, 1.8, 0.54, 0.48, 1.8, 0.62, 0.48];
  A.forEach((L,a)=>L.forEach((s,k)=>{const m=+((1+.42*a)*(1+.08*k)*MADJ[a*4+k]).toFixed(2);ST.push(Object.assign({id:(a+1)+'-'+(k+1),a,k,ki:5+Math.floor(a*.8)+(s.bs!=null?3:0)},s,{m,eb:Math.round(1500*m*(1+.15*k))}))}))})();
 // 曜日の修行：1日3回まで。日＝経験、月火＝赤玉・金玉、水木＝虹玉・禍玉、金土＝経験と玉すべて
 const DAYN=['日','月','火','水','木','金','土'];
@@ -217,12 +217,12 @@ function bossSkill(a){const k=BSK[a.bi].k,near=u=>!u.dead&&Math.abs(u.y-a.y)<330
  else if(k==='freeze'){for(const u of B.u)if(!u.dead&&Math.abs(u.y-a.y)<380)u.frz=Math.max(u.frz,2.2)}
  else if(k==='bolt'){const L=B.u.filter(u=>!u.dead).sort(()=>R()-.5).slice(0,3);for(const u of L){u.hp-=u.max*.35;u.fl=.3;if(u.hp<=0)die(u,a)}fx='bolt'}
  else if(k==='fwave'){B.wv2.push({y:a.y,d:0,max:650,dmg:a.atk*1.6,a,hit:new Set()})}
- else if(k==='summon'){const ids=[...new Set(B.s.w.map(w=>w[1]))];for(let i=0;i<4;i++){const e=mkEnemy(ids[i%ids.length],B.s.m);e.y=a.y+20+i*10;e.x=(i-1.5)*60;B.e.push(e)}}
+ else if(k==='summon'&&B.e.filter(e=>!e.dead).length<12){const ids=[...new Set(B.s.w.map(w=>w[1]))];for(let i=0;i<4;i++){const e=mkEnemy(ids[i%ids.length],B.s.m);e.y=a.y+20+i*10;e.x=(i-1.5)*60;B.e.push(e)}}
  else if(k==='tide'){for(const u of B.u)if(!u.dead){knock(u);knock(u)}}
  else if(k==='gale'){for(const u of B.u)if(!u.dead){u.y=Math.min(USP+20,u.y+200);u.stun=.6}}
  else if(k==='heal'){a.hp=Math.min(a.max,a.hp+a.max*.1);fx='heal'}
- else if(k==='bones'||k==='mirror'){for(let i=0;i<3;i++){const e=mkEnemy(k==='bones'?10:21,B.s.m);e.y=a.y+30;e.x=(i-1)*80;B.e.push(e)}}
- else if(k==='sun'){for(const u of B.u)if(!u.dead){u.hp-=u.max*.15;if(u.hp<=0)die(u,a)}fx='sun'}
+ else if((k==='bones'||k==='mirror')&&B.e.filter(e=>!e.dead).length<12){for(let i=0;i<3;i++){const e=mkEnemy(k==='bones'?10:21,B.s.m);e.y=a.y+30;e.x=(i-1)*80;B.e.push(e)}}
+ else if(k==='sun'){for(const u of B.u)if(!u.dead){u.hp-=u.max*.1;if(u.hp<=0)die(u,a)}fx='sun'}
  if(!B.sim){B.fx.push({k:fx,x:a.x,y:a.y,t:0,d:.7});snd('roar')}}
 function mkBoss(i,m){if(G&&!(B&&B.sim)){G.seenB=G.seenB||{};G.seenB[i]=1}const b=BV()[i];return {side:1,boss:1,bi:i,n:b.n,im:'b'+i,hp:9000*m,max:9000*m,atk:85*m,rng:150,sp:22,ai:2.6,ar:true,kb:3,kbn:0,pr:'',y:ESP,x:0,at:1,fs:0,stun:0,frz:0,slow:0,sh:0,rv:0,big:1,ab:{},roar:9}}
 function battle(sid,team,opt={}){const s=ST[sid],O=owned();
