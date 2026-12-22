@@ -16,7 +16,7 @@ const small=e=>!e.mid&&!e.boss;
 const spawn=(i,q)=>{const e=X.mkEnemy(i,B().s.m,q);B().e.push(e);return e};
 const hurt=(a,f)=>{a.hp-=a.max*f;a.fl=.3;if(a.hp<=0){if(a.guts){a.guts=0;a.hp=1}else X.die(a,null)}};
 const pay=(n,x,y)=>{const b=B();b.money=Math.min(X.cap()*1.5,b.money+n);num(x,y-30,'お金＋'+Math.round(n));X.snd('coin')};
-const price=u=>u.d?u.d.c:0,light=u=>price(u)<350&&!u.nokb;
+const price=u=>u.d?u.d.c:0,light=u=>price(u)<300&&!u.nokb;
 // 交互に来るもの（潮・昼夜など）：T秒ごとに入れ替わる
 const turn=(g,dt)=>{g.t+=dt;g.left=g.T-g.t;if(g.t>=g.T){g.t=0;g.left=g.T;g.ph=(g.ph+1)%(g.n||2);return true}return false};
 // くり返し来るもの（風・雷など）：per秒ごと、warn秒前から予告
@@ -46,7 +46,7 @@ SK.kuzu={kj:'鉄',c:'#d3dbe4',n:'くず鉄',t:'鉄の敵が倒れると、くず
  avoid:()=>false};
 
 // 3 大風：安くて軽い仲間は飛ばされる。重い仲間のうしろなら平気。alt＝向かい風と追い風がかわりばんこ
-SK.kaze={kj:'風',c:'#9fffd8',n:'大風',t:'費用350より安い、軽い仲間は飛ばされる。重い仲間のすぐうしろにいれば平気',
+SK.kaze={kj:'風',c:'#9fffd8',n:'大風',t:'費用300より安い、軽い仲間は飛ばされる。重い仲間のすぐうしろにいれば平気',
  init(g){g.per=g.per||12;g.wn=2.6;g.t=2;g.back=0},
  safe(u,us){return !light(u)||us.some(h=>!light(h)&&h!==u&&u.y-h.y>-20&&u.y-h.y<150)},
  blow(g,p){const us=U();let n=0;for(const u of us)if(!SK.kaze.safe(u,us)){u.y=Math.min(X.USP()+10,u.y+p);u.stun=Math.max(u.stun,.7);n++}if(n)num(0,at(.3),'ひゅーん！','#9fffd8')},
@@ -54,7 +54,7 @@ SK.kaze={kj:'風',c:'#9fffd8',n:'大風',t:'費用350より安い、軽い仲間
  bar:g=>({t:g.back?'追い風まで（仲間が前へ進む）':'大風まで（軽い仲間が飛ばされる）',p:g.left/g.per,s:Math.ceil(g.left),bad:!g.back&&g.warn}),
  draw(g,c,q){if(g.gust>0||g.warn){const k=g.gust>0?1:.25,dir=g.back?-1:1;c.strokeStyle='rgba(200,255,235,'+.75*k+')';c.lineWidth=3*q.sc;for(let i=0;i<16;i++){const p=((q.now*(g.gust>0?2.4:.7)+i*.137)%1),x=((i*61)%100)/100*q.W,y=(dir>0?p:1-p)*q.H;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+14*q.sc,y+24*q.sc*dir,x-4*q.sc,y+54*q.sc*dir);c.stroke();c.fillStyle=i%2?'#7fbf5a':'#d8743a';c.beginPath();c.ellipse((x*7)%q.W,(y*1.3)%q.H,6*q.sc*k,3*q.sc*k,q.now*5+i,0,6.3);c.fill()}}
   if(g.warn&&!g.back){const us=U();for(const u of us)if(!SK.kaze.safe(u,us))q.txt('ふわっ',q.X(u.x),q.ty(u.y)-84*q.sc,'#9fffd8',12)}},
- avoid:(g,k,d)=>!g.back&&d.c<350&&g.left<4&&!X.wall(k)};
+ avoid:(g,k,d)=>!g.back&&d.c<300&&g.left<4&&!X.wall(k)};
 
 // 4 温泉：つかると、敵も味方も傷が治る。長湯（nobo秒）すると、のぼせてふらふら
 SK.yu={kj:'湯',c:'#ffb0b0',n:'温泉',t:'つかっている間、敵も味方も傷が治る。場所をとったほうが勝ち',
@@ -89,8 +89,8 @@ SK.shio={kj:'潮',c:'#5cc4ff',n:'潮の満ち引き',t:'引き潮の間は仲間
 SK.warai={kj:'笑',c:'#ffb0f0',n:'うつる笑い',t:'仲間がぎゅっと固まりすぎると、笑いがうつってしばらく動けない。敵も固まると笑いだす。数より、強い仲間を少しずつ',
  init(g){g.nc=g.nc||4;g.c=[0,0];g.cd=[0,0];g.mx=[0,0]},
  clump(L){L=L.slice().sort((a,b)=>a.y-b.y);let best=[],j=0;for(let i=0;i<L.length;i++){while(L[i].y-L[j].y>95)j++;if(i-j+1>best.length)best=L.slice(j,i+1)}return best},
- tick(g,dt){for(const z of [0,1]){if(g.cd[z]>0){g.cd[z]-=dt;continue}const Q=SK.warai.clump((z?E():U()).filter(a=>!a.boss&&!a.lz&&!a.bone&&!a.shadow)),n=z?g.nc+2:g.nc+1;g.mx[z]=Q.length;if(Q.length>=n){g.c[z]+=dt;for(const a of Q)a.kus=.3;if(g.c[z]>1.6){g.c[z]=0;g.cd[z]=5;for(const a of Q){a.stun=Math.max(a.stun,z?2.6:2.2);num(a.x,a.y-60,['あはは','ひひひ','ぷぷっ','わはは'][Math.floor(R()*4)],'#ffb0f0')}if(!z)say('笑いがうつった！',1.2)}}else g.c[z]=Math.max(0,g.c[z]-dt)}for(const a of [...U(),...E()])if(a.kus>0)a.kus-=dt},
- bar:g=>({t:`固まった仲間 ${g.mx[0]||0}体（${g.nc+1}体で笑いだす）`,p:g.cd[0]>0?null:Math.min(1,(g.mx[0]||0)/(g.nc+1)),bad:(g.mx[0]||0)>=g.nc}),
+ tick(g,dt){for(const z of [0,1]){if(g.cd[z]>0){g.cd[z]-=dt;continue}const Q=SK.warai.clump((z?E():U()).filter(a=>!a.boss&&!a.lz&&!a.bone&&!a.shadow)),n=z?g.nc+2:g.nc+1;g.mx[z]=Q.length;if(Q.length>=n){g.c[z]+=dt;for(const a of Q)a.kus=.3;if(g.c[z]>1.6){g.c[z]=0;g.cd[z]=z?5:g.cdn||5;for(const a of Q){a.stun=Math.max(a.stun,z?2.6:g.st||2.2);num(a.x,a.y-60,['あはは','ひひひ','ぷぷっ','わはは'][Math.floor(R()*4)],'#ffb0f0')}if(!z)say('笑いがうつった！',1.2)}}else g.c[z]=Math.max(0,g.c[z]-dt)}for(const a of [...U(),...E()])if(a.kus>0)a.kus-=dt},
+ bar:g=>g.cd[0]>0?{t:'笑いつかれた。しばらくは平気',p:g.cd[0]/(g.cdn||5),s:Math.ceil(g.cd[0])}:{t:`くっついた仲間 ${Math.min(g.mx[0]||0,g.nc+1)}体（${g.nc+1}体になると、笑って動けない）`,p:Math.min(1,(g.mx[0]||0)/(g.nc+1)),bad:(g.mx[0]||0)>=g.nc},
  draw(g,c,q){for(const a of [...U(),...E()])if(a.kus>0)q.txt('くすくす',q.X(a.x),q.ty(a.y)-82*q.sc,'#ffd0f6',10)},
  avoid:(g,k)=>(g.mx[0]||0)>=g.nc-(X.wall(k)?0:1)&&g.cd[0]<=0};
 
@@ -198,14 +198,14 @@ WZ.sannin={n:'三位一体',t:'三人そろって打ちこみ、前の仲間を�
 WZ.wakeru={n:'おすそわけ',t:'敵みんなにお菓子を配って、傷を治し強くする',go(a){for(const e of E()){e.hp=Math.min(e.max,e.hp+e.max*(e===a?.18:1));if(small(e)&&!e.ate){e.ate=1;e.gma=1.6}}fx({k:'heal',x:a.x,y:a.y,t:0,d:.9});say('「ひとつずつだよ〜」',1.6)}};
 // 奥義の、地図ごとの使い道：いつもの効き目に足す。cnn＝その名前、hot＝いまが使いどき（ボタンの名前が変わる）
 const CN={
- naku:{cnn:'いないいない ばあ',ct:'泣いている子がみんな泣きやみ、敵もつられて笑って、しばらく動けない',hot:g=>g.nc>0&&E().length>=3,cn(g){if(g.nc>0)for(const e of E())e.stun=Math.max(e.stun,e.mid?1.5:3.5);for(const k of g.kid)if(k.cry){k.cry=0;k.w=g.re||0;pay(180+20*B().s.lv/5,k.x,k.y)}}},
+ naku:{cnn:'いない いない ばあ',ct:'泣いている子がみんな泣きやみ、敵もつられて笑って、しばらく動けない',hot:g=>g.nc>0&&E().length>=3,cn(g){if(g.nc>0)for(const e of E())e.stun=Math.max(e.stun,e.mid?1.5:3.5);for(const k of g.kid)if(k.cry){k.cry=0;k.w=g.re||0;pay(180+20*B().s.lv/5,k.x,k.y)}}},
  kuzu:{cnn:'じしゃく',ct:'落ちているくず鉄を全部お金にして、鉄の敵のよろいもはがす',hot:g=>g.it.length>=4||E().filter(e=>e.pr==='tetsu'&&small(e)).length>=2,cn(g){for(const e of E())if(e.pr==='tetsu'){if(small(e)){e.pr='';e.hard=0;e.tint=null;num(e.x,e.y-60,'よろいが はがれた！','#d3dbe4')}else e.vul=Math.max(e.vul,4)}const n=g.it.length;if(n){pay(n*(40+2.6*B().s.lv),0,X.USP()-120);g.it=[]}}},
  kaze:{cnn:'風返し',ct:'大風の前ぶれのときに撃つと、風が敵のほうへ吹く',hot:g=>g.warn&&!g.back,cn(g){if(!(g.warn&&!g.back))return;g.t=0;g.c=(g.c||0)+1;g.gust=.9;for(const e of E())if(!e.nokb&&!e.boss){e.y=Math.max(X.ESP,e.y-(e.mid?120:320));e.stun=Math.max(e.stun,1.6);if(small(e))hurt(e,.35)}}},
  yu:{cnn:'追いだき',ct:'湯につかっている敵を熱がらせて追い出し、仲間の傷を全部治す',hot:g=>g.b0>=2,cn(g){for(const a of [...U(),...E()])if(SK.yu.inn(g,a)){if(a.side){hurt(a,a.mid?.08:.6);if(!a.dead&&!a.nokb)a.y=Math.max(X.ESP,a.y-200)}else a.hp=a.max}}},
  yatai:{cnn:'客よせ',ct:'敵に取られた屋台を取り返し、12秒の間、もうけが3倍になる',hot:g=>g.en>0||g.me>=2,cn(g){for(const q of g.st)if(q.o===-1){q.o=1;q.p=0}g.x3=12}},
  shio:{cnn:'潮よ引け',ct:'満ち潮でもすぐに引き潮になり、敵が沖へ流される',hot:g=>g.ph===1&&g.left>g.T*.3,cn(g){if(g.ph===1)for(const e of E())if(!e.nokb&&!e.boss){e.y=Math.max(X.ESP,e.y-(e.mid?100:300));e.stun=Math.max(e.stun,1.5)}g.ph=0;g.t=0;g.left=g.T}},
  warai:{cnn:'もらい笑い',ct:'敵がみんな笑いだして、しばらく動けない',hot:g=>E().length>=6||g.c[0]>.3,cn(g){g.c[0]=0;g.cd[0]=6;for(const e of E()){e.stun=Math.max(e.stun,e.mid?2:4);num(e.x,e.y-60,'わはは','#ffb0f0')}}},
- kagami:{cnn:'鏡返し',ct:'鏡が光っているときに撃つと、写されずに、強い敵が写されて味方になる',hot:g=>g.warn,cn(g){if(!g.warn)return;g.t=0;g.fl=.5;g.warn=false;const L=E().filter(e=>small(e)&&!e.mirr).sort((a,b)=>b.max-a.max).slice(0,2),r=Math.min(1,(B().s.m1||1e9)*1.4/B().s.m);/* 強い冠ほど写した味方も強くなって釣り合わなくなるのを防ぐ */for(const e of L){const u=X.clone(e,{side:0,k:'_k',mirr:1,hp:e.max*2.5*r,max:e.max*2.5*r,atk:e.atk*3*r,st:['tetsu','rei','hi','so','ko'],d:{c:0},pr:'',sh:0,rv:0,warp:0,x:-e.x,y:Math.min(X.USP()-60,e.y+160),stun:.3,frz:0,ab:{},lz:1});u.nf=1;B().u.push(u)}}},
+ kagami:{cnn:'鏡返し',ct:'鏡が光っているときに撃つと、写されずに、強い敵が写されて味方になる',hot:g=>g.warn,cn(g){if(!g.warn)return;g.t=0;g.fl=.5;g.warn=false;const L=E().filter(e=>small(e)&&!e.mirr).sort((a,b)=>b.max-a.max).slice(0,2),r=Math.min(1,(B().s.m1||1e9)*1.4/B().s.m);/* 強い冠ほど写した味方も強くなって釣り合わなくなるのを防ぐ */for(const e of L){const u=X.clone(e,{side:0,k:'_k',mirr:1,hp:e.max*2.5*r,max:e.max*2.5*r,atk:e.atk*3*r,st:['tetsu','rei','hi','so','ko'],d:{c:0},pr:'',sh:0,rv:0,warp:0,x:-e.x,y:Math.min(X.USP()-60,e.y+160),stun:.3,frz:0,ab:{},lz:1});u.nf=1;B().u.push(u);num(u.x,u.y-70,'味方になった！','#9fffb0')}}},
  hokori:{cnn:'大はたき',ct:'くっついたほこりが、ばらばらになって弱る',hot:g=>g.big>=3,cn(g){for(const e of E())if(e.ml>1){e.hp=Math.min(e.hp,e.max/e.ml*.8);e.max/=e.ml;e.atk/=1+.75*(e.ml-1)/1.6;e.bigz=e.z0||1;e.ml=1}}},
  doro:{cnn:'待てーっ！',ct:'狸がびっくりして、盗んだお金を落とす',hot:g=>g.n>0,cn(g){for(const e of E())if(e.thief&&e.loot){pay(e.loot*1.3+60,e.x,e.y);e.loot=0;e.stun=Math.max(e.stun,2.5)}}},
  yuki:{cnn:'雪くだき',ct:'雪玉が全部はじけて、まわりの敵に当たる。大きいほど強い',hot:()=>E().some(e=>e.ball&&e.r>1.6),cn(g){for(const b of E())if(b.ball){for(const e of E())if(!e.ball&&Math.abs(e.y-b.y)<260)hurt(e,small(e)?.5*b.r:.05*b.r);b.dead=1;fx({k:'burst',x:b.x,y:b.y,t:0,d:.6,P:[[90,-60],[-90,-60],[60,-140],[-60,-140],[0,-170],[120,-10],[-120,-10]],c:'#fff'})}}},
@@ -216,10 +216,13 @@ const CN={
 };
 for(const k in CN)Object.assign(SK[k],{cn0:CN[k].cn,cnn:CN[k].cnn,ct:CN[k].ct,hot:CN[k].hot});
 const WT=3;
-function stopW(a,cn){a.wp=0;a.wt=a.wper;a.vul=6;if(cn)B().cnb=.8;a.stun=Math.max(a.stun,1.2);B().wst=(B().wst||0)+1;say('「'+WZ[a.wz].n+'」を止めた！ いまなら、よく効く！',1.8);num(a.x,a.y-120,'とめた！','#9fffb0')}
+function stopW(a,cn,why){a.wp=0;a.wt=a.wper;a.vul=6;if(cn)B().cnb=.8;a.stun=Math.max(a.stun,1.2);B().wst=(B().wst||0)+1;say((why||'')+'「'+WZ[a.wz].n+'」を止めた！ '+(why?'':'いまなら、よく効く！'),1.8);num(a.x,a.y-120,'とめた！','#9fffb0')}
+// 仲間をねらうわざは、カイの陣もゆらす
+const QUAKE=['naki','uchiwa','warau','hasami','yukidama','sannin'];
+function quake(a){const b=B(),h=b.hb,d=h.max*.07;h.hp=Math.max(1,h.hp-d);b.hbHit=1.2;b.quake=.6;num(0,X.USP()-30,'陣がゆれた！ −'+Math.round(d),'#ff8a8a');X.snd('base')}
 function wazaTick(a,dt){// 親玉のわざ：予告のあいだに止められる
  if(a.vul>0)a.vul-=dt;const w=WZ[a.wz];if(!w||a.dead)return;
- if(a.wp>0){if(a.frz>0||a.stun>0){stopW(a);return}a.wp-=dt;if(a.wp<=0){a.wp=0;a.wt=a.wper;B().wgo=(B().wgo||0)+1;w.go(a);if(!(a.vul>0)){a.atk*=1.35;a.hp=Math.min(a.max,a.hp+a.max*.1);a.bigz*=1.03;num(a.x,a.y-130,'いきおいづいた！','#ff8a8a')}}return}
+ if(a.wp>0){if(a.frz>0||a.stun>0){stopW(a,0,a.frz>0?'こおらせて':B().gm&&B().gm.k==='warai'?'自分が先に笑って、':'ひるませて');return}a.wp-=dt;if(a.wp<=0){a.wp=0;a.wt=a.wper;B().wgo=(B().wgo||0)+1;w.go(a);if(!(a.vul>0)){a.atk*=1.35;a.hp=Math.min(a.max,a.hp+a.max*.1);a.bigz*=1.03;num(a.x,a.y-130,'いきおいづいた！','#ff8a8a');if(QUAKE.includes(a.wz))quake(a)}}return}
  if(a.wt>0){a.wt-=dt;return}if(a.frz>0||a.stun>0||a.thief&&a.back)return;const f=X.front(0);if(f!=null&&f-a.y<520){a.wp=WT;const b=B(),ok=b.cnMax-b.cn<=WT-.4&&!(b.s.rule&&b.s.rule.nocn);say('「'+w.n+'」が来る！ '+(ok?'止めろ！':'そなえろ！'),1.8);if(!b.sim)b.foc={a,t:1.3};X.snd('roar')}}
 
 // 親玉がもうすぐ出る（奥義をためて待つ）
