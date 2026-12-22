@@ -218,7 +218,7 @@ const CN={
 };
 for(const k in CN)Object.assign(SK[k],{cn0:CN[k].cn,cnn:CN[k].cnn,ct:CN[k].ct,hot:CN[k].hot});
 const WT=3;
-function stopW(a,cn,why){a.wp=0;a.wt=a.wper;a.vul=6;if(cn)B().cnb=.8;a.stun=Math.max(a.stun,1.2);B().wst=(B().wst||0)+1;say((why||'')+'「'+WZ[a.wz].n+'」を止めた！ '+(why?'':'いまなら、よく効く！'),1.8);num(a.x,a.y-120,'とめた！','#9fffb0')}
+function stopW(a,cn,why){a.wp=0;a.wt=a.wper;a.vul=6;if(cn)B().cnb=.8;a.stun=Math.max(a.stun,1.2);B().wst=(B().wst||0)+1;if(!a.cap||!B().ob1){if(a.cap)B().ob1=1;say((why||'')+'「'+WZ[a.wz].n+'」を止めた！ '+(why?'':'いまなら、よく効く！'),1.8)}num(a.x,a.y-120,'とめた！','#9fffb0')}
 // 仲間をねらうわざは、カイの陣もゆらす
 const QUAKE=['naki','uchiwa','warau','hasami','yukidama','sannin'];
 function quake(a){const b=B(),h=b.hb,d=h.max*.07;h.hp=Math.max(1,h.hp-d);b.hbHit=1.2;b.quake=.6;num(0,X.USP()-30,'陣がゆれた！ −'+Math.round(d),'#ff8a8a');X.snd('base')}
