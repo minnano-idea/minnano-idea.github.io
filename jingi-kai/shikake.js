@@ -197,7 +197,7 @@ WZ.kabau={n:'相棒！',t:'生きている相棒の傷を治す',go(a){const o=E
 WZ.sannin={n:'三位一体',t:'三人そろって打ちこみ、前の仲間をまとめてふっとばす。ひとりになると、から振りする',go(a){const M=E().filter(e=>e.mid);if(M.length<2){a.stun=2.6;a.vul=3;say('「あれ、みんなは…？」',1.8);return}for(const m of M){fx({k:'pop',x:m.x,y:m.y,t:0,d:.4,c:'#ff9a7a'});for(const u of U().sort((x,y)=>x.y-y.y).slice(0,4))if(u.y-m.y<300){hurt(u,.35);if(!u.dead&&!u.nokb)u.y=Math.min(X.USP()+10,u.y+130)}}say('めん！ どう！ こてーっ！',1.4)}};
 WZ.wakeru={n:'おすそわけ',t:'敵みんなにお菓子を配って、傷を治し強くする',go(a){for(const e of E()){e.hp=Math.min(e.max,e.hp+e.max*(e===a?.18:1));if(small(e)&&!e.ate){e.ate=1;e.gma=1.6}}fx({k:'heal',x:a.x,y:a.y,t:0,d:.9});say('「ひとつずつだよ〜」',1.6)}};
 // 物語の大将の技：力をためて、前の仲間をまとめてなぎはらう
-WZ.oburi={n:'大振り',t:'力をためて、前にいる仲間をまとめてなぎはらう',soft:1,go(a){let n=0;for(const u of U())if(u.y-a.y<270&&u.y-a.y>-40){hurt(u,.42);if(!u.dead)X.knock(u);n++}fx({k:'sweep',x:a.x,y:a.y,t:0,d:.45});if(n&&!B().sim)B().shake=9;X.snd('base')}};
+WZ.oburi={n:'大振り',t:'力をためて、前にいる仲間をまとめてなぎはらう',soft:1,go(a){let n=0;for(const u of U())if(u.y-a.y<270&&u.y-a.y>-40){hurt(u,a.swp||.42);if(!u.dead)X.knock(u);n++}fx({k:'sweep',x:a.x,y:a.y,t:0,d:.45});if(n&&!B().sim)B().shake=9;X.snd('base')}};
 // 奥義の、地図ごとの使い道：いつもの効き目に足す。cnn＝その名前、hot＝いまが使いどき（ボタンの名前が変わる）
 const CN={
  naku:{cnn:'いない いない ばあ',ct:'泣いている子がみんな泣きやみ、敵もつられて笑って、しばらく動けない',hot:g=>g.nc>0&&E().length>=3,cn(g){if(g.nc>0)for(const e of E())e.stun=Math.max(e.stun,e.mid?1.5:3.5);for(const k of g.kid)if(k.cry){k.cry=0;k.w=g.re||0;pay(180+20*B().s.lv/5,k.x,k.y)}}},
