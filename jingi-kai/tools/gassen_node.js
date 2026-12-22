@@ -1,0 +1,6 @@
+// ブラウザなしで合戦の計算だけを動かす（測る道具から使う）。const c=require('./gassen_node.js')(本編の記録の文字列); c.GS.simRun(節, 編成)
+const fs=require('fs'),vm=require('vm'),path=require('path');
+module.exports=function(save){const dir=path.join(__dirname,'..')+'/';const ls={'jingi.v1':save||'{"v":1,"gy":0,"inv":[],"jdex":{}}'};
+ const el=()=>new Proxy(function(){},{get:(t,k)=>k==='classList'?{add(){},remove(){},toggle(){},contains(){return false}}:k==='style'?{setProperty(){}}:k==='children'?[]:k===Symbol.toPrimitive?()=>'':t[k],set:(t,k,v)=>{t[k]=v;return true}});
+ const w={localStorage:{getItem:k=>k in ls?ls[k]:null,setItem:(k,v)=>{ls[k]=String(v)},removeItem:k=>{delete ls[k]}},document:{readyState:'loading',addEventListener(){},querySelector:()=>el(),querySelectorAll:()=>[],createElement:()=>el(),body:el()},addEventListener(){},performance:{now:()=>Date.now()},setTimeout,setInterval:()=>0,clearTimeout,requestAnimationFrame:()=>0,Image:function(){},console,location:{},alert(){},confirm:()=>false,navigator:{}};w.window=w;
+ const c=vm.createContext(w),rd=f=>fs.readFileSync(dir+f,'utf8');vm.runInContext(rd('data.js')+';window.J=J;window.E=E;window.B=B;window.A=A;',c);vm.runInContext(rd('kitan.js'),c);vm.runInContext(rd('gassen.js'),c,{filename:'gassen.js'});c.GS.gLoad();return c};
