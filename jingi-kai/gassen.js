@@ -115,7 +115,7 @@ const SAY={bokuto:['腰が…いや、なんでもない','わしの若いころ
  bfuda:['はがれるから押さないで〜','今日の運勢は…「がんばれ」','ぼくら三兄弟、だれか泣いてる？','うらは見ないでね'],bhelm:['中に入ってるの、だれ？','前が見えない！','えっへん。中は空っぽ！','ずり落ちる…'],bgreat:['よっこい…しょ！','ごめん、足ふんだ？','おなかすいた〜','止まれない、止まれない！'],
  bspear:['上の空気はおいしいよ','ひっかかった！ 天井に！','遠くは任せて。近くは…任せて！','まっすぐ生きてます'],btwin:['せーの！ …ずれた','こっちが兄だよ','いや、こっちが兄だよ','けんかは、あとで！'],bscythe:['草は…どこだべ？','今日も豊作だ〜','刈るぞ〜、よけてくれ〜','お昼まだかな'],
  barmor:['着てる人、募集中です','ガシャ…あ、ネジ落ちた','重いのは、心じゃなくて体です','くすぐったい！'],bboots:['左右、逆じゃない？','かぐなよ！ ぜったいかぐなよ！','右、左、右、右、あっ','もう一歩…の次も一歩！'],bbeads:['むにゃ…あと五分…','ありがたや〜、ありがたや〜','ひとつ玉が足りない気がする','ねてません']};
-const ORB=[{n:'赤玉',im:'o0'},{n:'金玉',im:'o1'},{n:'虹玉',im:'o2'},{n:'禍玉',im:'o3'}];
+const ORB=[{n:'赤玉',im:'o0'},{n:'光玉',im:'o1'},{n:'虹玉',im:'o2'},{n:'禍玉',im:'o3'}];
 const orbOfArea=a=>Math.min(3,Math.floor(a/3));
 // ===== 敵 =====
 const EV=()=>window.E,BV=()=>window.B;
@@ -150,9 +150,9 @@ const ST=[];const plain=s=>s.daily==null&&s.evw==null&&!s.tower&&!s.dojo&&!s.kt,
 // 節ごとの手直し（はじめたばかりの人が、基本の仲間を育てて越えられる坂になるよう、測って決めた。tools/gassen_reqL.js）
  const MADJ=[1.0,1.0,1.0,0.55,1.09,0.92,0.95,1.25,0.87,1.8,0.7,0.67,1.8,1.8,1.8,0.64,1.2,1.8,1.46,0.54,1.8,0.6,0.43,0.42,0.99,0.9,1.08,0.56,0.67,1.8,0.82,0.4,1.6,1.19,1.8,0.51,1.8,1.8,1.8,0.9,0.87,1.08,1.8,0.44,0.45,1.8,0.38,0.49];
  A.forEach((L,a)=>L.forEach((s,k)=>{const m=+((1+.42*a)*(1+.08*k)*MADJ[a*4+k]).toFixed(2);ST.push(Object.assign({id:(a+1)+'-'+(k+1),a,k,ki:5+Math.floor(a*.8)+(s.bs!=null?3:0)},s,{m,eb:Math.round(1500*m*(1+.15*k))}))}))})();
-// 曜日の修行：1日3回まで。日＝経験、月火＝赤玉・金玉、水木＝虹玉・禍玉、金土＝経験と玉すべて
+// 曜日の修行：1日3回まで。日＝経験、月火＝赤玉・光玉、水木＝虹玉・禍玉、金土＝経験と玉すべて
 const DAYN=['日','月','火','水','木','金','土'];
-const DLY=[{n:'経験の道場',xp:4000,orb:null},{n:'赤玉の洞',xp:600,orb:0},{n:'金玉の洞',xp:600,orb:1},{n:'虹玉の洞',xp:800,orb:2},{n:'禍玉の洞',xp:800,orb:3},{n:'大修行',xp:2500,orb:-1},{n:'大修行',xp:2500,orb:-1}];
+const DLY=[{n:'経験の道場',xp:4000,orb:null},{n:'赤玉の洞',xp:600,orb:0},{n:'光玉の洞',xp:600,orb:1},{n:'虹玉の洞',xp:800,orb:2},{n:'禍玉の洞',xp:800,orb:3},{n:'大修行',xp:2500,orb:-1},{n:'大修行',xp:2500,orb:-1}];
 // ===== 週替わりのイベント（月曜に切りかわる。サーバーなしで日付から決める）=====
 const EVW=[{n:'大波の浜',a:6,u:'x0',d:'空を飛ぶ群れ。遠くから打つ仲間で',w:[[[2,13,5,0],[4,12,6,0]],[[2,13,4,0],[3,16,6,0],[6,14,10,0]],[[1,13,3,0],[3,16,4,0],[5,14,7,0],[7,6,7,0]]],bs:6},
  {n:'竜巻の崖',a:7,u:'x1',d:'速い鎌鼬の群れ。止める・遅くする仲間で',w:[[[1,15,3,0],[6,3,6,0]],[[1,15,2.2,0],[4,16,6,0]],[[1,15,1.6,0],[3,16,4,0],[6,6,6,0]]],bs:7},
@@ -188,7 +188,7 @@ const TOWER=ST.length;ST.push({id:'塔',n:'奈落の塔',a:5,k:0,tower:1,m:1,eb:
 function towerSet(f){const s=ST[TOWER],rng=(()=>{let x=f*9301+49297;return()=>(x=(x*9301+49297)%233280)/233280})();const pool=[...Array(24).keys()].filter(i=>i!==11);const n=2+Math.min(3,Math.floor(f/15));const w=[];const isFly=i=>!!EV()[i].fly&&EV()[i].pr!=='tetsu',isNasty=i=>[9,13,18,22].includes(i);let nf=0,nn=0;const prs=new Set();for(let i=0;i<n;i++){let e,t=0;do{e=pool[Math.floor(rng()*pool.length)];t++}while(t<40&&(f<=50&&(isFly(e)&&nf>=1||isNasty(e)&&nn>=1)||w.some(x=>x[1]===e)||EV()[e].pr&&!prs.has(EV()[e].pr)&&prs.size>=2));if(EV()[e].pr)prs.add(EV()[e].pr);if(isFly(e))nf++;if(isNasty(e))nn++;w.push([1+i*3,e,(3+rng()*4)*Math.max(1,n/3),0])}
  Object.assign(s,{n:'奈落の塔 '+f+'階',fl:f,m:+(2.2*Math.pow(1.03,f-1)).toFixed(2),eb:Math.round(3000*Math.pow(1.025,f-1)),w,bs:f%10===0?(f/10-1)%12:undefined,bt:.75,a:(f-1)%12});return s}
 // 腕比べ道場：週替わりの相手に2分で与えた傷が点数。自分の最高点が節目を越えると、その週のごほうび
-const DOJO_T=120,DJT=[{s:2e4,t:'福玉10',g:{gy:10}},{s:5e4,t:'赤玉3・金玉3',g:{orb:[3,3,0,0]}},{s:1e5,t:'福玉20',g:{gy:20}},{s:2e5,t:'虹玉3・禍玉3',g:{orb:[0,0,3,3]}},{s:3e5,t:'福引券1枚',g:{tk:1}},{s:45e4,t:'福玉50',g:{gy:50}}];
+const DOJO_T=120,DJT=[{s:2e4,t:'福玉10',g:{gy:10}},{s:5e4,t:'赤玉3・光玉3',g:{orb:[3,3,0,0]}},{s:1e5,t:'福玉20',g:{gy:20}},{s:2e5,t:'虹玉3・禍玉3',g:{orb:[0,0,3,3]}},{s:3e5,t:'福引券1枚',g:{tk:1}},{s:45e4,t:'福玉50',g:{gy:50}}];
 function djNow(){const w=weekNo();if(!G.dj||G.dj.w!==w)G.dj={w,best:0,got:0};return G.dj}
 function dojoSet(){const s=ST[DOJO],w=weekNo(),pool=[...Array(24).keys()].filter(i=>i!==11&&i!==9&&i!==22);const a=pool[(w*7)%pool.length],b=pool[(w*11+5)%pool.length];s.bs=w%12;s.a=w%12;s.w=[[1,a,4,0],[3,b===a?pool[(w+1)%pool.length]:b,6,0]];s.n='腕比べ道場（'+BV()[s.bs].n+'）'}
 const DOJO=ST.length;ST.push({id:'道場',n:'腕比べ道場',a:0,k:0,dojo:1,m:3,eb:1e12,ki:5,bt:1,bs:0,w:[[1,0,4,0]]});
@@ -261,7 +261,7 @@ const KIMAX=()=>30+Math.min(60,Object.keys(G.clr).filter(k=>/^[\d真]/.test(k)).
 const MIS=[{k:'win',n:'節を3回越える',goal:3,gy:10},{k:'dly',n:'修行を1回する',goal:1,gy:10},{k:'dep',n:'仲間を30体出す',goal:30,gy:10}];
 function misAdd(k,n){if(typeof feat==='function'&&!feat('mis'))return;G.mis=G.mis||{};G.mis[k]=(G.mis[k]||0)+n;for(const m of MIS)if(m.k===k&&G.mis[k]>=m.goal&&!(G.misd||{})[k]){G.misd=Object.assign({},G.misd,{[k]:1});if(addFuku(m.gy,'合戦のおつとめ：'+m.n))G.misGot=(G.misGot||[]).concat(m.n+' 福玉+'+m.gy)}}
 // ログインスタンプ：7日でひと回り。7日目は激レア以上が必ず出る福引券
-const STAMP=[{n:'福玉10',gy:10},{n:'赤玉3',orb:[0,3]},{n:'経験2000',xp:2000},{n:'福玉20',gy:20},{n:'金玉3',orb:[1,3]},{n:'経験5000',xp:5000},{n:'激レア以上の福引券',tk:1}];
+const STAMP=[{n:'福玉10',gy:10},{n:'赤玉3',orb:[0,3]},{n:'経験2000',xp:2000},{n:'福玉20',gy:20},{n:'光玉3',orb:[1,3]},{n:'経験5000',xp:5000},{n:'激レア以上の福引券',tk:1}];
 function stampGive(){const n=((G.stamp||0)%7)+1;G.stamp=n;const r=STAMP[n-1];if(r.gy)addFuku(r.gy,'ログインスタンプ'+n+'日目');if(r.orb)G.orb[r.orb[0]]+=r.orb[1];if(r.xp)G.xp+=r.xp;if(r.tk)G.tk=(G.tk||0)+1;return {n,r}}
 function stampView(st){const e=$('#gstamp');if(!e)return;e.classList.toggle('open',!!st);e.onclick=()=>e.classList.toggle('open');e.innerHTML=`<b>ログインスタンプ</b>　${G.stamp||0}/7日目${st?'　今日のごほうび：<b style="color:#ffd85a">'+st.r.n+'</b>':''} <small class="gfa">▼</small><div class="gstp gfold">${STAMP.map((x,i)=>`<span class="${i<(G.stamp||0)?'on':''}${i===6?' big':''}"><i>${i+1}日目</i>${x.n}</span>`).join('')}</div>`}
 const dailyTxt=d=>`<b>今日のおみやげ</b>　気力+${d.ki}${d.gy?'・福玉+'+d.gy:''}${d.st?'・スタンプ'+d.st.n+'日目「'+d.st.r.n+'」':''}`;
