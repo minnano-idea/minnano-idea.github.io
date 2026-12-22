@@ -53,7 +53,7 @@ def main():
         fill=sum(1 for v in cell.split()[3].tobytes() if v>24)/(cell.width*cell.height)
         print(f'{k}: {cell.size} {os.path.getsize(f)//1024}KB 背景{bg}'+('  ※ますのはしで切れているかも' if edge else '')+('  ※背景が残っているかも' if fill>.93 else ''))
     if live:
-        ks=sorted(f[:-5] for f in os.listdir(out) if re.fullmatch(r'[ntk]_[A-Za-z0-9]+\.webp',f))
-        open(os.path.join(ROOT,'art2.js'),'w',encoding='utf8').write("/* 新しい絵の一覧。tools/art_in.py が書きかえる。n_仲間のキー＝ふだんの絵、t_仲間のキー＝真の姿、k_番号＝奇譚の親玉 */\nwindow.ART2={"+','.join(f"'{k}':1" for k in ks)+"};\n");print('いま入っている新しい絵:',len(ks))
+        ks=sorted(f[:-5] for f in os.listdir(out) if re.fullmatch(r'[nt]_[A-Za-z0-9]+\.webp',f))
+        open(os.path.join(ROOT,'art2.js'),'w',encoding='utf8').write("/* 新しい絵の一覧。tools/art_in.py が書きかえる。n_仲間のキー＝ふだんの絵、t_仲間のキー＝真の姿 */\nwindow.ART2={"+','.join(f"'{k}':1" for k in ks)+"};\n");print('いま入っている新しい絵:',len(ks))
     sys.exit(bad)
 main()
