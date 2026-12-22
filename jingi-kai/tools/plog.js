@@ -1,5 +1,5 @@
 // 遊んだ記録を読む：本編の「記録を別の端末へ移す→いまの記録を出す」の文字列をファイルに入れて  node tools/plog.js 記録.txt
-// （記録は遊んだ端末の中にだけあり、どこにも送られない。記録のファイルはリポジトリに入れないこと）
+// （記録は合戦の記録の一部で、GitHub Pages 版では遊んだ端末の中だけにある。記録のファイルはリポジトリに入れないこと）
 const fs=require('fs');const raw=fs.readFileSync(process.argv[2],'utf8').trim();const J=JSON.parse(raw[0]==='{'?raw:Buffer.from(raw,'base64').toString('utf8'));const G=J.gs;
 if(!G||!G.plog)throw '合戦の遊んだ記録がない（12/22より前の版の記録）';const P=G.plog;const D=t=>new Date(t*1000).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
 let S=[],cur=null;for(const [t,k,v] of P){if(!cur||t-cur.e>1200){cur={s:t,e:t,go:0,win:0,lose:0,quit:0,last:''};S.push(cur)}cur.e=t;if(k in cur&&typeof cur[k]==='number'&&k!=='s'&&k!=='e')cur[k]++;cur.last=k+(Array.isArray(v)?' '+v[0]:' '+v)}
