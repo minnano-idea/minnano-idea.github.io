@@ -208,7 +208,7 @@ const KZ={
  ryu:{n:'龍の一閃',t:'空の敵に2倍きく。長く斬れる',c:'#ffd060',m:1,len:1.35,st:['hi'],f:'thr/.8/#ffd060'},
  kuro:{n:'黒月の一閃',t:'斬った数だけ、奥義が早くたまる',c:'#a05aff',m:.9,cn:.03,st:['so'],f:'arc/.9/#a05aff'},
  koori:{n:'氷の一閃',t:'斬った敵を2.4秒こおらせる。傷は小さい',c:'#bff0ff',m:.45,frz:2.4,f:'ris/i19/.5'},
- kagami:{n:'鏡の一閃',t:'反対がわにも、もう1本 斬る',c:'#bfe8ff',m:.8,mir:1,f:'pil/.4/#bfe8ff'},
+ kagami:{n:'鏡の一閃',t:'奥がわにも、もう1本 斬る',c:'#bfe8ff',m:.8,mir:1,f:'pil/.4/#bfe8ff'},
  funka:{n:'噴火の一閃',t:'斬った所がばくはつして、まわりにも当たる',c:'#ff7a2a',m:.75,boom:.6,st:['ko'],f:'shk/.9/#ff7a2a'},
  shura:{n:'修羅の一閃',t:'陣がけずれているほど強い（いちばんで2.5倍）',c:'#ff5a4a',m:.9,rage:1.5,st:['ko'],f:'arc/1/#ff5a4a'},
  fukujin:{n:'福の一閃',t:'斬るたびに、お金がふえる',c:'#ffd85a',m:.8,gold:22,f:'cnf/.8/#ffd85a/n8/o'},
@@ -216,7 +216,7 @@ const KZ={
  kaze:{n:'風の一閃',t:'長く斬れて、斬った敵がおそくなる',c:'#a8ffd8',m:.85,len:1.4,slow:3,st:['hi'],f:'arc/.8/#a8ffd8/n2'},
  ibara:{n:'いばらの一閃',t:'斬った敵の力を4秒はんぶんにする',c:'#ff7a9a',m:.8,weak:4,st:['so'],f:'ris/xu2/.6'},
  gasha:{n:'骨の一閃',t:'斬った敵を1.4秒動けなくする。太い',c:'#c090ff',m:.85,stun:1.4,wid:1.4,st:['ko'],f:'ris/xu3/.8'},
- yata:{n:'鏡渡りの一閃',t:'反対がわにも斬り、少しおそくする',c:'#e0e8ff',m:.75,mir:1,slow:2,st:['rei'],f:'spk/.8/#e0e8ff'},
+ yata:{n:'鏡渡りの一閃',t:'奥がわにも斬り、少しおそくする',c:'#e0e8ff',m:.75,mir:1,slow:2,st:['rei'],f:'spk/.8/#e0e8ff'},
  hi:{n:'日輪の一閃',t:'とても太い光で斬る。霊・蘇・空に2倍きく',c:'#ffb03a',m:.95,wid:1.8,st:['rei','so','hi'],f:'pil/.6/#ffb03a'},
  mumei:{n:'無銘の一閃',t:'どのしるしにも2倍きく。主にも強い',c:'#e8e0ff',m:1.1,st:['tetsu','rei','hi','so','ko'],boss:1.6,f:'arc/1.1/#fff'}};
 
@@ -224,7 +224,7 @@ const KZ={
 const warm=a=>{const r=rowOf(a);for(const s of [r[1],r[5]])if(s)for(const k of parse(s))if(k.im)im(k.im)};
 // ===== 技の見本（福引・図鑑・負けた画面で動かす）=====
 // o：{k, img:絵の名前, rng, sil:影だけ見せる}
-function demo(cv,o){const c=cv.getContext('2d'),dpr=Math.min(2,window.devicePixelRatio||1),w=cv.clientWidth||220,h=cv.clientHeight||200;cv.width=w*dpr;cv.height=h*dpr;const far=o.rng>150,a={side:0,k:o.k,x:-46,y:240,rng:o.rng||80},tg={x:24,y:far?90:185},q={X:x=>w/2+x*w/300+(0),Y:y=>h*.2+y/300*h*.8,Z:y=>h*(.36+.1*y/300),W:w,H:h,now:0};let L=[],t=-.5,last=0,dead=false,hit=0,sil=null;
+function demo(cv,o){const c=cv.getContext('2d'),dpr=Math.min(2,window.devicePixelRatio||1),w=cv.clientWidth||220,h=cv.clientHeight||200;cv.width=w*dpr;cv.height=h*dpr;const far=o.rng>150,a={side:0,k:o.k,x:-74,y:240,rng:o.rng||80},tg={x:48,y:far?90:178},q={X:x=>w/2+x*w/300+(0),Y:y=>h*.2+y/300*h*.8,Z:y=>h*(.36+.1*y/300),W:w,H:h,now:0};let L=[],t=-.5,last=0,dead=false,hit=0,sil=null;
  const EVT=[[0,0],[1.15,0],[2.4,1]],PRE=.42,POST=.7,LOOP=4.3;let fired={};
  const body=()=>{const i=im(o.img);if(!ok(i))return null;if(!o.sil)return i;if(sil)return sil;sil=document.createElement('canvas');sil.width=nW(i);sil.height=nH(i);const x=sil.getContext('2d');x.drawImage(i,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#0c0714';x.fillRect(0,0,sil.width,sil.height);sil.complete=true;return sil};
  const tick=ts=>{if(dead||!cv.isConnected)return;requestAnimationFrame(tick);const dt=Math.min(.05,(ts-(last||ts))/1000);last=ts;t+=dt;q.now=ts/1000;if(t>LOOP){t=-.3;fired={};L=[]}hit=Math.max(0,hit-dt);let ph=null,sg=0;
