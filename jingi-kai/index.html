@@ -416,8 +416,19 @@ body[data-tm] .sheet details{display:none}
 #jg .hhp{font-size:15px;line-height:1.5;margin:6px 0}#jg .hhp b{font:400 26px/1 "Reggae One",sans-serif;color:#ffd85a}
 .hpip{display:flex;gap:10px;justify-content:center;margin:6px 0 2px}.hpip i{width:18px;height:18px;border-radius:50%;border:2px solid #ffd85a;display:block}.hpip i.on{background:#ffd85a;box-shadow:0 0 10px #ffd85a}
 @keyframes hhin{0%{transform:scale(.1) rotate(-200deg);opacity:0}100%{transform:none;opacity:1}}
+/* タイトル：遊びの入り口 */
+#gate{position:absolute;inset:0;z-index:7;background:#0b0611;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}#gate[hidden]{display:none}
+#gate .gtl{display:flex;align-items:center;gap:8px;flex:none;height:56px}#gate .gtl img{height:62px;width:auto;margin-top:4px}#gate h1{flex:1;margin:0;font-size:clamp(21px,6.6vw,27px);line-height:1.2;white-space:nowrap;color:#ffe9b8;text-shadow:0 2px 0 #7a2a1a,0 0 12px #ff8a3a88}
+#gtm{flex:none;width:48px;height:48px;min-height:0;background:none;border:0;padding:13px}#gtm i{display:block;height:3px;border-radius:2px;background:#fff;margin:5px 0}
+#gate h2{flex:none;margin:4px 2px 0;font-size:16px;line-height:1.3;color:#ffd85a;display:flex;align-items:baseline;gap:8px;text-align:left}#gate h2 small{font-size:12px;font-weight:700;color:#d8cbe8}
+#gate [data-gt]{position:relative;flex:1 1 84px;min-height:78px;max-height:140px;border:0;border-radius:14px;background-size:cover;background-position:center;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;padding:8px 14px;text-align:left;color:#fff;box-shadow:inset 0 0 0 1.5px #ffffff3a}
+#gate [data-gt] img{position:absolute;right:6px;bottom:-6px;height:118%;max-height:132px;width:auto;max-width:52%;object-fit:contain;pointer-events:none}#gate [data-gt]>*:not(img){position:relative;text-shadow:0 1px 3px #000,0 0 7px #000}
+#gate [data-gt] small{font-size:12px;font-weight:700;color:#ffe0b0}#gate [data-gt] b{font-size:22px;font-weight:900;line-height:1.25}#gate [data-gt] em{font-style:normal;font-size:12.5px;font-weight:900;color:#ffd85a}
+#gate .gk img{filter:brightness(0);opacity:.6}#gate [data-gt].gk{box-shadow:inset 0 0 0 1.5px #4a3d60}#gate .gk b,#gate .gk small{opacity:.65}#gate [data-gt].gk em{color:#d8cbe8;font-size:12px}#gate [data-gt].lim{box-shadow:inset 0 0 0 2px #ff6a4a}#gate .sk{animation:gsk .3s}@keyframes gsk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#ttl{position:absolute;z-index:3;right:58px;top:calc(14px + env(safe-area-inset-top));height:36px;min-height:0;padding:0 12px;border-radius:18px;background:#1a0f22e6;border:1.5px solid #fff6;color:#fff;font-size:13px;font-weight:900;white-space:nowrap}#tmc{top:calc(58px + env(safe-area-inset-top));right:12px}
+.home .sb b{font-size:17px;white-space:nowrap}.home .sb small{font-size:12px}
 </style>
-<div id="menu" class="view"><div id="pg"></div><nav id="nav"></nav></div>
+<div id="menu" class="view"><div id="pg"></div><nav id="nav"></nav></div><div id="gate" hidden></div>
 <div id="dt" class="ov" hidden></div><div id="jg" class="ov" hidden></div><div id="vo" class="ov" hidden></div><div id="cut" hidden></div><div id="pro" class="ov" hidden></div><div id="gd" hidden></div>
 </div>
 <script src="data.js"></script><script src="game.js"></script>

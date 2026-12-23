@@ -1,0 +1,4 @@
+// 「壁で時間をかせぎ、大物で押す」が勝ち負けに効いているか。壁＋大物／大物だけ（壁なし）／壁と安い仲間だけ を比べる
+// 使い方：node tools/role_check.js 4-2,6-1,8-1 14   （ステージ, 回数。押しこみの強さを変えて試すときは PSH=.5 を前に付ける）
+const vm=require('vm'),fs=require('fs'),path=require('path');const c=require('./gassen_node.js')();vm.runInContext(fs.readFileSync(path.join(__dirname,'role_bot.js'),'utf8'),c);const GS=c.GS,[ids,N]=process.argv.slice(2),n=+N||14;if(process.env.PSH)GS.TN.psh=+process.env.PSH;
+for(const id of ids.split(',')){const sid=GS.ST.findIndex(s=>s.id===id);GS.tstFill(sid);const o=[];for(const [m,q] of [['壁+大物',{wall:1,big:1}],['大物だけ',{wall:0,big:1}],['壁と安い仲間',{wall:1,big:0}]]){let w=0,t=0;for(let i=0;i<n;i++){const r=c.runS3(sid,q,.35);w+=r.w;t+=r.t}o.push(m+' '+Math.round(w/n*100)+'% '+Math.round(t/n)+'秒')}console.log(id,'Lv'+GS.G.lv.bokuto,o.join(' | '))}
