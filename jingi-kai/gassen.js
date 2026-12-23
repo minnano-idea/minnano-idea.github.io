@@ -600,7 +600,7 @@ const camY=y=>V.F+(y-V.F)*V.cz,camX=x=>W/2+(x-W/2)*V.cz;
 const vOf=y=>(y-EBASE_Y)/(BASE_Y-EBASE_Y),zs=y=>PA+(1-PA)*clamp(vOf(y),0,1.06);
 const sy=y=>{const v=vOf(y),q=v<0?PA*v:v>1?PI1+(v-1):PA*v+(1-PA)*v*v/2;return camY(V.yT+(V.yB-V.yT)*q/PI1)},sx=(x,y)=>W/2+x*V.kx*V.cz*(y==null?.88:zs(y));
 const inv=(px0,py0)=>{const px=W/2+(px0-W/2)/V.cz,py=V.F+(py0-V.F)/V.cz,q=(py-V.yT)/(V.yB-V.yT)*PI1,v=q<0?q/PA:(-PA+Math.sqrt(PA*PA+2*(1-PA)*q))/(1-PA),y=EBASE_Y+v*(BASE_Y-EBASE_Y);return [(px-W/2)/(V.kx*zs(y)),y]};
-const NAZ={n_barmor:1.3,n_bgreat:1.22,n_bbeads:1.3,n_bboots:1.2,n_bfuda:1.25,n_bscythe:1.22,n_btwin:1.16,n_bspear:1.05,n_bokuto:1.12,n_katana:1.12,n_bhelm:1.18};
+const NAZ={n_barmor:1.3,n_bgreat:1.22,n_bbeads:1.3,n_bboots:1.2,n_bfuda:1.25,n_bscythe:1.22,n_btwin:1.16,n_bspear:1.05,n_bokuto:1.12,n_katana:1.12,n_bhelm:1.18,n_x0:1.27,n_x1:1.27,n_x2:1.2,n_x3:1.25,n_x4:1.2,n_x5:1.27,n_x6:1.32,n_x7:1.31};
 const zOf=a=>(a.boss?178:a.side?84*(a.bigz||1):78*(a.na?NAZ[a.na]||1.18:1))/78*V.z*V.cz*zs(a.y);
 // これから来る敵（T秒先まで）。上の帯と、門の光に使う
 function coming(T){const L=[],s=B.s;s.w.forEach((w,i)=>{const st=B.wv[i],at=wo(w).at;if(at!=null&&st.t0==null)return;let t=Math.max(0,w[0]+(st.t0||0)-B.t)+Math.max(0,st.next),n=st.n,g=0;while(t<T&&!(w[3]&&n>=w[3])&&g++<40){L.push({t,i:w[1],o:wo(w),k:w[4]||''});n++;t+=w[2]*(B.bossOut?.7:1)*(w[4]||wo(w).big?1:pulse(s,B.t+t))}});if(B.fur&&B.fur.n<B.fur.N){const ws=s.w.filter(w=>w[4]==null&&!wo(w).big);for(let j=B.fur.n;j<B.fur.N&&ws.length;j++)L.push({t:B.fur.t+(j-B.fur.n)*.45,i:ws[j%ws.length][1],o:{},k:'rush'})}return L.sort((a,b)=>a.t-b.t)}
