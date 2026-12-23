@@ -308,7 +308,7 @@ function bossSkill(a){const k=BSK[a.bi].k,near=u=>!u.dead&&Math.abs(u.y-a.y)<330
 function mkBoss(i,m){if(G&&!(B&&B.sim)){G.seenB=G.seenB||{};G.seenB[i]=1}const b=BV()[i];return new Act({side:1,boss:1,bi:i,n:b.n,im:'b'+i,hp:8600*m,max:8600*m,atk:92*m,rng:150,sp:22,ai:2.6,ar:true,kb:3,kbn:0,pr:'',y:ESP,x:0,at:1,fs:0,stun:0,frz:0,slow:0,sh:0,rv:0,big:1,ab:{},roar:9})}
 function battle(sid,team,opt={}){const s=ST[sid],O=owned();setLane(s.len);
  B={sid,s,cap:ktCap(s),t:0,nw:0,fz:0,team:team.filter(k=>U[k]),O,u:[],e:[],fx:[],num:[],money:s.rule&&s.rule.mon||0,w:1,cd:{},cn:0,cnMax:32,hb:{hp:4000*(1+trB('base'))*(opt.sim?1:1+.1*bupLv('hp')),max:4000*(1+trB('base'))*(opt.sim?1:1+.1*bupLv('hp'))},eb:{hp:s.eb,max:s.eb},wv:s.w.map(()=>({n:0,next:0})),wv2:[],bossOut:false,state:'play',kills:0,log:{dep:{},wal:0,cn:0},sim:!!opt.sim,sl:1,slA:0,plk:0,cmb:0,cmbT:0,cmbM:0,fl:null};
- for(const k of B.team)B.cd[k]=0;B.cnMax=32*(B.sim?1:1-.04*bupLv('cn'))*(1-enB(B.team,'cn'));if(SHI)SHI.init(s);B.kz=opt.kz!==undefined?opt.kz:kzOf(s);if(!B.sim&&WZA){for(const k of B.team)WZA.warm({side:0,k});for(const w of s.w)WZA.warm({side:1,ei:w[1]});if(s.bs!=null)WZA.warm({side:1,boss:1,bi:s.bs});if(B.kz)for(const q of WZA.parse(KZT[B.kz].f||''))if(q.im)im(q.im)}if(!B.sim)B.call={t:s.o||'合戦はじめ！',d:s.o?2.6:1.6};return B}
+ for(const k of B.team)B.cd[k]=0;B.cnMax=32*(B.sim?1:1-.04*bupLv('cn'))*(1-enB(B.team,'cn'));if(SHI)SHI.init(s);B.kz=opt.kz!==undefined?opt.kz:kzOf(s);if(!B.sim&&WZA){for(const k of B.team){WZA.warm({side:0,k});if((window.ART2||{})['a_'+k])im('a_'+k)}for(const w of s.w)WZA.warm({side:1,ei:w[1]});if(s.bs!=null)WZA.warm({side:1,boss:1,bi:s.bs});if(B.kz)for(const q of WZA.parse(KZT[B.kz].f||''))if(q.im)im(q.im)}if(!B.sim)B.call={t:s.o||'合戦はじめ！',d:s.o?2.6:1.6};return B}
 const wRate=w=>30+15*(w-1),wCap=w=>600+450*(w-1),wCost=w=>w>=8?null:80*w;
 function canDep(k){const r=B&&B.s.rule;if(B&&B.u.length>=(U[k].ab&&(U[k].ab.twin||U[k].ab.sum)?50-1-(U[k].ab.sum||0):50))return false;if(!ruleOk(r,k)||r&&r.ucap&&B&&B.u.filter(u=>!u.bone&&!u.shadow).length>=r.ucap)return false;if(B&&B.wise===1&&SHI&&SHI.avoid(k))return false;return B&&B.state==='play'&&B.team.includes(k)&&B.cd[k]<=0&&B.money>=U[k].c}
 function deploy(k){if(!canDep(k))return false;snd('dep');misAdd('dep',1);if(!B.sim&&!B.say&&R()<.3){const L=[U[k].say,...(SAY[k]||[])].filter(t=>t&&!(B.said||{})[t]);if(L.length){const t=L[Math.floor(R()*L.length)];(B.said=B.said||{})[t]=1;B.say={t,k,d:1.7}}}const L=Math.min(effL(k,B.O),B.cap);B.money-=U[k].c;B.cd[k]=U[k].cd*(honOf(k)==='cd'?.7:1)*(1-enB(B.team,'cd'));const u=mkUnit(k,L);B.u.push(u);B.log.dep[k]=(B.log.dep[k]||0)+1;
@@ -343,7 +343,7 @@ function cannon(){if(B.s.rule&&B.s.rule.nocn)return false;if(B.cn<B.cnMax||B.sta
 // ===== カイの技（遊び手が自分の指で使う）=====
 // 一閃：戦場をなぞると、カイが走りぬけて斬る。気合1つ（最大3つ、7秒で1つもどる）
 // 弾き：強敵が力をためている輪が重なった瞬間にタップ。技を止めて、しばらくよく効く
-const SLM=3,SLT=7,PARW=.5,HARD=1.18,slY=()=>560/(BASE_Y-EBASE_Y),slDmg=()=>38*mulL(avgL());
+const SLM=3,SLT=7,PARW=.5,HARD=1.18,slY=()=>560/(BASE_Y-EBASE_Y),slDmg=()=>38*mulL(avgL())*(1+.45*clamp((avgL()-5)/12,0,1));
 const segD=(px,py,ax,ay,bx,by)=>{const dx=bx-ax,dy=by-ay,q=dx*dx+dy*dy,t=q?clamp(((px-ax)*dx+(py-ay)*dy)/q,0,1):0;return Math.hypot(px-ax-dx*t,py-ay-dy*t)};
 // 続けてなぞると「連なぎ」：RNT 秒のうちに次を斬ると、2の太刀・3の太刀と大きくなる（炎を3つとも使うので、抜けがけの分がなくなる）
 const RNT=1.7,RNW=[0,1,1.2,1.7],RND=[0,1,1.3,2.1],KZT=WZA?WZA.KZ:{};
@@ -351,9 +351,10 @@ const kzHave=()=>{const O=B&&B.O||owned();return Object.keys(KZT).filter(k=>O[k]
 // おすすめの神器：節のしるしに2倍きくもの → ないときは、そろえるのがむずかしい順
 const kzBest=(s,L)=>{const n={};for(const w of s.w){const p=wPr(w);if(p)n[p]=(n[p]||0)+1}const v=k=>(KZT[k].st||[]).reduce((a,p)=>a+(n[p]?2+n[p]*.1:0),0)+Object.keys(KZT).indexOf(k)*.02+(s.bs!=null&&KZT[k].boss?1:0);return L.slice().sort((a,b)=>v(b)-v(a))[0]||null};
 const kzOf=s=>{const L=kzHave();return !L.length?null:L.includes(G.kz)?G.kz:kzBest(s,L)};
-// 一閃は、どの節でも、ふつうの敵の体力の16%・隊長と大将の7%・主の1.8%はけずる（後半の節で、斬っても手ごたえがなくならないように）
-const SLF=e=>(e.boss?.018:e.mid||e.cap?.07:.16)/DMGX,SLX=1.28,SLE=240;
-function kzHurt(e,d,z,o={}){let m=1;d=Math.max(d,e.max*SLF(e)*d/slDmg());if(e.pr&&(z.st||[]).includes(e.pr))m*=2;if(e.boss&&z.boss)m*=z.boss;if(z.rage)m*=1+z.rage*clamp(1.15*(1-B.hb.hp/B.hb.max),0,1);hit(e,d*m,null,Object.assign({cn:1,sl:1,sp:m>=2},o));if(e.dead||e.ball)return;
+// 一閃は、なぞった先へ少し走りぬける（SLX 倍）。戦場のはしで止まる。
+// 「敵の体力の何割かを必ずけずる」形にはしない（敵を強くしても一閃だけで勝てて、仲間を集める意味がなくなる）
+const SLX=1.28,SLE=240;
+function kzHurt(e,d,z,o={}){let m=1;if(e.pr&&(z.st||[]).includes(e.pr))m*=2;if(e.boss&&z.boss)m*=z.boss;if(z.rage)m*=1+z.rage*clamp(1.15*(1-B.hb.hp/B.hb.max),0,1);hit(e,d*m,null,Object.assign({cn:1,sl:1,sp:m>=2},o));if(e.dead||e.ball)return;
  const q=e.boss?.35:e.mid?.6:1;if(z.frz&&!e.boss)e.frz=Math.max(e.frz,z.frz*q);if(z.slow)e.slow=Math.max(e.slow,z.slow*q);if(z.weak)e.weak=Math.max(e.weak||0,z.weak*q);if(z.stun)e.stun=Math.max(e.stun,z.stun*q);if(z.push&&!e.boss&&!e.nokb)e.y=Math.max(ESP-20,e.y-z.push*q)}
 // 足もとから胸までの3点のどれかに線が近ければ当たり（大きい敵ほど、体も高い）
 const bsc=e=>(e.boss?178:78*(e.na?NAZ[e.na]||1.18:1))/78*zs(e.y);
@@ -664,6 +665,8 @@ function clashDraw(now){if(B.state!=='play')return;const nu=B.u.filter(a=>a.eg&&
 // いまの体の形（振りかぶり・当たり・もどり）
 const POS0={fw:0,up:0,r:0,sx:1,sy:1,al:1,gh:0};
 function poseOf(a,now,lag=0){if(!WZA||a.stun>0||a.frz>0)return POS0;if(a.atkT>0&&a.post>0){const h=1-a.atkT/a.post-lag;return h<0?null:WZA.pose(WZA.mvOf(a,a.sg),Math.min(1,h),now)}if(lag)return null;if(a.eg&&a.at>0&&a.at<a.pre)return WZA.pose(WZA.mvOf(a,sgOf(a)),-a.at/a.pre,now);return POS0}
+// 攻撃の瞬間の絵（a_キー）が届いていれば、当たった時だけ切りかえる
+const atkIm=a=>a.side===0&&a.k&&!a.mirr&&a.post>0&&a.atkT>a.post*.35&&(window.ART2||{})['a_'+a.k]?'a_'+a.k:a.im;
 function draw(){if(!B)return;cx.setTransform(DPR,0,0,DPR,0,0);viewSet();const now=performance.now()/1000,S=V.z/78;
  cx.fillStyle='#0b0811';cx.fillRect(0,0,W,H);cx.save();if(B.shake>0)cx.translate((Math.random()-.5)*B.shake,(Math.random()-.5)*B.shake);
  // 地面：背景と道。前線から上は敵の色、下はカイの色
@@ -678,8 +681,8 @@ function draw(){if(!B)return;cx.setTransform(DPR,0,0,DPR,0,0);viewSet();const no
  // 仲間と敵
  const L=[...B.e,...B.u].sort((a,b)=>a.y-b.y),TG=[];
  const vd=clamp(now-DLT,0,.1);DLT=now;
- for(const a of L){if(a.ball){SHI.SK.yuki.body(a,cx,SQ);continue}const img=a.fl>0?tim(a.im,'white'):a.frz>0?tim(a.im,'ice'):a.mirr?tim(a.im,'inv'):a.tint?tim(a.im,a.tint):im(a.im),bz=a.bt<.22?.35+.65*a.bt/.22:1,z=zOf(a)*bz,sc=z/78,wd=windOf(a);
-  if(!(a.vy>0)||Math.abs(a.vy-a.y)>420)a.vy=a.y;a.vy+=(a.y-a.vy)*Math.min(1,vd*13);const gx=sx(a.x,a.vy),gy=sy(a.vy),f1=a.side?1:-1,P=poseOf(a,now),idle=P===POS0,kn=a.stun>0&&a.stun<.56&&!a.mid&&!a.boss?1-a.stun/.56:0;
+ for(const a of L){if(a.ball){SHI.SK.yuki.body(a,cx,SQ);continue}const AI=atkIm(a),img=a.fl>0?tim(AI,'white'):a.frz>0?tim(AI,'ice'):a.mirr?tim(AI,'inv'):a.tint?tim(AI,a.tint):im(AI),bz=a.bt<.22?.35+.65*a.bt/.22:1,z=zOf(a)*bz,sc=z/78,wd=windOf(a);
+  if(!(a.vy>0)||Math.abs(a.vy-a.y)>420)a.vy=a.y;a.vy+=(a.y-a.vy)*Math.min(1,vd*13);const gx=sx(a.x,a.vy),gy=sy(a.vy),f1=a.side?1:-1,P0=poseOf(a,now),P=AI!==a.im?Object.assign({},P0,{r:P0.r*.3,sx:1+(P0.sx-1)*.5,sy:1+(P0.sy-1)*.5}):P0,idle=P===POS0,kn=a.stun>0&&a.stun<.56&&!a.mid&&!a.boss?1-a.stun/.56:0;
   const wk=idle&&a.stun<=0&&a.frz<=0,hop=!wk?0:B.state==='win'?Math.abs(Math.sin(now*14+a.x))*20*S:a.eg?0:Math.abs(Math.sin(now*(a.side?7:9)+a.hx))*(a.side?5:8)*S,brt=wk&&a.eg?Math.sin(now*6+a.hx)*.035:0,hq=a.hr>0&&a.fl>0?a.hr/.18:0;
   let ux=0,uy=f1;if(a.rng<=150&&a.tx!=null&&!idle){const dx=sx(a.tx,a.ty)-gx,dy=sy(a.ty)-gy,l=Math.hypot(dx,dy);if(l>10){ux=dx/l;uy=dy/l}}
   const at=(P,q)=>[gx+P.fw*z*ux*.95+(wd?Math.sin(now*50)*2.2:0)+(hq?Math.sin(now*70)*3*hq:0),gy+P.fw*z*uy*.62-P.up*z*.85-hop-(kn?Math.sin(Math.PI*kn)*z*.55:0)-f1*hq*3],[x,y]=at(P);
