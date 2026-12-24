@@ -310,7 +310,7 @@ const EAB={2:{ab:{kn:.3},t:'突進でふっとばす'},3:{ab:{frz:[.25,1.2]},t:'
 const wo=w=>w[5]||{},wPr=w=>wo(w).pr!=null?wo(w).pr:EV()[w[1]].pr||'',wFly=w=>wPr(w)==='hi'||!!EV()[w[1]].fly&&wPr(w)!=='tetsu',PRX={tetsu:'鉄の',rei:'霊の',hi:'空の',so:'蘇りの',ko:'殻の'},wName=w=>wo(w).n||(wo(w).pr&&wo(w).pr!==EV()[w[1]].pr?PRX[wo(w).pr]:'')+EV()[w[1]].n;
 // 奇譚の親玉の絵（届いていれば使う）。q＝敵の組の細かい指定。親玉が何人もいる地図は、名前で見分ける（12＝師範だけ、13＝風神のまま、14＝鬼を1体ずつ）
 const KBA={11:{'からくり師範':'n_k12'},12:{},13:{'赤鬼':'n_k14a','青鬼':'n_k14b'}};
-const kbArt=(s,q)=>{if(!s||!s.kt||s.k!==3)return null;const m=KBA[s.mi],k0=m?m[q&&q.n]:'n_k'+(s.mi+1),kd=k0&&k0.replace('n_','d_'),A2=window.ART2||{};return k0&&A2[kd]?kd:k0&&A2[k0]?k0:null},bsIm=s=>kbArt(s)||'b'+s.bs,bsN=s=>kbArt(s)?s.n:BV()[s.bs].n;
+const kbArt=(s,q)=>{if(!s||!s.kt||s.k!==3)return null;const m=KBA[s.mi],k=m?m[q&&q.n]:'n_k'+(s.mi+1);return k&&(window.ART2||{})[k]?k:null},bsIm=s=>kbArt(s)||'b'+s.bs,bsN=s=>kbArt(s)?s.n:BV()[s.bs].n;
 function mkEnemy(i,m,q){if(G&&!(B&&B.sim)){G.seen=G.seen||{};G.seen[i]=1}const e=EV()[i];const sh=e.ai==='shoot';const o=new Act({side:1,ei:i,n:e.n,im:'e'+i,hp:e.hp*260*m,max:e.hp*260*m,atk:e.d*22*m*TN.ea,rng:sh?230:65,sp:e.sp*.55,ai:(sh?1.8:1.3)*TN.ei,ar:false,kb:2,kbn:0,pr:e.pr||'',fly:!!e.fly&&e.pr!=='tetsu',y:ESP,x:(R()-.5)*230,at:R()*.5,fs:0,stun:0,frz:0,slow:0,sh:e.pr==='ko'?3:0,rv:e.pr==='so'?1:0,ab:e.ai==='charge'?{kn:.2}:sh&&e.pr==='rei'?{slow:[.3,1.5]}:{}});const x=EAB[i];if(x){if(x.ab)o.ab=Object.assign({},o.ab,x.ab);if(x.ar)o.ar=true;if(x.rng)o.rng=x.rng;if(x.sp)o.sp*=x.sp;if(x.ai)o.ai=x.ai*TN.ei;if(x.warp)o.warp=1;if(x.gx)o.gx=x.gx;if(x.nokb){o.nokb=1;o.kb=0}if(x.ewave)o.ewave=x.ewave;if(x.ref)o.ref=x.ref}
  if(q){if(q.n)o.n=q.n;const f=q.m||1;o.hp*=f*(q.hp||1);o.max=o.hp;o.atk*=f*(q.atk||1);if(q.sp)o.sp*=q.sp;if(q.rng)o.rng=q.rng;if(q.big){o.bigz=q.big;o.kb=q.kb||3;o.mid=1}if(q.nokb){o.nokb=1;o.kb=0}if(q.hard)o.hard=1;if(q.wz){o.wz=q.wz;o.wper=q.wper||13;o.wt=q.wt||5}if(q.kai)o.kai=1;if(q.oni)o.oni=1;if(q.pr!=null){o.pr=q.pr;o.fly=q.pr==='hi'||!!e.fly&&q.pr!=='tetsu';o.sh=q.pr==='ko'?3:0;o.rv=q.pr==='so'?1:0;if(q.pr!==(e.pr||''))o.tint=q.pr}const kb=q.big&&kbArt(B&&B.s,q);if(kb){o.im=kb;o.tint=null}}if(B&&B.s.kt&&!(q&&q.n)){const k=skOf(B.s,i);if(k){o.n=k[0];if(!o.tint)o.tint=k[1]}}return o}
 // 主ごとの大技（11秒ごと、1.5秒前に予告）
@@ -345,7 +345,7 @@ function deploy(k){if(!canDep(k))return false;snd('dep');misAdd('dep',1);if(!B.s
  if(u.ab.twin){const v=mkUnit(k,L);v.hp=v.max=u.max*.6;v.atk*=.6;v.x=-u.x;v.y+=30;v.shadow=1;B.u.push(v)}
  if(fd('a2')&&rolOf(k)==='atk'){const v=mkUnit(k,L);v.hp=v.max=u.max*.6;v.atk*=.5;v.x=-u.x;v.y+=34;v.shadow=1;B.u.push(v)}
  if(u.ab.warp){const f=frontY(1);if(f!=null)u.y=Math.min(USP,f+90)}
- if(u.ab.sum)for(let i=0;i<u.ab.sum;i++){const v=mkUnit('bokuto',L);v.n='骨の兵';v.im=window.ART2&&window.ART2.n_hone?'n_hone':'e10';v.na=null;v.tint=null;v.nf=1;v.hp=v.max=u.max*.35;v.atk=u.atk*.25;v.x=(i?1:-1)*50;v.y+=20+i*20;v.bone=1;B.u.push(v)}
+ if(u.ab.sum)for(let i=0;i<u.ab.sum;i++){const v=mkUnit('bokuto',L);v.n='骨の兵';v.im='e10';v.na=null;v.tint=null;v.nf=1;v.hp=v.max=u.max*.35;v.atk=u.atk*.25;v.x=(i?1:-1)*50;v.y+=20+i*20;v.bone=1;B.u.push(v)}
  return true}
 // 負けたとき、その戦いの「出し方」で足りなかったことを1つだけ言う（出し方だけで勝率が8割と4割に分かれるので、ここを教える）
 // 前に負けたときと比べて、良くなった所だけを言う
