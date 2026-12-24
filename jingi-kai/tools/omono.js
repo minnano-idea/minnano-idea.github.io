@@ -3,9 +3,9 @@
 //   SAVE=記録のJSON で、その記録から始める。GROW=地の数 なら、はじめての子を自動でそこまで育ててから測る。
 // 出るもの：段ごとに、越えるまでの回数・時間・残った体力の最低・決め技を砕いた数・始める前の見込み。
 const {chromium}=require('playwright'),fs=require('fs');const [,,W0='0',NW='4',pol='smart',TRY='5']=process.argv,PORT=process.env.PORT||8765;
-const SAVE=process.env.SAVE?JSON.parse(fs.readFileSync(process.env.SAVE,'utf8')):null,GROW=+(process.env.GROW||0);
+const SAVE=process.env.SAVE?JSON.parse(fs.readFileSync(process.env.SAVE,'utf8')):null,GROW=+(process.env.GROW||0),PLUS=+(process.env.PLUS||0); // PLUS=戦の上限 で、極＋も測る
 (async()=>{const b=await chromium.launch(),p=await b.newPage();p.setDefaultTimeout(0);p.on('pageerror',e=>console.log('ERR',e.message,(e.stack||'').split('\n')[1]));await p.addInitScript(()=>{window.NOTOUR=1});await p.goto(`http://localhost:${PORT}/jingi-kai/`);await p.waitForTimeout(700);
-const out=await p.evaluate(([SV,GROW,W0,NW,pol,TRY])=>{const J=__J,R=Math.random;J.SIM=true;let S=J.fresh();J.S=S;Object.assign(S,{intro:true,tut:4,waza:{dash:1},ttl:1});if(SV)Object.assign(S,SV);
+const out=await p.evaluate(([SV,GROW,W0,NW,pol,TRY,PLUS])=>{const J=__J,R=Math.random;J.SIM=true;let S=J.fresh();J.S=S;Object.assign(S,{intro:true,tut:4,waza:{dash:1},ttl:1});if(SV)Object.assign(S,SV);
  const fight=go=>{window.__res=null;J.WZ=!!S.waza.leap;go();let nd=.3,mn=1,T=0;const dt=1/30;
   while(J.g&&T<240){const g=J.g,P=g.p;T+=dt;mn=Math.min(mn,P.hp/g.st.HP);if(g.state==='pause')g.state='play';
    if(g.state==='play'){nd-=dt;if(S.waza.leap&&g.en.some(e=>e.th&&!e.dead||e.ar)&&P.cl<=0)J.leap();if(S.waza.spin&&g.en.some(e=>e.ln&&!e.dead)&&P.cs<=0)J.spin();
@@ -22,5 +22,7 @@ const out=await p.evaluate(([SV,GROW,W0,NW,pol,TRY])=>{const J=__J,R=Math.random
  for(const w of J.owed())S.waza[w.k]=1;const rows=[`Lv${J.LV()} 神器${Object.keys(S.jdex).length}`],EN=['無','火','氷','雷'];const base=JSON.stringify(S);
  for(let w=W0;w<W0+NW;w++){window.__WK=KY.wk(Date.now())+w;S=JSON.parse(base);J.S=S;const o=J.omSt(),L=[];
   for(let t=0;t<3;t++){const M=[];for(let q=0;q<TRY;q++){const v=J.omV(S.om,t),f=fight(()=>J.omGo(t)),r=f.r,k=r&&r.km||{};M.push(`${r&&r.win?'○':'×'+(r?Math.round(r.boss*100):'時')}${Math.round(r?r.t:f.T)}s体${Math.round(f.mn*100)}砕${k.w||0}/${k.n||0}(${Math.round(v*100)}→${k.b!=null?Math.round(k.b*100):'-'})`);if(r&&r.win)break;J.forgeAll()}L.push(['並','上','極'][t]+' '+M.join(' '));if(!S.om.c[t])break}
+  // 極のあと「極＋」：同じ段で TRY 回負けるまで、どこまで行けるか（負けるたびに鍛える）
+  if(S.om.c[2]&&PLUS){let n=0,q=0;while(q<TRY&&n<PLUS){const f=fight(()=>J.omGo(3));n++;if(f.r&&f.r.win)q=0;else{q++;J.forgeAll()}}L.push(`極＋${S.om.x||0}まで（${n}戦）`)}
   rows.push(`週+${w} 地${o.a+1}-${o.dg} Lv${o.lv} 弱${EN[o.el]} ｜ `+L.join(' ｜ '))}
- return rows},[SAVE,GROW,+W0,+NW,pol,+TRY]);console.log(out.join('\n'));await b.close()})();
+ return rows},[SAVE,GROW,+W0,+NW,pol,+TRY,PLUS]);console.log(out.join('\n'));await b.close()})();
