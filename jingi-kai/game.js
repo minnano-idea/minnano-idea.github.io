@@ -95,10 +95,10 @@ const rvG=(a,d)=>{const o=rvO(a,d);return 1+.15*Math.min(4,o?o.n:0)},rvM=(a,d)=>
 const kmHas=()=>{const e=g&&g.boss;return !!e&&!e.dead&&!g.first&&!g.pro&&!g.fs&&!g.ev&&!g.fin&&!(g.trial>0)};
 // 大技: はじめは出てから KMT0 秒、そのあと KMT1 秒ごと、真の姿になったらすぐ
 // 力くらべ: k.x が光のぶつかる所（0＝カイまで来た・1＝主まで押した）。主は毎秒 KMP 押し、カイは1回弾くと KMK/KMQ×押す力 だけ押す（1秒に数えるのは KMQ 回まで）
-const KMT0=8,KMT1=9,KMV=.25,KMT2=.9,KMX=.2,KMP=.455,KMK=.555,KMQ=2.4,KMZ=.9,KMA2=.3; // KMV:押し勝つまで、主の体力はここで止まる KMX:押し勝った時に入る傷 KMZ:撃つたびに主の押しが弱る KMA2:奥義で押す量
+const KMT0=8,KMT1=9,KMV=.25,KMT2=.9,KMX=.2,KMP=.32,KMK=.555,KMQ=2.4,KMZ=.9,KMA2=.3; // KMV:押し勝つまで、主の体力はここで止まる KMX:押し勝った時に入る傷 KMZ:撃つたびに主の押しが弱る KMA2:奥義で押す量
 const KMW=.95; // 要への、弱点の色の刃の効き目（ふだんの弱点1.5倍に掛ける）
 const KMF=(a,d)=>(KMA[a]||.2)*KMD[Math.min(5,d)]*(window.__KF||1);
-const KMA=[.3,.32,.45,.33,.8,.85],KMD=[1,1,.85,.75,.9,1.05];let KME=.52,KMG=1.25,KMU=400,KMB=1.3; /* KMB:戦いの中で、加護とレベルで伸びるぶん（出陣前の見込みに足す） */ // 要のかたさ（主の体力に対する割合）。地ごと・危険度ごと
+const KMA=[.3,.32,.45,.33,.8,.85],KMD=[1,1,.85,.75,.9,1.05];let KME=.72,KMG=1.25,KMU=400,KMB=1.3; /* KMB:戦いの中で、加護とレベルで伸びるぶん（出陣前の見込みに足す） */ // 要のかたさ（主の体力に対する割合）。地ごと・危険度ごと
 function kmStart(e){const p=P(),w=weakOf(g.area,g.dg);e.act=null;e.frz=0;e.belly=0;g.kmTm=g.t;g.zn=[];g.sh=[];g.kmN=(g.kmN||0)+1;g.tkn=tkL(w,S.eq);
   const X=clamp((e.x+p.x)/2,VW/2,WW-VW/2),Y=clamp((e.y+p.y)/2,VH/2-90,WH-VH/2+60);p.dash=p.leap=p.kb=null;p.z=0;
   e.km={t:0,x:.5,q:1,n:0,w,r:kmGuess(g.st,g.area,g.dg)*rvM(g.area,g.dg),f:Math.pow(KMZ,g.kmL||0),X,Y0:Y-120,Y1:Y+190,run:B[e.bi].run};
@@ -110,7 +110,8 @@ function kmTick(dt){const e=g.boss;if(!kmHas()||e.born>0||g.state!=='play')retur
   k.q=Math.min(1.5,k.q+dt*KMQ);if(k.t>.45)k.x-=KMP*k.f*(1+.3*Math.max(0,k.t-5))*dt;if(k.x>=1)kmBreak(e);else if(k.x<=0)kmFire(e)}
 // 弾いた：1回ぶん押す。向きは、どちらでもよい
 function kmPush(v){const e=g.boss,k=e.km,p=P(),u=v?1:Math.min(1,k.q);if(!v)k.q-=u;k.n++;k.x+=v||KMK/KMQ*k.r*u;k.hit=.16;p.sw=1;p.dt0=g.t;if(SIM)return;sfx('cut',Math.min(5,k.n%6));g.shake=Math.max(g.shake,v?20:5);const y=kmY(k);g.fx.push({k:'ring',x:k.X,y,t:0,d:.25,c:'#fff',z:v?230:90});parts(k.X,y,EL[k.w].c,v?30:7,360,6)}
-const kmSub=r=>r>=1?'もっと速く弾こう':'カイ '+Math.floor((r||0)*100)+'　＜　主 100';
+// 100以上：ゆっくりでも、弾きつづければ勝てる。60〜99：速く弾けば勝てる。60より下：奥義か、強くなってから
+const kmSub=(r,v)=>r>=.6&&v<2.3?'もっと速く弾こう':'カイ '+Math.floor((r||0)*100)+'　＜　主 100';
 const kmOff=()=>{delete document.body.dataset.km};
 const kmY=k=>k.Y1-52+(k.Y0+30-k.Y1+52)*clamp(k.vx==null?.5:k.vx,0,1);
 // 体力が残り KMV に着いて、まだ1度も押し勝っていない：もう傷は入らないので、待たせずに次の力くらべへ
@@ -139,9 +140,9 @@ function kmBreak(e){const k=e.km,p=P(),st=g.st,rv=rvO(g.area,g.dg);kmNote(k);e.k
   p.ult=Math.min(100,p.ult+25);p.inv=Math.max(p.inv,.5);if(!g.pf){g.pf=1;g.frag++;num(e.x,e.y-110,'欠片 +1','#ffd85a',1.4)}
   const d=Math.min(e.max*KMX,Math.max(0,e.hp-1));e.hp-=d;num(e.x,e.y-e.r-30,fe(d),'#ffd85a',1.9)}
 function kmFire(e){const k=e.km,p=P(),st=g.st,b=B[e.bi];kmNote(k);e.km=null;kmOff();e.kmT=KMT1;g.kmLt=g.t;g.kmL=(g.kmL||0)+1;
-  const d=st.HP*Math.min(p.hp>=st.HP*.98?.8:2,clamp(eDM(g.lv)*KMH/(1+st.def/(14*G(g.lv)+20))/st.HP,.42,.6)*Math.pow(1.15,g.kmL-1));
+  const d=st.HP*Math.min(p.hp>=st.HP*.98?.8:2,clamp(eDM(g.lv)*KMH/(1+st.def/(14*G(g.lv)+20))/st.HP,.34,.46)*Math.pow(1.15,g.kmL-1));
   g.flash=.6;g.shake=30;g.stop=.12;g.zn=[];sfx('boom');sfx('brk');g.fx.push({k:'boom',x:p.x,y:p.y,t:0,d:.6,c:b.col,z:420});g.fx.push({k:'ring',x:p.x,y:p.y,t:0,d:.7,c:b.col,z:520});
-  call('押し負けた！','#ff5a4a',1.5,kmSub(k.r),.72);p.inv=0;hurtP(d,e.x,e.y,'km',1,e);e.cd=1.1}
+  call('押し負けた！','#ff5a4a',1.6,kmSub(k.r,g.kmR),.3);p.inv=0;hurtP(d,e.x,e.y,'km',1,e);e.cd=1.1}
 // 傷のわけ: 負けた画面で「なぜ」を出す
 const TIPS={slow:'押し合いでは、<b>とにかく速く弾く</b>',km:'弱点の色の<b>神器</b>を着けると、押す力が約2倍',zone:'<b>赤い床</b>が出たら、弾いて外へ'},TIPC={slow:'押し合いでは、とにかく速く弾く',zone:'赤い床が出たら、弾いて外へ'};
 const WHY={km:'主の大技に、押し負けた',zone:'赤い床の上にいた'};
@@ -316,10 +317,10 @@ const TS_LAST=S.ts||0;
 function wbPop(){if(TM||!S.clear[0]||!TS_LAST||S.wb===today())return false;let l=TS_LAST;try{l=Math.max(l,(JSON.parse(localStorage.getItem('jingi.gs')||'null')||{}).kt||0)}catch(e){}if(Date.now()-l<5*864e5)return false;S.wb=today();addGy(GC1,'おかえり');const o=omSt(),ev=evWk(),x=KY.sea();save();
   const p=pop(`<div class="gop"><img src="art/h3.webp" alt=""><h2 class="ph">おかえり</h2><p>待っていたよ。休んでいた間に、だれも減っていない。</p><p class="gon"><b>福玉 +${GC1}</b><small>福引1回ぶん</small></p></div><div class="koy"><section class="now"><h3>いま</h3><div>${o?`<p><img src="art/b${o.a}.webp" alt=""><span><small>今週の大物　あと${KY.left()}日</small>${B[o.a].n}</span></p>`:''}${gsClr()['2-4']?`<p><img src="art/${ev.im}.webp" alt=""><span><small>神器合戦 いまだけ</small>${ev.n}</span></p>`:''}${x?`<p class="s"><span><small>あと${KY.seaLeft(x)}日</small>${x.n}<i>${x.t}</i></span></p>`:''}</div></section></div><button class="pri big" id="wbk">つづける</button>`);$('#wbk').onclick=()=>p.querySelector('.x').click();return true}
 
-const kmBar=(v,o={})=>{const c=v>=1?'ok':v>=.6?'mid':'lo';return `<div class="kmb ${c}"><i style="width:${Math.min(100,v*100).toFixed(0)}%"></i>${o.b!=null?`<u style="left:${Math.min(100,o.b*100).toFixed(0)}%"></u>`:''}<b>${v>=1?'勝てる！':'カイ '+Math.floor(v*100)}</b></div>`};
+const kmBar=(v,o={})=>{const c=v>=1?'ok':v>=.6?'mid':'lo';return `<div class="kmb ${c}"><i style="width:${Math.min(100,v*100).toFixed(0)}%"></i>${o.b!=null?`<u style="left:${Math.min(100,o.b*100).toFixed(0)}%"></u>`:''}<b>${v>=1?'勝てる！':v>=.6?'カイ '+Math.floor(v*100)+'　速く弾けば勝てる':'カイ '+Math.floor(v*100)}</b></div>`};
 // 負けたわけ：大技に押し負けたか、赤い床か。いちばん減らした1つだけを、絵で見せる
 function lossV(r,v){const L=r.hl||[],M={};for(const h of L)M[h.w]=(M[h.w]||0)+h.f;const w=(M.km||0)>=(M.zone||0)&&M.km?'km':'zone',z=L.filter(h=>h.w==='zone').length,k=Math.floor((r.kmB||0)*100);
-  return w==='km'?`<div class="lw km"><span><img src="art/h4.webp" alt=""><b>${k}</b>カイ</span><i>${k<100?'＜':'…'}</i><span><img src="art/b${bKey(r)}.webp" alt=""><b>100</b>主</span></div><p class="lwt">${k<100?'力くらべで、<b>押し負けた</b>':'力は足りていた。<b>もっと速く弾こう</b>'}</p>`
+  return w==='km'?`<div class="lw km"><span><img src="art/h4.webp" alt=""><b>${k}</b>カイ</span><i>${k<100?'＜':'…'}</i><span><img src="art/b${bKey(r)}.webp" alt=""><b>100</b>主</span></div><p class="lwt">${k>=60&&(r.kmR||0)<2.3?'<b>もっと速く弾けば、勝てた！</b>':'力くらべで、<b>押し負けた</b>'}</p>`
    :`<div class="lw zn"><span><u></u><img src="art/h0.webp" alt=""></span></div><p class="lwt"><b>赤い床</b>に、${Math.max(1,z)}回当たった。弾いて外へ！</p>`}
 // 負けた画面
 function losePg(r){const a=r.area,d=r.dg,o=(S.rvl||{})[rvK(a,d)],b=B[bKey(r)],w=weakOf(a,d),boss=!!r.boss,bn=r.bn||b.n;
@@ -720,7 +721,7 @@ function proStep(dt){const p=P(),st=g.st;g.pt+=dt;
     if(g.kb){const k=g.kb;k.t+=dt;if(k.t>0){const f=Math.min(1,k.t/.3),q=1-(1-f)**2;p.x=k.x+(k.x2-k.x)*q;p.y=k.y+(k.y2-k.y)*q;p.face=1;if(f>=1){g.kb=null;if(m.n>=2&&!m.end){m.end=1;g.later.push({t:.35,f:()=>scene([['師匠','あと半歩だ、カイ。\n踏み込め']],memo)})}else coach('もう一度、はじけ')}}}
     p.x=clamp(p.x,WW/2-190,WW/2+190);p.y=clamp(p.y,m.y+40,WH*.5+190);if(g.pt>5&&!inp.on&&m.n<2&&!m.end&&$('#coach').hidden&&!g.kb)coach('師匠に向かって、すばやく はじけ')}
   else if(g.pro===2){p.hp=Math.max(p.hp,st.HP*.5);p.ult=0;if(g.kills>=5||g.pt>13){phase(3);g.ph=0;$('#coach').hidden=true;ring(16,170,215);ring(18,255,300);for(const e of g.en)e.gd=9;sfx('warn');sfx('brk');mood='boss';g.shake=12;call('囲まれた！','#ff5a6a',1.5)}}
-  else if(g.pro===3){p.inv=1;p.ult=0;if(g.pt>1.1&&g.pt>g.ph){g.ph=g.pt+.34;const d=st.HP*.17;p.hp=Math.max(st.HP*.04,p.hp-d);num(p.x,p.y-50,'-'+fe(d),'#ff5a6a',1.4);sfx('hurt');g.red=.4;g.shake=11}
+  else if(g.pro===3){p.inv=1;p.ult=0;if(g.pt>1.1&&g.pt>g.ph){g.ph=g.pt+.34;g.zn.push({x:p.x,y:p.y+6,r:64,t:.33,m:.34,d:0,c:'#ff4a4a'});const d=st.HP*.17;p.hp=Math.max(st.HP*.04,p.hp-d);num(p.x,p.y-50,'-'+fe(d),'#ff5a6a',1.4);sfx('hurt');g.red=.4;g.shake=11}
     if(g.pt>3.1){mood='quiet';g.red=0;scene([['カイ','背中の刀……抜けろ、\n抜けてくれ……！','k'],['師匠の言葉','あと半歩だ、カイ。\n踏み込め']],()=>gate('カイには抜けなかった、師匠の刀',iicon({j:'homura'}),J.homura.n,'すばやく はじいて、抜け！','',drawn))}}
   else if(g.pro===4){p.inv=1;p.ult=0;g.spawnT-=dt;if(g.spawnT<=0&&g.en.length<44){g.spawnT=.24;const a=R()*TAU,D=rnd(150,260),X=clamp(p.x+Math.cos(a)*D,100,WW-100),Y=clamp(p.y+Math.sin(a)*D,150,WH-100);for(let i=0;i<8;i++){const b=i/8*TAU;spawnE(A[0].e[i%4===3?1:0],X+Math.cos(b)*46*!!i,Y+Math.sin(b)*46*!!i)}}
     if(g.pt>3.5&&!inp.on&&g.kills-g.k0<30&&!(g.cc>g.pt)){g.cc=g.pt+6;coach('はじくたび、道がまるごと爆ぜる')}
@@ -780,7 +781,7 @@ function hsDraw(){const h=g.hs;if(!h)return;const p=P(),e=h.src,dead=g.state==='
     if(fz){cx.save();cx.translate(p.x+rnd(-3,3),p.y+16);cx.rotate(Math.cos(h.a)<0?-.42:.42);cx.shadowColor='#14060f';cx.shadowBlur=10;hero(0,0,p.face,0,1,false);cx.restore()}
     if(h.w==='km'){cx.save();cx.translate(p.x,p.y-14);cx.rotate(h.a+.7);cx.globalAlpha=al;cx.lineCap='round';for(const [lw,c] of [[9,'#5a0010'],[4,'#fff']])for(const o of [-15,0,15]){cx.lineWidth=lw;cx.strokeStyle=c;cx.beginPath();cx.moveTo(-34*k,o-6);cx.quadraticCurveTo(0,o+5,34*k,o-4);cx.stroke()}cx.restore();cx.lineCap='butt'}cx.globalAlpha=1}
   // 何をされたか
-  if(!dead){const al=q>.75?(1-q)/.25:1,s=h.t<.09?1.35-h.t*4:1;cx.save();cx.globalAlpha=al;cx.translate(p.x,p.y+62);cx.scale(s,s);cx.font='900 16px "Zen Kaku Gothic New","Hiragino Sans",sans-serif';cx.textAlign='center';const t=h.t1,w=cx.measureText(t).width+20;cx.fillStyle='#14060f';cx.fillRect(-w/2-2,-15,w+4,28);cx.fillStyle='#d81a2c';cx.fillRect(-w/2,-13,w,24);cx.fillStyle='#fff';cx.fillText(t,0,5);cx.restore()}}
+  if(!dead&&h.w!=='km'){const al=q>.75?(1-q)/.25:1,s=h.t<.09?1.35-h.t*4:1;cx.save();cx.globalAlpha=al;cx.translate(p.x,p.y+62);cx.scale(s,s);cx.font='900 16px "Zen Kaku Gothic New","Hiragino Sans",sans-serif';cx.textAlign='center';const t=h.t1,w=cx.measureText(t).width+20;cx.fillStyle='#14060f';cx.fillRect(-w/2-2,-15,w+4,28);cx.fillStyle='#d81a2c';cx.fillRect(-w/2,-13,w,24);cx.fillStyle='#fff';cx.fillText(t,0,5);cx.restore()}}
 // カイの足もとの体力：減っているあいだ出す。いま減った分は白く残ってから縮む
 function hpDraw(){const p=P(),H=g.st.HP;if(g.pro||g.state!=='play'||p.leap||p.hp>=H*.995)return;const w=62,x=p.x-w/2,y=p.y+21,f=clamp(p.hp/H,0,1),o=clamp((p.hg||0)/H,0,1),low=f<.3;cx.fillStyle='#14060f';cx.fillRect(x-2,y-2,w+4,10);cx.fillStyle='#4a1a22';cx.fillRect(x,y,w,6);if(o>f){cx.fillStyle='#fff';cx.fillRect(x,y,w*o,6)}cx.fillStyle=low?(g.t*7|0)%2?'#ff2a3a':'#ff8a7a':f<.55?'#ffc83a':'#4dff9a';cx.fillRect(x,y,w*f,6)}
 // 画面のふち：当たった向きが赤く光る。ピンチの間は、鼓動に合わせて赤くなる
@@ -803,7 +804,7 @@ function ai(e,dt){const p=P(),dx=p.x-e.x,dy=p.y-e.y,D=Math.hypot(dx,dy)||1,sp=e.
   switch(e.d.ai){
     case'chase':mv(1);break;
     case'shoot':if(D>210)mv(1);else if(D<130)mv(-.7);if(e.wind>0){e.wind-=dt;if(e.wind<=0)lob(e,p.x,p.y,50,dm*.8,A[g.area].a)}else if(e.cd<=0&&D<380&&g.zn.length<3){e.cd=rnd(4,6.5);e.wind=.3}break;
-    case'charge':if(e.run>0){e.run-=dt;e.x+=e.rx*dt*430;e.y+=e.ry*dt*430}else if(e.wind>0){e.wind-=dt;if(e.wind<=0){e.run=.5}}else{mv(1);if(e.cd<=0&&D<260){e.cd=rnd(3,4.4);e.wind=.65;e.rx=dx/D;e.ry=dy/D;g.zn.push({line:1,x:e.x,y:e.y,x2:e.x+e.rx*215,y2:e.y+e.ry*215,t:.65,m:.65,w:e.r*1.3,c:'#ff4a4a',e})}}break;
+    case'charge':if(e.run>0){e.run-=dt;e.x+=e.rx*dt*430;e.y+=e.ry*dt*430}else if(e.wind>0){e.wind-=dt;if(e.wind<=0){e.run=.5;g.zn.push({line:1,x:e.x,y:e.y,x2:e.x+e.rx*225,y2:e.y+e.ry*225,t:.52,m:1e-9,w:e.r*1.3,c:'#ff4a4a'})}}else{mv(1);if(e.cd<=0&&D<260){e.cd=rnd(3,4.4);e.wind=.65;e.rx=dx/D;e.ry=dy/D;g.zn.push({line:1,x:e.x,y:e.y,x2:e.x+e.rx*215,y2:e.y+e.ry*215,t:.65,m:.65,w:e.r*1.3,c:'#ff4a4a',e})}}break;
     case'flee':{e.lf=(e.lf||13)-dt;const k=D<260?-1:-.2;e.x+=(dx/D*k+Math.cos(g.t*1.3+e.ph)*.8)*sp*dt;e.y+=(dy/D*k+Math.sin(g.t*1.7+e.ph)*.8)*sp*dt;if(e.lf<=0){e.dead=1;g.fx.push({k:'puff',x:e.x,y:e.y,t:0,d:.4,c:'#ffd85a'});call('黄金狸が逃げた','#b9b4c4',1)}}break}
   if(e.run>0&&D<e.r+15&&e.hitT<=0){e.hitT=.9;hurtP(dm*1.4,e.x,e.y,'zone',0,e)}}
 // 真の姿: 体力が半分を切ったら変わる。凍っていても崩れていても、攻撃が当たった時点で変わる（12/20）
@@ -1001,7 +1002,7 @@ function draw(){if(!g)return;const calm=window.KG&&KG.calm(),p=P(),q=g.shake*(ca
   const bg=IM['g'+g.area];if(bg&&bg.ok){cx.drawImage(bg,0,-70,WW,WH+140)}else{cx.strokeStyle='#ffffff10';for(let i=0;i<=WW;i+=90){cx.beginPath();cx.moveTo(i,0);cx.lineTo(i,WH);cx.stroke()}for(let i=0;i<=WH;i+=90){cx.beginPath();cx.moveTo(0,i);cx.lineTo(WW,i);cx.stroke()}}
   
   // 予告
-  for(const z of g.zn){const f=1-z.t/z.m;cx.save();if(z.line){const a=Math.atan2(z.y2-z.y,z.x2-z.x),l=Math.hypot(z.x2-z.x,z.y2-z.y);cx.translate(z.e?z.e.x:z.x,z.e?z.e.y:z.y);cx.rotate(a);cx.fillStyle='rgba(255,24,44,.3)';cx.fillRect(0,-z.w,l,z.w*2);cx.fillStyle='rgba(255,24,44,.45)';cx.fillRect(0,-z.w,l*f,z.w*2);cx.strokeStyle='#ff3a44';cx.lineWidth=3;cx.strokeRect(0,-z.w,l,z.w*2)}
+  for(const z of g.zn){const f=clamp(1-z.t/z.m,z.m<.01?1:0,1);cx.save();if(z.line){const a=Math.atan2(z.y2-z.y,z.x2-z.x),l=Math.hypot(z.x2-z.x,z.y2-z.y);cx.translate(z.e?z.e.x:z.x,z.e?z.e.y:z.y);cx.rotate(a);cx.fillStyle='rgba(255,24,44,.3)';cx.fillRect(0,-z.w,l,z.w*2);cx.fillStyle='rgba(255,24,44,.45)';cx.fillRect(0,-z.w,l*f,z.w*2);cx.strokeStyle='#ff3a44';cx.lineWidth=3;cx.strokeRect(0,-z.w,l,z.w*2)}
     else{cx.translate(z.x,z.y);cx.scale(1,.82);cx.fillStyle='rgba(255,24,44,.32)';cx.strokeStyle=z.t<.3&&Math.sin(g.t*50)>0?'#fff':'#ff3a44';cx.lineWidth=4;cx.beginPath();cx.arc(0,0,z.r,0,TAU);cx.fill();cx.stroke();cx.fillStyle='rgba(255,24,44,.5)';cx.beginPath();cx.arc(0,0,z.r*f,0,TAU);cx.fill();if(z.t<.24&&has('dodge')){cx.strokeStyle='#7ff0ff';cx.lineWidth=7;cx.beginPath();cx.arc(0,0,z.r,0,TAU);cx.stroke()}}cx.restore()}
   if(g.pull){const q=g.pull,b=1+Math.sin(q.t*7.8)*.12;cx.globalAlpha=.9;spr('b'+q.bi,q.x,q.y+70,B[q.bi].s,q.f,{rot:.1,sy:.82,sx:1.05});cx.globalAlpha=1;cx.fillStyle='rgba(8,2,14,.55)';cx.fillRect(0,-70,WW,WH+140);cx.globalCompositeOperation='lighter';cx.save();cx.translate(q.x,q.y);cx.rotate(q.t*.5);cx.fillStyle='rgba(255,216,90,.17)';for(let i=0;i<10;i++){cx.rotate(TAU/10);cx.beginPath();cx.moveTo(0,0);cx.lineTo(330,-34);cx.lineTo(330,34);cx.fill()}cx.restore();const z=190*b;cx.drawImage(glow('#ffd85a'),q.x-z,q.y-z,z*2,z*2);cx.drawImage(glow('#ffffff'),q.x-z*.35,q.y-z*.35,z*.7,z*.7);cx.globalCompositeOperation='source-over';const im=IM[iicon(q.it).slice(4,-5)];if(im&&im.ok){cx.globalAlpha=.35+.4*Math.abs(Math.sin(q.t*3.9));cx.drawImage(im,q.x-45*b,q.y-45*b,90*b,90*b*im.height/im.width);cx.globalAlpha=1}if(q.t>.3){cx.textAlign='center';cx.font='400 30px "Reggae One","Hiragino Sans",sans-serif';cx.lineWidth=8;cx.lineJoin='round';cx.strokeStyle='#14060f';cx.strokeText('はじいて引き抜け！',q.x,q.y+128);cx.fillStyle='#fff';cx.fillText('はじいて引き抜け！',q.x,q.y+128)}}
   // 影

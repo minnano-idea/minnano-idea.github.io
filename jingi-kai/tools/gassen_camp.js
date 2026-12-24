@@ -16,7 +16,7 @@ for(let d=1;d<=DAYS;d++){
   if(G.clr['1-4']){const dl=ST.map((s,i)=>[s,i]).filter(([s])=>s.daily===(d%7));for(let t=0;t<3;t++){let ok=false;for(const [s,i] of dl.slice().reverse()){if(play(i)){ok=true;break}}if(!ok)break;levelUp()}}
   // 気力のぶん、先へ挑む。負けたら前の節で稼ぐ
   let fails=0;while(ki>0){const n=next();if(n<0)break;const sid=ST.indexOf(norm[fails>=1&&n>0?n-1:n]);const c=ST[sid].ki;if(ki<c)break;ki-=c;const w=play(sid);if(!w&&sid===ST.indexOf(norm[n]))fails++;else if(w&&sid===ST.indexOf(norm[n]))fails=0;levelUp()}
-  {let a=0;for(const x of ST)if(x.daily==null&&G.clr[x.id])a=Math.max(a,x.a);const tg=GS.tabiGift({i:2,a});G.xp+=tg.xp;tg.c.forEach((n,i)=>G.orb[i]+=n);const m0=JSON.parse(localStorage.getItem('jingi.v1'));m0.gy=(m0.gy||0)+tg.gy;localStorage.setItem('jingi.v1',JSON.stringify(m0))}
+  {let a=0;for(const x of ST)if(x.daily==null&&G.clr[x.id])a=Math.max(a,x.a);const tg=GS.tabiGift({i:2,a});G.xp+=tg.xp;G.st+=tg.c;const m0=JSON.parse(localStorage.getItem('jingi.v1'));m0.gy=(m0.gy||0)+tg.gy;localStorage.setItem('jingi.v1',JSON.stringify(m0))}
   // 物語を終えたら、残りの気力で塔に登る
   if(next()<0){let tf=0;while(ki>=6&&tf<12){ki-=6;tf++;const f=(G.tw||0)+1;GS.towerSet(f);const sid=GS.TOWER;const team=GS.autoTeam(sid,'smart');G.team=team;const r=GS.simRun(sid,team);plays++;if(r.win){wins++;GS.winAward(GS.ST[sid],r.t,r.hb)}else{loss++;GS.towerSet(Math.max(1,f-1));const r2=GS.simRun(sid,team);if(r2.win)GS.winAward(GS.ST[sid],r2.t,r2.hb)}levelUp()}}
   // 福引

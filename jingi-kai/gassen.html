@@ -242,6 +242,12 @@ body.bt #gtop{display:none}body.bt #gcv{-webkit-user-select:none;user-select:non
 .hw{display:grid;grid-template-columns:134px 1fr;gap:8px;align-items:center;background:rgba(128,110,160,.14);border-radius:14px;padding:6px 10px;margin:7px 0;min-height:70px}.hw>b{font-size:16.5px;line-height:1.35;border-left:6px solid var(--r);padding-left:10px}.hwp{display:flex;align-items:center;justify-content:center;gap:2px;height:58px}.hwp img{height:46px;max-width:50px;object-fit:contain}.hwp svg{width:52px;height:40px;margin-right:-14px;position:relative;z-index:1}
 .hwb{width:46px;height:14px;border-radius:7px;border:2px solid #5a3420;background:linear-gradient(90deg,#ffc83a,#ff8a3a)}.hwb:after{content:none}.hwc{width:40px;height:40px;border-radius:50%;border:6px solid #ff3a2a;margin-right:-22px;position:relative;z-index:1}.hwv{width:112px;height:20px;border-radius:10px;background:linear-gradient(90deg,#5aa9ff 72%,#ff6a5a 72%);border:2px solid #5a3420}
 @media(max-width:385px){#gtop{font-size:12.5px;gap:4px;padding:8px 5px}#gtop span[data-ic]{padding:3px 6px 3px 3px}#gtop span[data-ic] img{width:19px;height:19px}#gtop button{padding:4px 7px!important;font-size:12px}#gmini{right:49px;gap:3px}#gmini button{padding:0 7px!important;font-size:12px!important}}
+/* 12/25 */
+.gnav button svg{width:24px;height:24px;display:block}
+#grev .gbig:disabled{opacity:.45;filter:grayscale(1)}
+.tkf img{width:34px;height:34px;object-fit:contain;vertical-align:middle;margin-right:5px}
+@media(max-width:430px){#gtop{gap:4px}#gtop span[data-ic]{padding:3px 7px 3px 3px}#gtop button{padding:5px 8px!important}}
+.gdr:not(.w) img{top:3px;bottom:auto;right:3px;height:50px;max-width:46%}
 </style>
 <script src="yuru.js"></script>
 </head>
@@ -254,7 +260,7 @@ body.bt #gtop{display:none}body.bt #gcv{-webkit-user-select:none;user-select:non
  <div id="gday" hidden><div id="gtabi" class="gtabi"></div><div id="gmis" class="gnote"></div><div id="gstamp" class="gnote"></div></div>
  <div id="gmapL"></div>
  <button id="gnext" class="gnext" hidden></button>
- <div class="gnav"><button id="gtoTeam"><img src="art/i0.webp" alt="">編成</button><button id="gtoUp"><img src="art/o1.webp" alt="">強化</button><button id="gtoGa"><img src="art/k3.webp" alt="">福引</button><button id="gtoDex"><img src="art/i5.webp" alt="">図鑑</button></div>
+ <div class="gnav"><button id="gtoTeam"><img src="art/i0.webp" alt="">編成</button><button id="gtoUp"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 6 24h10v18h16V24h10z" fill="#ff8a3a" stroke="#5a3420" stroke-width="3.4" stroke-linejoin="round"/></svg>強化</button><button id="gtoGa"><img src="art/k3.webp" alt="">福引</button><button id="gtoDex"><img src="art/i5.webp" alt="">図鑑</button></div>
 </div>
 <div id="gdaily" hidden></div>
 <div id="gmap" class="gpg" hidden></div>
