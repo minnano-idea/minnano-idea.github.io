@@ -3,6 +3,7 @@
 使い方: python3 tools/art_in.py <画像> <並び>    例: python3 tools/art_in.py sheet1.png n_bokuto,n_katana,n_bfuda,n_bhelm
   並び＝左上から右へ、次の段へ。1枚に1体なら名前を1つだけ書く。飛ばすますは - にする。
   --grid 2x2 でますの数（省略すると、名前の数から決める）  --out フォルダ で、ゲームに入れずに試す
+  --purple e13,b9 で、体や持ち物が紫のキャラクターを知らせる（背景の残りとまちがえて色を変えないように）
   --size 480 で長い辺の大きさ（ふつうは320。親玉にも使う n_k1〜n_k16 は480、攻撃の瞬間 a_ は400）
 背景は、透明ならそのまま、1色（マゼンタや白など）なら四すみの色を見て、外側からつながった所だけを透明にする。"""
 import sys,os,re,math
@@ -45,9 +46,12 @@ def cutbg(im,tol=70):
                         if m>.05:k=1-m;px[i,j]=(max(0,min(255,round((r-255*m)/k))),min(255,round(g/k)),max(0,min(255,round((b-255*m)/k))),round(al*k))
             R=N
     return im,'#%02x%02x%02x'%bg
-def demag(im):
+def demag(im,keep=False):
     # 髪のすきまや指に残った背景の紫を、まわりの色でうめる（指示文で、キャラクターに紫がかったピンクは使わない約束）
-    px=im.load();w,h=im.size;M={(x,y) for y in range(h) for x in range(w) for r,g,b,a in [px[x,y]] if a>40 and r-g>40 and b-g>40 and abs(r-b)<95}
+    # 体や持ち物が紫のキャラクター（keep、または紫が全体の1.5%をこえる時）は、はっきりしたマゼンタだけを直す
+    px=im.load();w,h=im.size;P=[(x,y)+px[x,y] for y in range(h) for x in range(w) if px[x,y][3]>40]
+    M={(x,y) for x,y,r,g,b,a in P if r-g>40 and b-g>40 and abs(r-b)<95}
+    if keep or len(M)>len(P)*.015:M={(x,y) for x,y,r,g,b,a in P if (x,y) in M and g<min(r,b)*.35 and abs(r-b)<60}
     for _ in range(12):
         if not M:break
         N={}
@@ -65,6 +69,8 @@ def main():
     size=320
     if '--size' in a:i=a.index('--size');size=int(a[i+1]);del a[i:i+2]
     if '--out' in a:i=a.index('--out');out=a[i+1];live=False;del a[i:i+2]
+    keep=[]
+    if '--purple' in a:i=a.index('--purple');keep=a[i+1].split(',');del a[i:i+2]
     if len(a)!=2:sys.exit(__doc__)
     names=a[1].split(',');n=len(names)
     for k in names:
@@ -76,7 +82,7 @@ def main():
         x,y=i%grid[0],i//grid[0];cell=im.crop((round(x*cw),round(y*ch),round((x+1)*cw),round((y+1)*ch)));cell,bg=cutbg(cell);al=cell.split()[3].point(lambda v:255 if v>24 else 0);bb=al.getbbox()
         if not bb:print('空っぽ:',k);bad=1;continue
         edge=bb[0]<=1 or bb[1]<=1 or bb[2]>=cell.width-1 or bb[3]>=cell.height-1
-        cell=cell.crop(bb);cell.thumbnail((size,size),Image.LANCZOS);cell=demag(cell);f=os.path.join(out,k+'.webp');cell.save(f,'WEBP',quality=88,method=6)
+        cell=cell.crop(bb);cell.thumbnail((size,size),Image.LANCZOS);cell=demag(cell,k in keep);f=os.path.join(out,k+'.webp');cell.save(f,'WEBP',quality=88,method=6)
         fill=sum(1 for v in cell.split()[3].tobytes() if v>24)/(cell.width*cell.height)
         print(f'{k}: {cell.size} {os.path.getsize(f)//1024}KB 背景{bg}'+('  ※ますのはしで切れているかも' if edge else '')+('  ※背景が残っているかも' if fill>.93 else ''))
     if live:
