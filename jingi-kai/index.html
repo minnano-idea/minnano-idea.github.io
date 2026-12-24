@@ -68,6 +68,15 @@ button:disabled{opacity:.38;cursor:default}button:focus-visible{outline:3px soli
 .fug span i{font-style:normal}
 .fug em{font-style:normal;color:#ffd85a;font-size:13px;letter-spacing:1px}
 </style>
+<style>/* 12/24 傷の見せ方 */
+#hp.ht{animation:hpt .4s}@keyframes hpt{0%{transform:translate(-7px,2px);box-shadow:0 0 0 3px #ff2038,0 0 22px #ff2038}25%{transform:translate(6px,-2px)}50%{transform:translate(-4px,1px)}100%{transform:none;box-shadow:none}}
+body[data-pin="1"][data-s="fight"] #hp i,body[data-pin="1"] #hp i{background:linear-gradient(#ff9a8a,#ff2038)!important;animation:pin .43s infinite alternate}@keyframes pin{to{filter:brightness(1.6)}}
+body[data-pin="1"] #hp{box-shadow:0 0 0 2px #ff2038}
+.rvz{display:flex;align-items:center;gap:8px;margin:2px 0 5px}.rvz img{width:44px;height:44px;object-fit:contain;flex:none;background:#0006;border-radius:8px}.rvz p{flex:1;min-width:0;margin:0!important;font-size:17px!important;font-weight:900;color:#fff!important;line-height:1.25!important;text-align:left}.rvz em{display:block;font-style:normal;font-size:11.5px;color:#ff9a8a}.rvz strong{color:#ffd85a}.rvz small{font-size:11.5px;line-height:1.25;color:#ffb0a0;text-align:center;flex:none}
+.rvs{display:flex;gap:2px;height:32px;border-radius:6px;overflow:hidden}.rvs i{font-style:normal;font-size:12px;font-weight:900;line-height:1.15;color:#fff;background:#d8283a;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;white-space:nowrap;overflow:hidden}.rvs u{text-decoration:none;font-size:11px;font-weight:700}.rvs .c1{background:#a8481a}.rvs .c2{background:#7a3a6a}.rvs .c3{background:#4a3a4a}
+@media(max-height:720px){.rvb1{display:none}#rs .rvh2>img{width:84px;height:84px}#rs .rvw{margin-top:6px;padding:6px 10px}.rvw>b{display:none}.rvz em{display:inline;margin-right:7px}.rvz img{width:36px;height:36px}.rvz p{font-size:16px!important}.rvs{height:28px}.rvw span{margin-top:4px}#rs .rvk,#rs .rvl{margin-top:7px}}
+@media(max-height:600px){#rs .rvh2 p{display:none}#rs .rvh2>img{width:62px;height:62px}.rvz img{width:30px;height:30px}.rvz small br{display:none}.rvz small{white-space:nowrap}.rvz p{font-size:15px!important}.rvs{height:18px}.rvs i{flex-direction:row;gap:5px}#rs .rvw span{font-size:12.5px;white-space:nowrap}.rvw span b{font-size:12.5px}.rvw s{margin-right:4px;padding:0 4px}}
+</style>
 </head><body data-s="menu"><button id="tmc">テスト中</button>
 <div id="app">
 
