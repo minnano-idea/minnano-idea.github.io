@@ -5,7 +5,7 @@ if(process.env.SET){const src=fs.readFileSync(F,'utf8'),old=JSON.parse(src.match
 // KID=1：はじめの6つの地（24節）を「でたらめにボタンを押し、2秒ごとになぞる子」で測る（上手な自動の手つきで決めると、子は1-3から負け続ける）
 const KP=[.97,.95,.82,.82,.76,.74,.68,.62,.62,.62,.58,.52,.52,.52,.5,.45,.45,.45,.42,.4,.4,.4,.38,.35];
 const kidRun=(GS,sid,T,act)=>{const R=Math.random;GS.battle(sid,T,{sim:1});const B=GS.B;let td=1.5,ts=2;while(B.state==='play'&&B.t<260){GS.step(1/30);td-=1/30;ts-=1/30;if(td<=0){td=.5+R()*.9;if(R()<.12)GS.wallet();else for(let i=0;i<3;i++)if(GS.deploy(B.team[R()*B.team.length|0]))break;if(B.cn>=B.cnMax&&R()<.35)GS.cannon()}
- if(act&&ts<=0){ts=2;const e=B.e.filter(e=>!e.dead).sort((a,b)=>(b.run?1e4:b.y)-(a.run?1e4:a.y))[0];if(e&&B.sl>=1){const dy=(R()-.5)*70;GS.slash(e.x-60,e.y+dy,e.x+60,e.y+dy+(R()-.5)*40)}}}return {win:B.state==='win'}};
+ if(act&&ts<=0){ts=2;const e=B.e.filter(e=>!e.dead).sort((a,b)=>(GS.windOf(b)?1e4:b.y)-(GS.windOf(a)?1e4:a.y))[0];if(e&&B.sl>=1){const dy=(R()-.5)*70;GS.slash(e.x-60,e.y+dy,e.x+60,e.y+dy+(R()-.5)*40)}}}return {win:B.state==='win'}};
 const [part,parts]=process.argv.slice(2).map(Number),N=+process.env.N||70,ONLY=process.env.ONLY?process.env.ONLY.split(','):null;
 const c=require('./gassen_node.js')(),GS=c.GS,G=GS.G,ST=GS.ST,BASE=['bokuto','katana','bfuda','bhelm','bgreat','bspear','btwin','bscythe','barmor','bboots','bbeads'];
 const EQ=+fs.readFileSync(F,'utf8').match(/EBQ=([\d.]+)/)[1],HM0=JSON.parse(fs.readFileSync(F,'utf8').match(/HM=(\[.*?\]);/)[1]);

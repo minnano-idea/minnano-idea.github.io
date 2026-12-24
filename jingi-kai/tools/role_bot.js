@@ -2,9 +2,9 @@
 window.RL=k=>GS.rolOf?GS.rolOf(k):GS.WALLS.includes(k)?'wall':GS.U[k].c>=560?'big':(k==='bgreat'?'big':GS.U[k].rng>=150?'far':'atk');
 window.mkS=(mode,sk)=>{let t=0;return dt=>{const B=GS.B;t-=dt;if(t>0||B.state!=='play')return;t=.3;const U=GS.U,T=B.team;
 const alive=B.u.filter(u=>!u.dead),foes=B.e.filter(e=>!e.dead);const fe=foes.length?Math.max(...foes.map(e=>e.y)):-9e9,fu=alive.length?Math.min(...alive.map(u=>u.y)):GS.USPY||600;const near=foes.length&&fu-fe<260,dang=fe>420;
-// 腕（一閃・弾き）は どの出し方でも同じ
-for(const e of B.e){const w=GS.windOf(e);if(w&&w.l<=.3&&!e.zz){e.zz=1;if(Math.random()<sk)GS.parry(e)}if(!w)e.zz=0}
-if(B.sl>=1&&Math.random()<sk){let by,bn=0;for(const e of foes){const n=foes.filter(f=>Math.abs(f.y-e.y)<40).length+(e.run?3:0);if(n>bn){bn=n;by=e.y}}if(bn>=3)GS.slash(-150,by,150,by)}
+// 腕（一閃・大技を止める）は どの出し方でも同じ
+for(const e of B.e){const w=GS.windOf(e);if(w&&w.l<w.T*.6&&!e.zz&&B.sl>=1){e.zz=1;if(Math.random()<sk)GS.slash(-150,e.y,150,e.y)}if(!w)e.zz=0}
+if(B.sl>=1&&Math.random()<sk){let by,bn=0;for(const e of foes){const n=foes.filter(f=>Math.abs(f.y-e.y)<40).length;if(n>bn){bn=n;by=e.y}}if(bn>=3)GS.slash(-150,by,150,by)}
 if(B.cn>=B.cnMax&&(foes.length>=4||dang||B.bossOut))GS.cannon();
 const can=k=>B.cd[k]<=0&&B.money>=U[k].c&&GS.ruleOk(B.s.rule||{},k),dep=k=>GS.deploy(k),by=(r)=>T.filter(k=>RL(k)===r).sort((a,b)=>U[a].c-U[b].c);
 const cap=GS.wCap?GS.wCap(B.w):1e9;
