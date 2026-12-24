@@ -430,7 +430,7 @@ function awase(q,w,H){const L=onLine(B.u,...q,w*AWW).filter(awRd).sort((a,b)=>a.
   else if(r==='atk'){T=ahead(u,u.rng+150).slice(0,1);if(T[0]){const c=T[0];hit(c,u.atk*2.6*m,u);for(const e of B.e)if(live(e)&&e!==c&&Math.abs(e.y-c.y)<70)hit(e,u.atk*1.1*m,u)}}
   else if(r==='far'){T=H.filter(live).slice(0,3);if(!T.length)T=ahead(u,u.rng+160).slice(0,2);for(const e of T)hit(e,u.atk*1.5*m,u)}
   else if(r==='aid'){T=ahead(u,Math.max(300,u.rng+120)).slice(0,10);for(const e of T){const k=e.boss?.3:e.mid?.6:1;if(ab.frz)e.boss?e.slow=Math.max(e.slow,1.5):e.frz=Math.max(e.frz,ab.frz[1]*k*Math.min(1.6,m));if(ab.slow)e.slow=Math.max(e.slow,ab.slow[1]*1.5*k);if(ab.weak)e.weak=Math.max(e.weak||0,ab.weak[1]*k);hit(e,u.atk*1.2*m,u)}if(ab.heal)for(const f of B.u)if(!f.dead)f.hp=Math.min(f.max,f.hp+f.max*ab.heal*2.5*Math.min(2,m));if(ab.gold)mny+=wCap(B.w)*.1*Math.min(2,m)}
-  else{T=ahead(u,u.rng+130).slice(0,12);for(const e of T){hit(e,u.atk*(T.length>3?1.4:1.9)*m,u);if(!e.dead&&!e.boss&&!e.mid)knock(e)}}
+  else{T=ahead(u,u.rng+130).slice(0,12);for(const e of T){hit(e,u.atk*(T.length>3?1.5:2)*m,u)}}
   u.cr=AWT[r]*(fd('k3')?.5:1);u.sg=1;u.post=u.atkT=postOf(u);const c=T[0];u.tx=c?c.x:u.x;u.ty=c?c.y:u.y-80;if(!B.sim){B.lbT=B.t;B.gioT=B.t;if(c)atkFx(u,c,c.y,1,1)}}
  if(mny)B.money=Math.min(wCap(B.w)*1.5,B.money+mny);B.log.aw=(B.log.aw||0)+1;B.log.awn=Math.max(B.log.awn||0,L.length);B.log.awr=Math.max(B.log.awr||0,rs.length);
  if(!B.sim){B.shake=Math.max(sh,Math.min(16,4+L.length+rs.length*2));const X=clamp((q[0]+q[2])/2,-50,50),Y=L[0].y-60;B.awf={t:0,d:1.05,n:L.length,rs,x:X,y:Y,m};B.fx.push({k:'wave',x:0,y:L[L.length-1].y,t:0,d:.4});snd(rs.length>=3?'win':'cut2');G.tip=G.tip||{};if(L.length>1&&!G.tip.aw){G.tip.aw=1;gSave();B.call={t:'合わせ技！ 役割がそろうほど、強くなる',d:3}}}
