@@ -110,6 +110,8 @@ Object.assign(U,{
  k16:{n:'うらがわの日神',kn:16,nf:1,im:'b11',say:'こっちは、すこし涼しいよ',c:1500,cd:40,hp:1900,atk:420,rng:230,sp:50,ai:2,ar:1,kb:3,st:['hi','so','tetsu'],r:'遠くまで届く裏の太陽。空・蘇・鉄に強い'}
 });
 // 縁（えにし）：決まった2体を一緒に編成すると、全体が少し強くなる
+// 月の神器の仲間（本編の「今月の主」で手に入る）。進化の玉の並びが変わらないよう、いつもいちばん後ろに足す
+const MOU=['haya'];Object.assign(U,{haya:{n:'早駆',say:'ビリッと、いちばん乗り！',j:'haya',c:320,cd:5,hp:430,atk:82,rng:80,sp:215,ai:.85,kb:4,st:['tetsu'],ab:{chain:2},r:'とても速い。雷が2体へ走る。鉄に強い'}});
 const EN=[{n:'刀の縁',u:['katana','tkatana'],k:'atk',v:.1,t:'全員の攻撃＋10%'},{n:'炎の縁',u:['homura','hgoromo'],k:'so',v:.2,t:'蘇への傷＋20%'},{n:'氷の縁',u:['setsu','koori'],k:'hp',v:.1,t:'全員の体力＋10%'},{n:'雷の縁',u:['naru','raishin'],k:'tetsu',v:.2,t:'鉄への傷＋20%'},{n:'風波の縁',u:['kaze','shio'],k:'hi',v:.2,t:'空への傷＋20%'},{n:'壁の縁',u:['bokuto','bhelm'],k:'wall',v:.3,t:'壁（木刀・兜・鎧・不壊・天兜）の体力＋30%'},{n:'札の縁',u:['bfuda','hoshi'],k:'rei',v:.2,t:'霊への傷＋20%'},{n:'福の縁',u:['fukujin','fukudanuki'],k:'money',v:.15,t:'だんごのたまる速さ＋15%'},{n:'疾風の縁',u:['senri','tboots'],k:'cd',v:.15,t:'出撃の待ち時間−15%'},{n:'骸の縁',u:['gasha','z11'],k:'boss',v:.2,t:'主への傷＋20%'},{n:'日月の縁',u:['hi','kuro'],k:'cn',v:.15,t:'奥義の溜め−15%'},{n:'具足の縁',u:['thelm','tarmor'],k:'ko',v:.2,t:'甲への傷＋20%'}];
 const enOf=team=>EN.filter(e=>e.u.every(k=>team.includes(k))),enB=(team,k)=>enOf(team||[]).filter(e=>e.k===k).reduce((a,e)=>a+e.v,0);
 // ===== 役割 =====  壁で受けとめ、そのうしろから攻め、だんごをためて大物を出し、一気に押す。役割ごとに、体力と攻撃をはっきり分ける
@@ -264,7 +266,7 @@ function gSave(){if(window.KG&&KG.stale)return;G.saved=Date.now();try{localStora
 function mainS(){try{return JSON.parse(localStorage.getItem(MK)||'{}')||{}}catch(e){return {}}}
 function addFuku(n,w){const s=mainS();if(!s||s.v!==1||window.KG&&KG.stale)return false;if(n<0&&(s.gy||0)<-n)return false;s.gy=(s.gy||0)+n;if(n<0&&s.gyp)s.gyp=Math.max(0,s.gyp+n);const d=new Date();s.gyh=[{n,w:w||'神器合戦',d:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}].concat(s.gyh||[]).slice(0,40);try{localStorage.setItem(MK,JSON.stringify(s));return true}catch(e){return false}}
 // 持っている仲間：はじめの2体＋本編で手に入れた神器
-function owned(){const s=mainS(),o={};for(const k of START)o[k]={aw:0,sp:0};const best={};for(const it of (s.inv||[]))if(it.j){const b=best[it.j];if(!b||((it.aw||0)*10+(it.sp||0))>((b.aw||0)*10+(b.sp||0)))best[it.j]=it}
+function owned(){const s=mainS(),o={};for(const k of START)o[k]={aw:0,sp:0};const best={};for(const it of [...(s.inv||[]),...(s.mi||[])])if(it.j){const b=best[it.j];if(!b||((it.aw||0)*10+(it.sp||0))>((b.aw||0)*10+(b.sp||0)))best[it.j]=it}
  for(const k in U){const j=U[k].j;if(!j)continue;if(best[j])o[k]={aw:best[j].aw||0,sp:best[j].sp||0};else if(s.jdex&&s.jdex[j])o[k]={aw:0,sp:0}}
  for(const k in (G&&G.own)||{})if(G.own[k]>0&&U[k]){if(o[k])o[k]=Object.assign({},o[k],{dup:G.own[k]});else o[k]={aw:0,sp:0,dup:G.own[k]-1}}
  for(const k in U)if(U[k].ul&&G&&G.clr[U[k].ul])o[k]={aw:0,sp:0};return o}
@@ -1049,7 +1051,7 @@ function upPg(){pg('gup');log('pg','up');const O=owned(),mine=[...new Set([...G.
 const seaNow=()=>KY.sea(),seaLeft=KY.seaLeft;
 const GA0=[{k:'ub',n:'みつ星（秘宝の付喪神）',p:.06,c:'#ff8af0'},{k:'ex',n:'ふたつ星（天の付喪神）',p:.24,c:'#ffd85a'},{k:'ra',n:'ひとつ星（神器の付喪神）',p:.70,c:'#9fe8ff'}];
 const gaR=()=>{const x=seaNow();if(x&&x.ub2)return [{...GA0[0],p:.12},GA0[1],{...GA0[2],p:.64}];return GA0};let GA=GA0;
-const gaPool=r=>r==='ra'?Object.keys(U).filter(k=>U[k].j&&!['mumei','tetsu1','tetsu2'].includes(k)):Object.keys(U).filter(k=>U[k].ga===r);
+const gaPool=r=>r==='ra'?Object.keys(U).filter(k=>U[k].j&&!['mumei','tetsu1','tetsu2',...MOU].includes(k)):Object.keys(U).filter(k=>U[k].ga===r);
 const puNow=()=>{const L=gaPool('ub'),w=weekNo();return [L[(w*2)%L.length],L[(w*2+1)%L.length]]},PUX=3;
 const ubW=()=>{const L=gaPool('ub'),pu=puNow();return L.map(k=>[k,pu.includes(k)?PUX:1])};
 function roll(sure){GA=gaR();let x=R();if(sure==='ub')x=R()*GA[0].p;else if(sure&&x>=GA[0].p+GA[1].p)x=GA[0].p+R()*GA[1].p;if(x<GA[0].p){const W=ubW(),T=W.reduce((a,b)=>a+b[1],0);let q=R()*T;for(const [k,w] of W){q-=w;if(q<0)return {k}}return {k:W[0][0]}}if(x<GA[0].p+GA[1].p){const L=gaPool('ex');return {k:L[Math.floor(R()*L.length)]}}

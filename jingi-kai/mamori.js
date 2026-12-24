@@ -41,7 +41,7 @@ const st=D.createElement('style');st.textContent='.kgo{position:fixed;inset:0;z-
 // ② 記録を残せない端末（はじめに知らせる。知らずに何時間も遊ばせない）
 if(!set('jingi.t','1')){KG.nosave=1;ui(()=>say('この画面では、記録が残りません','ブラウザの設定で、記録の保存が止められています。このまま遊べますが、閉じると最初からになります。',[['わかった']]))}
 // ③ 同じ記録を2つの画面で開いた時：あとから書いた方で上書きして消さないよう、古い方を止める
-addEventListener('storage',e=>{if(e.key!==MK||KG.stale||!rd(e.newValue))return;KG.stale=1;say('ほかの画面で、つづきを遊んでいます','記録がまざらないように、この画面は止めました。',[['この画面で続ける',()=>location.reload()]],'kgs')});
+addEventListener('storage',e=>{if(e.key!==MK||KG.stale||!window.__J&&!window.GS||!rd(e.newValue))return; /* まだ記録を読む前なら、いま離れた自分の前の画面が書いただけ */ KG.stale=1;say('ほかの画面で、つづきを遊んでいます','記録がまざらないように、この画面は止めました。',[['この画面で続ける',()=>location.reload()]],'kgs')});
 // ④ 不具合のひかえ（この端末の中だけ。最後の10件）
 const err=m=>{try{const a=KG.errs();a.unshift({t:Date.now(),m:String(m).slice(0,200)});set(ER,JSON.stringify(a.slice(0,10)))}catch(e){}};
 addEventListener('error',e=>{if(e.target&&e.target.tagName==='SCRIPT'){err('読めない '+e.target.src.split('/').pop());KG.miss=1}else if(e.message)err(e.message+' @'+String(e.filename||'').split('/').pop()+':'+(e.lineno||0)+':'+(e.colno||0))},true);
