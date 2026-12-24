@@ -249,7 +249,7 @@ window.SHIKAKE={SK,WZ,WT,
  bar(){const g=B().gm;return g?Object.assign({kj:SK[g.k].kj,c:SK[g.k].c},SK[g.k].bar(g)):null},
  draw(c,q){const g=B().gm;if(g)SK[g.k].draw(g,c,q)},
  over(c,q){const g=B().gm;if(g&&SK[g.k].over)SK[g.k].over(g,c,q);for(const f of B().fx)if(f.k==='tears'){c.fillStyle='rgba(90,180,255,'+.45*(1-f.t/f.d)+')';c.fillRect(0,0,q.W,q.H)}
-  for(const a of E()){if(a.ball||!(a.wz||a.kl))continue;const z=q.z(a),x=q.X(a.x,a.y),y=q.ty(a.y)-z*1.02;if(a.wp>0)q.txt(WZ[a.wz].n+'！',x,y-4*q.sc,'#ff9a7a',14);else if(a.vul>0)q.txt('よく効く！',x,y,'#9fffb0',13);if(a.kl&&a.kp==null)q.txt(a.kl,x,y-(a.wp>0?30*q.sc:0),a.gmd<1?'#7ad0ff':'#ffd85a',12)}},
+  for(const a of E()){if(a.ball||!(a.wz||a.kl))continue;const z=q.z(a),x=q.X(a.x,a.y),y=q.ty(a.y)-z*1.02;if(a.wp>0){if(a.wz!=='oburi'&&y-24>76)q.txt(WZ[a.wz].n+'！',x,y-24,'#ff9a7a',14)}else if(a.vul>0)q.txt('よく効く！',x,y,'#9fffb0',13);if(a.kl&&a.kp==null)q.txt(a.kl,x,y-(a.wp>0?30*q.sc:0),a.gmd<1?'#7ad0ff':'#ffd85a',12)}},
  // しかけを分かっている人の手（測るときだけ）
  avoid(k){const b=B(),g=b.gm;if(!g)return false;const f=X.front(1);if(f!=null&&f>X.BY()-220)return false;return !!SK[g.k].avoid(g,k,X.U[k])},
  holdCn(){const b=B(),g=b.gm;if(waitB())return true;if(g&&SK[g.k].holdCn&&SK[g.k].holdCn(g))return true;if(b.e.some(e=>!e.dead&&(e.wz&&e.wt<14||e.boss)))return true;return !!(g&&SK[g.k].cn0&&g.per&&(g.k==='kaze'?!g.back:g.k==='kagami'||g.k==='rai')&&g.left<9)},
