@@ -20,7 +20,7 @@ for(let d=1;d<=DAYS;d++){
   // 物語を終えたら、残りの気力で塔に登る
   if(next()<0){let tf=0;while(ki>=6&&tf<12){ki-=6;tf++;const f=(G.tw||0)+1;GS.towerSet(f);const sid=GS.TOWER;const team=GS.autoTeam(sid,'smart');G.team=team;const r=GS.simRun(sid,team);plays++;if(r.win){wins++;GS.winAward(GS.ST[sid],r.t,r.hb)}else{loss++;GS.towerSet(Math.max(1,f-1));const r2=GS.simRun(sid,team);if(r2.win)GS.winAward(GS.ST[sid],r2.t,r2.hb)}levelUp()}}
   // 福引
-  let m=JSON.parse(localStorage.getItem('jingi.v1'));let got=[];while((m.gy||0)>=150){m.gy-=150;localStorage.setItem('jingi.v1',JSON.stringify(m));const rr=GS.roll(false);if(rr.k){G.own[rr.k]=(G.own[rr.k]||0)+1;got.push(GS.U[rr.k].n)}else if(rr.xp)G.xp+=rr.xp;else G.orb[rr.orb]+=rr.n;m=JSON.parse(localStorage.getItem('jingi.v1'))}
+  let m=JSON.parse(localStorage.getItem('jingi.v1'));let got=[];while((m.gy||0)>=120){m.gy-=120;localStorage.setItem('jingi.v1',JSON.stringify(m));const rr=GS.roll(false);if(rr.k){G.own[rr.k]=(G.own[rr.k]||0)+1;got.push(GS.U[rr.k].n)}else if(rr.xp)G.xp+=rr.xp;else G.orb[rr.orb]+=rr.n;m=JSON.parse(localStorage.getItem('jingi.v1'))}
   levelUp();GS.gSave();const n=next();
   return {d,front:n<0?'塔'+(G.tw||0)+'階':norm[n].id,plays,wins,loss,xp:G.xp,avgL:+(G.team.reduce((a,k)=>a+GS.lvOf(k),0)/G.team.length).toFixed(1),evo:Object.keys(G.evo).length,own:Object.keys(G.own).length,got:got.join('・'),gy:m.gy}},[d,KI]);
  console.log(JSON.stringify(r))}

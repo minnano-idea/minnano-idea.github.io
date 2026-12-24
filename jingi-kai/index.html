@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>神器狩りのカイ</title>
+<meta name="description" content="指をはじいて敵の群れを斬り、主の腹から師匠の神器を取り返す、和風アクションRPG。もうひとつの遊び「神器合戦」では、仲間を出して城を守る。">
 <!-- GitHub Pages 版（家族で遊ぶ間は検索に出さない） -->
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -12,7 +13,6 @@
 <link rel="preload" as="image" href="art/title.webp"><link rel="preload" as="font" type="font/woff2" href="font/reggae.woff2" crossorigin>
 <script>/* 記録を消されにくくする（対応するブラウザだけ） */try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}</script>
 <script src="mamori.js"></script>
-<meta name="claude:search" content="和風ダークファンタジーのアクションRPG（ハクスラ）。指をはじく「疾走斬り」で敵の群れをまとめて斬り、ボスの腹から師匠の神器を取り返す。第一章「獣の国」と第二章「神の庭」の12の地、装備7枠、神器24種と隠し武器、重ねられる超神器、上限のないレベル・危険度・特性、ドロップ率つきの図鑑、遊んで貯めた玉で引く福引（課金なし）がある。スマホ縦画面向けのブラウザゲーム。">
 <style>
 /* 字の形は font/（ゲームで使う字だけ。tools/font_subset.py で作る）。外のサービスは使わない */
 @font-face{font-family:"Reggae One";font-weight:400;font-display:swap;src:url(font/reggae.woff2) format('woff2');unicode-range:U+3000-9FFF,U+FF00-FFEF,U+2000-2BFF,U+A0-FF}@font-face{font-family:"Reggae One";font-weight:400;font-display:swap;src:url(font/reggael.woff2) format('woff2');unicode-range:U+20-7E}@font-face{font-family:"Zen Kaku Gothic New";font-weight:500;font-display:swap;src:url(font/zen5.woff2) format('woff2');unicode-range:U+3000-9FFF,U+FF00-FFEF,U+2000-2BFF,U+A0-FF}@font-face{font-family:"Zen Kaku Gothic New";font-weight:500;font-display:swap;src:url(font/zen5l.woff2) format('woff2');unicode-range:U+20-7E}@font-face{font-family:"Zen Kaku Gothic New";font-weight:700;font-display:swap;src:url(font/zen7.woff2) format('woff2');unicode-range:U+3000-9FFF,U+FF00-FFEF,U+2000-2BFF,U+A0-FF}@font-face{font-family:"Zen Kaku Gothic New";font-weight:700;font-display:swap;src:url(font/zen7l.woff2) format('woff2');unicode-range:U+20-7E}@font-face{font-family:"Zen Kaku Gothic New";font-weight:900;font-display:swap;src:url(font/zen9.woff2) format('woff2');unicode-range:U+3000-9FFF,U+FF00-FFEF,U+2000-2BFF,U+A0-FF}@font-face{font-family:"Zen Kaku Gothic New";font-weight:900;font-display:swap;src:url(font/zen9l.woff2) format('woff2');unicode-range:U+20-7E}
@@ -86,10 +86,10 @@ body[data-pin="1"] #hp{box-shadow:0 0 0 2px #ff2038}
 <style>
 #intro{background:linear-gradient(#0000 52%,#0b0f20cc 74%,#0b0f20),url(art/title.webp) 32% top/auto 100%,#0b0f20}
 #intro .bx{position:absolute;inset:auto 24px calc(28px + env(safe-area-inset-bottom));text-align:center}
-#intro h1{font-size:44px;line-height:1.05;margin-bottom:14px;text-shadow:0 4px 0 #8a1512}
-#intro p{font-size:17px;line-height:1.75;margin-bottom:22px}.big{font-size:24px;width:100%;min-height:60px}
+#intro h1{font-size:min(44px,11.4vw);white-space:nowrap;line-height:1.05;margin-bottom:14px;text-shadow:0 4px 0 #8a1512}
+#intro p{font-size:17px;line-height:1.75;margin-bottom:18px}#intro nav{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 6px;margin-top:10px}#intro nav button{background:none;font-size:13px;font-weight:700;color:#d8cbe8;text-decoration:underline;text-underline-offset:4px;padding:6px 8px}.big{font-size:24px;width:100%;min-height:60px}
 </style>
-<div id="intro" class="view"><div class="bx"><h1>神器狩りのカイ</h1><p>喰われた神器を、取り返せ。<br>師匠の仇の、狼を追え。</p><button class="pri big" id="in">はじめる</button></div></div>
+<div id="intro" class="view"><div class="bx"><h1>神器狩りのカイ</h1><p>喰われた神器を、取り返せ。<br>師匠の仇の、狼を追え。</p><button class="pri big" id="in">はじめる</button><nav><button id="in2">前の記録で始める</button><button id="in3">設定</button><button id="in4" hidden>記録を消えにくくする</button></nav></div></div>
 
 <style>
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
@@ -459,6 +459,8 @@ body[data-tm] .sheet details{display:none}
 #gate [data-gt] em u{text-decoration:none;color:#ff9a8a}
 .shi.hot{box-shadow:inset 0 0 0 2px #ffd85a}.byy{font:400 22px "Reggae One",sans-serif;color:#ffd85a}.byg{color:#ffb3a0!important;font-weight:700}.gce{margin:8px 0 0;text-align:center;font-size:13px;color:#d8cbe8}.gce b{color:#9ff6ff;font-size:16px}
 .mn button small{display:block;font-weight:500;font-size:12px;color:#d8cbe8}
+@media(max-width:350px){#pg.home .sb{gap:22px;right:14px}#pg.home .sb button{width:50px;height:50px}.home .sb small{font-size:11px;padding:0 5px}}@media(max-height:640px){.ldc{top:calc(27% + 52px)}}
+.gsj{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px auto 8px!important;font-size:14px;color:#e8dcf5}.gsj img{width:46px!important;height:46px!important;object-fit:contain;margin:0!important;filter:none!important;animation:none!important}.gsj b{display:block;color:#ffd85a}
 /* つづき・ゆるふわの国の扉 */
 #gct{position:relative;flex:none;display:grid;gap:0;min-height:74px;padding:10px 92px 10px 16px;text-align:left;border-radius:14px;background:linear-gradient(100deg,#e8372f,#ff7a3a);box-shadow:0 4px 0 #8a1512;overflow:hidden;align-content:center}#gct img{position:absolute;right:4px;top:50%;transform:translateY(-50%);height:96px;width:92px;object-fit:contain;pointer-events:none}#gct small{font-size:12px;font-weight:700;color:#ffe9b8}#gct b{font:400 19px/1.3 "Reggae One",sans-serif;color:#fff}#gct b span{display:inline-block}@media(max-height:680px){#gate{gap:6px}#gate .gtl{height:48px}#gate .gtl img{height:52px}#gct{min-height:66px;padding-top:7px;padding-bottom:7px}#gate [data-gt]{min-height:70px}}
 #gate [data-gt].yf{color:#5a3420}#gate [data-gt].yf>*:not(img){text-shadow:0 0 5px #fffaee,0 0 9px #fffaee}#gate [data-gt].yf small{color:#8a5a3a}#gate [data-gt].yf em{color:#c2410c}#gate [data-gt].yf.gk em{color:#7a5a48}#gate .yf.gk img{filter:brightness(0);opacity:.28}#gate [data-gt].yf.gk{box-shadow:inset 0 0 0 1.5px #d9b99a}
