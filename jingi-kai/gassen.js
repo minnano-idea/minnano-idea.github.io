@@ -111,14 +111,12 @@ Object.assign(U,{
 });
 // 縁（えにし）：決まった2体を一緒に編成すると、全体が少し強くなる
 // 月の神器の仲間（本編の「今月の主」で手に入る）。進化の玉の並びが変わらないよう、いつもいちばん後ろに足す
-// まだ出ていない月の仲間は、図鑑の影にも、数にも入れない（いちばん後ろなので、はずしても並びは変わらない）
-const MOU=['haya','yose'];Object.assign(U,{haya:{n:'早駆',say:'ビリッと、いちばん乗り！',j:'haya',c:320,cd:5,hp:430,atk:82,rng:80,sp:215,ai:.85,kb:4,st:['tetsu'],ab:{chain:2},r:'とても速い。雷が2体へ走る。鉄に強い'},
- yose:{n:'雷寄せ',say:'こっち、おいで〜！ビリッ',j:'yose',c:360,cd:9,hp:1400,atk:36,rng:95,sp:46,ai:1.1,ar:1,kb:2,st:['tetsu'],ab:{slow:[.55,1.8]},r:'かたい壁。雷でまわりの敵をしびれさせ、足を遅くする。鉄に強い'}});
+const MOU=['haya'];Object.assign(U,{haya:{n:'早駆',say:'ビリッと、いちばん乗り！',j:'haya',c:320,cd:5,hp:430,atk:82,rng:80,sp:215,ai:.85,kb:4,st:['tetsu'],ab:{chain:2},r:'とても速い。雷が2体へ走る。鉄に強い'}});
 const EN=[{n:'刀の縁',u:['katana','tkatana'],k:'atk',v:.1,t:'全員の攻撃＋10%'},{n:'炎の縁',u:['homura','hgoromo'],k:'so',v:.2,t:'蘇への傷＋20%'},{n:'氷の縁',u:['setsu','koori'],k:'hp',v:.1,t:'全員の体力＋10%'},{n:'雷の縁',u:['naru','raishin'],k:'tetsu',v:.2,t:'鉄への傷＋20%'},{n:'風波の縁',u:['kaze','shio'],k:'hi',v:.2,t:'空への傷＋20%'},{n:'壁の縁',u:['bokuto','bhelm'],k:'wall',v:.3,t:'壁（木刀・兜・鎧・不壊・天兜）の体力＋30%'},{n:'札の縁',u:['bfuda','hoshi'],k:'rei',v:.2,t:'霊への傷＋20%'},{n:'福の縁',u:['fukujin','fukudanuki'],k:'money',v:.15,t:'だんごのたまる速さ＋15%'},{n:'疾風の縁',u:['senri','tboots'],k:'cd',v:.15,t:'出撃の待ち時間−15%'},{n:'骸の縁',u:['gasha','z11'],k:'boss',v:.2,t:'主への傷＋20%'},{n:'日月の縁',u:['hi','kuro'],k:'cn',v:.15,t:'奥義の溜め−15%'},{n:'具足の縁',u:['thelm','tarmor'],k:'ko',v:.2,t:'甲への傷＋20%'}];
 const enOf=team=>EN.filter(e=>e.u.every(k=>team.includes(k))),enB=(team,k)=>enOf(team||[]).filter(e=>e.k===k).reduce((a,e)=>a+e.v,0);
 // ===== 役割 =====  壁で受けとめ、そのうしろから攻め、だんごをためて大物を出し、一気に押す。役割ごとに、体力と攻撃をはっきり分ける
 // 壁＝安くてかたいが、ほとんど攻撃しない／斬り手＝攻撃は高いが、もろい／遠く＝うしろから撃つが、とてももろい／助っ人＝止める・治す・だんご／大物＝高くて待ち時間も長いが、出ると流れが変わる
-const WALLS=['bokuto','bhelm','barmor','fukai','yose','thelm','tarmor','hgoromo','k9','k4','k2','k6','x2','x5'],AIDS=['koori','tcharm','bbeads','fukujin','kaze','k1','k5','k7','k11','k15','x1','fukudanuki','setsu','ibara','kagami'];
+const WALLS=['bokuto','bhelm','barmor','fukai','thelm','tarmor','hgoromo','k9','k4','k2','k6','x2','x5'],AIDS=['koori','tcharm','bbeads','fukujin','kaze','k1','k5','k7','k11','k15','x1','fukudanuki','setsu','ibara','kagami'];
 const ROL={wall:{n:'壁',c:'#5aa9ff',t:'敵を止められるのは壁だけ'},atk:{n:'斬り手',c:'#ff8a5a',t:'攻撃が高い。もろいので、壁のうしろから'},far:{n:'遠く',c:'#8fe07a',t:'うしろから撃つ。とてももろい'},aid:{n:'助っ人',c:'#c99bff',t:'止める・治す・だんごをふやす'},big:{n:'大物',c:'#ffc83a',t:'高いけれど、出ると流れが変わる'}},ROLK=['wall','atk','far','aid','big'];
 const rolOf=k=>U[k].rl||(U[k].rl=WALLS.includes(k)?'wall':U[k].c>=680&&!AIDS.includes(k)?'big':AIDS.includes(k)?'aid':U[k].rng>=150?'far':'atk');
 // 役割ごとの倍率 [体力, 攻撃, 待ち時間, 費用]。[安い仲間, 高い仲間] の2つがあるものは、費用300〜950の間をなめらかにつなぐ（高い仲間ほど、はっきり強い）
@@ -245,7 +243,6 @@ const odTxt=()=>{const q=ODL[G.od.r];return q.tm?'出せる仲間は4体まで':
 // ===== 記録 =====
 // 本編のテストプレイから来たとき（gassen.html?test）は、本当の記録にふれず、テスト用の場所だけを読み書きする
 const TST=/[?&]test\b/.test((window.location&&window.location.search)||''),MK=TST?'jingi.test':'jingi.v1',GK=TST?'jingi.gstest':'jingi.gs';
-if(Date.now()<+new Date(2027,1,1)&&!(mainS().jdex||{}).yose)delete U.yose; // まだ出ていない月の仲間
 let G=null;
 const gFresh=()=>({v:1,ki:30,kt:Date.now(),xp:0,lv:{},team:START.slice(),clr:{},got:{},own:{},evo:{},orb:[0,0,0,0],day:'',dtry:{},pulls:0});
 function gLoad(){let raw=null;try{raw=localStorage.getItem(GK)}catch(e){}{const m=mainS();if(m&&m.gs){let loc=null;try{loc=raw?JSON.parse(raw):null}catch(e){}const prog=g=>Object.keys(g.clr||{}).length*1e9+Object.values(g.lv||{}).reduce((x,y)=>x+y,0)*1e5+(g.pulls||0)*1e3+Math.min(999,(g.xp||0)/1000);if(!loc||prog(m.gs)>prog(loc))raw=JSON.stringify(m.gs)}}try{G=Object.assign(gFresh(),JSON.parse(raw||'{}'))}catch(e){G=gFresh()}if(!raw){if(TST)tstFill(tstFrom());else G.team=defTeam()}KT.forEach((t,i)=>{const k='k'+(i+1);if(U[k]&&!G.own[k]&&ktN(i,0)===4)G.own[k]=1})}

@@ -108,7 +108,6 @@ const W={
  bbeads:['cast','prj/#ffd070/.8 spk/.7/#9fd8ff','じゅず しばり','ジャラッ','cast','ris/i15/1.4/w1 rng/1/#9fd8ff cnf/1/#5a3a28/n12/o'],
  fukai:['charge','spk/.9/#ffd85a','びくともしない頭','ゴンッ！','grow','spk/2/#ffd85a shk/1.3/#ffe9b0'],
  senri:['kick','spk/1/#ff7a5a dst/.6/#ffd0a0','千里ひとっとび','ドヒュン！','slide','dst/1.4/#ffd0a0 spk/1.7/#ff6a3a arc/1.4/#ff8a5a/n2'],
- yose:['charge','spk/1/#ffe45e blt/.5/#ffe45e','みんな、こっちおいで','ビリリリッ！','shout','blt/1/#ffe45e/n4 rng/1.4/#ffe45e'],
  haya:['kick','spk/1/#ffe45e blt/.6/#8fd8ff','ビリビリ一番乗り','バリバリッ！','slide','blt/1.4/#ffe45e dst/1.2/#fff2b0 spk/1.6/#8fd8ff'],
  kage:['kick','spk/.9/#b070ff','影ふみ百足','ダダダダダッ','punch','ris/i25/.9/n5 spk/1.2/#b070ff'],
  setsu:['cut','arc/.9/#9fe8ff spk/.6/#e0f8ff','雪月花・みだれ咲き','キンキンッ','spin','arc/1.4/#9fe8ff/n6 cnf/1.2/#c8f2ff/n14/t'],
@@ -196,7 +195,6 @@ const sndOf=s=>/blt/.test(s)?'zap':/lan\/xu0/.test(s)?'splash':/shk|fal/.test(s)
 const KZ={
  fukai:{n:'まもりの一閃',t:'斬ると、カイの陣が少し直る',c:'#ffd85a',m:.9,fix:.02,f:'spk/1/#ffd85a'},
  senri:{n:'千里の一閃',t:'とても長く斬れる。炎のもどりも速い',c:'#ff8a5a',m:.85,len:1.6,ret:.25,f:'dst/.7/#ffd0a0'},
- yose:{n:'雷寄せの一閃',t:'斬った敵を1秒しびれさせ、カイの陣も少し直る。鉄に2倍きく',c:'#ffe45e',m:.85,frz:1,fix:.01,st:['tetsu'],f:'blt/.6/#ffe45e'},
  haya:{n:'早駆の一閃',t:'長く斬れて、となりの敵へ雷が飛ぶ。鉄に2倍きく',c:'#ffe45e',m:.8,len:1.3,chain:1,st:['tetsu'],f:'blt/.6/#ffe45e'},
  kage:{n:'影の一閃',t:'少しあとに、影がもう一度斬る',c:'#b070ff',m:.75,echo:.8,f:'arc/.8/#b070ff'},
  setsu:{n:'雪の一閃',t:'斬った敵を1.6秒こおらせる',c:'#9fe8ff',m:.75,frz:1.6,f:'cnf/.7/#c8f2ff/n8/t'},
