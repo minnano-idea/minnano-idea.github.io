@@ -886,7 +886,8 @@ board.addEventListener('lostpointercapture',releasePointer);
 // アプリ公開後は、この2つ（text と url）だけを書き換える。例：{text:'たくさん遊ぶならアプリで',url:'https://apps.apple.com/...'}
 // App Store の計測用の名前（ct）：?s=yt で来た人は web_yt、挑戦リンクは web_challenge、それ以外は web
 const APP_CT=(()=>{let s='';try{s=(new URLSearchParams(location.search).get('s')||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,20)}catch(e){}return s?'web_'+s:/^#c-/.test(location.hash)?'web_challenge':'web'})();
-const APP_PROMO={text:tr('たくさん遊ぶならアプリで','Play more in the app'),url:'https://apps.apple.com/jp/app/id6831685266?pt=129688056&ct='+APP_CT+'&mt=8'};
+// 国の部分は消さない（消すと配信していない米国のストアになり、ページが開かない）。日本語は jp、英語は au
+const APP_PROMO={text:tr('たくさん遊ぶならアプリで','Play more in the app'),url:'https://apps.apple.com/'+tr('jp','au')+'/app/id6831685266?pt=129688056&ct='+APP_CT+'&mt=8'};
 // ブラウザで開いたWeb版だけ制限する。遊べるのは「れんしゅう」と「きょうの1問」（対戦リンクは start() で別扱い）
 const WEB_DAILY_ONLY=/^https?:$/.test(location.protocol);
 function webPlayable(m){return !WEB_DAILY_ONLY||m==='daily'||m==='tutorial'}
