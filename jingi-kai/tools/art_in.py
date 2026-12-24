@@ -4,6 +4,7 @@
   並び＝左上から右へ、次の段へ。1枚に1体なら名前を1つだけ書く。飛ばすますは - にする。
   --grid 2x2 でますの数（省略すると、名前の数から決める）  --out フォルダ で、ゲームに入れずに試す
   --purple e13,b9 で、体や持ち物が紫のキャラクターを知らせる（背景の残りとまちがえて色を変えないように）
+  --mono で、白黒の絵の色みを全部ぬく（合戦の、色のない仲間と敵。ふちに残った背景の色も消える）
   --size 480 で長い辺の大きさ（ふつうは320。親玉にも使う n_k1〜n_k16 は480、攻撃の瞬間 a_ は400）
 背景は、透明ならそのまま、1色（マゼンタや白など）なら四すみの色を見て、外側からつながった所だけを透明にする。"""
 import sys,os,re,math
@@ -69,6 +70,8 @@ def main():
     size=320
     if '--size' in a:i=a.index('--size');size=int(a[i+1]);del a[i:i+2]
     if '--out' in a:i=a.index('--out');out=a[i+1];live=False;del a[i:i+2]
+    mono='--mono' in a
+    if mono:a.remove('--mono')
     keep=[]
     if '--purple' in a:i=a.index('--purple');keep=a[i+1].split(',');del a[i:i+2]
     if len(a)!=2:sys.exit(__doc__)
@@ -82,7 +85,9 @@ def main():
         x,y=i%grid[0],i//grid[0];cell=im.crop((round(x*cw),round(y*ch),round((x+1)*cw),round((y+1)*ch)));cell,bg=cutbg(cell);al=cell.split()[3].point(lambda v:255 if v>24 else 0);bb=al.getbbox()
         if not bb:print('空っぽ:',k);bad=1;continue
         edge=bb[0]<=1 or bb[1]<=1 or bb[2]>=cell.width-1 or bb[3]>=cell.height-1
-        cell=cell.crop(bb);cell.thumbnail((size,size),Image.LANCZOS);cell=demag(cell,k in keep);f=os.path.join(out,k+'.webp');cell.save(f,'WEBP',quality=88,method=6)
+        cell=cell.crop(bb);cell.thumbnail((size,size),Image.LANCZOS);cell=demag(cell,k in keep or mono)
+        if mono:c4=cell.split();g=Image.merge('RGB',c4[:3]).convert('L').point(lambda v:255 if v>238 else v);cell=Image.merge('RGBA',(g,g,g,c4[3]))
+        f=os.path.join(out,k+'.webp');cell.save(f,'WEBP',quality=88,method=6)
         fill=sum(1 for v in cell.split()[3].tobytes() if v>24)/(cell.width*cell.height)
         print(f'{k}: {cell.size} {os.path.getsize(f)//1024}KB 背景{bg}'+('  ※ますのはしで切れているかも' if edge else '')+('  ※背景が残っているかも' if fill>.93 else ''))
     if live:
