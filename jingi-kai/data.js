@@ -229,7 +229,7 @@ const PR={
   rei:{n:'霊',c:'#b9a8ff',ok:['fuda','fire','thu'],t:'札・火・雷が通る。時止めが効かない'},
   hi:{n:'飛',c:'#8fe8ff',ok:['pierce','fuda','thu'],t:'突・札・雷が通る'},
   so:{n:'蘇',c:'#e08bff',rv:2,t:'2回よみがえる。火で倒すと、よみがえらない'},
-  ko:{n:'甲',c:'#ffb35a',t:'殻は疾走でしか割れない'}};
+  ko:{n:'甲',c:'#ffb35a',t:'殻は、はじいた時だけ割れる'}};
 const PRK={blade:'刃',blunt:'打',pierce:'突',fuda:'札',fire:'火',ice:'氷',thu:'雷'};
 /* 雑魚24種の性（番号は E の順） */
 ['',  'rei','ko','',   'rei','tetsu','hi','',  'ko','rei','so','',
