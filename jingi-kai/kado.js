@@ -17,6 +17,8 @@ const JOL=[ // 門の奥の声：錠が外れるたびに。1つめは、アマ�
  [['？？？','祈るな、カイ。\n祈った者から、喰われていく。','m'],['カイ','師匠は、何と戦ってたんだ……','k']],
  [['？？？','わしは、ひとりで行く。\nカイには、言うな。','m'],['カイ','……聞こえてるよ、ばか師匠。','k']],
  [['？？？','半歩でいい。\n前へ、出ろ。','m'],['カイ','行くよ。　今度は、俺が。','k']]];
+// 第五の錠で、三連の一閃を3つとも受けきっていた時の声（戦いの中で「半歩でいい。前へ、出ろ。」を、もう聞いている）
+const JO5=[['？？？','……いい半歩だ、カイ。','m'],['カイ','聞こえてるよ、師匠。　ずっと。','k'],['カイ','行くよ。　今度は、俺が。','k']];
 /* 門の錠（12/26 作り直し）：同じ六つの地を4周する代わりに、錠ごとに意味のちがう一戦。
    第一の錠＝アマツを討つ／第二〜第五＝下の試練。前からの道（天喰いの門の危険度を上げる）でも、外れる。
    ・力は「門の光」がそろえる：弱ければ届く所まで引き上げ、強すぎる分はおさえる（レベルや装備で、進めなくなる事がない）
@@ -26,11 +28,11 @@ const TRI=[null,
  {a:0,n:'目覚める無銘',s:'竹林の主に、異変が起きている',g:'無銘を手に、宵の竹林へ',b:'黒気のゴウラ',w:['「無銘」を手に戦う','疾走4回ごとに、時が止まる'],lx:['mumei'],c:'走った道が、割れる'},
  {a:1,n:'重なる神器',s:'谷の主が、割れない氷をまとった',g:'神器をふたつ合わせて、氷哭の谷へ',b:'氷獄のヒョウガ',w:['合体技「大噴火」で、氷を溶かせ','「兜」を押すと、大噴火'],lx:['homura','funka'],c:'氷は、合体技でしか溶けない'},
  {a:3,n:'暴れる炎',s:'炉の主が、我を忘れて暴れている',g:'加護をふたつ受けて、灼熱の炉へ',b:'暴走のグレン',w:['加護「闘気」と「命の泉」を受けて戦う','ほかの主の技も、使ってくる'],bo:['x_rage','x_heal'],c:'ほかの主の技も、使ってくる'},
- {a:5,n:'狼の、本当の力',s:'門の前に、あの影が立っている',g:'師匠の技をぜんぶ持って、天喰いの門へ',b:'天狼アマツ',w:['はじめから、本気でくる','三連の一閃は、3度目まで見切れ'],c:'三連の一閃は、3度目まで見切れ'}];
+ {a:5,n:'狼の、本当の力',s:'門の前に、あの影が立っている',g:'師匠の技をぜんぶ持って、天喰いの門へ',b:'天狼アマツ',w:['はじめから、本気でくる','三連の一閃を、3つとも見切れ'],c:'三連の一閃を、3つとも見切れ'}];
 const JNK=['一','二','三','四','五'];
 const KADO={
  // 危険度ごとに、何が変わるか（出陣の画面のひとこと）
- tw(a,d){if(a>5||d<2||d>5)return null;return d===2?{n:TWS[a][0][0],d:'新しい技をおぼえた'}:d===3?{n:MID[a][0],d:MID[a][1]}:d===4?{n:'真の姿',d:'早く、本気を出す'}:a===4?{n:'闇の珠が5つ',d:'足を止めるな'}:a===5?{n:'三連の一閃',d:'3度目まで、見切れ'}:{n:'赤い鎧',d:a===1?'鎧を、二重にまとう':'真の姿が、鎧をまとう'}},
+ tw(a,d){if(a>5||d<2||d>5)return null;return d===2?{n:TWS[a][0][0],d:'新しい技をおぼえた'}:d===3?{n:MID[a][0],d:MID[a][1]}:d===4?{n:'真の姿',d:'早く、本気を出す'}:a===4?{n:'闇の珠が5つ',d:'足を止めるな'}:a===5?{n:'一閃が、3つ続く',d:'どれか1つを、見切れ'}:{n:'赤い鎧',d:a===1?'鎧を、二重にまとう':'真の姿が、鎧をまとう'}},
  jo:()=>S.clear[5]?Math.min(5,Math.max(S.clear[5],S.jko||1)):0,
  // つぎの試練（2〜5）。第一章が終わっていない・もう門がひらいている時は 0
  nx:()=>{const n=KADO.jo();return n&&!ch2()?n+1:0},
@@ -57,12 +59,12 @@ const KADO={
    :`<div class="rvh2"><img src="art/b${t.a}.webp" alt=""><div><small>${KADO.nm(i)}　${t.n}</small><h2 class="lose">あと <b>${lf}%</b></h2></div></div>${TG.html(r,false)}<div class="krw"><p>${W.t}</p>${W.x||''}<small>${W.s}</small>${W.n?`<em>${W.n}</em>`:''}${W.k==='mk'&&KEI.can('dodge')?'<button id="r4">稽古する</button>':''}</div>${lv}${lt}<div class="gos rvg"><button id="r1" class="pri big">${gu?'装備を整えて、挑む':r.boss?'主にもう一度挑む':'もう一度'}<small>負けるほど、門の光が強くなる</small></button><div class="row"><button id="r2" class="txt">装備</button><button id="r3" class="txt">出陣の画面</button></div></div>`;
    show('result');sfx(win?'lv':'hurt');$('#r1').onclick=()=>win?n?KADO.pop(n):tale():(gu&&(ready(1),forgeAll(),ready(1),save(),sfx('forge')),KADO.go(i,!!r.boss));$('#r2').onclick=()=>home('eq');$('#r3').onclick=()=>home();if($('#r4'))$('#r4').onclick=()=>KEI.run('dodge',()=>KADO.go(i,1),1);$('#rs').querySelectorAll('.it').forEach(e=>e.onclick=()=>detail(S.inv.find(x=>x.id==e.dataset.id)))};
   if(!win)return page();
-  const q=()=>owed().length?learnAll(page):page();KADO.open(i,q)},
+  const q=()=>owed().length?learnAll(page):page();KADO.open(i,q,r.triN>0)},
  // 負けるほど、受ける傷が軽くなる
  pw:()=>[1,.88,.76,.64,.54,.45,.38,.32,.27][Math.min(8,S.kdl||0)]*(g.kd>3?.8:1)*(g.kd===4?1-.05*Math.min(8,S.kdl||0):1),
  locks:n=>`<span class="jol">${[0,1,2,3,4].map(i=>`<i class="${i<n?'on':''}"></i>`).join('')}</span>`,
  // 錠がひとつ外れる場面
- open(n,cb){const o=$('#pro'),L=JOL[n-1];if(!L)return cb();mood='quiet';o.onpointerdown=o.onpointerup=o.onpointermove=o.onpointercancel=null;o.className='ov tal2 jo';o.innerHTML='<img class="tb" src="art/c3.webp" alt="天喰いの門"><div class="jog"></div><div class="tt"></div>';o.hidden=false;sfx('slow');let i=-1,at=0;const me=o.firstChild,ok=()=>!o.hidden&&me.isConnected;
+ open(n,cb,tri){const o=$('#pro'),L=n===5&&tri?JO5:JOL[n-1];if(!L)return cb();mood='quiet';o.onpointerdown=o.onpointerup=o.onpointermove=o.onpointercancel=null;o.className='ov tal2 jo';o.innerHTML='<img class="tb" src="art/c3.webp" alt="天喰いの門"><div class="jog"></div><div class="tt"></div>';o.hidden=false;sfx('slow');let i=-1,at=0;const me=o.firstChild,ok=()=>!o.hidden&&me.isConnected;
   const nx=()=>{const t=performance.now();if(t-at<450)return;at=t;if(++i<L.length){const [w,x,c]=L[i];$('#pro .tt').innerHTML=`<div class="${c||''}">${w?`<small>${w}</small>`:''}<p>${x.replace('\n','<br>')}</p></div><i></i>`;if(c==='m'){tone(98,88,1.6,.12,'triangle');o.querySelector('.jog').classList.add('on')}else sfx('ui');return}
    o.onclick=null;$('#pro .tt').innerHTML=`<div class="job">${KADO.locks(n-1)}<h2>${n<5?'門の錠が、ひとつ外れた':'最後の錠が、外れた'}</h2><p class="s">${n<5?`つぎは「<b>${TRI[n].n}</b>」。あと${5-n}つ`:'門が、ひらく'}</p><button class="pri big" id="jo1">${"つづける"}</button></div>`;setTimeout(()=>{if(!ok())return;const e=o.querySelectorAll('.jol i')[n-1];if(e)e.className='on nw';sfx('brk');sfx('forge');navigator.vibrate&&navigator.vibrate([40,30,120])},620);$('#jo1').onclick=()=>{o.hidden=true;o.innerHTML='';cb()}};
   o.onclick=e=>{if(!e.target.closest('button'))nx()};nx()},
