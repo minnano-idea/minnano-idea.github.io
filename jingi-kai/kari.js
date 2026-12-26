@@ -45,7 +45,7 @@ const KR={
  why(r){const L=r.hl||[],b=r.boss,T={};let S0=0;for(const h of L){const k=h.w==='km'?'km':h.w==='moe'?'moe':h.mv||'';if(k){T[k]=T[k]||{n:0,f:0};T[k].n++;T[k].f+=h.f}S0+=h.f}
   if(!b)return{t:'敵に<b>囲まれた</b>',s:has('spin')?'囲まれたら「旋」で払う':'一列に並んだ所を、斬りぬける',k:'mob'};
   const l=L[L.length-1],top=Object.entries(T).sort((x,y)=>y[1].f-x[1].f)[0],hp=b.hp/b.max;
-  if(T.km&&(l&&l.w==='km'||T.km.f>=S0*.45))return{t:'力くらべで、<b>押し負けた</b>',s:'「見切り」や「居合」で炎をともすと、押し返しやすい',k:'km'};
+  if(T.km&&(l&&l.w==='km'||T.km.f>=S0*.45))return{t:'力くらべで、<b>押し負けた</b>',s:has('dodge')?`「見切り」${has('iai')?'や「居合」':''}で炎をともすと、押し返しやすい`:'たくさん弾いて、押し返せ',k:'km'};
   if(b.bi===1&&!r.melN&&(r.icH||0)>=4&&hp>.55)return{t:'<b>氷の鎧</b>を、割りきれなかった',s:'火の神器なら、ひと太刀で溶ける',k:'ic'};
   if(b.bi===4&&!r.arN&&hp>.45)return{t:'<b>鎧</b>を、崩せなかった',s:'紫の灯を倒してから、「兜」で砕く',k:'ar'};
   if((b.bi===2||b.bi===5)&&!r.cutN&&(r.tkN||0)>0&&hp>.45)return{t:'<b>糸</b>を、断てなかった',s:'「旋」で、糸をまとめて断つ',k:'tk'};
@@ -56,13 +56,14 @@ const KR={
  // 負けた画面（第一章の主）
  lose(r){const a=r.area,d=r.dg,o=(S.rvl||{})[rvK(a,d)]||{n:1,left:100},b=B[a],boss=!!r.boss,W=KR.why(r);
   const view=()=>{const own=KR.L(a).filter(j=>KR.has(j)&&!KR.worn(j)),C=KR.cand(a),v=kmNow(a,d),
-    up=kmTry(a,d,()=>{ready(1);forgeAll();ready(1)}),K=[...own.slice(0,1).map(j=>KR.card(j,{own:1,top:1})),...C.slice(0,innerHeight<700?2:3-Math.min(1,own.length)).map((j,i)=>KR.card(j,{top:!own.length&&!i}))];
+    up=kmTry(a,d,()=>{ready(1);forgeAll();ready(1)}),HN=!own.length&&C.length&&!KR.L(a).some(j=>KR.worn(j))&&!(boss&&o.left<=25&&o.n<2),K=[...own.slice(0,1).map(j=>KR.card(j,{own:1,top:1})),...C.slice(0,innerHeight<600?1-Math.min(1,own.length):innerHeight<700?2:3-Math.min(1,own.length)).map((j,i)=>KR.card(j,{top:!own.length&&!i}))];
    $('#rs').innerHTML=`<div class="rvh2"><img src="art/b${a}.webp" alt=""><div><small>${o.n}度目の負け</small><h2 class="lose">${boss?`あと <b>${o.left}%</b>`:'主まで届かず'}</h2>${boss&&o.left<=25?'<p>あと少しだった！</p>':''}</div></div>
    <div class="krw"><p>${W.t}</p><small>${W.s}</small></div>
    ${K.length?`<div class="rvl krl"><h3>${b.n}に効く神器</h3>${K.join('')}</div>`:''}
    <div class="rvd"><span>持ち帰った</span><p>${r.loot.slice(0,6).map(i=>`<img class="r${i.r}" src="${iicon(i)}" alt="">`).join('')||'<small>なし</small>'}</p>${LV()>r.lv0?`<em>レベル ${LV()}（+${LV()-r.lv0}）</em>`:''}</div>
-   <div class="gos rvg">${up>v*1.04?'<button id="kup" class="kup">装備を整える<small>強くなる</small></button>':''}<button id="r1" class="pri big">リベンジ</button><div class="row"><button id="r2" class="txt">装備</button><button id="r3" class="txt">出陣の画面</button></div></div>`;
+   <div class="gos rvg">${HN?`<button id="r1" class="kup rv1">リベンジ</button><button id="khn" class="pri big">「${sn(C[0])}」を狩りに行く<small>${A[where(C[0]).a].n}　${KR.need(C[0])===1?'1回で必ず':'あと'+KR.need(C[0])+'回'}</small></button>`:`${up>v*1.04?'<button id="kup" class="kup">装備を整える<small>強くなる</small></button>':''}<button id="r1" class="pri big">リベンジ</button>`}<div class="row"><button id="r2" class="txt">装備</button><button id="r3" class="txt">出陣の画面</button></div></div>`;
    $('#r1').onclick=()=>rvGo(a,d);$('#r2').onclick=()=>{S.area=a;S.dg=d;home('eq')};$('#r3').onclick=()=>{S.area=a;S.dg=d;home()};
+   if($('#khn'))$('#khn').onclick=()=>{sfx('ui');KR.go(C[0])};
    if($('#kup'))$('#kup').onclick=()=>{S.area=a;S.dg=d;ready(1);forgeAll();ready(1);save();sfx('forge');view()};
    $('#rs').querySelectorAll('[data-kr]').forEach(e=>e.onclick=()=>{const j=e.dataset.kr;sfx('ui');if(KR.has(j)){KR.wear1(j,a);save();sfx('forge');view()}else KR.go(j)})};
   view()},
