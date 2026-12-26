@@ -24,7 +24,9 @@ const HB={
  },
  icN:()=>8,
  dg:()=>g.dg,
- open(e,t,why){if(e.dead||e.km)return;e.act=null;e.op=t;e.opM=t;g.hz=[];g.zn=g.zn.filter(z=>!z.own||z.keep&&!z.fol);if(!SIM){sfx('lv');if(!g.call||g.call.d<.25)num(e.x,e.y-e.r-40,why||'隙！','#ffe45e',1.7)}HB.say('op','金色に光ったら、斬りこめ！')},
+ /* 危険度が上がるほど、隙が短い（硬くするのではなく、主が技を出す回数を増やす） */
+ oq:()=>1-.09*Math.min(4,Math.max(0,g.dg-1)),
+ open(e,t,why){if(e.dead||e.km)return;if(!g.first)t*=HB.oq();e.act=null;e.op=t;e.opM=t;g.hz=[];g.zn=g.zn.filter(z=>!z.own||z.keep&&!z.fol);if(!SIM){sfx('lv');if(!g.call||g.call.d<.25)num(e.x,e.y-e.r-40,why||'隙！','#ffe45e',1.7)}HB.say('op','金色に光ったら、斬りこめ！')},
  // 気合：うまい立ち回りでたまり、力くらべを優勢から始められる
  ki(n,w){if(!g.boss||!g.boss.hs)return;const o=g.ki||0;g.ki=clamp(o+n,0,3);if(g.ki>o){g.kiT=g.t;if(!SIM){sfx('drop',2);HB.say('ki','炎がともるほど、大技を押し返しやすい')}}},
  /* 雑魚の並び：地ごとに、いちばん気持ちのよい斬り方がちがう（2組に1組。のこりは、ばらばらに湧く）
@@ -122,7 +124,7 @@ const HB={
   if(!(e.act&&(e.act.ph===2||e.act.lock))&&Math.abs(dx)>10)e.face=dx<0?-1:1;
   if(e.act){const r=HB.mv[e.act.k](e,e.act,dt,p,D,dx,dy);if(r){e.act=null;e.z=0;e.cd=(r.cd||.45)*(e.p2?.75:1);if(r.op)HB.open(e,r.op,r.w)}return}
   const sp=e.moe>0?88:62;if(D>(e.moe>0?40:130)){e.x+=dx/D*sp*dt;e.y+=dy/D*sp*dt}
-  e.cd-=dt*(1+.06*Math.min(5,g.dg-1));if(e.cd<=0){const L=HB.seq(e),k=L[e.sq++%L.length];e.act={k:k[0],N:k[1]||1,t:0,n:0}}},
+  e.cd-=dt*(1+.12*Math.min(5,g.dg-1));if(e.cd<=0){const L=HB.seq(e),k=L[e.sq++%L.length];e.act={k:k[0],N:k[1]||1,t:0,n:0}}},
  // 主ごとの手順。くり返しなので、おぼえれば先が読める。危険度2から技が1つ増え、3からは別の主の技を借りる
  seq(e){const d=g.dg,q=!!e.p2,X=d>1,Y=d>2;if(g.first)return[['charge'],['charge'],['slam']];switch(e.bi){
   case 0:return q?[['slam',X?2:1],['charge',3],['quake'],['charge',X?2:1],...(Y?[['lava']]:[])]:[['charge'],['slam'],['charge'],...(X?[['quake']]:[]),...(Y?[['lava']]:[])];
