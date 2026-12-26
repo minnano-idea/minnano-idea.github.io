@@ -60,7 +60,7 @@ const KR={
  top(r){const T={};for(const h of r.hl||[])if(h.mv&&MVN[h.mv]){T[h.mv]=T[h.mv]||{n:0,f:0};T[h.mv].n++;T[h.mv].f+=h.f}return Object.entries(T).sort((x,y)=>y[1].f-x[1].f)[0]||null},
  /* 力くらべに負けたわけ（最後に押し負けた時の、実際の記録 g.kmF だけから話す）
     n 何度目か／ki 始まりの炎／got ともした数／lost 傷で消えた数／ago 最後に消えてから何秒／pv 前の力くらべで使った炎 */
- kmW(f,sh){const a=f.lost?(f.ago<9?'直前の被弾で':'傷を受けて')+(sh?'、炎を失った':`、<b>炎を${f.lost}つ</b>失った`):f.pv>0&&!f.got?sh?'炎は、前に使いきった':'炎は、前の力くらべで<b>使いきっていた</b>':!f.got?sh?'炎をともしてから、ぶつかれ':'炎を、まだ<b>ともしていなかった</b>':'';return a||(sh?'炎が、足りなかった':'')},
+ kmW(f,sh){const a=f.lost?(f.lost<2&&f.ago<9?'直前の被弾で':f.lost>1?'傷を受けるたびに':'傷を受けて')+(sh?'、炎を失った':f.lost>1?'、<b>炎が消えた</b>':`、<b>炎を1つ</b>失った`):f.pv>0&&!f.got?sh?'炎は、前に使いきった':'炎は、前の力くらべで<b>使いきっていた</b>':!f.got?sh?'炎をともしてから、ぶつかれ':'炎を、まだ<b>ともしていなかった</b>':'';return a||(sh?'炎が、足りなかった':'')},
  // もし炎が ki つだったら（同じ速さで弾いて）押し返せたか
  kmIf(f,ki,rt){const M=[1,1.15,1.45,2],r=f.r/M[f.ki]*M[ki],v=Math.min(KMQ,rt==null?f.rt:rt);let x=.4+[0,.14,.29,.46][ki];for(let t=0;t<14;t+=.05){x+=KMK/KMQ*r*v*.05;if(t>.45)x-=KMP*f.f*(1-.13*ki)*(1+.3*Math.max(0,t-5))*.05;if(x>=1)return true;if(x<=0)return false}return false},
  kmY(r){const f=r.kmF;if(!f||!f.can)return null;const ki=f.ki,m=r.wz&&r.wz.mk||0,slow=f.rt<.7,tip=slow?'ぶつかったら、<b>すばやく何度も弾け</b>':has('iai')&&(m||!has('dodge'))?'金色の隙に<b>居合</b>を決めて、炎をともせ':has('dodge')?'青くなった瞬間に<b>見切って</b>、炎をともせ':'<b>合体技</b>を主に当てて、炎をともせ',
@@ -70,7 +70,7 @@ const KR={
  why(r){const L=r.hl||[],b=r.boss,T={},MVN=r.area>5?MVN2:window.MVN1;let S0=0;for(const h of L){const k=h.w==='km'?'km':h.w==='moe'?'moe':h.mv||'';if(k){T[k]=T[k]||{n:0,f:0,mk:{}};T[k].n++;T[k].f+=h.f;if(h.mk)T[k].mk[h.mk]=(T[k].mk[h.mk]||0)+1}S0+=h.f}
   if(!b)return{t:'敵に<b>囲まれた</b>',s:has('spin')?'囲まれたら「旋」で払う':'一列に並んだ所を、斬りぬける',k:'mob'};
   const l=L[L.length-1],top=Object.entries(T).sort((x,y)=>y[1].f-x[1].f)[0],hp=b.hp/b.max,mk=KR.mkw(top);
-  if(T.km&&(l&&l.w==='km'||T.km.f>=S0*.45))return KR.kmY(r)||{t:'力くらべで、<b>押し負けた</b>',s:r.st.elm!==weakOf(r.area,r.dg)&&!(r.tkn||[]).length?`弱点「${EL[weakOf(r.area,r.dg)].n}」の刃や、効く神器があると、強く押せる`:(r.kmR||0)<2.3?'<b>もっと速く弾けば</b>、押し返せた':'レベルと装備を上げれば、押し返せる',k:'km'};
+  if(T.km&&(l&&l.w==='km'||top&&top[0]==='km'||T.km.f>=S0*.45))return KR.kmY(r)||{t:'力くらべで、<b>押し負けた</b>',s:r.st.elm!==weakOf(r.area,r.dg)&&!(r.tkn||[]).length?`弱点「${EL[weakOf(r.area,r.dg)].n}」の刃や、効く神器があると、強く押せる`:(r.kmR||0)<2.3?'<b>もっと速く弾けば</b>、押し返せた':'レベルと装備を上げれば、押し返せる',k:'km'};
   if(b.bi===1&&!r.melN&&(r.icH||0)>=4&&hp>.55)return{t:'<b>氷の鎧</b>を、割りきれなかった',s:'火の神器なら、ひと太刀で溶ける',k:'ic'};
   if(b.bi===4&&!r.arN&&hp>.45)return{t:'<b>鎧</b>を、崩せなかった',s:'紫の灯を倒してから、「兜」で砕く',k:'ar'};
   if((b.bi===2||b.bi===5)&&!r.cutN&&(r.tkN||0)>0&&hp>.45)return{t:'<b>糸</b>を、断てなかった',s:'「旋」で、糸をまとめて断つ',k:'tk'};

@@ -1,5 +1,5 @@
 // 記録で試しの節を遊ばせる（12/20）。NODODGE=1 は赤い輪を無視して斬り続ける、0 は輪から逃げて輪の中の敵を狙わない。使い方: SAVE=記録.json NODODGE=0 node trial.js '[[節の番号, 倍率, 回数]]'
-// 息子の記録で、試しの節を遊ばせる: [[節の番号, rel, 回数],...]
+// 遊んだ記録で、試しの節を遊ばせる: [[節の番号, rel, 回数],...]
 const {chromium}=require('playwright');const fs=require('fs');const SAVE=fs.readFileSync(process.env.SAVE,'utf8');
 const runs=JSON.parse(process.argv[2]);const ND=process.env.NODODGE==='1';
 (async()=>{const b=await chromium.launch();const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));

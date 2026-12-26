@@ -1,5 +1,5 @@
 // 子どもの記録で節を遊ばせる（12/20）。SAVE=記録のJSON NODODGE=1 node jingi-kai/tools/tsim.js '[[節の番号,rel,回数],...]'
-// 息子の記録で、試しの節を遊ばせる: [[節の番号, rel, 回数],...]
+// 遊んだ記録で、試しの節を遊ばせる: [[節の番号, rel, 回数],...]
 const {chromium}=require('playwright');const fs=require('fs');const SAVE=fs.readFileSync(process.env.SAVE,'utf8');
 const runs=JSON.parse(process.argv[2]);const ND=process.env.NODODGE==='1';
 (async()=>{const b=await chromium.launch();const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));

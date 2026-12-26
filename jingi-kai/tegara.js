@@ -20,11 +20,11 @@ const TG={
  pick(r,win){const s=r.tg||TG.snap(r),a=r.area,o=r.rc0||{},L=[],add=(v,q,t,s2)=>L.push({v,q,t,s:s2||''}),n=k=>s.wz[k]||0,mk=k=>s.mkv[k]||0,B1=r.boss,real=!r.te&&!r.rd&&!r.kd;
   if(!B1)return s.mc>=60?[{v:1,t:`<b>${s.mc}</b>連斬！`,s:''}]:[];
   if(win&&r.miD)add(103,'mi','主の技を、<b>見抜いた！</b>','<button data-mi>好きな神器が、1回で必ず</button>');
-  if(win&&!s.h&&!r.first)add(100,'nh','<b>一度も攻撃を受けなかった！</b>');
-  if(s.tri)add(99,'tri','三連の一閃を、<b>すべて見切った！</b>');
+  if(win&&!s.h&&!r.first&&!r.rd&&!r.te)add(100,'nh','<b>一度も攻撃を受けなかった！</b>');
+  if(s.tri&&!r.rd)add(99,'tri','三連の一閃を、<b>すべて見切った！</b>');
   if(win&&s.lo<=.15&&s.h)add(98-s.lo*40,'lo',`残り体力 <b>${Math.max(1,Math.round(s.lo*100))}%</b> から、<b>逆転勝利！</b>`);
   if(win&&r.rvm&&(r.mvN||{})[r.rvm]){const c=(r.hl||[]).filter(h=>h.mv===r.rvm).length;if(!c)add(96,'rv',`前に負けた「<b>${MVN[r.rvm][0]}</b>」を、受けずに勝った！`);else if(c<r.rvn)add(64,'rv',`「${MVN[r.rvm][0]}」の傷、${r.rvn}回から <b>${c}回</b> に！`)}
-  for(const c of s.cbF.slice(0,1))add(97,'cb',`初めて「<b>${c}</b>」を決めた！`);
+  if(real)for(const c of s.cbF.slice(0,1))add(97,'cb',`初めて「<b>${c}</b>」を決めた！`);
   if(win&&o.t&&o.t-s.t>=1)add(92,'t',`前より、<b>${(o.t-s.t).toFixed(1)}秒</b> 速く討った！`,s.t.toFixed(1)+'秒');
   // 主の守りや技を、何でやぶったか
   {const G={};for(const d of s.did){if(d.k==='tri')continue;const g0=G[d.k]=G[d.k]||{n:0,by:{}};g0.n++;g0.by[d.by]=(g0.by[d.by]||0)+1}

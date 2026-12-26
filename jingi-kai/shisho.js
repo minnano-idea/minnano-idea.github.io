@@ -77,7 +77,7 @@ const SIS={
   const lf=win?0:Math.max(1,Math.ceil(r.boss.hp/r.boss.max*100)),n=SIS.n(m0|(ok[0]?1:0)|(ok[1]?2:0)|(ok[2]?4:0)),say=win?t0.v[ok[2]?2:ok[1]?1:0]:'',nw=o.m&4&&!(m0&4),alln=SIS.all()&&!all0,num=[0,`${Math.min(c.b,t0.q2[1])}/${t0.q2[1]}`,`${Math.min(c.c,t0.q3[1])}/${t0.q3[1]}`];
   $('#rs').innerHTML=`<div class="rvh2"><img src="art/b${a}.webp" alt=""><div><small>師匠の試練　${b.n}</small><h2 class="${win?'':'lose'}">${win?'見事！':`あと <b>${lf}%</b>`}</h2>${win?`<p>${!b0?`${t.toFixed(1)}秒で勝った`:t<b0?`${b0.toFixed(1)}秒 → <b>${t.toFixed(1)}秒</b>　自己記録！`:`${t.toFixed(1)}秒　（自己記録 ${b0.toFixed(1)}秒）`}</p>`:''}</div></div>
   ${win?`<div class="shv"><small>師匠</small><p>${say.replace(/　+/g,'<br>')}</p>${nw?`<b class="shs">${t0.n}<i>の印を、さずかった</i></b>`:''}${alln?'<b class="shs al">師匠超え<i>すべての試練で、星3</i></b>':''}</div>`:''}
-  <div class="tem">${L.map((x,i)=>`<p class="${o.m&(1<<i)?'on':''} ${!(m0&(1<<i))&&o.m&(1<<i)?'nw':''}"><i>${o.m&(1<<i)?'★':'☆'}</i><span>${x}</span>${i&&!(o.m&(1<<i))?`<em>${num[i]}</em>`:''}</p>`).join('')}</div>
+  <div class="tem">${L.map((x,i)=>`<p class="${o.m&(1<<i)?'on':''} ${!(m0&(1<<i))&&o.m&(1<<i)?'nw':''}"><i>${o.m&(1<<i)?'★':'☆'}</i><span>${x}</span>${i&&(!win||!(o.m&(1<<i)))?`<em>${win?'':'今回 '}${num[i]}</em>`:''}</p>`).join('')}</div>
   ${W?`<div class="krw"><p>${W.t}</p>${W.x||''}<small>${W.s}</small>${W.n?`<em>${W.n}</em>`:''}</div>`:T}
   <div class="gos rvg"><button id="r1" class="pri big">もう一度</button><div class="row">${KEI.can('dodge')&&r.mkE&&(r.mkE.hay+r.mkE.oso+r.mkE.muki+r.mkE.ren)>1?'<button id="r4" class="txt">見切りの稽古</button>':''}<button id="r2" class="txt">ほかの試練</button><button id="r3" class="txt">出陣の画面</button></div></div>`;
   show('result');sfx(win?'lv':'hurt');if(nw)setTimeout(()=>sfx('jingi'),350);$('#r1').onclick=()=>SIS.go(a);$('#r2').onclick=()=>{home();TEA.pop('s',a)};$('#r3').onclick=()=>home();if($('#r4'))$('#r4').onclick=()=>KEI.run('dodge',()=>SIS.go(a),1)},
@@ -89,7 +89,7 @@ const SIS={
 /* ===== 試練の再戦（第一章の終わりの、門の試練）===== */
 const RDQ=[null,
  {q:'時を止めて、突進を 2回 くじく',f:r=>r.tsN||0,n:2},
- {q:'大噴火で、氷を 3回 溶かす',f:r=>r.melN||0,n:3},
+ {q:'合体技で、氷を 3回 溶かす',f:r=>r.melN||0,n:3},
  {q:'ちがう技を、4つ 見切る',f:r=>Object.keys(r.mkv||{}).length,n:4},
  {q:'三連の一閃を、3つとも 見切る',f:r=>r.triN||0,n:1}];
 const RD={
@@ -97,6 +97,9 @@ const RD={
  can:i=>i>1&&i<6&&(KADO.jo()>=i||ch2()),
  any:()=>RD.can(2),
  rec:i=>(S.tr||{})[i]||{},
+ // その試練だけの決まりと、門が貸す物（絵で）
+ RU:[0,0,'疾走4回ごとに、時が止まる','氷は、合体技でしか溶けない','ほかの主の技も、使ってくる','はじめから、本気でくる'],
+ rule:i=>{const t=TRI[i-1];return`<small class="tru">${(t.lx||[]).map(j=>`<img src="${iicon({j})}" alt="${sn(j)}">`).join('')}${(t.bo||[]).map(k=>{const q=BOON.find(x=>x.k===k);return`<i style="--c:${q.c}">${q.g}</i>`}).join('')}<span>${RD.RU[i]}</span></small>`},
  go(i){const T=BX.copy();delete T.kdl;BX.in(T);KADO.go(i,1,1)},
  end(r,win){const i=r.kd,t=TRI[i-1],Q=RDQ[i-1],W=win?null:KR.why(r),T=TG.html(r,win);KQ=null;g=null;mood='home';LOAN=null;for(const q of['#bossbar','#coach','#say'])$(q).hidden=true;$('#toasts').innerHTML='';BX.out();
   if(SIM){window.__res={win,t:r.bt||r.t,rd:i,hp:r.p.hp/r.st.HP,boss:r.boss?r.boss.hp/r.boss.max:1};return}
@@ -120,7 +123,7 @@ const TEA={
  pop(tab,a){TEA.tab=tab||TEA.tab;const L=[0,1,2,3,4,5].filter(RB.can);if(!L.length)return;if(a!=null)TEA.a=a;if(!L.includes(TEA.a))TEA.a=L[0];TEA.d=RB.td(TEA.a,S.dg);if(TEA.tab==='r'&&!RD.any())TEA.tab='f';const o=pop('<div id="tea2"></div>');TEA.draw(o,L)},
  draw(o,L){const T=TEA.tab,a=TEA.a,b=B[a],rd=RD.any(),bx=o.querySelector('#tea2'),top=`<div class="seg tmt ${rd?'t3':''}"><button data-tb="f" class="${T==='f'?'on':''}">自由</button><button data-tb="s" class="${T==='s'?'on':''}">師匠の試練</button>${rd?`<button data-tb="r" class="${T==='r'?'on':''}">門の試練</button>`:''}</div>`,
   st=i=>T==='s'?RB.st(SIS.rec(i).m):RB.st(RB.rec(i,RB.td(i,S.dg)).m),faces=`<div class="tfa">${L.map(i=>`<button data-a="${i}" class="${i===a?'on':''}" style="--a:${A[i].a}"><img src="art/b${i}.webp" alt="${B[i].n}"><small>${st(i)}</small></button>`).join('')}</div>`;let h='';
-  if(T==='r')h=`<p class="lead tl">第一章の終わりの試練に、もう一度。<br>いまの装備で挑む。力は、門の光がおさえる。</p>${[2,3,4,5].filter(RD.can).map(i=>{const t=TRI[i-1],r=RD.rec(i);return`<div class="trc" style="--a:${A[t.a].a}"><img src="art/b${t.a}.webp" alt=""><div><b>${t.n}</b><small>${r.t?`自己記録 <u>${r.t.toFixed(1)}秒</u>`:'まだ、記録がない'}</small><small class="${r.nh?'on':''}">${r.nh?'★':'☆'} 無傷</small><small class="${r.sp?'on':''}">${r.sp?'★':'☆'} ${RDQ[i-1].q}</small></div><p><button class="pri" data-r="${i}">挑む</button><button class="txt" data-v="${i}">物語</button></p></div>`}).join('')}`;
+  if(T==='r')h=`<p class="lead tl">第一章の終わりの試練に、もう一度。<br>いまの装備で挑む。力は、門の光がおさえる。</p>${[2,3,4,5].filter(RD.can).map(i=>{const t=TRI[i-1],r=RD.rec(i);return`<div class="trc" style="--a:${A[t.a].a}"><img src="art/b${t.a}.webp" alt=""><div><b>${t.n}</b><small>${r.t?`自己記録 <u>${r.t.toFixed(1)}秒</u>`:'まだ、記録がない'}</small>${RD.rule(i)}<small class="${r.nh?'on':''}">${r.nh?'★':'☆'} 無傷</small><small class="${r.sp?'on':''}">${r.sp?'★':'☆'} ${RDQ[i-1].q}</small></div><p><button class="pri" data-r="${i}">挑む</button><button class="txt" data-v="${i}">物語</button></p></div>`}).join('')}`;
   else if(T==='s'){const t=SHT[a],r=SIS.rec(a);h=`<div class="tnm"><h3>${b.n.replace(/([ァ-ヶ])/,"<br>$1")}</h3><p>力も、刀も、神器も、だれでも同じ。<br><b>うでだけの勝負</b></p></div><div class="tgp"><i>師匠が<br>貸す</i>${TEA.pic(t.jg.map(j=>[j,0,0]))}</div><div class="tem">${SIS.lines(a).map((x,i)=>`<p class="${r.m&(1<<i)?'on':''}"><i>${r.m&(1<<i)?'★':'☆'}</i><span>${x}</span></p>`).join('')}</div><p class="lead">${r.m&4?`<b class="shs sm">${t.n}</b>　`:''}${r.t?`自己記録　<b>${r.t.toFixed(1)}秒</b>`:'いまの装備は、使わない。ほうびは、印だけ。'}</p>${SIS.all()?'<p class="lead"><b class="shs sm al">師匠超え</b></p>':''}<div class="row stk"><button class="pri" id="te2">試練に挑む</button></div>`}
   else{const mx=Math.min(5,S.clear[a]||1),d=TEA.d=clamp(TEA.d||1,1,mx),r=RB.rec(a,d),G=GOKU[a],me=TEA.gear(),q=['討つ',G[0],'ひと傷も受けずに勝つ'];h=`<div class="tnm"><h3>${b.n.replace(/([ァ-ヶ])/,"<br>$1")}</h3><p><b>そのまま</b>神器の技・覚醒の技・合体技<br><b>ひかえめ</b>覚醒の強さ<br><b>そろえる</b>レベル・刃の強さ・特性・秘宝・重ね</p></div>${mx>1?`<div class="tdg"><button data-d="-1" ${d<2?'disabled':''} aria-label="危険度を下げる">−</button><b>危険度 ${d}</b><button data-d="1" ${d>=mx?'disabled':''} aria-label="危険度を上げる">＋</button></div>`:''}<div class="tgp"><i>いまの<br>装備</i>${TEA.pic(me)||'<span><b>神器なし</b></span>'}<button class="txt" id="teq">変える</button></div><div class="tem">${q.map((x,i)=>`<p class="${r.m&(1<<i)?'on':''}"><i>${r.m&(1<<i)?'★':'☆'}</i><span>${x}</span></p>`).join('')}</div>${r.t?`<div class="tgp rec"><i>自己記録<b>${r.t.toFixed(1)}秒</b></i>${r.e?TEA.pic(r.e):'<span><small>この記録の装備は、残っていない</small></span>'}</div>`:'<p class="lead">ほうびは無い。負けても、なにも減らない。</p>'}<div class="row stk"><button class="pri" id="te1">手合わせする</button></div>`}
   bx.innerHTML=top+(T==='r'?'':faces)+h;const re=()=>TEA.draw(o,L);

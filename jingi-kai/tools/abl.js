@@ -1,5 +1,5 @@
 // 記録から層を1つずつ外し、与える傷を測る（新しい数字。12/20）。使い方: SAVE=記録.json N=1 TT=20 node abl.js '[["full",""],["no tal","S.tal={}"]]'
-// 息子の記録から層を1つずつ外し、30秒で与える傷の合計（敵は倒れない）を測る
+// 遊んだ記録から層を1つずつ外し、30秒で与える傷の合計（敵は倒れない）を測る
 const {chromium}=require('playwright');const fs=require('fs');const SAVE=fs.readFileSync(process.env.SAVE,'utf8');
 const V=JSON.parse(process.argv[2]);const N=+(process.env.N||2),TT=+(process.env.TT||30);
 (async()=>{const b=await chromium.launch();const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));

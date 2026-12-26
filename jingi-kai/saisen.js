@@ -35,7 +35,8 @@ const RB={
   try{S.lv=stLv(a,d);S.kw=0;S.tal={};S.hqs=[null,null];S.lord=0;S.inv=K.inv.map(i=>({...i,aw:0,sp:0,up:0,af:[]}));b=fix(calc());const r=kpw(b,a,d)*kmBase(a,d)*KMB/(b.elm===weakOf(a,d)?WKM*KMW:1)/tkX(weakOf(a,d))/(b.pw.dash2?1.3:1);
    S.inv=K.inv.map(i=>isEq(i)?{...i,up:0,af:[]}:{...i,aw:0,sp:0,up:0,af:[]});s=fix(calc());let q=0;for(const[sl]of SLOTS){const i=eqItem(sl);if(i&&i.j)q+=(i.aw||0)/4}s.ATK=(KS||RB.K)[a]*RB.D[d]/r*Math.pow(RB.AQ,Math.max(0,q-2))}finally{Object.assign(S,K)}
   // 覚醒は、強さをおさえて効かせる（そのままだと、どの主も1〜2秒で終わって、試すことにならない）。覚醒の技そのもの（燃えつづける・万雷など）は、そのまま出る
-  const ak=s.ak;s.ak=k=>{const l=S.lord;S.lord=0;try{return 1+(Math.min(4,ak(k))-1)*RB.AK}finally{S.lord=l}};return s},
+  return RB.ease(s)},
+ ease(s){const ak=s.ak;s.ak=k=>{const l=S.lord;S.lord=0;try{return 1+(Math.min(4,ak(k))-1)*RB.AK}finally{S.lord=l}};return s},
  AK:.25,AQ:.76, // AK：覚醒した技の強さの伸びを、何割きかせるか　AQ：覚醒した神器が3つめから、1つごとに刃の強さをおさえる割合（覚醒して遅くなることは無い。tools で実測）
  K:[2.2,2.7,2.2,3.1,2,2.3],D:[0,1,1.05,1.05,1.1,1.1],
  te(a,d){GOQ={te:1};start(a,d);const G=GOKU[a];if(!SIM)call('手合わせ','#ffd85a',1.8,'極意　'+G[0])},
