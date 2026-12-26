@@ -49,8 +49,14 @@ const RB={
  df:(a,d)=>RB.DF[d]*HB.hp(a,d)/HB.hp(a,1)*KMF(a,1)/KMF(a,d),
  cf:(a,d)=>RB.CF[d]*KMRD[1]/KMRD[d]/Math.pow(RB.df(a,d),KMRP),
  te(a,d){GOQ={te:1};start(a,d);const G=GOKU[a];if(!SIM)call('手合わせ','#ffd85a',1.8,'極意　'+G[0])},
- win(e){const b=B[e.bi];g.state='win';g.over=1.2;g.sh=[];g.zn=[];g.slow=1.1;g.stop=.25;g.shake=26;g.flash=.8;sfx('brk');sfx('boom');parts(e.x,e.y,b.col,60,560,10);for(const o of g.en)if(!o.boss&&!o.dead){o.dead=1;parts(o.x,o.y,'#fff',6)}if(!SIM)$('#coach').hidden=$('#say').hidden=true;call('見事','#ffd85a',2)},
- end(r,win){g=null;mood='home';LOAN=null;for(const q of['#bossbar','#coach','#say'])$(q).hidden=true;$('#toasts').innerHTML='';if(r.sho)return SIS.end(r,win);if(SIM){window.__res={win,t:r.t,te:1};return}
+ win(e){const b=B[e.bi];g.state='win';g.over=1.2;g.sh=[];g.zn=[];g.slow=1.1;g.stop=.25;g.shake=26;g.flash=.8;sfx('brk');sfx('boom');parts(e.x,e.y,b.col,60,560,10);for(const o of g.en)if(!o.boss&&!o.dead){o.dead=1;parts(o.x,o.y,'#fff',6)}if(!SIM)$('#coach').hidden=$('#say').hidden=true;call('見事','#ffd85a',2);if(!SIM)BX.real(()=>RB.keep(g))},
+ /* 倒したその時に、星と勝ち数を残す（結果の画面の前に閉じても、星は消えない）。秒数は、結果の画面で決まる。
+    結果の画面では、RB.back で倒す前の記録にもどしてから、あらためて数える（二重に数えない） */
+ keep(r){const a=r.area,i=r.kd,[K,k,o]=r.sho?['sh',a,SIS.rec(a)]:r.rd?['tr',i,RD.rec(i)]:['te',a+'-'+r.dg,RB.rec(a,r.dg)],q=Object.assign(K==='tr'?{}:K==='te'?{m:0,v:5}:{m:0},o),nh=!(r.hl||[]).length;r.k0=[K,S[K]];q.n=(q.n||0)+1;q.w=(q.w||0)+1;
+  if(K==='tr'){const Q=RDQ[i-1];if(nh)q.nh=1;if(Q.f(r)>=Q.n)q.sp=1}else if(K==='sh'){const c=r.shc,t=SHT[a];q.m|=1|(c.b>=t.q2[1]?2:0)|(c.c>=t.q3[1]?4:0)}else q.m|=1|(GOKU[a][1](r)>=GOKU[a][2]?2:0)|(nh?4:0);
+  S[K]=Object.assign({},S[K],{[k]:q});save()},
+ back(r){if(r.k0){S[r.k0[0]]=r.k0[1];r.k0=null}},
+ end(r,win){g=null;mood='home';LOAN=null;for(const q of['#bossbar','#coach','#say'])$(q).hidden=true;$('#toasts').innerHTML='';if(r.sho)return SIS.end(r,win);RB.back(r);if(SIM){window.__res={win,t:r.t,te:1};return}
   const a=r.area,d=r.dg,b=B[a],o=Object.assign({m:0,v:5},RB.rec(a,d)),k=a+'-'+d,t=r.bt||r.t,nh=!(r.hl||[]).length,gv=Math.min(GOKU[a][2],GOKU[a][1](r)),L=[['勝つ',win],[GOKU[a][0],win&&gv>=GOKU[a][2],`${gv}/${GOKU[a][2]}`],['ひと傷も受けずに勝つ',win&&nh]],m0=o.m,t0=o.t;
   if(!win&&!(r.boss&&!r.boss.dead&&r.state!=='play')){save();home();return}
   o.n=(o.n||0)+1;if(win){o.w=(o.w||0)+1;L.forEach((x,i)=>{if(x[1])o.m|=1<<i});if(!t0||t<t0){o.t=+t.toFixed(1);o.e=TEA.gear()}}S.te=Object.assign({},S.te,{[k]:o});save();

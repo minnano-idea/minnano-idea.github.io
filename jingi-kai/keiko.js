@@ -22,7 +22,7 @@ const KEI={
  rb(r){const T=HB.triSay(r);if(T&&T.n<3&&KEI.can('tri'))return'<button id="r4" class="txt k3t" data-k="tri">三連の稽古</button>';return KEI.can('dodge')&&r.mkE&&(r.mkE.hay+r.mkE.oso+r.mkE.muki+r.mkE.ren)>1?'<button id="r4" class="txt" data-k="dodge">見切りの稽古</button>':''},
  rg(r,f){const b=$('#r4');if(b)b.onclick=()=>{sfx('ui');b.dataset.k==='tri'?KEI.run('tri',f,1,{W:r.trW,back:'挑戦へ'}):KEI.run('dodge',f,1)}},
  // 三連に、もう会ったか（会う前に、名前を出さない）
- met:()=>!!S.waza.dodge&&(S.clear[5]||0)>0&&(!!S.mtri||(S.jo||0)>4||!!((S.sh||{})[5]||{}).n),
+ met:()=>!!S.waza.dodge&&(S.clear[5]||0)>0&&(!!S.mtri||(S.jo||0)>4||!!((S.sh||{})[5]||{}).n||!!(S.tr||{})[5]),
  go(k,cb){if(!KEI.can(k))return cb&&cb();KEI.run(k,cb)},
  run(k,cb,free,o){
   const R={g,scr,OMQ,LOAN,runs:S.runs,cb:S.cb,mood};
@@ -82,7 +82,7 @@ const KEI={
  X:{
   tri:{
    in(c){c.R0=[];c.slow=S.k3s==null?1:S.k3s;c.W=c.W||HB.mkWv(3,0,1)},
-   set(c,s){const e0=g.boss;if(s==='a'){inp.fk=0;c.a=null;c.w=[null,null,null];c.al='';if(!e0)KEI.lay();else{const p=P(),e=e0;e.act=null;e.op=0;e.tr3=null;e.stg=0;g.zn=[];g.han=0;g.triA=null;for(let k=0;k<4;k++)g.fx.push({k:'puff',x:e.x,y:e.y,t:-.03*k,d:.35,c:'#dfe6ff'});const up=p.y>560?-1:1;e.x=clamp(p.x,130,WW-130);e.y=clamp(p.y+up*250,150,WH-150);sfx('swing')}KEI.X.tri.draw(c)}
+   set(c,s){const e0=g.boss;if(s==='a'){inp.fk=0;c.a=null;c.w=[null,null,null];c.al='';if(!e0)KEI.lay();else{const p=P(),e=e0;e.act=null;e.op=0;e.tr3=null;e.stg=0;g.zn=[];g.han=0;g.triA=null;e.br=e.brk=0;/* 前の回でたまった「崩し」を持ちこさない */for(let k=0;k<4;k++)g.fx.push({k:'puff',x:e.x,y:e.y,t:-.03*k,d:.35,c:'#dfe6ff'});const up=p.y>560?-1:1;e.x=clamp(p.x,130,WW-130);e.y=clamp(p.y+up*250,150,WH-150);sfx('swing')}KEI.X.tri.draw(c)}
     else if(s==='r'){const W=c.w=HB.triWhys(c.a),n=W.filter(w=>w&&w.k==='ok').length;c.n++;c.ok=n>2;if(n>2){c.row++;S.kei=Object.assign({},S.kei,{tri:1});if(!c.slow&&c.row>KEI.best())S.keb=Object.assign({},S.keb,{tri:c.row});save()}else{c.row=0;c.bad++;sfx('ui')}KEI.X.tri.draw(c)}},
    tick(c,dt){const e=g.boss,a=c.a;if(!e)return;
     if(c.st==='a'){if(c.t>(c.n?.55:c.slow?1.1:1.5)&&e.born<=0){c.a=e.act={k:'tri',t:0};c.st='t';c.t=0}}

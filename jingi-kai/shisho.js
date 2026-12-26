@@ -8,6 +8,8 @@
 const BX={o:null,
  in(T){BX.out();BX.o={S,N:NOSAVE,TM};S=T;NOSAVE=true;TM=null},
  out(){const q=BX.o;if(!q)return false;BX.o=null;S=q.S;NOSAVE=q.N;TM=q.TM;return true},
+ /* 戦いのあいだに、もとの記録のほうへ書く（主を倒したその時の、星と勝ち数） */
+ real(f){const q=BX.o;if(!q)return f();const z=[S,NOSAVE,TM];S=q.S;NOSAVE=q.N;TM=q.TM;try{return f()}finally{[S,NOSAVE,TM]=z}},
  copy:()=>thaw(JSON.parse(JSON.stringify(S)))};
 
 const STD=3; // 師匠の試練は、危険度3の戦い方（主の決め技の動きが変わる所）で、そろえる
@@ -70,7 +72,7 @@ const SIS={
   const u=e.bi===1?['ice',e.ic>0]:e.bi===4?['arm',!!e.ar]:null;if(u){if(u[1]){if(!(o.u>0))o.u=.001;else o.u+=dt;if(o.u>8&&!o.uc){o.uc=1;o[u[0]]=(o[u[0]]||0)+1}}else{if(o.u>0&&!o.uc)o[u[0]]=(o[u[0]]||0)+1;o.u=0;o.uc=0}}},
  busy:(e,k)=>k==='moe'?e.moe>0:k==='taiko'||k==='mure'?g.en.some(q=>q.tk===1&&!q.dead):false,
  // --- 結果 ---
- end(r,win){const W=win?null:KR.why(r),AD=win?SIS.adv(r)||[]:[];let T;BX.out();if(SIM){window.__res={win,t:r.bt||r.t,te:1,sho:1,adv:AD[1],b:r.shc.b,c:r.shc.c,hp:r.p.hp/r.st.HP,op:r.sho_};return}
+ end(r,win){const W=win?null:KR.why(r);let T;BX.out();RB.back(r);const AD=win?SIS.adv(r)||[]:[];/* もとの記録で、まだ取っていない星を見る */if(SIM){window.__res={win,t:r.bt||r.t,te:1,sho:1,adv:AD[1],b:r.shc.b,c:r.shc.c,hp:r.p.hp/r.st.HP,op:r.sho_};return}
   if(!win&&!(r.boss&&!r.boss.dead&&r.state!=='play')){home();return}
   const a=r.area,t0=SHT[a],b=B[a],o=Object.assign({m:0},SIS.rec(a)),t=r.bt||r.t,c=r.shc,L=SIS.lines(a),ok=[win,win&&c.b>=t0.q2[1],win&&c.c>=t0.q3[1]],m0=o.m,b0=o.t,all0=SIS.all();
   o.n=(o.n||0)+1;if(win){o.w=(o.w||0)+1;ok.forEach((x,i)=>{if(x)o.m|=1<<i});if(!b0||t<b0)o.t=+t.toFixed(1)}S.sh=Object.assign({},S.sh,{[a]:o});save();
@@ -85,7 +87,8 @@ const SIS={
     もう取ってある星については、言わない（すんだ話を、くり返さない） */
  adv(r){const a=r.area,c=r.shc,t=SHT[a],m=SIS.rec(a).m||0,B0=c.b>=t.q2[1]||m&2,C0=c.c>=t.q3[1]||m&4,N=k=>`<b>あと${k}回</b>`,x=N(t.q2[1]-c.b),y=N(t.q3[1]-c.c),n=c.b,k=c.c;if(B0&&C0)return null;
   if(!B0)return[1,[()=>n?`${n}回、見切れた。${x}。`:'線が青くなったら、ゴウラへ踏みこもう。',()=>n?`${n}回、砕けた。${x}。`:'見切って斬り返すと、氷にひびが入る。',()=>n?`${n}回、断てた。${x}。`:'太鼓をつなぐ糸は、旋風で断てる。',()=>n?`${n}回、破れた。${x}。`:'炎が弱まるまで待って、飛びこもう。',()=>(k?'本体は、見破った。残るは、鎧だ。':'')+(n?`${x}、砕こう。`:'「兜割り」で砕こう。'),()=>n?`${n}回、見切れた。${x}。`:'輪が青くなった瞬間に、狼へ弾こう。'][a]()];
-  const T=[()=>k>1?`${k}回、つながった。${y}。`:`突進は、${n}回見切った。つぎは、傷を受けずにつなげよう。`,()=>k?`氷ごしに、${k}回見切れた。${y}。`:'氷は割れた。つぎは、氷をまとったままの攻撃を見切ろう。',()=>k?`${k}回、断てた。${y}。`:'雷の道が出たら、落ちる前に、近くで旋風を使ってみよう。',()=>c.mtrue?'見切りで、破れた。つぎは、炎が弱まる瞬間を斬ろう。':'弱まる瞬間は、斬れた。つぎは、燃えたままの攻撃を見切ろう。',()=>k?`${k}回、見破れた。${y}。`:'鎧は砕いた。つぎは、影のある方を斬ろう。',()=>(HB.triSay(r)||{}).t||''][a]();return T?[2,T]:null},
+  const now=n>=t.q2[1];/* ★2が前からの物なら、この戦いで「できた」とは言わない */
+  const T=[()=>k>1?`${k}回、つながった。${y}。`:n?`突進は、${n}回見切った。つぎは、傷を受けずにつなげよう。`:'線が青くなったら、ゴウラへ踏みこもう。',()=>k?`氷ごしに、${k}回見切れた。${y}。`:(now?'氷は割れた。つぎは、':'')+'氷をまとったままの攻撃を見切ろう。',()=>k?`${k}回、断てた。${y}。`:'雷の道が出たら、落ちる前に、近くで旋風を使ってみよう。',()=>c.mtrue?'見切りで、破れた。つぎは、炎が弱まる瞬間を斬ろう。':(k?'弱まる瞬間は、斬れた。つぎは、':'')+'燃えたままの攻撃を見切ろう。',()=>k?`${k}回、見破れた。${y}。`:(now?'鎧は砕いた。つぎは、':'')+'影のある方を斬ろう。',()=>(HB.triSay(r)||{}).t||''][a]();return T?[2,T]:null},
  lines:a=>['討つ',SHT[a].q2[0],SHT[a].q3[0]],
  n:m=>(m&1?1:0)+(m&2?1:0)+(m&4?1:0),
  /* 印＝その主の3つめの条件を決めた証　師匠超え＝6体×3つ、18の星がそろった時だけ（前は、3つめの条件だけを見ていたので、星が欠けていても出ていた） */
@@ -108,7 +111,7 @@ const RD={
  RU:[0,0,'<u>疾走4回ごとに、</u><u>時が止まる</u>','<u>ふつうの刃では、</u><u>氷が割れない</u>','<u>ほかの主の技も、</u><u>使ってくる</u>','はじめから、本気でくる'],
  rule:i=>{const t=TRI[i-1];return`<small class="tru">${(t.lx||[]).map(j=>`<img src="${iicon({j})}" alt="${sn(j)}">`).join('')}${(t.bo||[]).map(k=>{const q=BOON.find(x=>x.k===k);return`<i style="--c:${q.c}">${q.g}</i>`}).join('')}<span>${RD.RU[i]}</span></small>`},
  go(i){const T=BX.copy();delete T.kdl;BX.in(T);KADO.go(i,1,1)},
- end(r,win){const i=r.kd,t=TRI[i-1],Q=RDQ[i-1],W=win?null:KR.why(r),AD=win&&!RD.rec(i).sp&&Q.f(r)<Q.n?RD.adv(r,i):'',T=TG.html(r,win,innerHeight>720?3:2);KQ=null;g=null;mood='home';LOAN=null;for(const q of['#bossbar','#coach','#say'])$(q).hidden=true;$('#toasts').innerHTML='';BX.out();
+ end(r,win){const i=r.kd,t=TRI[i-1],Q=RDQ[i-1],W=win?null:KR.why(r),AD=win&&!RD.rec(i).sp&&Q.f(r)<Q.n?RD.adv(r,i):'',T=TG.html(r,win,innerHeight>720?3:2);KQ=null;g=null;mood='home';LOAN=null;for(const q of['#bossbar','#coach','#say'])$(q).hidden=true;$('#toasts').innerHTML='';BX.out();RB.back(r);
   if(SIM){window.__res={win,t:r.bt||r.t,rd:i,hp:r.p.hp/r.st.HP,boss:r.boss?r.boss.hp/r.boss.max:1};return}
   if(!win&&!(r.boss&&!r.boss.dead&&r.state!=='play')){home();return}
   const o0=RD.rec(i),o=Object.assign({},o0),tm=r.bt||r.t,t0=o.t,gv=Math.min(Q.n,Q.f(r)),nh=!(r.hl||[]).length,nw=[win&&(!t0||tm<t0),win&&nh&&!o.nh,win&&gv>=Q.n&&!o.sp];

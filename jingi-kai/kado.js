@@ -64,9 +64,13 @@ const KADO={
  // 試練の知らせ（ホーム・タイトル・結果で使う）
  card:(i,id)=>{const t=TRI[i-1];return`<button id="${id}" class="nxt ktc" style="--a:${A[t.a].a}"><i style="background-image:url(art/g${t.a}.webp)"></i><img src="art/b${t.a}.webp" alt=""><span><small>${KADO.nm(i)}</small><b>${t.n}</b><em>${t.s}</em></span></button>`},
  pop(i){const t=TRI[i-1],o=pop(`<div class="ktp"><img src="art/b${t.a}.webp" alt=""><div><small>${KADO.nm(i)}　${KADO.locks(i-1)}</small><h2 class="ph">${t.n}</h2><p>${t.g}</p></div></div>${t.lx||t.bo?`<div class="ktl">${(t.lx||[]).map(j=>`<span><img src="${iicon({j})}" alt=""><b>${j==='mumei'?'無銘':sn(j)}</b><small>${j==='mumei'?'カイの刀':'門が貸す'}</small></span>`).join('<i>＋</i>')}${(t.bo||[]).map(k=>{const q=BOON.find(x=>x.k===k);return`<span class="bo" style="--c:${q.c}"><u>${q.g}</u><b>${q.n}</b><small>加護</small></span>`}).join('<i>＋</i>')}</div>`:''}<ul class="ktw">${t.w.map(x=>`<li>${x}</li>`).join('')}</ul><p class="lead">門の光が、力を貸す。いまのカイのままで、挑める。</p><div class="row"><button class="pri" id="kt1">挑む</button></div>`);$('#kt1').onclick=()=>{o.hidden=true;KADO.go(i)}},
+ /* 錠の主を倒したその時に、錠・福玉・経験を記録する（結果の画面まで待つと、その前に閉じた時、消える）。1回の戦いで1度だけ。S.jkp＝まだ見せていない「錠が外れる場面」 */
+ got(r){if(r.kg)return;r.kg=1;const i=r.kd;gain(need(S.lv));if(KADO.jo()<i){S.jko=i;S.jkp=i;const q=g;g=null;try{addGy(dgGy(i),KADO.nm(i))}finally{g=q}}delete S.kdl},
+ // 見せる前に閉じていたら、つぎにホームへ来た時に見せる
+ late(cb){const i=S.jkp;if(!i||g)return false;delete S.jkp;S.jo=Math.max(S.jo||0,i);save();KADO.open(i,cb||(()=>home()));return true},
  // 試練のあと
- end(r,win){if(r.rd)return RD.end(r,win);const i=r.kd,t=TRI[i-1],b=B[t.a];if(win)gain(need(S.lv));KQ=null;g=null;mood='home';LOAN=null;for(const q of['#bossbar','#coach','#say'])$(q).hidden=true;$('#toasts').innerHTML='';
-  if(win){if(KADO.jo()<i){S.jko=i;S.jo=i;addGy(dgGy(i),KADO.nm(i))}delete S.kdl}else S.kdl=(S.kdl||0)+1;
+ end(r,win){if(r.rd)return RD.end(r,win);const i=r.kd,t=TRI[i-1],b=B[t.a];if(win)KADO.got(r);PD.settle();KQ=null;g=null;mood='home';LOAN=null;for(const q of['#bossbar','#coach','#say'])$(q).hidden=true;$('#toasts').innerHTML='';
+  if(win){delete S.jkp;S.jo=Math.max(S.jo||0,i)}else S.kdl=(S.kdl||0)+1;
   if(win&&!r.mcT)S.bestCombo=Math.max(S.bestCombo||0,r.maxCombo);save();if(SIM){window.__res={win,t:r.t,kd:i,hp:r.p.hp/r.st.HP,lv:r.lv,boss:r.boss?r.boss.hp/r.boss.max:1};return}
   const LT=r.loot.sort((x,y)=>y.r-x.r),lt=LT.length?`<div class="loot">${LT.slice(0,5).map(x=>`<div class="op">${card(x)}</div>`).join('')}</div>`:'',lv=`<div class="rm"><div class="rlv"><span>レベル <b>${LV()}</b>${LV()>r.lv0?`<em>${LV()-r.lv0}つ上がった</em>`:''}${r.gy>0?`<em class="gyp">福玉 +${r.gy}</em>`:''}</span><div class="bar"><i style="width:${xpP()}%"></i></div></div></div>`;
   const page=()=>{const gr=win?null:gainReady(),gu=gr&&(gr.B.v>gr.A.v*1.04||gr.B.h>gr.A.h*1.04),n=KADO.nx(),W=win?null:KR.why(r),lf=r.boss?Math.max(1,Math.ceil(r.boss.hp/r.boss.max*100)):100,AD=i===5&&win?(HB.triSay(r)||{}).t||'':'',K5=i===5&&!win&&/tri/.test(KEI.rb(r));
@@ -87,6 +91,6 @@ const KADO={
  /* 主を倒したあと、結果の画面の前にはさむ場面。はさんだら true（終わったら again() で続ける） */
  after(r,again){if(r.area!==5||r.om||r.ev||r.fs)return false;
   if(c1n()>=6&&!muGot(S)){forge(()=>{g=r;again()});return true}
-  const n=KADO.jo();if(n&&(S.jo||0)<n&&r.nw){S.jo=n;save();KADO.open(n,()=>{g=r;again()});return true}
+  const n=KADO.jo();if(n&&(S.jo||0)<n&&r.nw){S.jo=n;delete S.jkp;save();KADO.open(n,()=>{g=r;again()});return true}
   return false},
 };
