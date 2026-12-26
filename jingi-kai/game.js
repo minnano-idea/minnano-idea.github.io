@@ -110,7 +110,7 @@ const KMF=(a,d)=>(KMA[a]||.2)*KMD[Math.min(5,d)]*(window.__KF||1);
 const KMA=[.3,.32,.45,.33,.8,.85],KMD=[1,1,.85,.75,.9,1.05];let KME=.72,KMG=1.25,KMU=400,KMB=1.3; /* KMB:戦いの中で、加護とレベルで伸びるぶん（出陣前の見込みに足す） */ // 要のかたさ（主の体力に対する割合）。地ごと・危険度ごと
 function kmStart(e){const p=P(),w=weakOf(g.area,g.dg),ki=e.hs?g.ki||0:0;e.act=null;e.op=0;e.z=0;e.moe=0;g.wl=[];g.kiU=ki;e.frz=0;e.belly=0;g.kmTm=g.t;g.zn=[];g.sh=[];g.kmN=(g.kmN||0)+1;g.tkn=tkL(w,S.eq);
   const X=clamp((e.x+p.x)/2,VW/2,WW-VW/2),Y=clamp((e.y+p.y)/2,VH/2-90,WH-VH/2+60);p.dash=p.leap=p.kb=null;p.z=0;
-  e.km={t:0,x:e.hs?.4+[0,.14,.29,.46][ki]:.5,ki,q:1,n:0,w,r:kmGuess(g.st,g.area,g.dg)*(g.kd?KQ.ov||1:g.te?1:rvM(g.area,g.dg))*[1,1.15,1.45,2][ki]*(e.hs&&g.st.pw.shura?1.15+.7*(1-p.hp/g.st.HP):1)*(e.hs&&g.st.pw.guts?1.3:1),f:Math.pow(KMZ,g.kmL||0),X,Y0:Y-120,Y1:Y+190,run:B[e.bi].run};
+  e.km={t:0,x:e.hs?.4+[0,.14,.29,.46][ki]:.5,ki,q:1,n:0,w,r:kmGuess(g.st,g.area,g.dg)*(g.kd?(KQ.ov||1)*(1+.12*Math.min(8,S.kdl||0)):g.te?1:rvM(g.area,g.dg))*[1,1.15,1.45,2][ki]*(e.hs&&g.st.pw.shura?1.15+.7*(1-p.hp/g.st.HP):1)*(e.hs&&g.st.pw.guts?1.3:1),f:Math.pow(KMZ,g.kmL||0),X,Y0:Y-120,Y1:Y+190,run:B[e.bi].run};
   sfx('warn');sfx('brk');g.shake=Math.max(g.shake,12);g.ki=0;call(ki?'優勢！ 弾きまくれ！':'弾きまくれ！',ki?'#ffe45e':'#fff',1.4,'',.93);if(!SIM){$('#say').hidden=$('#coach').hidden=true;document.body.dataset.km=1}}
 function kmTick(dt){const e=g.boss;if(g.kei||!kmHas()||e.born>0||g.state!=='play')return;
   if(!e.km){if(kmFl(e)){e.brk=0;e.op=0;e.kmT=Math.min(e.kmT===undefined?KMT0:e.kmT,Math.max(0,KMT2-(g.t-(g.kmLt||-9))))}e.kmT=(e.kmT===undefined?e.hs?38:KMT0:e.kmT)-dt*(e.brk>0?.5:1);if(e.kmT<=0&&!(e.brk>0)&&!(e.op>0))kmStart(e);return}
@@ -124,7 +124,9 @@ const kmSub=(r,v)=>r>=.6&&v<2.3?'もっと速く弾こう':'カイ '+Math.floor(
 const kmOff=()=>{delete document.body.dataset.km};
 const kmY=k=>k.Y1-52+(k.Y0+30-k.Y1+52)*clamp(k.vx==null?.5:k.vx,0,1);
 // 体力が残り KMV に着いて、まだ1度も押し勝っていない：もう傷は入らないので、待たせずに次の力くらべへ
-const kmFl=e=>!g.kmW&&!e.km&&e.hp<=e.max*KMV+1;
+const kmFl=e=>!g.kmW&&!e.km&&e.hp<=e.max*kmV(e)+1&&(!e.hs||!g.kmL||(g.ki||0)>1||g.t-(g.kmLt||0)>14);
+// 押し負けるたびに、止まる所が下がる（六柱：残り25%→12%→5%）。次の力くらべまで14秒（炎が2つともれば、すぐ）。負けても前へ進み、炎をともす間がある。前は1秒後にまた始まり、25%の所で3回つづけて押し負けて終わっていた
+const kmV=e=>e.hs?[KMV,.12,.05][Math.min(2,g.kmL||0)]:KMV;
 // 第二章と危険度6から先: 神器の技が重なると傷が桁ちがいになり、敵の体力も1段で11倍になる。そのままだと「一瞬」か「絶対に無理」しかないので、
 // 攻撃力の差は縮めて効かせ（11倍強くて1.4倍）、弱点の色の刃と神器でいちばん伸びるようにする
 // 神の庭の入り口（7-1・8-1）は、神格がまだ低いのでやわらかくする
@@ -151,7 +153,7 @@ function kmBreak(e){const k=e.km,p=P(),st=g.st,rv=rvO(g.area,g.dg);kmNote(k);e.k
   p.ult=Math.min(100,p.ult+25);p.inv=Math.max(p.inv,.5);if(!g.pf){g.pf=1;g.frag++;num(e.x,e.y-110,'欠片 +1','#ffd85a',1.4)}
   const d=Math.min(e.max*KMX,Math.max(0,e.hp-1));e.hp-=d;num(e.x,e.y-e.r-30,fe(d),'#ffd85a',1.9)}
 function kmFire(e){const k=e.km,p=P(),st=g.st,b=B[e.bi];kmNote(k);e.km=null;kmOff();e.kmT=e.hs?14:KMT1;g.kmLt=g.t;g.kmL=(g.kmL||0)+1;
-  const d=st.HP*Math.min(p.hp>=st.HP*.98?.8:2,clamp(eDM(g.lv)*KMH/(1+st.def/(14*G(g.lv)+20))/st.HP,.34,.46)*Math.pow(1.15,g.kmL-1));
+  const d=st.HP*Math.min(p.hp>=st.HP*.98?.8:2,clamp(eDM(g.lv)*KMH/(1+st.def/(14*G(g.lv)+20))/st.HP,.34,.46)*(e.hs?1:Math.pow(1.15,g.kmL-1)));
   g.flash=.6;g.shake=30;g.stop=.12;g.zn=[];sfx('boom');sfx('brk');g.fx.push({k:'boom',x:p.x,y:p.y,t:0,d:.6,c:b.col,z:420});g.fx.push({k:'ring',x:p.x,y:p.y,t:0,d:.7,c:b.col,z:520});
   g.kiL=k.ki||0;call('押し負けた！','#ff5a4a',1.6,e.hs&&(k.ki||0)<2?'炎をともしてから、ぶつかれ':kmSub(k.r,g.kmR),.3);p.inv=0;hurtP(d,e.x,e.y,'km',1,e);e.cd=1.1}
 // 傷のわけ: 負けた画面で「なぜ」を出す
@@ -573,7 +575,7 @@ function hurtE(e,mult,o={}){
   if(e.boss&&g.area===5&&!S.clear[5]&&!SIM){if(g.fin)return;if(d>=e.hp){e.hp=1;g.fin=1;g.stop=.2;sfx('brk');setTimeout(()=>{if(g&&g.fin===1&&g.state==='play')finale();else if(g&&g.fin===1)g.fin=0},260);return}}
   if(e.boss&&g.pro)d=Math.min(d,e.max*.032,e.hp-e.max*.2);
   let dh=d,gu=0;if(st.bm&&NN()){const B=st.ATK*(window.__NBUD||NBUD)*st.bm*(e.boss?1:1),c=B*1.5;e.bq=Math.min(c,(e.bq==null?c:e.bq)+B*(g.t-(e.bt==null?g.t:e.bt)));e.bt=g.t;dh=Math.min(dh,Math.max(0,e.bq));e.bq-=dh}if(e.boss&&kami()&&!e.p2)dh=Math.min(dh,Math.max(0,e.hp-e.max*.49));
-  let lt=0;if(e.boss&&kmHas()&&!g.kmW){const v=Math.max(0,e.hp-e.max*KMV);if(dh>v){dh=v;lt=1}}
+  let lt=0;if(e.boss&&kmHas()&&!g.kmW){const v=Math.max(0,e.hp-e.max*kmV(e));if(dh>v){dh=v;lt=1}}
   e.hp-=dh;e.fl=.09;if(e.boss&&!e.km&&!e.p2&&!e.dead&&!g.first&&!g.pro&&e.hp>0&&e.hp<e.max*.5&&e.born<=0)bossP2(e);
   if(lt)(o.sum?o.sum.v+=d:dmgN(e,d,cr,EL[weakOf(g.area,g.dg)].c));else if(gu||kami()&&e.boss&&dh<1){if(gu&&!SIM&&!(g.gT>g.t)){g.gT=g.t+.7;num(e.x,e.y-e.r-8,'神の守り','#a9c4dc',1.1)}if(!S.tgu&&!SIM){S.tgu=1;coach(kmHas()?'神は硬い。大技を押し返して、崩せ！':'神は硬い。光る腹を貫いて、崩せ！')}}else if(o.sum)o.sum.v+=dh;else dmgN(e,dh,cr,el?EL[el].c:'#fff');
   g.p.ult=Math.min(100,p.ult+(o.noult||g.freeze>0?0:(kami()&&g.boss?.16:.42)*Math.min(2,mult)*(1+st.ult/100)));
@@ -663,7 +665,7 @@ const KF={
   erupt(d,q,k){nl(d.x2,d.y2,380,6).forEach((e,i)=>g.later.push({t:i*.06,f:()=>boom(e.x,e.y,92,2*k,'#ff6a2a',1,i>1)}))}};
 const KO=['blast','chain','tide','star','gale','dragon','sun','shatter','warp','erupt','thorn','soul','fist','moon'],KN={blast:'焔',chain:'雷',tide:'潮',star:'星',gale:'風',dragon:'龍',sun:'陽',shatter:'氷',warp:'鏡',erupt:'噴',thorn:'茨',soul:'魂',fist:'骸',moon:'月'};
 // 無銘: 集めた神器の技が、順番に飛び出す
-function mumei(D){const st=g.st,own=KO.filter(k=>S.jdex[JP(k)]),n=1+(NN()?Math.min(1,st.aw.all||0):(st.aw.all||0));if(!own.length)return;if((g.mtc=(g.mtc||0)+1)%4===0){if((st.aw.all||0)>=4){tenchi();return}setsuna([1.5,2,2.5,3][st.aw.all||0])}let t='';for(let i=0;i<n;i++){const k=own[g.mu=((g.mu||0)+1)%own.length];t+=KN[k];g.later.push({t:.04+i*.1,f:()=>{if(g.state==='play')KF[k](D,k==='fist'||k==='gale'?2:1,1.5*st.ak('all')/Math.sqrt(n))}})}wLab(t,'#ffe9b0')}
+function mumei(D){const st=g.st,own=KO.filter(k=>S.jdex[JP(k)]),n=1+(NN()?Math.min(1,st.aw.all||0):(st.aw.all||0));if(!own.length)return;if(!(g.ts>0)&&(g.mtc=(g.mtc||0)+1)%4===0){/* 止まっている間の疾走は数えない（数えると、連打だけで時が止まりつづけ、敵も主も最後まで動かなかった） */if((st.aw.all||0)>=4){tenchi();return}setsuna([1.5,2,2.5,3][st.aw.all||0])}let t='';for(let i=0;i<n;i++){const k=own[g.mu=((g.mu||0)+1)%own.length];t+=KN[k];g.later.push({t:.04+i*.1,f:()=>{if(g.state==='play')KF[k](D,k==='fist'||k==='gale'?2:1,1.5*st.ak('all')/Math.sqrt(n))}})}wLab(t,'#ffe9b0')}
 // 刹那: 時が止まる。敵も弾も止まり、カイだけが動ける
 function setsuna(s,lab='刹那'){g.ts=Math.max(g.ts||0,s);g.tsM=g.ts;for(const e of g.en)if(!e.dead&&e.pr!=='rei')e.frz=Math.max(e.frz||0,s);if(SIM)return;const p=P();g.fx.push({k:'ring',x:p.x,y:p.y,t:0,d:.55,c:'#c9d8ff',z:640});tone(1400,260,.7,.07,'sine');tone(700,130,.9,.05,'triangle',.02);call(lab,'#e8f0ff',.9)}
 // 天地一閃: 真の姿の無銘だけの技。画面の敵すべてを、ひと太刀で

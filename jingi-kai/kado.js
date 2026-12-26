@@ -40,7 +40,7 @@ const KADO={
   if(t.lx){const id=S.id;KQ.lx={};t.lx.forEach((j,n)=>{const own=j==='mumei'&&S.inv.find(x=>x.j===j),it=own||Object.assign(makeItem(KQ.lv,4,{j}),{id:-20-n});KQ.lx[it.k]=it});S.id=id}
   save();start(t.a,1)},
  // 門の光：力の下限と上限。calc() の最後で呼ぶ
- norm(s){const L=[0,0,2,3,3,1.35][KQ.i],r=kpw(s,KQ.a,1)*kmBase(KQ.a,1)*KMB;KQ.ov=clamp(Math.pow(r/L/2,.55),1,2.4);/* おさえた分は、力くらべで返す */s.ATK*=clamp(r,L,L*2)/r;const h=eDM0(KQ.lv)*8/(1+s.def/(14*G(KQ.lv)+20));s.HP=clamp(s.HP,h/.95,h/.62)},
+ norm(s){const L=[0,0,2,3,3,1.35][KQ.i],r=kpw(s,KQ.a,1)*kmBase(KQ.a,1)*KMB;KQ.ov=clamp(Math.pow(r/L/2,.55),1,2.4);/* おさえた分は、力くらべで返す */s.ATK*=clamp(r,L,L*2)/r*(1+.06*Math.min(8,S.kdl||0));const h=eDM0(KQ.lv)*8/(1+s.def/(14*G(KQ.lv)+20));s.HP=clamp(s.HP,h/.95,h/.62)},
  // start() の中から
  set(){const t=TRI[KQ.i-1];g.kd=KQ.i;g.hy=0;g.wave=KQ.bf?3:2;g.md=[0,0,2,2,3,5][KQ.i];g.abn=1;g.aim0=null;g.nuJ=null;if(t.bo){g.boon={};for(const k of t.bo)g.boon[k]=1;g.st=calc(S.eq,g.boon)}g.p.hp=g.st.HP;
   if(!SIM){call(t.n,'#ffd85a',2.4,KADO.nm(KQ.i));g.later.push({t:2.6,f:()=>coach(t.w[KQ.i===2||KQ.i===3?1:0])})}},
@@ -59,7 +59,7 @@ const KADO={
   if(!win)return page();
   const q=()=>owed().length?learnAll(page):page();KADO.open(i,q)},
  // 負けるほど、受ける傷が軽くなる
- pw:()=>[1,.88,.76,.64,.54][Math.min(4,S.kdl||0)]*(g.kd>3?.8:1),
+ pw:()=>[1,.88,.76,.64,.54,.45,.38,.32,.27][Math.min(8,S.kdl||0)]*(g.kd>3?.8:1),
  locks:n=>`<span class="jol">${[0,1,2,3,4].map(i=>`<i class="${i<n?'on':''}"></i>`).join('')}</span>`,
  // 錠がひとつ外れる場面
  open(n,cb){const o=$('#pro'),L=JOL[n-1];if(!L)return cb();mood='quiet';o.onpointerdown=o.onpointerup=o.onpointermove=o.onpointercancel=null;o.className='ov tal2 jo';o.innerHTML='<img class="tb" src="art/c3.webp" alt="天喰いの門"><div class="jog"></div><div class="tt"></div>';o.hidden=false;sfx('slow');let i=-1,at=0;const me=o.firstChild,ok=()=>!o.hidden&&me.isConnected;
