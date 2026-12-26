@@ -68,7 +68,7 @@ const HU={
  // 狙いではない欠片は、小さく1行で
  oth:r=>{const b=B[r.area];return r.frag&&b.j!==r.aim0?`<p class="huo">ほかに「${sn(b.j)}」の欠片 +${r.frag}<small>${Math.min(FRAG,S.frag[b.j]||0)}/${FRAG}</small></p>`:''},
 };
-const kitCb=c=>{const get=j=>S.inv.filter(i=>i.j===j).sort((a,b)=>(b.aw||0)-(a.aw||0))[0],x=get(JP(c.a)),y=get(JP(c.b));if(!x||!y)return false;if(x.k==='c'&&y.k==='c'){equip(x,'c1');equip(y,'c2')}else{equip(x,kSlot(x));equip(y,y.k==='c'?(eqItem('c1')===x?'c2':kSlot(y)):y.k)}for(const i of S.inv)if(i.cl){delete i.cl;delete i.lock}for(const i of[x,y])if(!i.lock)i.lock=i.cl=true;save();return true};
+const kitCb=c=>{const get=j=>S.inv.filter(i=>i.j===j).sort((a,b)=>(b.aw||0)-(a.aw||0))[0],x=get(JP(c.a)),y=get(JP(c.b));if(!x||!y)return false;if(x.k==='c'&&y.k==='c'){equip(x,'c1');equip(y,'c2')}else{equip(x,kSlot(x));equip(y,y.k==='c'?(eqItem('c1')===x?'c2':kSlot(y)):y.k)}MQ.add(x,y);save();return true};
 let LX=null; // 借りている神器 {枠:品}
 const DM={
  go(js,c,back){const id=S.id,o={};let n=0;for(const j of js){const it=Object.assign(makeItem(Math.max(5,S.lv),4,{j}),{id:-10-n++});o[it.k==='c'?(o.c1?'c2':'c1'):it.k]=it}S.id=id;

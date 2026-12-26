@@ -94,7 +94,7 @@ const HB={
    if(e.ic<=0)HB.melt(e,el===1?1:0,HB.who(o,el===1));return .22}
   const dr=g.en.filter(q=>q.tk===1&&!q.dead);if(dr.length&&tg!=='moon'&&tg!=='soul'){k*=.14;if(!SIM&&R()<.08)num(e.x,e.y-e.r-20,'糸に守られている','#d9a0ff',1)}
   if(e.moe>0){if(main&&d.rd&&e.moe<=MOW){HB.quell(e,HB.who(o));return 1}if(!thru&&!g.st.pw.aura)k*=.4;if(el===2){e.dz=(e.dz||0)+(main?2:tg==='ift'?1.6:.6);if(e.dz>=3){HB.douse(e,HB.who(o,1))}}}
-  if(e.ar){if(o.cr&&!o.cut)return 1.2;if(o.cut)k*=.55;else if(!thru)k*=.16;else k*=.7;if(!SIM&&R()<.12)num(e.x,e.y-e.r-20,'鎧','#ff8a7a',1)}
+  if(e.ar){if(o.cr&&!o.cut)return 1.2;if(o.cut)k*=.55;else if(!thru)k*=g.te&&HB.md()<2?.5:.16;/* 自由手合わせの危険度1だけ、鎧の上からも少し通る（影分身を見破る機会が無く、ここだけ危険度2より難しかった） */else k*=.7;if(!SIM&&R()<.12)num(e.x,e.y-e.r-20,'鎧','#ff8a7a',1)}
   const ch=e.chl>g.t?1.35:1; // 冷えてひびが入った炎帝は、もろい
   if(e.brk>0)return k*ch; // 崩れ（2倍）は hurtE がかける
   if(e.op>0){k*=OPX2*ch;if(main){if(d.ia){k*=1.35;addBreak(e,34);if(!e.opb){e.opb=1;HB.ki(1,'iai')}wLab('隙に、居合！','#ffd85a')}else if(d.bk){k*=1.15;addBreak(e,8)}}}
