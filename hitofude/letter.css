@@ -26,3 +26,11 @@ textarea#message{font:inherit;width:100%;min-height:96px;padding:12px;border:1px
 /* 数字と文字は、マスの大きさに合わせる（7×7・8×8でもはみ出さず、行の高さもそろう） */
 .boardFrame{container-type:inline-size}.board .cell{min-height:0;line-height:1;overflow:hidden}.cell .revealedCharacter{line-height:1}
 @supports(width:1cqi){.board .cell,.delivered .board .cell{font-size:min(27px,calc(100cqi/var(--cols,4)*.44));margin:min(3px,calc(100cqi/var(--cols,4)*.05));border-radius:min(10px,calc(100cqi/var(--cols,4)*.2))}}
+
+/* 段階ヒント：通れないマス・見直す分かれ道・消える線（色だけに頼らない） */
+.cell.stranded{outline:3px dashed var(--accent);outline-offset:-4px;background:var(--glow)}
+.cell.turn{outline:4px solid var(--teal);outline-offset:-4px;position:relative}
+.cell.leaving{opacity:.45}
+.route polyline.leaving{opacity:.7;stroke-dasharray:2 34}
+.rewindAsk{padding:14px;border-radius:12px;background:var(--soft);text-align:center}.rewindAsk p{margin:0 0 10px;font-size:.9rem}.rewindAsk>div{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tools .restore{border-color:var(--accent);color:var(--accent)}

@@ -53,8 +53,14 @@ function strokeForLevel(code,level) {
   if(!drawn || level==='same')return code;
   const {rows,cols,path}=drawn,total=path.length,steps=[...drawn.clues.values()].sort((a,b)=>a-b);
   if(level==='easy'){
-    // Adding a true number can never add an answer. Fill the longest stretch first.
-    const goal=Math.max(steps.length+2,Math.ceil(total*0.42));
+    // Adding a true number can never add an answer. First where a wrong turn would lead on the longest
+    // before anyone could notice, then the longest stretches.
+    const goal=Math.max(steps.length+2,Math.ceil(total*0.42)),most=Math.max(goal,Math.ceil(total*0.5));
+    while(steps.length<most){
+      const turn=worstTurn(rows,cols,path,steps);
+      if(turn.length<=(steps.length<goal?3:Math.max(6,Math.ceil(total/8))))break;
+      steps.push(turn.step);steps.sort((a,b)=>a-b);
+    }
     while(steps.length<goal){
       let at=0;for(let i=1;i<steps.length-1;i++)if(steps[i+1]-steps[i]>steps[at+1]-steps[at])at=i;
       if(steps[at+1]-steps[at]<2)break;
@@ -70,6 +76,45 @@ function strokeForLevel(code,level) {
     }
   }
   return code.replace(/[^_]+$/,steps.join('-'));
+}
+// How far a wrong turn can be followed without breaking a rule: for the turn where that is the longest,
+// the step whose number would settle it. Always the same for the same board.
+function worstTurn(rows,cols,path,steps) {
+  const total=path.length,near=path.map((_,i)=>letterNeighbors(i,rows,cols)),cellAt=new Map(steps.map(n=>[n,path[n-1]]));
+  const numberAt=new Map(steps.map(n=>[path[n-1],n])),visited=new Uint8Array(total);
+  const next=(cell,n)=>{const due=cellAt.get(n);return near[cell].filter(c=>!visited[c] && (due===undefined?!numberAt.has(c):c===due));};
+  let budget=0,longest=0;
+  function follow(cell,n,length){
+    longest=Math.max(longest,length);
+    if(--budget<0)return;
+    // Squares with few ways left first: that is how a long wrong line stays alive.
+    const ways=next(cell,n+1).map(c=>[near[c].filter(x=>!visited[x]).length,c]).sort((a,b)=>a[0]-b[0] || a[1]-b[1]);
+    for(const [,c] of ways){visited[c]=1;follow(c,n+1,length+1);visited[c]=0;if(budget<0)return;}
+  }
+  let worst={step:0,length:0};
+  visited[path[0]]=1;
+  for(let n=1;n<total;n++){
+    for(const c of next(path[n-1],n+1))if(c!==path[n]){
+      budget=300;longest=0;visited[c]=1;follow(c,n+1,1);visited[c]=0;
+      if(longest>worst.length)worst={step:n+1,length:longest};
+    }
+    visited[path[n]]=1;
+  }
+  return worst;
+}
+// Squares that can no longer all be passed: cut off from the rest, or dead ends beside the last one.
+function strandedSquares(board,route) {
+  const {rows,cols,path}=board,total=path.length,seen=new Set(route),head=route.at(-1),goal=path.at(-1);
+  const free=path.filter(c=>!seen.has(c)),near=c=>letterNeighbors(c,rows,cols).filter(x=>!seen.has(x));
+  const alone=free.filter(c=>near(c).length+(adjacent(c,head,cols)?1:0)<(c===goal?1:2));
+  if(alone.length)return alone;
+  const parts=[],left=new Set(free);
+  while(left.size){
+    const part=[left.values().next().value];left.delete(part[0]);
+    for(const c of part)for(const x of near(c))if(left.delete(x))part.push(x);
+    parts.push(part);
+  }
+  return parts.length>1?parts.sort((a,b)=>a.length-b.length)[0]:[];
 }
 // v3: the sender's own finished stroke, "size_row_column_UDLR…_1-7-…" (written by the iPhone app).
 function strokeBoard(code) {
@@ -244,6 +289,8 @@ if (EN) {
   for(const a of document.querySelectorAll('a[href]')){const h=a.getAttribute('href');if(/^(?:[a-z][a-z0-9+.-]*:|#|\/\/)/i.test(h))continue;const u=new URL(h,location.href);u.searchParams.set('lang',l);a.href=u.href}})();
 let letter = null, board = null, route = [], opened = false, previewing = false;
 let pointer = null, previousPoint = null, revealTimer = null;
+// Which hint was given for which turn, and the line before the last big step back.
+let hintTurn = 0, hintStage = 0, asking = false, kept = null, keptTimer = null, keptAt = 0;
 const random = new Uint32Array(1); crypto.getRandomValues(random);
 const draftPuzzle = random[0] % 4;
 let draftSeed = random[0];
@@ -298,13 +345,13 @@ function showComposer() {
   $('compose').hidden = false; $('receive').hidden = true; $('invalid').hidden = true;
   $('letterBody').textContent = ''; $('signature').textContent = '';
   $('appLinks').hidden=true;
-  letter = null; opened = false; pointer = null; previousPoint = null;
+  letter = null; opened = false; pointer = null; previousPoint = null; forget();
   status(''); window.scrollTo(0,0); focusTitle('composeTitle');
 }
 function showLetter(value, preview = false) {
   clearTimeout(revealTimer); $('play').classList.remove('delivered');
   letter = value; board = letterBoard(value.puzzle,letterCharacters(value.text).length,value.v,value.difficulty,value.seed,value.stroke); route = []; opened = false; previewing = preview;
-  pointer = null; previousPoint = null;
+  pointer = null; previousPoint = null; hintTurn = 0; hintStage = 0; asking = false; forget();
   $('compose').hidden = true; $('receive').hidden = false; $('invalid').hidden = true;
   $('receiveIntro').hidden = false; $('previewBar').hidden = !preview; $('play').hidden = false; $('opened').hidden = true;
   $('letterBody').textContent = ''; $('signature').textContent = '';
@@ -326,6 +373,25 @@ function showLetter(value, preview = false) {
   }
   redraw(); status(''); window.scrollTo(0,0); focusTitle('receiveTitle');
 }
+const linePoints = cells => cells.map(i=>`${i%board.cols*100+50},${Math.floor(i/board.cols)*100+50}`).join(' ');
+function correctSquares() { let n=0; while(n<route.length && route[n]===board.path[n]) n++; return n; }
+// After many squares are taken away, the whole line can be put back for 8 seconds.
+function keep() {
+  clearTimeout(keptTimer); kept=[...route]; keptAt=Date.now();
+  keptTimer=setTimeout(()=>{forget();updateReset();},8000);
+}
+function forget() { clearTimeout(keptTimer); keptTimer=null; kept=null; }
+function putBack() {
+  // The second half of a double tap must not undo what the first one did.
+  if(!kept || Date.now()-keptAt<350)return;
+  route=kept; asking=false; forget(); redraw(tr('さっきの線に戻しました。','Your line is back.'));
+}
+function updateReset() {
+  $('reset').disabled = !route.length && !kept;
+  $('reset').textContent = kept ? tr('取り消す','Put it back') : tr('はじめから','Start over');
+  $('reset').classList.toggle('restore',!!kept);
+}
+function closeAsk() { if(asking){asking=false;redraw();} }
 function redraw(note) {
   const positions=new Map(route.map((cell,index)=>[cell,index+1]));
   for (let i = 0; i < board.path.length; i++) {
@@ -334,17 +400,19 @@ function redraw(note) {
     cell.textContent = clue || (order > 0 ? order : '');
     cell.classList.toggle('endpoint',!!endpoint);
     cell.classList.toggle('first',clue===1 && !route.length);
-    cell.classList.toggle('visited',order > 0); cell.classList.remove('tip');
+    cell.classList.toggle('visited',order > 0); cell.classList.remove('tip','stranded','turn','leaving');
     cell.setAttribute('aria-label',EN?`Row ${Math.floor(i/board.cols)+1}, column ${i%board.cols+1}, ${clue ? 'pass as step '+clue : 'blank'}${order ? ', visited as step '+order : ''}`:`${Math.floor(i/board.cols)+1}行${i%board.cols+1}列、${clue ? clue+'番目に通るマス' : '空白'}${order ? '、通過済み'+order+'番目' : ''}`);
   }
-  $('thread').setAttribute('points',route.map(i=>`${i%board.cols*100+50},${Math.floor(i/board.cols)*100+50}`).join(' '));
-  $('undo').disabled = !route.length; $('reset').disabled = !route.length;
+  $('thread').setAttribute('points',linePoints(route)); $('leavingThread').setAttribute('points','');
+  $('rewindAsk').hidden = !asking; $('tools').hidden = asking;
+  $('undo').disabled = !route.length; updateReset();
   const next = [...board.clues.values()].filter(n=>n>route.length).sort((a,b)=>a-b)[0];
   $('guidance').textContent = note || (route.length ? tr(`${route.length} / ${board.path.length}マス。次の「${next}」まで、あと${next-route.length}マス。`, `${route.length} / ${board.path.length} squares. ${next-route.length} more to “${next}”.`) : tr('「1」から、すべてのマスを一度ずつ。', 'From “1”, visit every square exactly once.'));
 }
 function takeStep(cell) {
   if (!letter || opened || $('receive').hidden || !Number.isInteger(cell) || cell < 0 || cell >= board.path.length) return;
   if (route.at(-1) === cell) return;
+  if (asking) closeAsk();
   if (route.length > 1 && route.at(-2) === cell) { route.pop(); redraw(); return; }
   if (!route.length && board.clues.get(cell) !== 1) { redraw(tr('「1」のマスからはじめてみて。','Start from the “1” square.')); return; }
   if (route.length && (!adjacent(route.at(-1),cell,board.cols) || route.includes(cell))) return;
@@ -352,13 +420,13 @@ function takeStep(cell) {
   if (clue && clue !== route.length+1) { redraw(tr(`「${clue}」のマスは、${clue}番目に通ります。`,`The “${clue}” square must be step ${clue}.`)); return; }
   const due = [...board.clues.values()].find(n=>n===route.length+1);
   if (!clue && due) { redraw(tr(`次は「${due}」のマスを通ろう。`,`Next, pass the “${due}” square.`)); return; }
-  route.push(cell);
+  route.push(cell); forget();
   if (route.length === board.path.length) { reveal(false); return; }
   redraw();
 }
 function reveal(skipped) {
   if (!letter || opened) return;
-  opened = true; pointer = null; previousPoint = null;
+  opened = true; pointer = null; previousPoint = null; asking = false; forget();
   $('receiveIntro').hidden = true;
   $('play').hidden = skipped;
   $('opened').hidden = true;
@@ -418,13 +486,52 @@ for (const name of ['pointerup','pointercancel','lostpointercapture']) $('board'
   if(pointer===event.pointerId) { pointer=null; previousPoint=null; }
 });
 $('undo').onclick=()=>{route.pop();redraw();};
-$('reset').onclick=()=>{route=[];redraw();};
-$('hint').onclick=()=>{
-  let correct=0; while(correct<route.length && route[correct]===board.path[correct]) correct++;
-  const corrected=correct<route.length; route=route.slice(0,correct);
-  redraw((corrected?tr('つながる分岐点まで戻しました。','Moved back to where it went wrong. '):'')+tr('枠のマスへ進んでみて。','Try the outlined square.'));
-  $('board').children[board.path[correct]].classList.add('tip');
+$('reset').onclick=()=>{
+  if(kept){putBack();return;}
+  if(!route.length)return;
+  if(route.length>1)keep();
+  route=[];redraw(kept?tr('はじめに戻しました。8秒間、取り消せます。','Back to the start. You can put it back for 8 seconds.'):undefined);
 };
+// A wrong line is never cut without asking: first what went wrong, then where, then an offer to go back.
+$('hint').onclick=()=>{
+  if(!letter || opened)return;
+  const correct=correctSquares(), square=n=>$('board').children[n];
+  if(correct===route.length){
+    redraw(tr('枠のマスへ進んでみて。','Try the outlined square.'));
+    square(board.path[correct]).classList.add('tip');
+    return;
+  }
+  if(hintTurn!==correct){hintTurn=correct;hintStage=0;}
+  hintStage=Math.min(3,hintStage+1);
+  if(hintStage===1){
+    const stranded=strandedSquares(board,route);
+    redraw(stranded.length?tr('通れなくなったマスがあるよ。','Some squares can’t be passed any more.'):tr('このまま進むと、通れないマスが残りそう。','This way will leave some squares behind.'));
+    for(const cell of stranded)square(cell).classList.add('stranded');
+  }else if(hintStage===2){
+    redraw(tr(`${correct}マス目の分かれ道を見直してみよう。`,`Look again at the turn on square ${correct}.`));
+    square(route[correct-1]).classList.add('turn');
+  }else{
+    asking=true;redraw(tr(`${correct}マス目まで戻しますか？`,`Go back to square ${correct}?`));
+    $('rewindText').textContent=tr(`点線の${route.length-correct}マスが消えます。あとで取り消せます。`,`The ${route.length-correct} dotted squares will go. You can put them back.`);
+    $('thread').setAttribute('points',linePoints(route.slice(0,correct)));
+    $('leavingThread').setAttribute('points',linePoints(route.slice(correct-1)));
+    square(route[correct-1]).classList.add('turn');
+    for(const cell of route.slice(correct))square(cell).classList.add('leaving');
+  }
+};
+// The buttons below move up as the question goes away: a double tap must not press what slides in.
+let quietUntil=0;
+$('play').addEventListener('click',event=>{if(Date.now()<quietUntil){event.preventDefault();event.stopPropagation();}},true);
+$('rewindYes').onclick=()=>{
+  if(!asking || !letter || opened)return;
+  quietUntil=Date.now()+400;
+  const correct=correctSquares(); asking=false;
+  if(correct<route.length){
+    keep();route=route.slice(0,correct);
+    redraw(tr(`${correct}マス目まで戻りました。8秒間、取り消せます。`,`Back to square ${correct}. You can put it back for 8 seconds.`));
+  }else redraw();
+};
+$('rewindNo').onclick=()=>{quietUntil=Date.now()+400;closeAsk();};
 $('skip').onclick=()=>reveal(true);
 $('backToEdit').onclick=showComposer;
 $('createOwn').onclick=()=>{
