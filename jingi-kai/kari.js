@@ -63,7 +63,7 @@ const KR={
   if(b.bi===1&&!r.melN&&(r.icH||0)>=4&&hp>.55)return{t:'<b>氷の鎧</b>を、割りきれなかった',s:'火の神器なら、ひと太刀で溶ける',k:'ic'};
   if(b.bi===4&&!r.arN&&hp>.45)return{t:'<b>鎧</b>を、崩せなかった',s:'紫の灯を倒してから、「兜」で砕く',k:'ar'};
   if((b.bi===2||b.bi===5)&&!r.cutN&&(r.tkN||0)>0&&hp>.45)return{t:'<b>糸</b>を、断てなかった',s:'「旋」で、糸をまとめて断つ',k:'tk'};
-  if(top&&top[1].n>=2&&MVN[top[0]])return{t:`「<b>${MVN[top[0]][0]}</b>」に、${top[1].n}回当たった`,s:mk||MVN[top[0]][1],k:mk?'mk':top[0]};
+  if(top&&top[1].n>=2&&MVN[top[0]])return{t:`<u>「<b>${MVN[top[0]][0]}</b>」に、</u><u>${top[1].n}回当たった</u>`,s:mk||MVN[top[0]][1],k:mk?'mk':top[0]};
   if((r.opT||0)<r.t*.1&&hp>.5)return{t:'<b>隙</b>に、斬りこめなかった',s:'主が金色に光ったら、斬る',k:'op'};
   return top&&MVN[top[0]]?{t:`「<b>${MVN[top[0]][0]}</b>」に当たった`,s:mk||MVN[top[0]][1],k:mk?'mk':top[0]}:{t:'<b>攻撃を受けすぎた</b>',s:'赤い所から、はなれて斬る',k:'zone'}},
  card(j,o={}){const q=where(j),n=KR.need(j);return`<button class="krc ${o.own?'own':''} ${o.top?'krt':''}" data-kr="${j}"><img src="${iicon({j})}" alt=""><span><b>${sn(j)}<i>${EKI[j].r}</i></b><small>${EKI[j].t}</small></span><em>${o.own?'着ける':`${A[q.a].n}<u>${n===1?'1回で必ず':'あと'+n+'回'}</u>`}</em></button>`},
