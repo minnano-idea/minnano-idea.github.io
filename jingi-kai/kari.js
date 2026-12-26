@@ -16,7 +16,8 @@ const MVN={charge:['突進','赤い線の、横へ はじけ'],slam:['跳びか�
 const KR={
  on:(a,d)=>typeof a==='number'&&a>=0&&a<6&&!omOn(a,d),
  L:a=>KRL[a]||[],
- has:j=>!!S.jdex[j],
+ has:j=>hvJ(j),          // いま手元にある（着けられる）
+ got:j=>!!S.jdex[j],    // 図鑑：いちどでも手に入れた。福玉にかえても残る
  best:j=>S.inv.filter(i=>i.j===j).sort((a,b)=>(b.sp||0)-(a.sp||0)||(b.aw||0)-(a.aw||0)||b.lv-a.lv)[0],
  worn:j=>S.inv.some(i=>i.j===j&&isEq(i)),
  can(j,a){const q=where(j);return !q.any&&unlocked(q.a)&&(!q.boss||!!S.clear[q.a])&&!(q.boss&&q.a===a)},
