@@ -9,10 +9,12 @@ function validLetter(value) {
     !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(value.text + value.from) &&
     !/[\r\n]/.test(value.from) && Number.isInteger(value.puzzle) && value.puzzle >= 0 && value.puzzle < 4 &&
     (value.v === 3 ? value.puzzle === 0 && strokeBoard(value.stroke) !== null : value.stroke === undefined) &&
+    (value.line === undefined || value.v === 3 && typeof value.line === 'string' && value.line.trim().length > 0 && value.line.length <= 1000 && !/[\u0000-\u001f\u007f\u2028]/.test(value.line)) &&
+    (value.level === undefined || value.v === 3 && ['easy','same','hard'].includes(value.level)) &&
     (value.difficulty === undefined ? value.seed === undefined : value.v === 2 && ['easy','normal','hard'].includes(value.difficulty) && Number.isInteger(value.seed) && value.seed >= 0 && value.seed <= 4294967295);
 }
 function letterPayload(value) {
-  return {v:value.v,text:value.text,from:value.from,puzzle:value.puzzle,...(value.v===3?{stroke:value.stroke}:{}),...(value.difficulty===undefined?{}:{difficulty:value.difficulty,seed:value.seed})};
+  return {v:value.v,text:value.text,from:value.from,puzzle:value.puzzle,...(value.v===3?{stroke:value.stroke}:{}),...(value.line===undefined?{}:{line:value.line}),...(value.level===undefined?{}:{level:value.level}),...(value.difficulty===undefined?{}:{difficulty:value.difficulty,seed:value.seed})};
 }
 function encodeLetter(value) {
   if (!validLetter(value)) throw Error('invalid letter');
@@ -28,6 +30,46 @@ function decodeLetter(hash) {
     const value = JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(raw), c=>c.charCodeAt(0))));
     return validLetter(value) ? letterPayload(value) : null;
   } catch { return null; }
+}
+// New lines travel as U+2028, which every earlier version of the page and the app also accepts.
+const packText = text => text.trim().replace(/\r\n?|\n/g,'\u2028');
+const unpackText = text => text.replaceAll('\u2028','\n');
+// How many characters fit on the line: the first and last squares keep their numbers.
+const lineCapacity = squares => squares-2;
+// What appears along the line. A long letter sends a short phrase there, never a cut-off character;
+// both sides use this same function, so the sender's preview is what arrives.
+function lineCharacters(value,squares) {
+  const limit=lineCapacity(squares), clean=text=>letterCharacters(unpackText(text).replace(/\n+/g,' ').trim());
+  const own=value.line===undefined?[]:clean(value.line);
+  if(own.length && own.length<=limit)return own;
+  const all=clean(value.text);
+  if(all.length<=limit)return all;
+  const first=clean(unpackText(value.text).trim().split(/(?<=[。．！？!?\n]|\. )/)[0]);
+  return first.length && first.length<=limit?first:[...all.slice(0,limit-1),'…'];
+}
+// The same line, with more or fewer numbers. It always keeps exactly one answer.
+function strokeForLevel(code,level) {
+  const drawn=strokeBoard(code);
+  if(!drawn || level==='same')return code;
+  const {rows,cols,path}=drawn,total=path.length,steps=[...drawn.clues.values()].sort((a,b)=>a-b);
+  if(level==='easy'){
+    // Adding a true number can never add an answer. Fill the longest stretch first.
+    const goal=Math.max(steps.length+2,Math.ceil(total*0.42));
+    while(steps.length<goal){
+      let at=0;for(let i=1;i<steps.length-1;i++)if(steps[i+1]-steps[i]>steps[at+1]-steps[at])at=i;
+      if(steps[at+1]-steps[at]<2)break;
+      steps.splice(at+1,0,Math.floor((steps[at]+steps[at+1])/2));
+    }
+  }else{
+    // Take a number away only when one answer is still proven; stop looking after a moment.
+    const until=Date.now()+1500;
+    for(const n of letterShuffle(steps.slice(1,-1),letterRandom(total*131+steps.length))){
+      if(Date.now()>until)break;
+      const fewer=new Map(steps.filter(k=>k!==n).map(k=>[path[k-1],k]));
+      if(wovenSolutionCount(rows,cols,fewer,6000)===1)steps.splice(steps.indexOf(n),1);
+    }
+  }
+  return code.replace(/[^_]+$/,steps.join('-'));
 }
 // v3: the sender's own finished stroke, "size_row_column_UDLR…_1-7-…" (written by the iPhone app).
 function strokeBoard(code) {
@@ -208,11 +250,34 @@ let draftSeed = random[0];
 const difficultyNames=EN?{easy:"Easy",normal:"Normal",hard:"Hard"}:{easy:"やさしい",normal:"ふつう",hard:"むずかしい"};
 // Opened from a finished puzzle in the app: the letter travels on that very line.
 const ownStroke=(()=>{const code=new URLSearchParams(location.search).get('stroke');return strokeBoard(code)?code:null;})();
-function draftValue(){if(ownStroke)return {v:3,text:$("message").value.trim(),from:$("sender").value.trim(),puzzle:0,stroke:ownStroke};return {v:2,text:$("message").value.trim(),from:$("sender").value.trim(),puzzle:draftPuzzle,difficulty:$("difficulty").value,seed:draftSeed};}
+const strokeLevels={};
+const chosenLevel=()=>document.querySelector('[name="strokeLevel"]:checked')?.value || 'easy';
+const strokeAt=level=>strokeLevels[level] ||= strokeForLevel(ownStroke,level);
+function draftValue(){
+  const text=packText($("message").value);
+  if(ownStroke){
+    const line=$('linePhrase').value.trim(), level=chosenLevel(), stroke=strokeAt(level);
+    // The short phrase only matters when the letter itself doesn't fit on the line.
+    return {v:3,text,from:$("sender").value.trim(),puzzle:0,stroke,...(line && isLongLetter()?{line}:{}),level:level!=='same' && stroke===ownStroke?'same':level};
+  }
+  return {v:2,text,from:$("sender").value.trim(),puzzle:draftPuzzle,difficulty:$("difficulty").value,seed:draftSeed};}
+const strokeSquares=ownStroke?strokeBoard(ownStroke).path.length:0;
+const letterLength=()=>letterCharacters($('message').value.trim().replace(/\r?\n/g,' ')).length;
+const isLongLetter=()=>!!ownStroke && letterLength()>lineCapacity(strokeSquares);
 const status = text => { $('status').textContent = text; };
 function updateForm() {
   const count = letterCharacters($('message').value).length;
-  $('counter').textContent = tr(`${count}文字`, `${count} ${count === 1 ? 'character' : 'characters'}`);
+  if(ownStroke){
+    const limit=lineCapacity(strokeSquares),long=isLongLetter(),phrase=letterCharacters($('linePhrase').value.trim()).length;
+    $('counter').textContent=tr(`${letterLength()}文字（線の上には${limit}文字まで）`,`${letterLength()} characters (up to ${limit} on the line)`);
+    $('longLetter').hidden=!long;
+    $('lineCounter').textContent=`${phrase}／${limit}`;
+    $('linePhrase').setCustomValidity(long && phrase>limit?tr(`線にのせる言葉は、${limit}文字までにしてください。`,`Keep the words on the line to ${limit} characters.`):'');
+    $('lineResult').textContent=long && $('message').value.trim()?lineCharacters({text:packText($('message').value),...(phrase && phrase<=limit?{line:$('linePhrase').value.trim()}:{})},strokeSquares).join(''):'';
+    const drawn=strokeBoard(strokeAt(chosenLevel())),same=chosenLevel()!=='same' && strokeAt(chosenLevel())===ownStroke;
+    $('strokeLevelNote').textContent=(same?tr('この問題は、これ以上むずかしくできません。同じ問題で届きます。','This one can’t be made harder. It will be sent as it is. '):'')+
+      tr(`${drawn.rows}×${drawn.cols}マス・数字は${drawn.clues.size}個。答えはひとつです。`,`${drawn.rows}×${drawn.cols} squares, ${drawn.clues.size} numbers. There is one answer.`);
+  }else $('counter').textContent = tr(`${count}文字`, `${count} ${count === 1 ? 'character' : 'characters'}`);
   $('message').setCustomValidity(!$('message').value.trim() ? tr('届けたい言葉を書いてください。','Please write your message.') : '');
   if($('message').value.trim()){try{encodeLetter(draftValue());}catch{$('message').setCustomValidity(tr('共有リンクに収まるよう、言葉を少し短くしてください。','Please shorten your message so it fits in the share link.'));}}
   $('sender').setCustomValidity([...$('sender').value].length > 20 ? tr('名前は20文字以内で書いてください。','Please keep your name to 20 characters or fewer.') : '');
@@ -243,11 +308,14 @@ function showLetter(value, preview = false) {
   $('compose').hidden = true; $('receive').hidden = false; $('invalid').hidden = true;
   $('receiveIntro').hidden = false; $('previewBar').hidden = !preview; $('play').hidden = false; $('opened').hidden = true;
   $('letterBody').textContent = ''; $('signature').textContent = '';
-  $('difficultyLabel').textContent=value.difficulty?tr(`難易度：${difficultyNames[value.difficulty]}`,`Difficulty: ${difficultyNames[value.difficulty]}`):'';
+  const levels={easy:tr('やさしめ','On the easy side'),hard:tr('じっくり考える難問','A tough one')};
+  $('difficultyLabel').textContent=[tr(`${board.rows}×${board.cols}マス`,`${board.rows}×${board.cols} squares`),tr(`数字${board.clues.size}個`,`${board.clues.size} numbers`),
+    value.difficulty?tr(`難易度：${difficultyNames[value.difficulty]}`,`Difficulty: ${difficultyNames[value.difficulty]}`):levels[value.level]].filter(Boolean).join(tr('・',' · '));
   $('fromLabel').textContent = value.from ? tr(`${value.from}さんから`, `From ${value.from}`) : tr('言葉を包んだ、小さな贈りもの', 'A small gift of words');
   $('board').replaceChildren();
   $('board').style.gridTemplateColumns=`repeat(${board.cols},1fr)`;
-  $('board').style.gridTemplateRows=`repeat(${board.rows},1fr)`;
+  $('board').style.gridTemplateRows=`repeat(${board.rows},minmax(0,1fr))`;
+  $('board').style.setProperty('--cols',board.cols);
   $('board').style.aspectRatio=`${board.cols} / ${board.rows}`;
   $('board').setAttribute('aria-label',tr(`${board.rows}かける${board.cols}の一筆パズル`,`${board.rows} by ${board.cols} one-stroke puzzle`));
   document.querySelector('svg.route').setAttribute('viewBox',`0 0 ${board.cols*100} ${board.rows*100}`);
@@ -265,6 +333,7 @@ function redraw(note) {
     const endpoint = clue === 1 || clue === board.path.length;
     cell.textContent = clue || (order > 0 ? order : '');
     cell.classList.toggle('endpoint',!!endpoint);
+    cell.classList.toggle('first',clue===1 && !route.length);
     cell.classList.toggle('visited',order > 0); cell.classList.remove('tip');
     cell.setAttribute('aria-label',EN?`Row ${Math.floor(i/board.cols)+1}, column ${i%board.cols+1}, ${clue ? 'pass as step '+clue : 'blank'}${order ? ', visited as step '+order : ''}`:`${Math.floor(i/board.cols)+1}行${i%board.cols+1}列、${clue ? clue+'番目に通るマス' : '空白'}${order ? '、通過済み'+order+'番目' : ''}`);
   }
@@ -296,21 +365,20 @@ function reveal(skipped) {
   $('opened').classList.toggle('animated',!skipped);
   $('unsealedThread').setAttribute('hidden','');
   $('openCaption').textContent = skipped ? tr('手紙を開きました', 'Letter opened') : tr('ひと筆、気持ちがつながりました。', 'One stroke, and the feelings connect.');
-  $('letterBody').textContent = letter.text;
+  $('letterBody').textContent = unpackText(letter.text);
   $('signature').textContent = letter.from ? tr(`${letter.from}より`, `— ${letter.from}`) : '';
   $('createOwn').textContent = previewing ? tr('編集に戻って、この一通を送る', 'Back to editing to send it') : tr('自分も一通つくる', 'Write my own letter');
-  const characters = letterCharacters(letter.text);
-  const fits = characters.length <= route.length-2;
+  const characters = lineCharacters(letter,board.path.length);
   if (!skipped) {
     redraw(); $('play').classList.add('delivered');
     $('guidance').textContent = tr('ひと筆、気持ちがつながりました。', 'One stroke, and the feelings connect.');
     for (let step=0;step<route.length;step++) {
       const cell=$('board').children[route[step]];
       cell.disabled=true;cell.replaceChildren();
-      const text=step===0?'1':step===route.length-1?String(route.length):fits && characters[step-(route.length-1-characters.length)] || '';
+      const text=step===0?'1':step===route.length-1?String(route.length):characters[step-(route.length-1-characters.length)] || '';
       cell.setAttribute('aria-label',text || tr('線でつながるマス','Square on the line'));
       const span=document.createElement('span'); span.textContent=text;
-      if(fits && step>=route.length-1-characters.length && step<route.length-1) {
+      if(step>=route.length-1-characters.length && step<route.length-1) {
         span.className='revealedCharacter';span.style.animationDelay=`${(step-(route.length-1-characters.length))*Math.min(180,2400/characters.length)}ms`;
       }
       cell.appendChild(span);
@@ -318,10 +386,10 @@ function reveal(skipped) {
   }
   const finish=()=>{
     $('opened').hidden=false;focusTitle('openTitle');
-    if(skipped)$('opened').scrollIntoView({block:'start',behavior:'auto'});
+    $('opened').scrollIntoView({block:skipped?'start':'nearest',behavior:skipped?'auto':'smooth'});
   };
   if(skipped || matchMedia('(prefers-reduced-motion: reduce)').matches)finish();
-  else revealTimer=setTimeout(finish,(fits?(characters.length-1)*Math.min(180,2400/characters.length):600)+400);
+  else revealTimer=setTimeout(finish,(characters.length-1)*Math.min(180,2400/characters.length)+700);
 }
 function pointerPoint(event) {
   const rect = $('board').getBoundingClientRect();
@@ -360,9 +428,10 @@ $('hint').onclick=()=>{
 $('skip').onclick=()=>reveal(true);
 $('backToEdit').onclick=showComposer;
 $('createOwn').onclick=()=>{
-  if (!previewing) { history.replaceState(null,'',location.pathname+location.search); $('message').value=''; $('sender').value=''; updateForm(); }
+  if (!previewing) { history.replaceState(null,'',location.pathname+location.search); $('message').value=''; $('sender').value=''; $('linePhrase').value=''; updateForm(); }
   showComposer();
 };
+for(const input of [$('linePhrase'),...document.querySelectorAll('[name="strokeLevel"]')])input.addEventListener('input',updateForm);
 $('message').addEventListener('input',updateForm); $('sender').addEventListener('input',updateForm);
 for (const button of document.querySelectorAll('[data-example]')) button.onclick=()=>{
   if ($('message').value.trim() && !confirm(tr('今の言葉を、この例文に置き換えますか？','Replace your message with this example?'))) return;
@@ -414,7 +483,7 @@ window.addEventListener('pageshow',()=>{pointer=null;previousPoint=null;});
 if(ownStroke){
   // The board is already decided, so the difficulty and "another puzzle" are not asked.
   for(const element of [document.querySelector('label[for="difficulty"]'),$('difficulty'),$('difficultyHelp'),$('newPuzzle'),$('messageHelp')])element.hidden=true;
-  $('ownStroke').hidden=false;
+  $('ownStroke').hidden=false;$('strokeLevels').hidden=false;
   const drawn=strokeBoard(ownStroke),line=$('ownStrokeLine');
   line.parentNode.setAttribute('viewBox',`0 0 ${drawn.cols*100} ${drawn.rows*100}`);
   line.setAttribute('points',drawn.path.map(i=>`${i%drawn.cols*100+50},${Math.floor(i/drawn.cols)*100+50}`).join(' '));

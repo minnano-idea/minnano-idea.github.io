@@ -14,3 +14,15 @@ html[lang="en"] .brand{letter-spacing:-.01em}
 .ownStroke svg{width:96px;height:96px;flex:none}
 .ownStroke polyline{fill:none;stroke:var(--accent);stroke-width:18;stroke-linecap:round;stroke-linejoin:round}
 .ownStroke p{margin:0;font-size:.95rem}
+
+textarea#message{font:inherit;width:100%;min-height:96px;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--fg);resize:vertical}
+.longLetter{margin:0 0 18px;padding:14px;border-radius:12px;background:var(--soft)}.longLetter p{margin:0 0 10px;font-size:.9rem}.longLetter[hidden]{display:none}#lineResult{color:var(--accent);overflow-wrap:anywhere}
+.levels{border:0;margin:0 0 20px;padding:0}.levels legend{font-weight:700;padding:0;margin-bottom:8px}
+.levels label{display:flex;gap:12px;align-items:flex-start;margin:0 0 8px;padding:12px;border:1px solid var(--line);border-radius:12px;cursor:pointer}.levels label:has(:checked){border-color:var(--accent);background:var(--soft)}
+.levels input{width:20px;height:20px;min-height:0;margin:3px 0 0;flex:none;accent-color:var(--accent)}.levels small{display:block;color:var(--muted);font-weight:400}
+.letterBody{white-space:pre-wrap}
+.cell.first{outline:3px solid var(--accent);outline-offset:-3px;animation:firstCell 1.6s ease-in-out 3}@keyframes firstCell{50%{outline-color:transparent}}
+@media(prefers-reduced-motion:reduce){.cell.first{animation:none}}
+/* 数字と文字は、マスの大きさに合わせる（7×7・8×8でもはみ出さず、行の高さもそろう） */
+.boardFrame{container-type:inline-size}.board .cell{min-height:0;line-height:1;overflow:hidden}.cell .revealedCharacter{line-height:1}
+@supports(width:1cqi){.board .cell,.delivered .board .cell{font-size:min(27px,calc(100cqi/var(--cols,4)*.44));margin:min(3px,calc(100cqi/var(--cols,4)*.05));border-radius:min(10px,calc(100cqi/var(--cols,4)*.2))}}
