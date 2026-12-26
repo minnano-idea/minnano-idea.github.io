@@ -26,7 +26,7 @@ const JO5=[['？？？','……いい半歩だ、カイ。','m'],['カイ','聞�
 let KQ=null; // いまの試練 {i,a,lv,lx:借りた神器,bf,go}
 const TRI=[null,
  {a:0,n:'目覚める無銘',s:'竹林の主に、異変が起きている',g:'無銘を手に、宵の竹林へ',b:'黒気のゴウラ',w:['「無銘」を手に戦う','疾走4回ごとに、時が止まる'],lx:['mumei'],c:'走った道が、割れる'},
- {a:1,n:'重なる神器',s:'谷の主が、割れない氷をまとった',g:'神器をふたつ合わせて、氷哭の谷へ',b:'氷獄のヒョウガ',w:['合体技「大噴火」で、氷を溶かせ','「兜」を押すと、大噴火'],lx:['homura','funka'],c:'氷は、合体技でしか溶けない'},
+ {a:1,n:'重なる神器',s:'谷の主が、割れない氷をまとった',g:'神器をふたつ合わせて、氷哭の谷へ',b:'氷獄のヒョウガ',w:['合体技「大噴火」で、氷を溶かせ','「兜」を押すと、大噴火'],lx:['homura','funka'],c:'合体技なら、ひと息で溶ける'},
  {a:3,n:'暴れる炎',s:'炉の主が、我を忘れて暴れている',g:'加護をふたつ受けて、灼熱の炉へ',b:'暴走のグレン',w:['加護「闘気」と「命の泉」を受けて戦う','ほかの主の技も、使ってくる'],bo:['x_rage','x_heal'],c:'ほかの主の技も、使ってくる'},
  {a:5,n:'狼の、本当の力',s:'門の前に、あの影が立っている',g:'師匠の技をぜんぶ持って、天喰いの門へ',b:'天狼アマツ',w:['はじめから、本気でくる','三連の一閃を、3つとも見切れ'],c:'三連の一閃を、3つとも見切れ'}];
 const JNK=['一','二','三','四','五'];
@@ -52,8 +52,10 @@ const KADO={
  HQ:{2:{h:'時を止めて、突進をくじけ',fs:[['charge']],ok:()=>(g.tsN||0)>1||(g.khN||0)>4},
   3:{h:'また凍る。合体技で、溶かせ',fs:[['fan'],['charge']],ok:()=>(g.melN||0)>2||(g.khI||0)>5},
   4:{h:'来る技を、見切れ',fs:0,ok:()=>Object.keys(g.mkv||{}).length>3||(g.khN||0)>6},
-  5:{h:'……三連の一閃が、来る',fs:[['tri']],ok:()=>g.kd&&!g.rd?(g.trE2||0)>0:(g.triN||0)>0||(g.trE||0)>1}},
- free(){if(!g.khF&&(!g.rd&&g.kd!==5||KADO.HQ[g.kd].ok()||g.khH&&g.t-g.khT>10&&(g.kd!==5||((g.rd?g.trE:g.trE2)||0)>0)))g.khF=1;return !!g.khF},
+  5:{h:'……三連の一閃が、来る',fs:[['tri']],ok:()=>g.kd&&!g.rd?HB.triSeen():(g.triN||0)>0||(g.trE||0)>1}},
+ /* 踏みとどまりは、かならず終わる：①見せ場がすんだ　②10秒たった（三連の錠は、三連を1度は見せてから）　③どんな時でも、STM 秒で終わり */
+ STM:20,
+ free(){if(!g.khF&&(!g.rd&&g.kd!==5||KADO.HQ[g.kd].ok()||g.khH&&g.t-g.khT>10&&(g.kd!==5||(g.trE||0)>0&&(g.rd||(g.trE2||0)>0))||g.khH&&g.t-g.khT>KADO.STM))g.khF=1;return !!g.khF},
  stay(e){if(g.khH)return;g.khH=1;g.khT=g.t;g.khA=null;g.khN=g.khI=0;e.sq=0;e.brk=e.op=0;e.cd=.5;if(e.act&&!HB.tri(e))e.act=null;g.zn=g.zn.filter(z=>!z.own);if(!SIM){sfx('warn');g.fx.push({k:'ring',x:e.x,y:e.y,t:0,d:.6,c:'#ffe9a8',z:260});const f=()=>{if(e.dead||!g||!g.khH)return;g.call=null;call('まだだ、カイ','#ffe9a8',2,KADO.HQ[g.kd].h)};if(e.p2&&!(g.call&&g.call.t<1))f();else g.later.push({t:1.3,f})/* 「真の姿」の字のあとで */}},
  // 踏みとどまっている間の技。4つめの錠は、まだ見切っていない技から
  fs(){const q=KADO.HQ[g.kd];if(q.fs)return q.fs;const L=['charge','slam','bolt','lava','fan','quake'],M=g.mkv||{},N=L.filter(k=>!M[k]);return(N.length?N:L).map(k=>[k])},

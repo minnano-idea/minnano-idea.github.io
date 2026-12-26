@@ -26,6 +26,8 @@ const RB={
  can:a=>KR.on(a,1)&&(S.clear[a]||0)>0&&!(a===0&&!has('dodge')),
  rec:(a,d)=>(S.te||{})[a+'-'+d]||{m:0},
  st:m=>[1,2,4].map(b=>m&b?'★':'☆').join(''),
+ /* 結果の画面の星（自由・師匠・門で同じ形）。前からの星と、今回の星を分けて見せる。L=[[条件,前からあるか,今回できたか,今回の数]] */
+ tem:(L,ft)=>`<div class="tem">${L.map(([q,o,n,c])=>`<p class="${o||n?'on':''} ${n&&!o?'nw':''}"><i>${o||n?'★':'☆'}</i><span>${q}</span><em class="${n?'':'old'}">${n?o?'今回も':'達成！':o?'達成ずみ':c||''}</em></p>`).join('')}${ft?`<small>${ft}</small>`:''}</div>`,
  /* 自由手合わせの力。
     そろえる：レベル・刃の強さ（強化と性能）・特性・秘宝・百柱の主の力・重ね
     そのまま効く：着けている神器の技・覚醒の技・刃の種類と色・合体技・おぼえた技
@@ -47,7 +49,7 @@ const RB={
   o.n=(o.n||0)+1;if(win){o.w=(o.w||0)+1;L.forEach((x,i)=>{if(x[1])o.m|=1<<i});if(!t0||t<t0){o.t=+t.toFixed(1);o.e=TEA.gear()}}S.te=Object.assign({},S.te,{[k]:o});save();
   const lf=win?0:Math.max(1,Math.ceil(r.boss.hp/r.boss.max*100)),W=win?null:KR.why(r),sc=x=>x.toFixed(1)+'秒';
   $('#rs').innerHTML=`<div class="rvh2"><img src="art/b${a}.webp" alt=""><div><small>自由手合わせ${d>1?'　'+dn(d):''}</small><h2 class="${win?'':'lose'}">${win?'見事！':`あと <b>${lf}%</b>`}</h2>${win?`<p>${!t0?`${sc(t)}で勝った`:t<t0?`${sc(t0)} → <b>${sc(t)}</b>　自己記録！`:`${sc(t)}　（自己記録 ${sc(t0)}）`}</p>`:''}</div></div>
-  <div class="tem">${L.map((x,i)=>`<p class="${o.m&(1<<i)?'on':''} ${!(m0&(1<<i))&&o.m&(1<<i)?'nw':''}"><i>${o.m&(1<<i)?'★':'☆'}</i><span>${x[0]}</span>${x[2]&&!(o.m&(1<<i))?`<em>${x[2]}</em>`:''}</p>`).join('')}</div>
+  ${RB.tem(L.map((x,i)=>[x[0],m0&(1<<i),x[1],x[2]]))}
   ${TG.html(r,win)}${W?`<div class="krw"><p>${W.t}</p>${W.x||''}<small>${W.s}</small>${W.n?`<em>${W.n}</em>`:''}</div>`:''}
   <div class="gos rvg"><button id="r1" class="pri big">もう一度</button><div class="row">${KEI.can('dodge')&&r.mkE&&(r.mkE.hay+r.mkE.oso+r.mkE.muki+r.mkE.ren)>1?'<button id="r4" class="txt">見切りの稽古</button>':''}<button id="r2" class="txt">神器を変える</button><button id="r3" class="txt">出陣の画面</button></div></div>`;
   show('result');sfx(win?'lv':'hurt');if(o.m!==m0)setTimeout(()=>sfx('jingi'),350);$('#r1').onclick=()=>RB.te(a,d);$('#r2').onclick=()=>{home();TEA.pop('f',a)};$('#r3').onclick=()=>home();if($('#r4'))$('#r4').onclick=()=>KEI.run('dodge',()=>RB.te(a,d),1)},

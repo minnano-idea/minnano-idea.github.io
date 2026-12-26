@@ -44,3 +44,24 @@ const YK={
  line(a,c){const x=YK.at(a)||YK.main();if(!x)return'';const h=x.q.a===a;return`<button class="ykl ${h?'here':''} ${c||''}" data-yk="${x.j}"><img src="${iicon({j:x.j})}" alt=""><span><small>約束の1本</small><b>「${sn(x.j)}」</b></span><em>${h?'':A[x.q.a].n+'の<br>'}${x.q.boss?(h?'ここの':'')+'主を倒せば':(h?'背負った':'')+'獣を倒せば'}、<u>必ず</u></em></button>`},
  bind(el){el.querySelectorAll('[data-tn]').forEach(e=>e.onclick=()=>{sfx('ui');TEA.pop(e.dataset.tn)});el.querySelectorAll('[data-yk]').forEach(e=>e.onclick=()=>{sfx('ui');jPop(e.dataset.yk)})},
 };
+/* ===== 受け取り（12/26 第5版）=====
+   戦いで出た装備は、出たその時に S.pd（受け取り待ち）へ書いておく。手元に入る時に、S.pd から S.inv へ移す。1回の保存に両方が入るので、どこで閉じても、消えず、増えない。
+   前は、約束と「受け取った印」を先に保存して、神器そのものは引き抜くまで記録に無かったので、引き抜く前に閉じると、両方なくなっていた。
+   ・個体（付いた力・レベル・番号）ごと書くので、開きなおしても、別の物にはならない　・番号（id）で見分けるので、2つにはならない */
+const PD={
+ has:it=>(S.pd||[]).some(x=>x.id===it.id),
+ put(L){const A=[].concat(L).filter(it=>it&&!PD.has(it)&&!S.inv.some(x=>x.id===it.id));if(A.length)S.pd=[...(S.pd||[]),...A]},
+ out(it){if(S.pd){S.pd=S.pd.filter(x=>x.id!==it.id);if(!S.pd.length)delete S.pd}},
+ // 引き抜く神器：出したら、すぐ保存する
+ pull(o){PD.put(o.it);g.pull=o},
+ // 記録を読んだ時（起動・控えからもどす・文字で移す）。部品がそろう前（PD.on の前）は、何もしない
+ run(){if(!PD.on)return false;const b=!!S.pd||!S.pdM;PD.settle();PD.mig();return b},
+ // 待っている物を、ぜんぶ手元へ（開きなおした時・戦いをやめた時）。知らせたい神器は S.pdN に番号を残す
+ settle(){const L=S.pd||[];if(!L.length){delete S.pd;return}const no=[],n=[];for(const it of L){if(!it||it.id==null||S.inv.some(x=>x.id===it.id))continue;if(it.j&&!J[it.j]){no.push(it);continue}delete it.pulled;it.nw=1;S.inv.push(it);if(it.j){gotJ(it.j);n.push(it.id)}}if(no.length)S.pd=no;else delete S.pd;if(n.length)S.pdN=[...(S.pdN||[]),...n]},
+ // 開きなおした後のホームで、手に入れた神器の画面を出す
+ show(){if(g||!S.pdN)return false;let it=null;while(S.pdN.length&&!it)it=S.inv.find(x=>x.id===S.pdN[0])||(S.pdN.shift(),null);if(!it){delete S.pdN;save();return false}S.pdN.shift();if(!S.pdN.length)delete S.pdN;save();it.lt=1;jingi(it);delete it.lt;return true},
+ /* 前の版で消えた約束を、1回だけさがす。「受け取った印の数」より「手に入れた神器の数」が少なければ、受け取れていない物が、たしかにある。
+    その時だけ、その主に負けた事があり、その主に効く神器を1つも手に入れていない約束を、もどす（神器そのものは配らない。もう一度倒せば必ず手に入る） */
+ mig(){if(S.pdM)return;S.pdM=1;const K=Object.keys(S.rvG||{}),got=J1.reduce((n,j)=>n+Math.max(S.jdex[j]||0,S.inv.filter(i=>i.j===j).length),0);let m=K.length-(S.mt?1:0)-got;
+  for(const k of K){if(m<=0)break;const a=Math.floor(k/100),d=k%100,o=(S.rvl||{})[k];if(!(a<6&&d>0&&o&&o.n)||KR.L(a).some(j=>S.jdex[j]||KR.has(j))||YK.band(a,d))continue;S.rvG=Object.assign({},S.rvG);delete S.rvG[k];S.vw=Object.assign({},S.vw,{[k]:{a,d,j:null,t:Date.now()}});m--}},
+};

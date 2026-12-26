@@ -53,7 +53,7 @@ const KR={
   return[...new Set([y&&y.j,S.aim])].filter(ok)},
  nuJ:()=>KR.nuL()[0]||null,
  nu(){if(g.nuD)return;const L=KR.nuL();if(!L.length)return;g.nuD=1;L.forEach((j,n)=>g.later.push({t:(SIM?.1:2.4)+n*3,f:()=>{if(g.state!=='play')return;const p=P(),q=R()*TAU,e=spawnE(E.findIndex(x=>x.j===j),clamp(p.x+Math.cos(q)*270,90,WW-90),clamp(p.y+Math.sin(q)*290,150,WH-110));e.nu=j;e.sh=0;e.ln=0;e.max=e.hp=e.max*16;e.s*=1.9;e.r*=1.7;e.born=.8;g.cam.look=0;if(!SIM){call('神器を背負った獣！','#ffd85a',1.8,'「'+sn(j)+'」'+(KR.sure(j)?'を取り返せ':'の欠片を、はぎ取れ'));sfx('warn');g.shake=14}}}))},
- nuDie(e){const j=e.nu;g.nuK=1;if(KR.sure(j)){KR.took(j);S.pity[e.t]=0;const it=makeItem(g.lv,4,{j});if(SIM||g.pull){getItem(it);return}g.pull={x:clamp(e.x,90,WW-90),y:clamp(e.y,160,WH-190),it,t:0,bi:g.area,f:e.face,nu:1};mood='quiet'}
+ nuDie(e){const j=e.nu;g.nuK=1;if(KR.sure(j)){KR.took(j);S.pity[e.t]=0;const it=makeItem(g.lv,4,{j});if(SIM||g.pull){getItem(it);return}PD.pull({x:clamp(e.x,90,WW-90),y:clamp(e.y,160,WH-190),it,t:0,bi:g.area,f:e.face,nu:1});save();mood='quiet'}
   else{S.frag[j]=(S.frag[j]||0)+5;if(!SIM){num(e.x,e.y-60,'欠片 +5','#ffd85a',1.8);coach(`「${sn(j)}」　あと${KR.need(j)}回の狩りで、手に入る`)}}},
  nuDraw(e){const s=e.s,q=.5+.5*Math.sin(g.t*5);cx.globalCompositeOperation='lighter';cx.globalAlpha=.42+.18*q;cx.drawImage(glow('#ffd85a'),e.x-s*.8,e.y-s*.85,s*1.6,s*1.6);cx.globalAlpha=1;cx.globalCompositeOperation='source-over';const im=KR.im(e.nu);if(im&&im.width){const z=62;cx.save();cx.translate(e.x,e.y-s*.62+Math.sin(g.t*3)*5);cx.drawImage(glow('#ffffff'),-z*.7,-z*.7,z*1.4,z*1.4);cx.drawImage(im,-z/2,-z/2,z,z);cx.restore()}},
  im(j){const k='kr_'+j;if(!KR.ims)KR.ims={};if(!KR.ims[k]){const i=new Image();i.src=iicon({j});KR.ims[k]=i}return KR.ims[k]},
