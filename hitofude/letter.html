@@ -27,6 +27,7 @@
 <section id="compose" aria-labelledby="composeTitle">
 <div class="intro"><span class="eyebrow" data-en="A LITTLE EFFORT, A LOT OF HEART.">ひと手間に、気持ちを込めて。</span><h1 id="composeTitle" data-en-html="Wrap your words<br>in one stroke.">言葉を、<br>一筆に包んで。</h1><p data-en-html="Turn a simple “thank you” into something fun to open.<br>Your words arrive at the end of a short puzzle.">いつもの「ありがとう」に、開く楽しみを。<br>短いパズルの先で、あなたの言葉が届きます。</p></div>
 <form id="letterForm" class="paper">
+<div id="ownStroke" class="ownStroke" hidden><svg viewBox="0 0 400 400" aria-hidden="true"><polyline id="ownStrokeLine" points=""/></svg><p data-en-html="This letter opens with <strong>the line you just drew</strong>.<br>They solve the same puzzle, and your words appear.">あなたが描いた<strong>この一筆</strong>で届きます。<br>相手が同じパズルを解くと、あなたの言葉があらわれます。</p></div>
 <label for="message" data-en="Your message">届けたい言葉</label>
 <input id="message" required placeholder="いつもありがとう" data-en-ph="Thanks for everything" aria-describedby="messageHelp" autocomplete="off">
 <div class="fieldHelp"><span id="messageHelp" data-en="The board grows with the length of your message.">文字数に合わせて盤面が大きくなります。</span><output id="counter" for="message">0文字</output></div>

@@ -3,15 +3,16 @@
 const letterSegmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('ja', {granularity:'grapheme'}) : null;
 function letterCharacters(text) { return letterSegmenter ? [...letterSegmenter.segment(text)].map(part=>part.segment) : [...text]; }
 function validLetter(value) {
-  return !!value && (value.v === 1 || value.v === 2) && typeof value.text === 'string' &&
-    value.text.trim().length > 0 && value.text.length <= 6000 && (value.v === 2 || letterCharacters(value.text).length <= 9) && !/[\r\n]/.test(value.text) &&
+  return !!value && (value.v === 1 || value.v === 2 || value.v === 3) && typeof value.text === 'string' &&
+    value.text.trim().length > 0 && value.text.length <= 6000 && (value.v >= 2 || letterCharacters(value.text).length <= 9) && !/[\r\n]/.test(value.text) &&
     typeof value.from === 'string' && [...value.from].length <= 20 &&
     !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(value.text + value.from) &&
     !/[\r\n]/.test(value.from) && Number.isInteger(value.puzzle) && value.puzzle >= 0 && value.puzzle < 4 &&
+    (value.v === 3 ? value.puzzle === 0 && strokeBoard(value.stroke) !== null : value.stroke === undefined) &&
     (value.difficulty === undefined ? value.seed === undefined : value.v === 2 && ['easy','normal','hard'].includes(value.difficulty) && Number.isInteger(value.seed) && value.seed >= 0 && value.seed <= 4294967295);
 }
 function letterPayload(value) {
-  return {v:value.v,text:value.text,from:value.from,puzzle:value.puzzle,...(value.difficulty===undefined?{}:{difficulty:value.difficulty,seed:value.seed})};
+  return {v:value.v,text:value.text,from:value.from,puzzle:value.puzzle,...(value.v===3?{stroke:value.stroke}:{}),...(value.difficulty===undefined?{}:{difficulty:value.difficulty,seed:value.seed})};
 }
 function encodeLetter(value) {
   if (!validLetter(value)) throw Error('invalid letter');
@@ -28,7 +29,23 @@ function decodeLetter(hash) {
     return validLetter(value) ? letterPayload(value) : null;
   } catch { return null; }
 }
-function letterBoard(rotation, count = 9, version = 1, difficulty, seed) {
+// v3: the sender's own finished stroke, "size_row_column_UDLR…_1-7-…" (written by the iPhone app).
+function strokeBoard(code) {
+  const match=typeof code==='string' && code.length<=400 && /^([4-8])_([0-7])_([0-7])_([UDLR]+)_(\d+(?:-\d+)*)$/.exec(code);
+  if(!match)return null;
+  const size=Number(match[1]),path=[],seen=new Set();let row=Number(match[2]),col=Number(match[3]);
+  for(const move of ' '+match[4]){
+    if(move==='U')row--;if(move==='D')row++;if(move==='L')col--;if(move==='R')col++;
+    const cell=row*size+col;
+    if(row<0 || col<0 || row>=size || col>=size || seen.has(cell))return null;
+    seen.add(cell);path.push(cell);
+  }
+  const steps=match[5].split('-').map(Number);
+  if(path.length!==size*size || steps[0]!==1 || steps.at(-1)!==path.length || steps.some((n,i)=>i>0 && n<=steps[i-1]))return null;
+  return {rows:size,cols:size,path,clues:new Map(steps.map(n=>[path[n-1],n]))};
+}
+function letterBoard(rotation, count = 9, version = 1, difficulty, seed, stroke) {
+  if(version===3)return strokeBoard(stroke);
   if(version===2 && difficulty!==undefined)return difficultyBoard(count,difficulty,seed);
   if(version === 2)return adaptiveBoard(rotation,count);
   const transform = index => {
@@ -189,7 +206,9 @@ const random = new Uint32Array(1); crypto.getRandomValues(random);
 const draftPuzzle = random[0] % 4;
 let draftSeed = random[0];
 const difficultyNames=EN?{easy:"Easy",normal:"Normal",hard:"Hard"}:{easy:"やさしい",normal:"ふつう",hard:"むずかしい"};
-function draftValue(){return {v:2,text:$("message").value.trim(),from:$("sender").value.trim(),puzzle:draftPuzzle,difficulty:$("difficulty").value,seed:draftSeed};}
+// Opened from a finished puzzle in the app: the letter travels on that very line.
+const ownStroke=(()=>{const code=new URLSearchParams(location.search).get('stroke');return strokeBoard(code)?code:null;})();
+function draftValue(){if(ownStroke)return {v:3,text:$("message").value.trim(),from:$("sender").value.trim(),puzzle:0,stroke:ownStroke};return {v:2,text:$("message").value.trim(),from:$("sender").value.trim(),puzzle:draftPuzzle,difficulty:$("difficulty").value,seed:draftSeed};}
 const status = text => { $('status').textContent = text; };
 function updateForm() {
   const count = letterCharacters($('message').value).length;
@@ -219,7 +238,7 @@ function showComposer() {
 }
 function showLetter(value, preview = false) {
   clearTimeout(revealTimer); $('play').classList.remove('delivered');
-  letter = value; board = letterBoard(value.puzzle,letterCharacters(value.text).length,value.v,value.difficulty,value.seed); route = []; opened = false; previewing = preview;
+  letter = value; board = letterBoard(value.puzzle,letterCharacters(value.text).length,value.v,value.difficulty,value.seed,value.stroke); route = []; opened = false; previewing = preview;
   pointer = null; previousPoint = null;
   $('compose').hidden = true; $('receive').hidden = false; $('invalid').hidden = true;
   $('receiveIntro').hidden = false; $('previewBar').hidden = !preview; $('play').hidden = false; $('opened').hidden = true;
@@ -262,6 +281,8 @@ function takeStep(cell) {
   if (route.length && (!adjacent(route.at(-1),cell,board.cols) || route.includes(cell))) return;
   const clue = board.clues.get(cell);
   if (clue && clue !== route.length+1) { redraw(tr(`「${clue}」のマスは、${clue}番目に通ります。`,`The “${clue}” square must be step ${clue}.`)); return; }
+  const due = [...board.clues.values()].find(n=>n===route.length+1);
+  if (!clue && due) { redraw(tr(`次は「${due}」のマスを通ろう。`,`Next, pass the “${due}” square.`)); return; }
   route.push(cell);
   if (route.length === board.path.length) { reveal(false); return; }
   redraw();
@@ -279,16 +300,17 @@ function reveal(skipped) {
   $('signature').textContent = letter.from ? tr(`${letter.from}より`, `— ${letter.from}`) : '';
   $('createOwn').textContent = previewing ? tr('編集に戻って、この一通を送る', 'Back to editing to send it') : tr('自分も一通つくる', 'Write my own letter');
   const characters = letterCharacters(letter.text);
+  const fits = characters.length <= route.length-2;
   if (!skipped) {
     redraw(); $('play').classList.add('delivered');
     $('guidance').textContent = tr('ひと筆、気持ちがつながりました。', 'One stroke, and the feelings connect.');
     for (let step=0;step<route.length;step++) {
       const cell=$('board').children[route[step]];
       cell.disabled=true;cell.replaceChildren();
-      const text=step===0?'1':step===route.length-1?String(route.length):characters[step-(route.length-1-characters.length)] || '';
+      const text=step===0?'1':step===route.length-1?String(route.length):fits && characters[step-(route.length-1-characters.length)] || '';
       cell.setAttribute('aria-label',text || tr('線でつながるマス','Square on the line'));
       const span=document.createElement('span'); span.textContent=text;
-      if(step>=route.length-1-characters.length && step<route.length-1) {
+      if(fits && step>=route.length-1-characters.length && step<route.length-1) {
         span.className='revealedCharacter';span.style.animationDelay=`${(step-(route.length-1-characters.length))*Math.min(180,2400/characters.length)}ms`;
       }
       cell.appendChild(span);
@@ -299,7 +321,7 @@ function reveal(skipped) {
     if(skipped)$('opened').scrollIntoView({block:'start',behavior:'auto'});
   };
   if(skipped || matchMedia('(prefers-reduced-motion: reduce)').matches)finish();
-  else revealTimer=setTimeout(finish,(characters.length-1)*Math.min(180,2400/characters.length)+400);
+  else revealTimer=setTimeout(finish,(fits?(characters.length-1)*Math.min(180,2400/characters.length):600)+400);
 }
 function pointerPoint(event) {
   const rect = $('board').getBoundingClientRect();
@@ -389,4 +411,12 @@ function loadHash() {
 }
 window.addEventListener('hashchange',loadHash);
 window.addEventListener('pageshow',()=>{pointer=null;previousPoint=null;});
+if(ownStroke){
+  // The board is already decided, so the difficulty and "another puzzle" are not asked.
+  for(const element of [document.querySelector('label[for="difficulty"]'),$('difficulty'),$('difficultyHelp'),$('newPuzzle'),$('messageHelp')])element.hidden=true;
+  $('ownStroke').hidden=false;
+  const drawn=strokeBoard(ownStroke),line=$('ownStrokeLine');
+  line.parentNode.setAttribute('viewBox',`0 0 ${drawn.cols*100} ${drawn.rows*100}`);
+  line.setAttribute('points',drawn.path.map(i=>`${i%drawn.cols*100+50},${Math.floor(i/drawn.cols)*100+50}`).join(' '));
+}
 updateForm();loadHash();
