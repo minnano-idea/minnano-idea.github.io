@@ -167,6 +167,28 @@ const HB={
  // 三連の一閃だけは、危険度が高くても、危険度1と同じ長さだけ青くともる（ほかの技は、そのまま）
  mkX:z=>z&&z.tri?Math.max(0,MKW[0]-HB.mkW()):0,
  mkRest:()=>{const p=P();return p.iai?0:Math.max(0,MKC-(g.t-(p.dt0==null?-9:p.dt0)))},
+/* --- 戦いの字（傷の数字・技の名前・知らせ）を描く（第7版） ---
+    大事な順：カイ → 攻撃の予告 → 見切りの合図 → 会心・合体技・受けた傷 → ふつうの傷。
+    ここは「描く時」だけ。数字の入れ方・寿命・乱数は変えない（変えると、師匠の試練が「だれでも同じ戦い」でなくなる）
+      ふつうの傷：小さく、早く消える。近くの雑魚の分は1つの数にまとめる。カイと予告の上では、うすくする
+      会心・受けた傷：前のまま。カイの体の上には出さない（上へずらす）
+      言葉（技の名前・レベル）：カイと、まだ落ちていない赤い円をよけて置く。あいた所が無ければ、体力の帯の下に小さく出す */
+ nums(mkb){cx.textAlign='center';cx.lineJoin='round';const p=P(),PL=[],hz=g.hs&&g.state==='play'&&g.hs.t<.24,L0=g.cam.x-VW/2,T0=g.cam.y-VH/2,CR='#ffe45e',Z=g.zn.filter(z=>z.t>0&&z.r<=150),
+   hit=(x,y,w,h,X,Y,r)=>{const a=Math.max(x-w,Math.min(X,x+w))-X,b=Math.max(y-h*.8,Math.min(Y,y))-Y;return a*a+b*b<r*r},kai=(x,y,w,h,r=30)=>hit(x,y,w,h,p.x,p.y-12,r),zn=(x,y,w,h)=>Z.some(z=>hit(x,y,w,h,z.x,z.y,z.r*.85)),
+   pl=(x,y,w,z)=>PL.some(q=>Math.abs(q[0]-x)<q[1]+w-10&&Math.abs(q[2]-y)<(q[3]+z)*.46);let M=null;
+  for(const n of g.num){if(hz&&!n.hu||n.lab&&n.hd)continue;const f=Math.max(0,n.t/.75),nm=n.sum!=null&&n.c!==CR&&!n.hu,wd=!n.hu&&(n.lab||(n.wd==null?n.wd=typeof n.v==='string'&&/[^0-9.,万億兆京+-]/.test(n.v):n.wd));let v=n.v,al=f>.6?(1-f)/.4:1;
+   if(nm){al=f>.35?1-(f-.35)/.4:1;if(!n.bs){if(n.mg)continue;if(!n.mm){if(M&&M.t<.3&&Math.hypot(M.x-n.x,M.y-n.y)<78){(M.mm=M.mm||[]).push(n);n.mg=1;continue}M=n}if(n.mm)v=fe(n.mm.reduce((s,q)=>s+q.sum,n.sum))}if(al<=0)continue}
+   let z=n.lab?Z.length?21:25:nm?(n.bs?21:n.mm?16:13)*(f<.12?.6+f*4:1.08-f*.15):(n.s>1?19:15)*(wd?Math.min(n.s,1.3):n.s)*(f<.12?.6+f*4:1.08-f*.15);if(mkb&&!n.hu&&!n.lab)al*=.3;
+   const set=()=>{cx.font=`900 ${z|0}px "Reggae One","Hiragino Sans",sans-serif`;return cx.measureText(v).width/2+8};let nw=set(),x=n.x+n.vx*f,y=n.y-38*f;const TP=T0+(g.boss&&HB.py?HB.py+30:64),BT=T0+VH-150;if(g.boss&&HB.py)y=Math.max(y,TP);
+   if(!n.lab&&!n.hu&&(x<L0-10||x>L0+VW+10))continue;x=nw*2>VW?g.cam.x:clamp(x,L0+nw,L0+VW-nw);
+   if(g.call&&!n.hu){const cy=T0+Math.max(VH*(g.call.y||.27),g.boss&&HB.py?HB.py+22:0),b=cy+(g.call.sub?62:36);if(y>cy-52&&y<b)y=b}
+   if(wd){const X=d=>clamp(x+d,L0+nw,L0+VW-nw),bad=(d,o)=>{const q=y+o,u=X(d);return q<TP||q>BT||kai(u,q,nw,z,38)||zn(u,q,nw,z)||pl(u,q,nw,z)};if(bad(n.ox||0,n.oy||0)){let O=null;for(const o of[-34,-62,46,-90,74,-118,102,-146,130])for(const d of[0,-90,90])if(!O&&!bad(d,o))O=[d,o];if(O){n.ox=O[0];n.oy=O[1]}else{n.ox=n.oy=0;z=17;nw=set();x=clamp(g.cam.x,L0+nw,L0+VW-nw);y=TP+16;while(pl(x,y,nw,z)&&y<TP+80)y+=19;al*=zn(x,y,nw,z)?.4:.85}}x=X(n.ox||0);y+=n.oy||0;PL.push([x,nw,y,z])}
+   else if(nm){if(kai(x,y,nw,z,24)||zn(x,y,nw,z))al*=.3}
+   else if(n.hu||n.s>1){/* 会心は大きいまま。ほかの字・カイ・予告の円の外へずらす（あいた所が無ければ、予告の上では少しうすく） */const X=d=>clamp(x+d,L0+nw,L0+VW-nw),at=(d,o,k)=>{const u=X(d),q=y+o;return q>=TP&&!pl(u,q,nw,z)&&(n.hu||!kai(u,q,nw,z,26)&&(k||!zn(u,q,nw,z)))},fd=k=>{for(const d of[0,-64,64])for(const o of[0,-28,-54,-80,30,58])if(at(d,o,k))return[d,o]};let O=n.oy!=null&&at(n.ox||0,n.oy,0)?[n.ox||0,n.oy]:fd(0);if(!O){O=fd(1);if(!O&&!n.hu)continue;if(!n.hu)al*=.75}O=O||[0,0];n.ox=O[0];n.oy=O[1];x=X(O[0]);y+=O[1];PL.push([x,nw,y,z])}
+   else if(kai(x,y,nw,z,24)||zn(x,y,nw,z))al*=.4;
+   cx.globalAlpha=clamp(al,0,1);cx.lineWidth=z<17?3:4;cx.strokeStyle='#1a0a16';cx.strokeText(v,x,y);cx.fillStyle=n.c;cx.fillText(v,x,y)}cx.globalAlpha=1},
+ // まん中の大きな字：2回目からの技の名前（小さい字）が、赤い円の上に来た時だけ、うすくする
+ cq(c){if((c.z||1)>=1)return 1;const y=Math.max(VH*(c.y||.27),g.boss&&HB.py?HB.py+22*c.z:0)-9,q=g.zn.some(z=>z.t>0&&z.r<=150&&Math.abs(z.x-g.cam.x)<z.r*.85+c.t.length*13&&Math.abs(z.y-g.cam.y+VH/2-y)<z.r*.85+12);c.q=(c.q==null?1:c.q)+((q?.35:1)-(c.q==null?1:c.q))*.3;return c.q},
  mkOk(){const p=P();return has('dodge')&&g.state==='play'&&!p.dash&&!p.leap&&!(p.mk>g.t)&&!(g.freeze>0)&&!kmUp()&&HB.mkRest()<=0},
  // 青い輪が出る条件：受け付けていて、W 秒のうちにカイへ当たる攻撃がある
  mkNow(){return HB.mkOk()?HB.mkT(HB.mkW()):null},

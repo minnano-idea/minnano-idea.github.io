@@ -20,7 +20,9 @@ const SD={
  // --- 狙える神器の1行：約束の1本 → 狙っている神器 → この地の主の神器 ---
  pz(a,d){const y=a<6?YK.at(a):null;if(y)return{j:y.j,t:'約束の1本',e:'1回で必ず',g:1};
   const j=S.aim;if(j&&J[j]&&!J[j].ev&&!J[j].mo&&!hvJ(j)){const w=where(j);if(!w.any&&w.a===a)return{j,t:'狙っている神器',e:KR.need&&EKI[j]?KR.need(j)===1?'1回で必ず':`あと${KR.need(j)}回で必ず`:w.boss&&rvDrop(j,a)?'必ず出る':'',g:1}}
-  const k=B[a].j;return{j:k,t:hvJ(k)?'この主の神器':'狙える神器',e:rvDrop(k,a)?'必ず出る':'',g:0}},
+  const k=B[a].j;return{j:k,t:j===k?'狙っている神器':hvJ(k)?'この主の神器':'狙える神器',e:rvDrop(k,a)?'必ず出る':'',g:j===k?1:0}},
+ // 欠片の進みぐあい。集め始めた主の神器だけ、同じ行の右はしに小さく（0の時と、もう持っていて狙っていない時は出さない）
+ fg(j){const n=S.frag[j]||0;if(!n||!where(j).boss||hvJ(j)&&S.aim!==j)return'';return n>=FRAG?'<small class="fgr full">本物にできる</small>':`<small class="fgr"><u><s style="width:${n/FRAG*100}%"></s></u>欠片 ${n}/${FRAG}</small>`},
  // --- 知らせの1行。0か1つ ---
  nt(st,kt){const a=S.area,n=KADO.nx();if(n){const t=KADO.ti(n);return{k:'kd',h:`<small>${KADO.nm(n)}</small><b>「${t.n}」</b>${KADO.locks(n-1)}`,f:()=>KADO.pop(n)}}
   if(!kt||kt[0]!=='強敵')return null;const gm=a>5?Math.round(Math.min(2,st.gm)*100):100;
@@ -35,13 +37,13 @@ const SD={
   <header class="sdh"><p class="sdl"><small>レベル</small><b class="${S.ld?'ldn':''}">${LVe()}</b><i><u style="width:${xpP()}%"></u></i></p><p class="sdc"><small>第${i>5?'二':'一'}章</small>${CHN[i>5?1:0]}</p><button id="mn" aria-label="メニュー">${SD.ic('mn')}${SD.dotM()?'<i class="dot"></i>':''}</button></header>
   <section class="sds" id="scn"><img class="bs" src="art/b${i}.webp" alt="${b.n}" style="--x:${P[0]}%;--y:${P[1]}%;--s:${P[2]}"><h1 class="vt">${a.n}</h1><em class="${rv?'rv':S.clear[i]?'ok':''}">${rv?'再戦':S.clear[i]?'討伐':'未踏'}</em><img class="hr" src="art/h3.webp" alt="カイ"></section>
   <section class="sdp"><div class="sdw"><h2>${b.n}</h2>${rv?`<small>前は、あと ${rv.best}%</small>`:''}<p>弱点 <b style="color:${EL[w].c}">${EL[w].n}</b></p></div>
-  <button id="tg" class="sdz ${z.g?'g':''}" aria-label="${z.t}　${sn(z.j)}"><img src="${iicon({j:z.j})}" class="${S.jdex[z.j]?'':'dm'}" alt=""><span><small>${z.t}</small><b>${sn(z.j)}</b></span>${z.e?`<em>${z.e}</em>`:''}<i class="ar"></i></button>
+  <button id="tg" class="sdz ${z.g?'g':''}" aria-label="${z.t}　${sn(z.j)}"><img src="${iicon({j:z.j})}" class="${S.jdex[z.j]?'':'dm'}" alt=""><span><small>${z.t}</small><b>${sn(z.j)}</b></span>${z.e||SD.fg(z.j)?`<em>${z.e}${SD.fg(z.j)}</em>`:''}<i class="ar"></i></button>
   ${nt?`<button id="ntc" class="sdn ${nt.k}">${nt.h}<i class="ar"></i></button>`:''}
   <button id="go" class="cta"><b>出陣</b><span>危険度 ${d}${RB.ok(i,d)?`　${mob?'道中から':'主の前から'}`:''}</span></button></section>`;
   $('#go').onclick=SD.go;$('#mn').onclick=()=>{sfx('ui');menu()};$('#tg').onclick=()=>{sfx('ui');jPop(z.j)};if($('#ntc'))$('#ntc').onclick=()=>{sfx('ui');nt.f()};
   // 絵を横へはらうと、となりの地（えらぶ所は「狩場」。前からの操作も残す）
   const s=$('#scn');let sx=null;s.onpointerdown=e=>sx=e.clientX;s.onpointerup=e=>{if(sx!==null&&Math.abs(e.clientX-sx)>60){const n=S.area+(e.clientX<sx?1:-1);if(n>=0&&n<12&&(n>5)===(S.area>5)&&unlocked(n))SD.at(n)}sx=null}},
- at(n){if(n===S.area)return;sfx('ui');S.area=n;S.dg=fitDg(n);save();render()},
+ at(n){if(n===S.area)return;sfx('ui');goTo(n);save();render()},
  // ===== 下の帯：出陣の画面では3つ。ほかの画面では「もどる」と「メニュー」 =====
  nav(){const h=tab==='home',ke=[0,1,2,3,4,5].some(RB.can),L=h?[['map','狩場',SD.dotA(),SD.map],['eq','装備',SD.dotE(),()=>SD.tab('eq')],['ke','稽古',ke&&SD.dotK(),SD.keiko]]:[['bk','出陣の支度へ',0,()=>{if(tab==='eq')S.inv.forEach(i=>delete i.nw);SD.tab('home')}],['mn','メニュー',SD.dotM(),()=>menu()]];
   const o=$('#nav');o.className=h?'n3':'n2';o.style.gridTemplateColumns='';o.innerHTML=L.map(([k,n,dt])=>`<button data-t="${k}">${SD.ic(k)}<span>${n}</span>${dt?'<i class="dot" aria-label="新しい知らせ"></i>':''}</button>`).join('');
@@ -64,10 +66,10 @@ const SD={
    ${RB.ok(a,d)?`<div class="seg sdy"><button data-y="0" class="${SD.mob()?'':'on'}">主の前から</button><button data-y="1" class="${SD.mob()?'on':''}">道中から</button></div>`:''}
    ${hhRv()&&S.clear[a]||hhN(a)?`<button id="shh" class="sdr"><img src="art/z${a}.webp" class="${hhN(a)?'':'q'}" alt=""><span><b>主の秘宝</b><small>${hhN(a)?hhN(a)>=3?'超になっている':`${hhN(a)}つ持っている`:'ごくまれに落とす'}</small></span><em>${hhRv()?pct(hhRate(d)):''}</em><i class="ar"></i></button>`:''}</div>`:''}
   ${on?KR.mtl(a):''}
-  <div class="sda">${[0,1,2,3,4,5].map(n=>{const i=n+c*6,u=unlocked(i),m=u?mk(i):'',w=u?weakOf(i,i===a?d:fitDg(i)):1;/* 弱点は危険度で変わる。その地を押した時の危険度で見せる */return`<button class="sdr ${i===a?'on':''}" data-a="${i}" ${u?'':'disabled'}><img src="art/b${i}.webp" class="${u?'':'q'}" alt=""><span><b>${u?A[i].n:'？？？'}</b><small>${u?`${B[i].n}　弱点 <u style="color:${EL[w].c}">${EL[w].n}</u>`:`${unlocked(i-1)?A[i-1].n+'の主':'前の地の主'}を討つと、ひらく`}</small>${m?`<small class="mk">${m}</small>`:''}</span><em>${!u?'':i===a?'いま、ここ':S.clear[i]?`討伐<br>危険度${S.clear[i]}`:'未踏'}</em></button>`}).join('')}</div>
+  <div class="sda">${[0,1,2,3,4,5].map(n=>{const i=n+c*6,u=unlocked(i),m=u?mk(i):'',w=u?weakOf(i,goDg(i)):1;/* 弱点は危険度で変わる。その地を押した時の危険度で見せる */return`<button class="sdr ${i===a?'on':''}" data-a="${i}" ${u?'':'disabled'}><img src="art/b${i}.webp" class="${u?'':'q'}" alt=""><span><b>${u?A[i].n:'？？？'}</b><small>${u?`${B[i].n}　弱点 <u style="color:${EL[w].c}">${EL[w].n}</u>`:`${unlocked(i-1)?A[i-1].n+'の主':'前の地の主'}を討つと、ひらく`}</small>${m?`<small class="mk">${m}</small>`:''}</span><em>${!u?'':i===a?'いま、ここ':`${S.clear[i]?S.clear[1]?`討伐は${S.clear[i]}まで`:'討伐':'未踏'}${S.clear[1]?`<b>${dn(goDg(i))}へ</b>`:''}`}</em></button>`}).join('')}</div>
   ${S.clear[0]&&!(ch2()&&S.c2)?`<p class="lead sdq">第二章　${S.clear[5]?'門の錠 '+KADO.locks(KADO.jo()):'第一章の、門の向こう'}</p>`:''}${gOn()&&dayW()?'<p class="lead sdq">今日の1勝目　<b>福玉 +20</b></p>':''}`;
   const re=()=>{save();render();SD.mapD((S.area>5?1:0))};o.parentNode.scrollTop=top;KR.bind(o,a);YK.bind(o);if($("#shh"))$("#shh").onclick=()=>{sfx('ui');hhSheet()};
-  o.querySelectorAll('[data-c]').forEach(e=>e.onclick=()=>{sfx('ui');SD.mapD(+e.dataset.c)});o.querySelectorAll('[data-d]').forEach(e=>e.onclick=()=>{sfx('ui');S.dg=+e.dataset.d;re()});o.querySelectorAll('[data-y]').forEach(e=>e.onclick=()=>{sfx('ui');SD.wy=[SD.wk(),+e.dataset.y];re()});
+  o.querySelectorAll('[data-c]').forEach(e=>e.onclick=()=>{sfx('ui');SD.mapD(+e.dataset.c)});o.querySelectorAll('[data-d]').forEach(e=>e.onclick=()=>{sfx('ui');S.dg=DGP[S.area]=+e.dataset.d;re()});o.querySelectorAll('[data-y]').forEach(e=>e.onclick=()=>{sfx('ui');SD.wy=[SD.wk(),+e.dataset.y];re()});
   o.querySelectorAll('[data-a]').forEach(e=>e.onclick=()=>{const n=+e.dataset.a;$('#dt').hidden=true;if(n===S.area){sfx('ui');render()}else SD.at(n)})},
  // ===== 稽古：手合わせ・師匠の試練・門の試練・三連の稽古 =====
  keiko(){const te=[0,1,2,3,4,5].filter(RB.can),n=TEA.nw(),tr=S.te||{},w=Object.keys(tr).filter(k=>tr[k].m&1).length,L=[

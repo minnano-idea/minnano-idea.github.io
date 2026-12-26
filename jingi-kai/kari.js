@@ -13,8 +13,8 @@ const KRL=[ // 主ごとの、効く神器（左ほどすすめる）
  ['naru','hoshi','raishin','kuro','senri','shura','fukai','ryu','funka']];
 // 主の技の名前と、よけ方（ひとこと）
 // 第二章の神の技（負けた画面で、名前と、どうよけるか）
-const MVN2={ring:['水の輪','輪のすき間へ はじけ'],fan:['扇の波','主の横へ、まわれ'],tide:['大波','波の切れ目へ はじけ'],tide3:['大津波','波の切れ目へ はじけ'],gale:['かまいたち','主から、はなれろ'],gale3:['大かまいたち','主から、はなれろ'],charge:['突進','赤い線の、横へ はじけ'],vine:['茨','茨と茨の、間へ'],vine3:['大茨','茨と茨の、間へ'],rain:['天の雨','足を止めるな'],slam:['叩きつけ','影から、はなれろ'],hand:['骨の手','影から、はなれろ'],hand3:['骨の大手','影から、はなれろ'],blink:['鏡うつり','主の横へ、まわれ'],blink4:['鏡の乱れ舞い','主の横へ、まわれ'],spiral:['うずまき','主から、はなれろ'],sun3:['日輪','大きな影の、外へ']};
-const MVN={charge:['突進','赤い線の、横へ はじけ'],slam:['跳びかかり','影から、はなれろ'],quake:['地響き','主のふところへ、踏みこめ'],fan:['氷の息','円のすき間へ はじけ'],rain:['降る氷','足を止めるな'],buki:['吹雪','白い輪の中へ'],taiko:['太鼓の雷','太鼓をつなぐ糸を断て'],bolt:['落雷','足を止めるな'],cross:['十字の雷','線と線の、間へ'],moe:['炎の構え','消えるまで、さわるな'],lava:['溶けた床','赤い床に、とどまるな'],yami:['闇の珠','円の外へ はじけ'],spiral:['うずまき','主から、はなれろ'],mure:['影狼','2頭をつなぐ糸を断て'],issen:['一閃','当たる直前に、主へ はじけ'],tri:['三連の一閃','青くなるたびに、主へ はじけ'],kage:['影分身','影のある方だけを、斬れ'],ware:['割れる道','主の真うしろを、追わない'],pillar:['氷の柱','']};window.MVN1=MVN;
+const MVN2={ring:['水の輪','輪のすき間へ、弾こう'],fan:['扇の波','主の横へ、まわろう'],tide:['大波','波の切れ目へ、弾こう'],tide3:['大津波','波の切れ目へ、弾こう'],gale:['かまいたち','主から、離れよう'],gale3:['大かまいたち','主から、離れよう'],charge:['突進','赤い線が出たら、横へ弾こう'],vine:['茨','茨と茨の、間へ弾こう'],vine3:['大茨','茨と茨の、間へ弾こう'],rain:['天の雨','足を止めずに、弾きつづけよう'],slam:['叩きつけ','赤い円が出たら、横へ弾こう'],hand:['骨の手','赤い円が出たら、横へ弾こう'],hand3:['骨の大手','赤い円が出たら、横へ弾こう'],blink:['鏡うつり','主の横へ、まわろう'],blink4:['鏡の乱れ舞い','主の横へ、まわろう'],spiral:['うずまき','主から、離れよう'],sun3:['日輪','大きな円の、外へ弾こう']};
+const MVN={charge:['突進','赤い線が出たら、横へ弾こう'],slam:['跳びかかり','赤い円が出たら、横へ弾こう'],quake:['地響き','主のふところへ、踏みこもう'],fan:['氷の息','円のすき間へ、弾こう'],rain:['降る氷','足を止めずに、弾きつづけよう'],buki:['吹雪','白い輪の中へ、入ろう'],taiko:['太鼓の雷','太鼓をつなぐ糸を、断とう'],bolt:['落雷','足を止めずに、弾きつづけよう'],cross:['十字の雷','赤い線と線の、間へ弾こう'],moe:['炎の構え','炎が消えるまで、距離を取ろう'],lava:['溶けた床','赤い床から、すぐに出よう'],yami:['闇の珠','円の外へ、弾こう'],spiral:['うずまき','主から、離れよう'],mure:['影狼','2頭をつなぐ糸を、断とう'],issen:['一閃','当たる直前に、主へ弾こう'],tri:['三連の一閃','青くなるたびに、主へ弾こう'],kage:['影分身','影のある方だけを、斬ろう'],ware:['割れる道','主の真うしろを、追わない'],pillar:['氷の柱','赤い円が出たら、横へ弾こう']};window.MVN1=MVN;
 const KR={
  on:(a,d)=>typeof a==='number'&&a>=0&&a<6&&!omOn(a,d),
  L:a=>KRL[a]||[],
@@ -37,8 +37,10 @@ const KR={
  need:j=>KR.grudge(j)||KR.tok(j)?1:Math.max(1,Math.ceil((FRAG-(S.frag[j]||0))/5)),
  sure:j=>!KR.has(j)&&(KR.grudge(j)||S.aim===j&&KR.tok(j)||S.aim===j&&(S.frag[j]||0)+5>=FRAG),
  took(j){if(YK.took(j));else if(KR.tok(j))delete S.mt;else S.frag[j]=Math.max(0,(S.frag[j]||0)+5-FRAG)},
- // 狩りに行く：迷わず、その場で始まる
- go(j){const q=where(j);S.aim=j;YK.pick(j);S.area=q.a;S.dg=clamp(Math.min(fitDg(q.a),Math.max(1,S.clear[q.a]||1)),1,mxD(q.a));const n=MQ.auto();SR.tal();save();start(S.area,S.dg);if(n)note(n)},
+ /* 狩りの危険度：いまの地なら、選んでいる危険度のまま。別の地なら、越えた所まで（lo＝負けた画面から。負けた危険度で、もう一度狩らせない） */
+ dg:(a,lo)=>!lo&&a===S.area?goDg(a):clamp(Math.min(lo?fitDg(a):goDg(a),Math.max(1,S.clear[a]||1)),1,mxD(a)),
+ // 狩りに行く：迷わず、その場で始まる。d は、ボタンに書いた危険度。装備は替えない（第7版。前は、始まる直前に自動で着替えていた）
+ go(j,d){const q=where(j),D=d||KR.dg(q.a);S.aim=j;YK.pick(j);S.area=q.a;S.dg=D;SR.tal();save();start(S.area,S.dg)},
  // 着ける：その主に効く神器を、空いた所や、効かない装備の所へ（着けた名前を返す）
  wear(a){const out=[];for(const j of KR.L(a)){if(!KR.has(j)||KR.worn(j))continue;const it=KR.best(j);if(!it)continue;const sl=it.k==='c'?['c1','c2']:[it.k];const free=sl.find(s=>{const o=eqItem(s);return !o||!(o.j&&KR.L(a).includes(o.j))&&!MQ.hold(s)});if(!free)continue;S.eq[free]=it.id;out.push(j)}return out},
  rdy:()=>!!S.rv&&KR.on(...S.rv)&&(KR.L(S.rv[0]).some(j=>KR.has(j))||KR.fx(...S.rv)>=1.5),
@@ -72,26 +74,26 @@ const KR={
       「勝てた」とは言わない（計算は見つもり）。すすめる技は、会得している物・いま組めている合体技だけ */
  kmY(r){const f=r.kmF;if(!f||!f.can)return null;const ki=f.ki,m=r.wz&&r.wz.mk||0,n=f.fk==null?2:f.fk,w=weakOf(r.area,r.dg),wk=r.st.elm!==w&&!(r.tkn||[]).length,
    tip=has('iai')&&(m||!has('dodge'))?'金色の隙に<b>居合</b>を決めて、炎をともせ':has('dodge')?'<u>青くなった瞬間に</u><b>見切って</b>、<u>炎をともせ</u>':r.st.cb.length?'<b>合体技</b>を主に当てて、炎をともせ':'',
-   top3=[.1,.2,.3,.45].some(l=>KR.kmIf(f,3,6,l))/* すぐに、とても速く弾いても届かない時だけ「装備が足りない」と言う */,fast=ki>2?top3:f.rt<3.2&&KR.kmIf(f,ki,4),q=KR.kmW(f),gear=wk?`「${EL[w].n}」の刃か神器なら、<b>もっと強く押せる</b>`:'いまの装備では、<b>押す力が足りない</b>',lv='つぎは　<b>レベルと装備</b>を上げて';
+   top3=[.1,.2,.3,.45].some(l=>KR.kmIf(f,3,6,l))/* すぐに、とても速く弾いても届かない時だけ「装備が足りない」と言う */,fast=ki>2?top3:f.rt<3.2&&KR.kmIf(f,ki,4),q=KR.kmW(f),gear=wk?`「${EL[w].n}」の刃か神器なら、<b>もっと強く押せる</b>`:'いまの装備では、<b>押す力が足りない</b>',lv='つぎは　<u><b>装備</b>を整えて、</u><u>押す力を上げよう</u>';
   const[s,t]=n<1?['ぶつかったら、<b>すばやく弾こう</b>',top3?'':'いまの装備では、押す力も足りない']:n<2?['1回押せた。<b>続けて弾こう</b>',top3?'':'いまの装備では、押す力も足りない']:!top3?[gear,lv]:fast?['もう少し<b>速く、何度も</b>弾こう','']:ki<3&&tip?[q||'<b>炎</b>が、足りなかった','つぎは　'+tip]:[gear,wk?'':lv];
-  return{t:`<u>${f.n>1?f.n+'度目の':''}力くらべで、</u><u><b>押し負けた</b></u>`,x:`<div class="kmp"><span>始まりの炎</span>${[0,1,2].map(i=>`<i class="${i<ki?'on':''}"></i>`).join('')}<b>${ki}<small>/3</small></b><span class="kmn">弾いた</span><b>${n}<small>回</small></b></div>`,s,n:t,k:'km'}},
+  return{y:n<2||top3&&fast?'fast':!top3?'gear':ki<3&&tip?'fire':'gear',t:`<u>${f.n>1?f.n+'度目の':''}力くらべで、</u><u><b>押し負けた</b></u>`,x:`<div class="kmp"><span>始まりの炎</span>${[0,1,2].map(i=>`<i class="${i<ki?'on':''}"></i>`).join('')}<b>${ki}<small>/3</small></b><span class="kmn">弾いた</span><b>${n}<small>回</small></b></div>`,s,n:t,k:'km'}},
  // 主の守りを、破れていない
  wall(r,b,hp){if(b.bi===1&&!r.melN&&(r.icH||0)>=4&&hp>.55)return{t:'<b>氷の鎧</b>を、割りきれなかった',s:'火の神器なら、ひと太刀で溶ける',k:'ic'};
   if(b.bi===4&&!r.arN&&hp>.45)return{t:'<b>鎧</b>を、崩せなかった',s:'紫の灯を倒してから、「兜」で砕く',k:'ar'};
   if((b.bi===2||b.bi===5)&&!r.cutN&&(r.tkN||0)>0&&hp>.45)return{t:'<b>糸</b>を、断てなかった',s:'「旋」で、糸をまとめて断つ',k:'tk'};return null},
- tw(top,mk,T){const M=T[top[0]];return{t:`<u>「<b>${M[0]}</b>」に、</u><u>${top[1].n}回当たった</u>`,s:mk||M[1],k:mk?'mk':top[0]}},
+ tw(top,mk,T){const M=T[top[0]],n=top[1].n;return{t:top[0]==='moe'?`<u><b>燃えている主</b>に、</u><u>${n>1?n+'回':''}さわった</u>`:n>1?`<u>「<b>${M[0]}</b>」に、</u><u>${n}回当たった</u>`:`「<b>${M[0]}</b>」に当たった`,s:mk||M[1],k:mk?'mk':top[0]}},
  why(r){const L=r.hl||[],b=r.boss,T={},MVN=r.area>5?MVN2:window.MVN1;let S0=0;for(const h of L){const k=h.w==='km'?'km':h.w==='moe'?'moe':h.mv||'';if(k){T[k]=T[k]||{n:0,f:0,mk:{}};T[k].n++;T[k].f+=h.f;if(h.mk)T[k].mk[h.mk]=(T[k].mk[h.mk]||0)+1}S0+=h.f}
   if(!b)return{t:'敵に<b>囲まれた</b>',s:has('spin')?'囲まれたら「旋」で払う':'一列に並んだ所を、斬りぬける',k:'mob'};
   const l=L[L.length-1],top=Object.entries(T).sort((x,y)=>y[1].f-x[1].f)[0],hp=b.hp/b.max,mk=KR.mkw(top);
   /* 守りを一度も破れず、ほとんど減らせていないなら、力くらべの前に、それがいちばんの理由 */const wl=KR.wall(r,b,hp);if(wl&&hp>.88)return wl;
-  if(T.km&&(l&&l.w==='km'||top&&top[0]==='km'||T.km.f>=S0*.45))return KR.kmY(r)||{t:'力くらべで、<b>押し負けた</b>',s:r.st.elm!==weakOf(r.area,r.dg)&&!(r.tkn||[]).length?`弱点「${EL[weakOf(r.area,r.dg)].n}」の刃や、効く神器があると、強く押せる`:(r.kmR||0)<2.3?'もっと<b>速く、何度も</b>弾こう':'いまの装備では、<b>押す力が足りない</b>',k:'km'};
+  if(T.km&&(l&&l.w==='km'||top&&top[0]==='km'||T.km.f>=S0*.45))return KR.kmY(r)||{y:(r.kmR||0)<2.3?'fast':'gear',t:'力くらべで、<b>押し負けた</b>',s:r.st.elm!==weakOf(r.area,r.dg)&&!(r.tkn||[]).length?`弱点「${EL[weakOf(r.area,r.dg)].n}」の刃や、効く神器があると、強く押せる`:(r.kmR||0)<2.3?'もっと<b>速く、何度も</b>弾こう':'いまの装備では、<b>押す力が足りない</b>',k:'km'};
   /* 守り（氷・鎧・糸）を破れず、ほとんど減らせていない時は、それがいちばんの理由。少しは減らせているなら、いちばん痛かった技が先 */if(wl&&hp>.72)return wl;
   if(top&&top[1].n>1&&top[1].f>=S0*.5&&MVN[top[0]])return KR.tw(top,mk,MVN);
   if(wl)return wl;
   if(top&&top[1].n>=2&&MVN[top[0]])return KR.tw(top,mk,MVN);
   if(r.area<6&&(r.opT||0)<r.t*.1&&hp>.5)return{t:'<b>隙</b>に、斬りこめなかった',s:'主が金色に光ったら、斬る',k:'op'};
-  return top&&MVN[top[0]]?{t:`「<b>${MVN[top[0]][0]}</b>」に当たった`,s:mk||MVN[top[0]][1],k:mk?'mk':top[0]}:{t:'<b>攻撃を受けすぎた</b>',s:'赤い所から、はなれて斬る',k:'zone'}},
- card(j,o={}){const q=where(j),n=KR.need(j);return`<button class="krc ${o.own?'own':''} ${o.top?'krt':''}" data-kr="${j}"><img src="${iicon({j})}" alt=""><span><b>${sn(j)}<i>${EKI[j].r}</i></b><small>${EKI[j].t}</small></span><em>${o.own?'着ける':`${A[q.a].n}<u>${n===1?'1回で必ず':'あと'+n+'回'}</u>`}</em></button>`},
+  /* 傷の3つに1つより多くを占める技だけ、名前を言う。散らばっている時は、技の名を決めつけない */return top&&MVN[top[0]]&&top[1].f>S0*.34?KR.tw(top,mk,MVN):{t:'<b>攻撃を受けすぎた</b>',s:'赤い所が出たら、外へ弾こう',k:'zone'}},
+ card(j,o={}){const q=where(j),n=KR.need(j);return`<button class="krc ${o.own?'own':''} ${o.top?'krt':''}" data-kr="${j}"><img src="${iicon({j})}" alt=""><span><b>${sn(j)}<i>${EKI[j].r}</i></b><small>${EKI[j].t}</small></span><em>${o.own?'着ける':`${A[q.a].n}<br>${dn(KR.dg(q.a,1))}<u>${n===1?'1回で必ず':'あと'+n+'回'}</u>`}</em></button>`},
  // 着ける枠。護符は、空き → 自分で選んでいない物 → この主に効かない物、の順にゆずってもらう
  slot1(it,a){if(it.k!=='c')return it.k;const C=['c1','c2'],nk=s=>{const o=eqItem(s);return !(o&&o.j&&KR.L(a).includes(o.j))};return C.find(s=>!eqItem(s))||C.find(s=>!MQ.hold(s)&&nk(s))||C.find(nk)||C.find(s=>!MQ.hold(s))||'c2'},
  // 出陣の画面：この主に効く神器の列（金の枠＝着けている、明るい＝持っている、影＝まだ）

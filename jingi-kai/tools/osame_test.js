@@ -1,0 +1,19 @@
+// 勝った画面の演出（光→欠片のゲージ）を、最後まで見る・飛ばす・連打する・途中で開き直す のどれでも、報酬がちょうど1回だけ残るか（第7版）。
+// 本物の指のタップで押す。node tools/osame_test.js ポート [場面,…]
+const L=require('./lib.js');const PT=process.argv[2]||'8765',ON=(process.argv[3]||'初入手,重複,欠片,完成,狙い').split(',');
+(async()=>{const {b,p,er}=await L.open(PT,{w:393,h:852,to:9000});let ok=0,n=0;const C=(t,v,x)=>{n++;if(v)ok++;console.log(v?'○':'×',t,x==null?'':typeof x==='string'?x:JSON.stringify(x))};
+const SET=c=>{SEED(77);MK({lv:35,c:c==='初入手'||c==='重複'?3:12,d:2,js:c==='重複'?['homura','setsu']:['setsu']});S.c2=1;for(let i=0;i<12;i++)S.heard[i]=1;S.g150=1;S.gy=500;S.tq2=1;S.pity={};S.frag={gasha:c==='完成'?14:3};S.inv=S.inv.filter(i=>i.j!=='gasha');if(c==='狙い')S.aim='gasha';save();const boss=c==='初入手'||c==='重複';if(boss)S.pity.b0=99;S.area=boss?0:9;S.dg=1;start(S.area,1);TOBOSS();if(!boss)g.fin=0;
+ const e=g.boss;e.born=0;g.state='play';e.km=null;g.kmW=1;e.gd=0;e.hp=1;e.p2=1;SEED(5);hurtE(e,50,{cb:1});const G=g;for(let i=0;i<1500&&scr!=='result';i++){if(g)step(1/60);if(g&&g.pull&&g.pull.t>.4)pullOut();const q=$('#jn');if(q&&!$('#jg').hidden)q.click()}return scr};
+const st=()=>p.evaluate(()=>JSON.stringify({inv:S.inv.map(i=>[i.j||i.k,i.lv,i.r,i.aw||0].join(':')).sort(),fr:S.frag,gy:S.gy,xp:[S.lv,Math.round(S.xp)],jx:S.jdex,cl:S.clear,runs:S.runs}));
+const eq=()=>p.evaluate(()=>JSON.stringify([S.eq,S.mq||[]]));
+const at=async q=>p.evaluate(q=>{const e=[...document.querySelectorAll(q)].find(e=>e.offsetParent);if(!e)return null;const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]},q);
+const open=async c=>{await p.goto(`http://localhost:${PT}/jingi-kai/`);await p.waitForTimeout(250);await p.evaluate(L.mk);return p.evaluate(SET,c)};
+for(const c of ON){const s0=await open(c);await p.waitForTimeout(2300);const A=await st(),q0=await eq(),vis=await p.evaluate(()=>{const m=document.querySelector('#rs .srg');return m?m.innerText.replace(/\s+/g,' '):''});
+ C(`${c}：結果の画面まで進む`,s0==='result',vis);
+ await open(c);await p.touchscreen.tap(196,300);await p.waitForTimeout(60);const v1=await p.evaluate(()=>{const m=document.querySelector('#rs .srg');return m?m.innerText.replace(/\s+/g,' '):''});C(`${c}：飛ばしても、すぐ同じ数字になり、記録も同じ`,v1===vis&&await st()===A,v1===vis?'':v1);
+ await open(c);for(let i=0;i<14;i++){await p.touchscreen.tap(196,300);await p.waitForTimeout(25)}C(`${c}：連打しても、記録は同じ`,await st()===A&&await p.evaluate(()=>scr)==='result');
+ await open(c);await p.waitForTimeout(500);await p.reload();await p.waitForTimeout(500);const R=await st();C(`${c}：演出の途中で開き直しても、記録は同じ`,R===A,R===A?'':A+' ≠ '+R);
+ // 進むボタンを、演出の途中に5回連打：戦いは1つだけ始まり、装備も報酬も変わらない
+ await open(c);const r1=await at('#r1'),t1=await p.evaluate(()=>document.querySelector('#r1').innerText.replace(/\s+/g,' '));for(let i=0;i<5;i++)await p.touchscreen.tap(r1[0],r1[1]);await p.waitForTimeout(400);const Z=JSON.parse(await st()),A0=JSON.parse(A);C(`${c}：進むボタン「${t1.slice(0,16)}」を連打すると、戦いが1つだけ始まる・装備はそのまま・報酬は1回`,await p.evaluate(()=>!!g)&&Z.runs-A0.runs===1&&await eq()===q0&&JSON.stringify(Z.inv)===JSON.stringify(A0.inv)&&JSON.stringify(Z.fr)===JSON.stringify(A0.fr)&&Z.gy===A0.gy,[await p.evaluate(()=>g?`${g.area}-${g.dg}の戦い`:scr),Z.runs-A0.runs]);
+ if(c==='完成'){await open(c);await p.waitForTimeout(2300);const x=await at('#rs [data-ex]');if(x)for(let i=0;i<5;i++)await p.touchscreen.tap(x[0],x[1]);await p.waitForTimeout(500);const d=await p.evaluate(()=>[S.inv.filter(i=>i.j==='gasha').length,S.frag.gasha]);C('完成：「本物にする」を連打しても、神器は1つだけ・欠片は15だけ減る',!!x&&d[0]===1&&d[1]===A0.fr.gasha-15,d);await p.reload();await p.waitForTimeout(500);const d2=await p.evaluate(()=>[S.inv.filter(i=>i.j==='gasha').length,S.frag.gasha]);C('完成：そのあと開き直しても同じ',String(d)===String(d2),d2)}}
+console.log(`${ok}/${n}　エラー ${er.length} ${er[0]||''}`);await b.close();process.exit(ok===n&&!er.length?0:1)})().catch(e=>{console.log('落ちた',e.message.slice(0,500));process.exit(1)})

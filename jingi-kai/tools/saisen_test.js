@@ -22,6 +22,8 @@ const same = (a, b) => JSON.stringify(a.eq) === JSON.stringify(b.eq) && a.mq ===
         tap: async q => { await p.click(q); await p.waitForTimeout(250); },
         // 戦いが始まるまで待つ（師匠の声などは、つぎへ）
         battle: async () => { for (let i = 0; i < 16; i++) { await p.waitForTimeout(250); const s = await p.evaluate(() => { if (scr === 'battle' && g) return 1; const e = [...document.querySelectorAll('#vo button,#pro button')].find(x => x.offsetParent); if (e) e.click(); return 0; }); if (s) return true; } return false; },
+        // その字のボタン（主役の #r1 か、下の #r0。装備の提案は、わけによって主役になったり下になったりする）
+        bt: async t => await p.evaluate(t => { for (const q of ['#r1', '#r0']) { const e = document.querySelector(q); if (e && e.offsetParent && e.innerText.includes(t)) return q; } return '#r1'; }, t),
         reload: async () => { await p.reload(); await p.waitForTimeout(700); },
       };
       await act(h);
@@ -36,7 +38,7 @@ const same = (a, b) => JSON.stringify(a.eq) === JSON.stringify(b.eq) && a.mq ===
   const s1 = () => { MK({ lv: 20, c: 2, d: 1, js: ['setsu', 'koori', 'kage', 'homura'], r: 2 }); FIX('setsu', 'koori'); GOLOSE(1, 1); };
   J('今の装備で再戦', s1, async h => {
     const a = await h.sn();
-    await h.tap(await h.has('#r0') ? '#r0' : '#r1');
+    await h.tap(await h.bt('今の装備で再戦'));
     C('今の装備で再戦：戦いが始まる', await h.battle());
     const b = await h.sn(); C('今の装備で再戦：装備も固定も、そのまま', same(a, b), b.nm);
     await h.reload(); const c = await h.sn(); C('今の装備で再戦：読み直しても、同じ', same(a, c), c.nm);
@@ -79,9 +81,9 @@ const same = (a, b) => JSON.stringify(a.eq) === JSON.stringify(b.eq) && a.mq ===
   });
   // ⑤ 装備を整えて再戦：拾った強い兜と鎧。神器の固定は外れない
   J('装備を整えて再戦', () => { MK({ lv: 12, c: 1, d: 1, js: ['kage'], r: 0 }); FIX('kage'); S.area = 1; S.dg = 1; save(); start(1, 1); TOBOSS(); S.inv.push(makeItem(24, 3, { k: 'w', wt: 'katana' }), makeItem(24, 3, { k: 'b' })); LOSE(); }, async h => {
-    const a = await h.sn(), t = (await h.txt('#r1')).replace(/\n+/g, '／'); C('整えて再戦：ボタンが出る', /整えて再戦/.test(t), t);
+    const a = await h.sn(), id5 = await h.bt('整えて再戦'), t = (await h.txt(id5)).replace(/\n+/g, '／'); C('整えて再戦：ボタンが出る', /整えて再戦/.test(t), t);
     C('整えて再戦：押す前は、替わっていない', !/剛力|獣断ち/.test(a.nm) && /(武器|鎧).*(→|替える)/.test(t), a.nm);
-    await h.tap('#r1'); if (await h.has('#mq1')) { const x = await h.sn(); C('整えて再戦：一覧の間は、替わっていない', same(a, x)); await h.tap('#mq1'); }
+    await h.tap(id5); if (await h.has('#mq1')) { const x = await h.sn(); C('整えて再戦：一覧の間は、替わっていない', same(a, x)); await h.tap('#mq1'); }
     const g = await h.battle(), b = await h.sn(); C('整えて再戦：影踏みの固定はそのまま', g && b.eq.f === a.eq.f && /影踏み〔固〕/.test(b.nm), b.nm); await h.reload(); const c = await h.sn(); C('整えて再戦：読み直しても、同じ', same(b, c), c.nm);
   });
   // ⑥ 戦果の「もう一度」：焔喰を手に入れて「しまう」→ もう一度、で固定が外れない（依頼の再現条件）
@@ -93,7 +95,7 @@ const same = (a, b) => JSON.stringify(a.eq) === JSON.stringify(b.eq) && a.mq ===
   // ⑦ 大物・今月の主：今の装備で再戦
   for (const kd of ['om', 'mo']) J(kd === 'om' ? '大物：今の装備で再戦' : '今月の主：今の装備で再戦', `(()=>{const kd=${JSON.stringify(kd)};MK({lv:60,c:6,d:3,js:['homura','setsu','naru','koori','kage']});S.clear[1]=2;if(kd==='mo'){S.c2=1;for(let i=6;i<12;i++)S.clear[i]=2;S.c2b=60}FIX('naru','koori');if(kd==='om'){for(let t=0;t<4&&!g;t++)omGo(t)}else moGo(1);window.T0=SLOTS.map(([k])=>S.eq[k]);TOBOSS();LOSE()})()`, async h => {
     const nm = kd === 'om' ? '大物' : '今月の主', a = await h.sn(); C(nm + '：鳴神断と氷渡りの固定のまま負けた', /鳴神断〔固〕/.test(a.nm) && /氷渡り〔固〕/.test(a.nm), a.nm);
-    await h.tap(await h.has('#r0') ? '#r0' : '#r1'); const g = await h.battle(), b = await h.sn(); C(nm + '：今の装備で再戦しても、同じ', g && same(a, b), b.nm);
+    await h.tap(await h.bt('今の装備で再戦')); const g = await h.battle(), b = await h.sn(); C(nm + '：今の装備で再戦しても、同じ', g && same(a, b), b.nm);
     await h.reload(); const c = await h.sn(); C(nm + '：読み直しても、同じ', same(a, c), c.nm);
   });
   // 3つずつ同時に

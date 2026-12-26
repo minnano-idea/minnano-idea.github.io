@@ -195,7 +195,7 @@ function rvGot(r){if(!SIM&&r.rvW===undefined&&rvOk(r))r.rvW=rvWin(r)}
 // 弱点の色の神器で、次に取りに行くのがいちばん近いもの
 const rvSure=j=>!!j&&!!JEL[j]&&!hvJ(j)&&!Object.keys(JEL).some(k=>JEL[k]===JEL[j]&&hvJ(k)&&!J[k].mo)&&B.findIndex(b=>b.j===j)>=0; // その色の神器をまだ1つも持っていない
 const rvDrop=(j,a0)=>where(j).boss&&KR.sure(j)||rvSure(j)&&(!!S.rv&&!!rvO(...S.rv)&&!KR.on(...S.rv)&&S.rv[0]!==a0&&JEL[j]===weakOf(...S.rv)||omLost()>=0&&JEL[j]===S.om.el); // 負けた主の弱点の色で、その色のはじめの1本なら、主を倒せば必ず手に入る
-function rvHunt(a,d){const w=weakOf(a,d),L=Object.keys(JEL).filter(j=>JEL[j]===w&&J[j]&&(!J[j].ch||ch2())&&!J[j].ev&&!J[j].mo&&!hvJ(j)).map(j=>{const q=where(j);if(!unlocked(q.a)||q.boss&&!S.clear[q.a])return null;const fr=S.frag[j]||0,sure=q.boss&&q.a!==a&&rvSure(j);const dg=clamp(Math.max(1,S.clear[q.a]||1),1,mxD(q.a));return{j,q,fr,dg,sure,v:(q.boss?fr/FRAG:Math.min(1,(S.pity[q.id]||0)/PITY)*.8)+(wkX(j)>1?.3:0)+(q.boss?.1:0)+(sure?9-q.a*.1:0)+(q.boss&&fr>=FRAG?20:0)}}).filter(Boolean).sort((x,y)=>y.v-x.v);return L[0]||null}
+function rvHunt(a,d){const w=weakOf(a,d),L=Object.keys(JEL).filter(j=>JEL[j]===w&&J[j]&&(!J[j].ch||ch2())&&!J[j].ev&&!J[j].mo&&!hvJ(j)).map(j=>{const q=where(j);if(!unlocked(q.a)||q.boss&&!S.clear[q.a])return null;const fr=S.frag[j]||0,sure=q.boss&&q.a!==a&&rvSure(j);const dg=KR.dg(q.a,1);return{j,q,fr,dg,sure,v:(q.boss?fr/FRAG:Math.min(1,(S.pity[q.id]||0)/PITY)*.8)+(wkX(j)>1?.3:0)+(q.boss?.1:0)+(sure?9-q.a*.1:0)+(q.boss&&fr>=FRAG?20:0)}}).filter(Boolean).sort((x,y)=>y.v-x.v);return L[0]||null}
 // その神器があったら、押す力がどこまで伸びるか
 function kmWith(a,d,j){const id=S.id,it=makeItem(Math.max(1,S.lv),4,{j});S.inv.push(it);try{return MQ.free(()=>kmTry(a,d,()=>ready(1)))}finally{S.inv=S.inv.filter(x=>x!==it);S.id=id}}
 // 神器を手に入れたとき: 負けた主に効くなら、そう言う
@@ -203,8 +203,8 @@ function rvJ(it){if(!S.rv||!rvO(...S.rv))return'';const [a,d]=S.rv;if(KR.on(a,d)
 function ready0(it){const I=S.inv;S.inv=I.filter(x=>x!==it);try{ready(1)}finally{S.inv=I}}
 // 今週の色
 const wkD=KY.left;
-function wkPop(){const w=elWk(),mm=moHas()&&JEL[moCur().j]===w&&moCur(),L=Object.keys(JEL).filter(j=>JEL[j]===w&&J[j]&&!J[j].ev&&!J[j].mo&&(!J[j].ch||ch2())&&unlocked(where(j).a));const o=pop(`<h2 class="ph">今週の狩り</h2><p class="lead"><b style="color:${EL[w].c}">「${EL[w].n}」の神器</b>が、出やすさも欠片も2倍　あと${wkD()}日<br>弱点が「${EL[w].n}」の主に、よく効く</p><div class="wkl">${L.map(j=>{const q=where(j);return`<button data-wj="${j}"><img src="${iicon({j})}" class="${S.jdex[j]?'':'dm'}" alt=""><span><b>${J[j].n}</b><small>${A[q.a].n}の ${q.n}${q.boss?`　欠片 ${S.frag[j]||0}/${FRAG}`:''}</small></span><em>${q.boss&&(S.frag[j]||0)>=FRAG?'本物にできる':hvJ(j)?'持っている':'狩りに行く'}</em></button>`}).join('')}${mm?`<button data-wm="1"><img src="${iicon({j:mm.j})}" class="${S.jdex[mm.j]?'':'dm'}" alt=""><span><b>${J[mm.j].n}</b><small>今月の主　${B[mm.b].n}</small></span><em>${hvJ(mm.j)?'持っている':'挑みに行く'}</em></button>`:''}</div>`);if(mm)o.querySelector('[data-wm]').onclick=()=>{sfx('ui');home();moPop()};
-  o.querySelectorAll('[data-wj]').forEach(e=>e.onclick=()=>{sfx('ui');const j=e.dataset.wj,q=where(j);if(q.boss&&(S.frag[j]||0)>=FRAG)return jPop(j);S.aim=j;S.area=q.a;S.dg=clamp(Math.max(1,S.clear[q.a]||1),1,mxD(q.a));save();o.hidden=true;home()})}
+function wkPop(){const w=elWk(),mm=moHas()&&JEL[moCur().j]===w&&moCur(),L=Object.keys(JEL).filter(j=>JEL[j]===w&&J[j]&&!J[j].ev&&!J[j].mo&&(!J[j].ch||ch2())&&unlocked(where(j).a));const o=pop(`<h2 class="ph">今週の狩り</h2><p class="lead"><b style="color:${EL[w].c}">「${EL[w].n}」の神器</b>が、出やすさも欠片も2倍　あと${wkD()}日<br>弱点が「${EL[w].n}」の主に、よく効く</p><div class="wkl">${L.map(j=>{const q=where(j);return`<button data-wj="${j}"><img src="${iicon({j})}" class="${S.jdex[j]?'':'dm'}" alt=""><span><b>${J[j].n}</b><small>${A[q.a].n}の ${q.n}${q.boss?`　欠片 ${S.frag[j]||0}/${FRAG}`:''}</small></span><em>${q.boss&&(S.frag[j]||0)>=FRAG?'本物にできる':`${hvJ(j)?'持っている<br>':''}${dn(KR.dg(q.a))}`}</em></button>`}).join('')}${mm?`<button data-wm="1"><img src="${iicon({j:mm.j})}" class="${S.jdex[mm.j]?'':'dm'}" alt=""><span><b>${J[mm.j].n}</b><small>今月の主　${B[mm.b].n}</small></span><em>${hvJ(mm.j)?'持っている':'挑みに行く'}</em></button>`:''}</div>`);if(mm)o.querySelector('[data-wm]').onclick=()=>{sfx('ui');home();moPop()};
+  o.querySelectorAll('[data-wj]').forEach(e=>e.onclick=()=>{sfx('ui');const j=e.dataset.wj,q=where(j);if(q.boss&&(S.frag[j]||0)>=FRAG)return jPop(j);S.aim=j;[S.area,S.dg]=[q.a,KR.dg(q.a)];save();o.hidden=true;home()})}
 function rvGo(a,d){RB.go(a,d)}
 /* ===== 今週の大物（12/24）=====
    週に1体。弱点は「今週の狩り」と同じ色（その色の神器は今週2倍出る）なので、狩って・着替えて・大物に勝つ、が1週間で完結する。
@@ -226,9 +226,8 @@ const omQ=(o,t)=>{const x=t===3?(o.x||0)+1:0;return{t,x,wk:o.w,a:o.a,dg:o.dg,lv:
 const omIn=(o,t,f)=>{const z=OMQ;OMQ=omQ(o,t);try{return f()}finally{OMQ=z}},omV=(o,t,f)=>omIn(o,t,()=>kmTry(o.a,o.dg,f||MQ.fit));
 // 着替えは残して、行き先だけもどす
 const kmQ=(a,d,f)=>{const q=[S.area,S.dg];S.area=a;S.dg=d;try{f()}finally{[S.area,S.dg]=q}};
-// k＝1：負けてすぐの再戦・もう一度（装備は、いまのまま）
-function omGo(t,k){const o=omSt();if(!o||!omOp(o,t)){home();return}OMQ=omQ(o,t);const n=omKit(k,o.a,o.dg);OMK=1;start(o.a,o.dg);if(n)note(n)}
-function omKit(k,a,d){let n='';kmQ(a,d,()=>{if(!k)n=MQ.auto(a,d);SR.tal()});save();return n}
+function omGo(t){const o=omSt();if(!o||!omOp(o,t)){home();return}OMQ=omQ(o,t);omKit(o.a,o.dg);OMK=1;start(o.a,o.dg)}
+function omKit(a,d){kmQ(a,d,()=>SR.tal());save()} // 残りの特性だけ覚える。装備は、いまのまま（替えたい時は、画面の「装備を整える」）
 const omNext=o=>{if(omAll()&&!o.c[2])return 2;const t=o.c.findIndex(x=>!x);return t<0?3:t}; // つぎに挑む段（極まで越えたら 3＝極＋）
 // 負けたままの段が、いまの強さなら越えられそうか
 const omLost=()=>{const o=S.om;if(!o||o.w!==KY.wk())return -1;for(const t of [3,2,1,0]){const r=(S.rvl||{})['om'+t];if(r&&!r.w&&omOp(o,t)&&!o.c[t])return t}return -1},omRdy=()=>{const t=omLost();return t>=0&&omV(S.om,t)>=1?t:-1};
@@ -262,12 +261,12 @@ function sqWin(r){if(SIM||r.ev||r.fs||r.pro)return;const q=sqS();if(!q)return;S.
 function omEnd(r,win,RV){const G=r.omG||{},t=r.om.t,o=S.om,nx=o&&win&&omNext(o)>t||win&&t===3&&o?omNext(o):-1;
   SR.big(r,win,RV,{t,h:'大物を討った',s:`${B[r.area].n}<i>今週の大物「${omNm(t,r.om.x)}」</i>${G.best?'<i>自己新</i>':''}`,rh:G.ts!=null?tsGot(G.ts,G.tn):'',rw:G.j?{im:iicon({j:G.j}),s:'大物のごほうび',t:sn(G.j),big:1}:G.gy?{im:'art/k0.webp',s:'大物のごほうび',t:'福玉',n:`＋${r.gy}`}:null,jg:G.ts!=null,nx:nx>0?nx:-1,nt:nx>0?[`「${omNm(nx,(o.x||0)+1)}」　${nx===1&&!omAll()?'神器を1つ必ず':omRw(o,nx).replace(/<\/?b>/g,'')}`,nx>1?omLwT(o,nx):'']:null,go:omGo,pg:omPop,pn:'大物の画面'})}
 // 大物の画面
-function omPop(){const o=omSt();if(!o)return;const n=omNext(o),w=o.el,b=B[o.a],hu=Object.keys(JEL).filter(j=>JEL[j]===w&&J[j]&&!J[j].ev&&!J[j].mo&&(!J[j].ch||ch2())&&unlocked(where(j).a)),mi=hu.filter(j=>!S.jdex[j]).length;
+function omPop(){const o=omSt();if(!o)return;const n=omNext(o),w=o.el,b=B[o.a],hu=Object.keys(JEL).filter(j=>JEL[j]===w&&J[j]&&!J[j].ev&&!J[j].mo&&(!J[j].ch||ch2())&&unlocked(where(j).a)),mi=hu.filter(j=>!S.jdex[j]).length,oi=f=>omIn(o,n,f),P=MQ.cand(o.a,o.dg,oi); // 見込みは、いまの装備のまま挑んだ時の数
   const p=pop(`<h2 class="ph">今週の大物　<small>あと${KY.left()}日</small></h2><div class="omh" style="background-image:linear-gradient(90deg,#0b0611e6,#0b061133 75%),url(art/g${o.a}.webp)"><img src="art/b${o.a}.webp" alt=""><b>${b.n}</b><span>${w!==A[o.a].weak?'今週だけ、':''}弱点 <u style="background:${EL[w].c}">${EL[w].n}</u></span><small>「${LAU[o.a]}」</small></div>
-  <div class="omt">${[0,1,2,...(o.c[2]?[3]:[])].filter(t=>!(o.c[2]&&t<2)).map(t=>{const x=omNm(t,(o.x||0)+1),c=o.c[t],op=omOp(o,t),v=op&&!c?omV(o,t):0,l=op&&!c&&(S.rvl||{})['om'+t];return`<button data-t="${t}" class="${c?'ok':op?'go':'off'} t${t}" ${op?'':'disabled'}><b>${x}</b><span>${omRw(o,t)}<small>${t===3?`どこまで行けるか　自己最高 ${S.omB?'極＋'+S.omB:'まだ'}<br>`:''}${t>1?omLwT(o,t):t?'強い':'小手しらべ'}</small></span><em>${c?'越えた':op?`${l&&!l.w?'リベンジ':'挑む'}<i class="${kmTag(o.a,o.dg,v)[0]}">${kmTag(o.a,o.dg,v)[1]}</i>`:`「${OMN[t-1]}」のあと`}</em></button>`}).join('')}</div>
-  <button id="omw" class="omw"><u style="background:${EL[w].c}">${EL[w].n}</u><span>「${EL[w].n}」の神器は、今週<b>2倍</b>出る<small>${mi?`まだない物が${mi}つ。取ると、この大物によく効く`:'重ねて強くすると、もっと楽に勝てる'}</small></span><em>狩りへ</em></button>
+  <div class="omt">${[0,1,2,...(o.c[2]?[3]:[])].filter(t=>!(o.c[2]&&t<2)).map(t=>{const x=omNm(t,(o.x||0)+1),c=o.c[t],op=omOp(o,t),v=op&&!c?omV(o,t,MQ.now):0,l=op&&!c&&(S.rvl||{})['om'+t];return`<button data-t="${t}" class="${c?'ok':op?'go':'off'} t${t}" ${op?'':'disabled'}><b>${x}</b><span>${omRw(o,t)}<small>${t===3?`どこまで行けるか　自己最高 ${S.omB?'極＋'+S.omB:'まだ'}<br>`:''}${t>1?omLwT(o,t):t?'強い':'小手しらべ'}</small></span><em>${c?'越えた':op?`${l&&!l.w?'リベンジ':'挑む'}<i class="${kmTag(o.a,o.dg,v)[0]}">${kmTag(o.a,o.dg,v)[1]}</i>`:`「${OMN[t-1]}」のあと`}</em></button>`}).join('')}</div>
+  ${MQ.tdB(P)}<button id="omw" class="omw"><u style="background:${EL[w].c}">${EL[w].n}</u><span>「${EL[w].n}」の神器は、今週<b>2倍</b>出る<small>${mi?`まだない物が${mi}つ。取ると、この大物によく効く`:'重ねて強くすると、もっと楽に勝てる'}</small></span><em>狩りへ</em></button>
   <div class="row"><button id="omk">太刀筋<small>${tsCnt()} / 24</small></button><button id="omc">暦<small>これからの予定</small></button></div>`);
-  p.querySelectorAll('[data-t]').forEach(e=>e.onclick=()=>{sfx('ui');p.hidden=true;$('#gate').hidden=true;omGo(+e.dataset.t)});$('#omw').onclick=()=>{sfx('ui');wkPop()};$('#omk').onclick=()=>{sfx('ui');tsPop()};$('#omc').onclick=()=>{sfx('ui');koPop()}}
+  p.querySelectorAll('[data-t]').forEach(e=>e.onclick=()=>{sfx('ui');p.hidden=true;$('#gate').hidden=true;omGo(+e.dataset.t)});if(P)$('#rtd').onclick=()=>{sfx('ui');MQ.tidy(P,omPop,omPop)};$('#omw').onclick=()=>{sfx('ui');wkPop()};$('#omk').onclick=()=>{sfx('ui');tsPop()};$('#omc').onclick=()=>{sfx('ui');koPop()}}
 // ===== 今月の主（12/25）=====
 // 十の段まで、硬さは決まっている（表は data.js の MO）。だれが挑んでも同じ強さなので、弱点の色の神器をそろえた分だけ、上の段へ行ける
 // 上の段を先に越えたら、下の段のごほうびもまとめてもらえる。越えた段はもう一度挑めて、欠片が集まる。S.mos[主]={c:越えた段の数,n:勝った数}
@@ -279,7 +278,7 @@ const moGet=m=>{const c=moS(m).c;for(let t=c;t<10;t++)if(m.rw[t]===1)return t;re
 // いま挑む段：つぎの段。ずっと強い子は、楽に越えられる段をとばして始める
 function moNext(m){let t=Math.min(9,moS(m).c);const l=omLv();while(t<9&&moQ(m,t+1).lv<=l&&moV(m,t+1)>=1.25)t++;return t}
 const moLeft=m=>{const n=S.inv.filter(i=>i.j===m.j).reduce((a,i)=>a+1+(i.aw||0),0);return supOf(m.j)?0:Math.max(0,5-n)}; // あと何個で超神器
-function moGo(t,k){const m=moCur();OMQ=moQ(m,t);const a=OMQ.a,d=OMQ.dg,n=omKit(k,a,d);OMK=1;start(a,d);if(n)note(n)}
+function moGo(t){const m=moCur();OMQ=moQ(m,t);const a=OMQ.a,d=OMQ.dg;omKit(a,d);OMK=1;start(a,d)}
 const moRdy=()=>{if(!moHas())return -1;const m=moCur();for(let t=9;t>=moS(m).c;t--){const r=(S.rvl||{})['mo'+m.b+t];if(r&&!r.w&&moV(m,t)*MOK>=1)return t}return -1};
 function moWin(e){const q=g.om,m=MO.find(x=>x.b===q.b),o=Object.assign({},moS(m)),G=g.omG={mo:1,nw:q.t>=o.c,gy:0,js:0},L=[],mk=()=>makeItem(Math.max(S.lv,S.hi||0),4,{j:m.j});let it=null;o.n++;
   if(G.nw){for(let t=o.c;t<=q.t;t++)if(m.rw[t]>1)G.gy+=m.rw[t];else G.js++;o.c=q.t+1;if(G.gy)addGy(G.gy,'今月の主')}
@@ -292,20 +291,23 @@ function moWin(e){const q=g.om,m=MO.find(x=>x.b===q.b),o=Object.assign({},moS(m)
 const moRw=(m,t)=>m.rw[t]===1?`<b>${sn(m.j)}</b>を1つ`:`福玉 ${m.rw[t]}`;
 function moEnd(r,win,RV){const G=r.omG||{},m=MO.find(x=>x.b===r.om.b),t=r.om.t,s=moS(m),nx=win&&s.c<10?moNext(m):-1,l=moLeft(m);
   SR.big(r,win,RV,{t,h:'今月の主を討った',s:`${B[m.b].n}<i>${MON[t]}の段</i>`,rw:G.js?{im:iicon({j:m.j}),s:'今月の主のごほうび',t:sn(m.j)+(G.js>1?` ×${G.js}`:''),p:l?`あと${l}個重ねると、超神器「${SJ[m.j][0]}」`:'',big:1}:G.gy?{im:'art/k0.webp',s:'今月の主のごほうび',t:'福玉',n:`＋${r.gy}`}:SR.fr(m.j,r.frag),nx,nt:nx>=0?[`「${MON[nx]}の段」　${moRw(m,nx).replace(/<\/?b>/g,'')}`]:null,go:moGo,pg:moPop,pn:'今月の主'})}
-function moPop(){const m=moCur(),s=moS(m),t=moNext(m),b=B[m.b],j=m.j;let ic=0;const v=moV(m,t,()=>{MQ.fit();ic=tkL(m.w,S.eq).length}),kt=kmTag(m.a,m.dg[t],v*MOK),l=moLeft(m),n=S.inv.filter(i=>i.j===j).length,fr=S.frag[j]||0,rv=(S.rvl||{})['mo'+m.b+t];S.mon=1;save();
+function moPop(){const m=moCur(),s=moS(m),t=moNext(m),b=B[m.b],j=m.j;let ic=0;const v=moV(m,t,()=>{MQ.now();ic=tkL(m.w,S.eq).length}),oi=f=>{const z=OMQ;OMQ=moQ(m,t);try{return f()}finally{OMQ=z}},P=MQ.cand(m.a,m.dg[t],oi),kt=kmTag(m.a,m.dg[t],v*MOK),l=moLeft(m),n=S.inv.filter(i=>i.j===j).length,fr=S.frag[j]||0,rv=(S.rvl||{})['mo'+m.b+t];S.mon=1;save();
   const p=pop(`<h2 class="ph">今月の主</h2><div class="omh" style="background-image:linear-gradient(90deg,#0b0611e6,#0b061133 75%),url(art/g${m.a}.webp)"><img src="art/b${m.b}.webp" alt=""><b>${b.n}</b><span>弱点 <u style="background:${EL[m.w].c}">${EL[m.w].n}</u></span><small>「${m.la}」</small></div>
   <div class="mor">${m.rw.map((r,i)=>`<button data-m="${i}" class="${i<s.c?'ok':i===t?'now':''}" ${i<s.c||i===t?'':'disabled'} aria-label="${MON[i]}の段${i<s.c?'（越えた）':''}"><small>${MON[i]}</small>${r===1?`<img src="${iicon({j,aw:i===9?4:0})}" alt="">`:`<i>${r}</i>`}</button>`).join('')}</div>
-  <div class="omt"><button data-m="${t}" class="go t2"><b>${MON[t]}</b><span>${s.c>9?`${sn(j)}の欠片`:moRw(m,t)}<small>敵レベル ${moQ(m,t).lv}　だれが挑んでも同じ硬さ<br>${EL[m.w].n}の神器を${ic?`<b>${ic}つ</b>つけて挑む`:'まだ持っていない'}</small></span><em>${rv&&!rv.w?'リベンジ':'挑む'}<i class="${kt[0]}">${kt[1]}</i></em></button></div>
-  <button id="moj" class="omw"><img src="${iicon({j,aw:supOf(j)?4:0})}" alt=""><span>${J[j].n}<small>${n?l?`あと${l}個重ねると、超神器「${SJ[j][0]}」`:`超神器「${SJ[j][0]}」にできる`:'越えた地の敵が、一気に押し寄せる。周回が速い'}${fr?`　欠片 ${fr}/${FRAG}`:''}</small></span><em>くわしく</em></button>
+  <div class="omt"><button data-m="${t}" class="go t2"><b>${MON[t]}</b><span>${s.c>9?`${sn(j)}の欠片`:moRw(m,t)}<small>敵レベル ${moQ(m,t).lv}　だれが挑んでも同じ硬さ<br>${EL[m.w].n}の神器を${ic?`<b>${ic}つ</b>つけて挑む`:'つけていない'}</small></span><em>${rv&&!rv.w?'リベンジ':'挑む'}<i class="${kt[0]}">${kt[1]}</i></em></button></div>
+  ${MQ.tdB(P)}<button id="moj" class="omw"><img src="${iicon({j,aw:supOf(j)?4:0})}" alt=""><span>${J[j].n}<small>${n?l?`あと${l}個重ねると、超神器「${SJ[j][0]}」`:`超神器「${SJ[j][0]}」にできる`:'越えた地の敵が、一気に押し寄せる。周回が速い'}${fr?`　欠片 ${fr}/${FRAG}`:''}</small></span><em>くわしく</em></button>
   <p class="lead">${m.t}。${s.c?'越えた段も、また挑める（欠片が集まる）':'越えた段は、月が変わっても残る'}</p>`);
-  p.querySelectorAll('[data-m]').forEach(e=>e.onclick=()=>{sfx('ui');p.hidden=true;$('#gate').hidden=true;moGo(+e.dataset.m)});$('#moj').onclick=()=>{sfx('ui');jPop(j)}}
+  p.querySelectorAll('[data-m]').forEach(e=>e.onclick=()=>{sfx('ui');p.hidden=true;$('#gate').hidden=true;moGo(+e.dataset.m)});if(P)$('#rtd').onclick=()=>{sfx('ui');MQ.tidy(P,moPop,moPop)};$('#moj').onclick=()=>{sfx('ui');jPop(j)}}
+// 神器の詳細の、名前と一行の説明。変な所で折れないように、名前は「の前、説明は「、」で分ける
+const jHd=d=>`<h2 class="ph">${d.n.replace(/「[^」]*」/,q=>`<u>${q}</u>`)}</h2><p class="pd">${d.d.replace(/（?[^、。（]+[、。]?/g,q=>`<u>${q}</u>`)}</p>`;
 function moJPop(j){const m=MO.find(x=>x.j===j),d=J[j],n=S.inv.filter(i=>i.j===j).length,h=S.gy||0,op=moHas();
-  const o=pop(`<div class="dh"><img src="${iicon({j})}" alt=""><div><small class="lead">${KIND[d.k]}　月の神器${n?`　${n}つ所持`:''}</small><h2 class="ph">${d.n}</h2><p class="pd">${d.d}</p></div></div>
+  const o=pop(`<div class="dh"><img src="${iicon({j})}" class="${S.jdex[j]?'':'dm'}" alt=""><div><small class="lead">${KIND[d.k]}　月の神器${n?`　${n}つ所持`:''}</small>${jHd(d)}</div></div>
+  ${JIT.html(j)}
   <div class="wh"><img src="art/b${m.b}.webp" class="${op?'':'q'}" alt=""><div><small>今月の主</small><b>${B[m.b].n}</b>の${m.rw.map((r,i)=>r===1?MON[i]:'').filter(Boolean).join('・')}の段で、1つずつ</div></div>
   <p class="lead">はくと、弱点が「${EL[JEL[j]].n}」の主によく効く</p>${frg(j)}
-  ${gOn()&&!((S.frag[j]||0)>=FRAG)?(S.tk>0?`<button id="gtk" class="awg"><b>交換札で、いますぐ手に入れる<small>のこり ${S.tk}枚</small></b></button>`:'')+(h>=GEX?`<button id="gyb" class="awg"><b>福玉${GEX}個で、いますぐ手に入れる<small>いま ${h}個${n?'　重ねて覚醒に使える':''}</small></b></button>`:`<p class="gyl">福玉 <b>${h.toLocaleString()}</b> / ${GEX}個で交換できる</p>`):''}
+  ${gOn()&&!((S.frag[j]||0)>=FRAG)?(S.tk>0?`<button id="gtk" class="awm"><b>交換札で、いますぐ手に入れる<small>のこり ${S.tk}枚</small></b></button>`:'')+(h>=GEX?`<button id="gyb" class="awm"><b>福玉${GEX}個で、いますぐ手に入れる<small>いま ${h}個${n?'　重ねて覚醒に使える':''}</small></b></button>`:`<p class="gyl">福玉 <b>${h.toLocaleString()}</b> / ${GEX}個で交換できる</p>`):''}
   <div class="row"><button id="gw" class="pri" ${op?'':'disabled'}>${op?'今月の主へ':'主を2体討つと会える'}</button></div>`),get=()=>{const it=makeItem(S.lv,4,{j});S.inv.push(it);S.jdex[j]=(S.jdex[j]||0)+1;save();o.hidden=true;render();jingi(it)};
-  if($('#gtk'))$('#gtk').onclick=()=>{if(!(S.tk>0))return;S.tk--;get()};if($('#gyb'))$('#gyb').onclick=()=>{if((S.gy||0)<GEX)return;addGy(-GEX,'えらんで交換');get()};$('#gw').onclick=()=>{sfx('ui');moPop()};exB(o,()=>{o.hidden=true;render()})}
+  if($('#gtk'))$('#gtk').onclick=()=>{if(!(S.tk>0))return;S.tk--;get()};if($('#gyb'))$('#gyb').onclick=()=>{if((S.gy||0)<GEX)return;addGy(-GEX,'えらんで交換');get()};$('#gw').onclick=()=>{sfx('ui');moPop()};exB(o,()=>{o.hidden=true;render()});JIT.go(j)}
 // 太刀筋の棚
 const tsCnt=()=>Object.keys(S.tsd||{}).filter(k=>k<24).length;
 let tsK=null;
@@ -349,7 +351,8 @@ const kp=v=>v>=9.99?'999':Math.floor(v*100+1e-6)+'',kpC=v=>v>=1?'ok':v>=.5?'mid'
 const kpS=()=>{const L=LOAN;LOAN=null;try{const [a,d]=tgt(),c=calc(),v=kmNow(a,d);return{v,h:c.HP*(1+c.def/(14*G(S.lv)+20)),s:v*Math.pow(Math.max(1,c.power),.25)}}finally{LOAN=L}};
 const kpPut=(it,slot)=>{const e=S.eq,had=S.inv.includes(it);S.eq={...e};for(const k in S.eq)if(S.eq[k]===it.id)delete S.eq[k];S.eq[slot]=it.id;if(!had)S.inv.push(it);try{return kpS()}finally{S.eq=e;if(!had)S.inv.pop()}};
 // くらべた文：押す力が動けばそれを、動かなければ体力を言う
-const kpT=(A,B)=>{const q=Math.round((B.h/A.h-1)*100),c=B.v-A.v,k=kp(A.v)!==kp(B.v)?`<span class="${c>0?'kpu':'kpd'}">押す力 ${kp(A.v)} <i>→</i> <b>${kp(B.v)}</b></span>`:'',h=Math.abs(q)>=(k?5:1)?`<span class="${q>0?'kpu':'kpd'}">体力 <b>${q>0?'+':'−'}${Math.abs(q)}%</b></span>`:'';return[k,h].filter(Boolean).join(' ')};
+const hpT=r=>r>=10?'10倍以上':r>=2?r.toFixed(1)+'倍':`${r>=1?'+':'−'}${Math.abs(Math.round((r-1)*100))}%`; // 体力の増え方
+const kpT=(A,B)=>{const q=Math.round((B.h/A.h-1)*100),c=B.v-A.v,k=kp(A.v)!==kp(B.v)?`<span class="${c>0?'kpu':'kpd'}">押す力 ${kp(A.v)} <i>→</i> <b>${kp(B.v)}</b></span>`:'',h=Math.abs(q)>=(k?5:1)?`<span class="${q>0?'kpu':'kpd'}">体力 <b>${hpT(B.h/A.h)}</b></span>`:'';return[k,h].filter(Boolean).join(' ')};
 // いちばん強くしたら、どう変わるか（変わらなければ null）
 const gainReady=()=>{const L=LOAN,N=NOSAVE;LOAN=null;NOSAVE=true;const e0=(eqItem('w')||{}).el||0,e=JSON.stringify(S.eq),t=JSON.stringify(S.tal);try{const A=kpS();ready(1);const B=kpS(),e1=(eqItem('w')||{}).el||0;GRE=e1!==e0&&e1===weakOf(...tgt())?e1:0;return B.s>A.s*1.004&&(B.v>A.v&&kp(B.v)!==kp(A.v)||B.h>A.h*1.01)?{A,B}:null}finally{S.eq=JSON.parse(e);S.tal=JSON.parse(t);NOSAVE=N;LOAN=L}};
 const sn=j=>J[j].n.replace(/^.*「|」$/g,''),jn=it=>(it.aw>3?J[it.j].n.replace(/「.*」/,'「'+SJ[it.j][0]+'」'):J[it.j].n)+(it.sp?'・'+spn(it.sp):'');
@@ -484,7 +487,7 @@ function seq(){if(!AC)return;if(!SIM&&!document.hidden&&mood!=='quiet'){const bp
   setTimeout(seq,80)}
 
 /* ===== 戦闘 ===== */
-const cv=$('#cv'),cx=cv.getContext('2d');let VW=400,VH=800,SC=1,DPR=1,FXM=140,FTA=16,LOWQ=0,LQT=0;
+const cv=$('#cv');let cx=cv.getContext('2d')/* 実演（jitsuen.js）が、1コマの間だけ描く先を差しかえる */,VW=400,VH=800,SC=1,DPR=1,FXM=140,FTA=16,LOWQ=0,LQT=0;
 const WW=900,WH=1350,MG=70;
 function fit(){const r=cv.getBoundingClientRect();if(!r.width)return;DPR=Math.min(LOWQ?1.25:2,devicePixelRatio||1);cv.width=r.width*DPR;cv.height=r.height*DPR;SC=r.width/410;VW=410;VH=r.height/SC}
 addEventListener('resize',fit);
@@ -588,7 +591,7 @@ function dropItem(x,y,it){if(!SIM){PD.put(it);if(it.j)save()}const a=R()*TAU;g.d
 function bossDie(e){g.tg=TG.snap(g);if(g.te||g.rd)return RB.win(e);const b=B[e.bi];if(!SIM)$('#coach').hidden=$('#say').hidden=true;g.state='win';g.over=0;g.sh=[];g.zn=[];g.slow=1.3;g.stop=.25;g.shake=26;g.flash=.8;sfx('brk');sfx('boom');parts(e.x,e.y,b.col,60,560,10);parts(e.x,e.y,'#ffffff',30,360,7);
   for(const o of g.en)if(!o.boss&&!o.dead){o.dead=1;parts(o.x,o.y,'#fff',6)}
   S.dex['b'+e.bi]=(S.dex['b'+e.bi]||0)+1;gain(70*Math.pow(1.075,xpL()-1));if(g.ev){evWin(e);return}if(g.fs){fuBoss(e);return}dayWin();sqWin(g);if(g.om){rvGot(g);(g.om.mo?moWin:omWin)(e);return}
-  const k='b'+e.bi;S.pity[k]=(S.pity[k]||0)+1;g.frag++;if(g.first)g.frag=Math.max(3,g.frag+1);else g.frag*=wkX(b.j);const kr=!g.esc&&KR.sure(b.j);if(S.aim===b.j&&!hvJ(b.j))g.frag=Math.max(5,g.frag);if(kr)KR.took(b.j);else S.frag[b.j]=(S.frag[b.j]||0)+g.frag;
+  const k='b'+e.bi;S.pity[k]=(S.pity[k]||0)+1;g.frag++;if(g.first)g.frag=Math.max(3,g.frag+1);else g.frag*=wkX(b.j);const kr=!g.esc&&KR.sure(b.j);if(S.aim===b.j&&!hvJ(b.j))g.frag=Math.max(5,g.frag);g.fk=kr;if(kr)KR.took(b.j);else S.frag[b.j]=(S.frag[b.j]||0)+g.frag;
   const L=[];if(!g.fin&&(kr||!g.esc&&rvDrop(b.j,g.area)||!g.esc&&nJ()<1&&A.filter((_,i)=>i!==g.area&&S.clear[i]).length>2||R()<jRate(1,jd(g.area,g.dg),g.st.luck)*aimX(b.j)*wkX(b.j)||S.pity[k]>=PITYB)){S.pity[k]=0;const it=makeItem(g.lv,4,{j:b.j});if(SIM)L.push(it);else{PD.pull({x:clamp(e.x,90,WW-90),y:clamp(e.y,160,WH-190),it,t:0,bi:e.bi,f:e.face});mood='quiet'}}
   if(!g.fin&&!g.esc&&!g.first&&!g.trial&&HH[e.bi]){const hr=hhRate(g.dg);if(R()<hr){S.hh=Object.assign({},S.hh);const n=S.hh[e.bi]=(S.hh[e.bi]||0)+1;if(!S.hqs)S.hqs=[null,null];if(!S.hqs.includes(e.bi)){const z=S.hqs.indexOf(null);if(z>=0)S.hqs[z]=e.bi}g.hhG={i:e.bi,n,r:hr};if(SIM)g.hhS=1;save()}}
   const n=3+(R()<.5?1:0)+(g.dg>2?1:0);for(let i=0;i<n;i++)L.push(makeItem(g.lv,rollR(1),S.runs<3&&i===0?{k:'w'}:{}));
@@ -1081,7 +1084,7 @@ function draw(){if(!g)return;const calm=window.KG&&KG.calm(),p=P(),q=g.shake*(ca
   cx.globalCompositeOperation='source-over';cx.globalAlpha=1;HB.top(mkb);HB.mkDraw(mkb);if(kmUp()){kmDraw(g.boss);const e=g.boss;spr('b'+e.bi,e.x,e.y+e.r*.75,e.s*.92,1,{sx:1+Math.sin(g.t*30)*.012,sy:1})}if(p.hp>0&&g.state==='play'&&!(p.inv>0&&!p.dash&&p.cast<=0&&p.inv<.5&&!kmUp()&&(g.t*20|0)%2)){const z=112;cx.globalAlpha=.55;cx.drawImage(SHD(),p.x-z/2,p.y-z/2-12,z,z);cx.globalAlpha=1;hero(p.x,p.y+16-(p.z||0),p.face,kmUp()?4:p.cast>0||p.leap?5:p.dash||p.sp>0?3:p.sw>.25?4:p.anim?1+((p.anim|0)%2):0,.95)}if(g.tk0){for(const f of g.tk0)KY.dot(cx,f);cx.globalAlpha=1}
   if(kmUp())kmNum(g.boss);hsDraw();
   // 数字
-  cx.textAlign='center';cx.lineJoin='round';const PL=[],hz=g.hs&&g.state==='play'&&g.hs.t<.24;for(const n of g.num){if(hz&&!n.hu||n.lab&&n.hd)continue;const f=Math.max(0,n.t/.75),z=n.lab?27:(n.s>1?19:15)*n.s*(f<.12?.6+f*4:1.08-f*.15);cx.globalAlpha=(f>.6?(1-f)/.4:1)*(mkb&&!n.hu&&!n.lab?.3:1);cx.font=`900 ${z|0}px "Reggae One","Hiragino Sans",sans-serif`;cx.lineWidth=4;cx.strokeStyle='#1a0a16';let x=n.x+n.vx*f,y=n.y-38*f;if(g.boss&&HB.py)y=Math.max(y,g.cam.y-VH/2+HB.py+30);const nw=cx.measureText(n.v).width/2+8,L0=g.cam.x-VW/2,T0=g.cam.y-VH/2;if(!n.lab&&!n.hu&&(x<L0-10||x>L0+VW+10))continue;x=nw*2>VW?g.cam.x:clamp(x,L0+nw,L0+VW-nw);if(g.call&&!n.hu){const cy=T0+Math.max(VH*(g.call.y||.27),g.boss&&HB.py?HB.py+22:0),b=cy+(g.call.sub?62:36);if(y>cy-52&&y<b)y=b}/* 大きな数字と名前は、先に描いた物と重ねない（下へずらす。3回ずらしても重なるなら、数字は出さない） */if(n.lab||n.s>1||n.hu){let c=0;while(c<3&&PL.some(q=>Math.abs(q[0]-x)<q[1]+nw-10&&Math.abs(q[2]-y)<(q[3]+z)*.46)){y+=z*.95;c++}if(c>2&&!n.lab&&!n.hu)continue;PL.push([x,nw,y,z])}cx.strokeText(n.v,x,y);cx.fillStyle=n.c;cx.fillText(n.v,x,y)}cx.globalAlpha=1;
+  HB.nums(mkb);
   cx.restore();
   if(g.dark>0){cx.fillStyle=`rgba(8,2,14,${Math.min(.35,g.dark*.5)})`;cx.fillRect(0,0,VW,VH)}
   edgeDraw();HB.edge();HB.pips();
@@ -1093,7 +1096,7 @@ function draw(){if(!g)return;const calm=window.KG&&KG.calm(),p=P(),q=g.shake*(ca
     cx.save();cx.translate(cxm,cym);cx.globalAlpha=.42*k;cx.strokeStyle='#c9d8ff';cx.lineWidth=2;cx.beginPath();cx.arc(0,0,R0,0,TAU);cx.stroke();for(let i=0;i<60;i++){const a=i/60*TAU,l=i%5?8:20;cx.lineWidth=i%5?1.5:3;cx.beginPath();cx.moveTo(Math.cos(a)*(R0-l),Math.sin(a)*(R0-l));cx.lineTo(Math.cos(a)*R0,Math.sin(a)*R0);cx.stroke()}
     const ha=(g.tsA=g.tsA||R()*TAU);cx.lineWidth=3;cx.beginPath();cx.moveTo(0,0);cx.lineTo(Math.cos(ha)*R0*.9,Math.sin(ha)*R0*.9);cx.stroke();cx.lineWidth=5;cx.beginPath();cx.moveTo(0,0);cx.lineTo(Math.cos(ha*2.7)*R0*.55,Math.sin(ha*2.7)*R0*.55);cx.stroke();cx.restore()}else g.tsA=0
   if(g.flash>0){cx.fillStyle=`rgba(255,250,235,${Math.min(.75,g.flash)*(calm?.2:.55)})`;cx.fillRect(0,0,VW,VH)}
-  if(g.call){const c=g.call,f=1-c.d/c.m,s=f<.12?1.6-f*5:1;cx.save();cx.textAlign='center';cx.lineJoin='round';cx.translate(VW/2,Math.max(VH*(c.y||.27),g.boss&&HB.py?HB.py+22*(c.z||1):0,g.kei&&g.kei.k==='tri'?VH*.36:0));cx.globalAlpha=c.d<.25?c.d*4:1;cx.font=`400 ${c.t.length>8?32:42}px "Reggae One","Hiragino Sans",sans-serif`;{const w=cx.measureText(c.t).width+14,q=Math.min(s*(c.z||1),(VW-6)/w);cx.scale(q,q)}cx.lineWidth=9;cx.strokeStyle='#14060f';cx.strokeText(c.t,0,0);cx.fillStyle=c.c;cx.fillText(c.t,0,0);if(c.sub){cx.font='700 15px "Zen Kaku Gothic New","Hiragino Sans",sans-serif';cx.lineWidth=5;cx.strokeText(c.sub,0,28);cx.fillStyle='#fff';cx.fillText(c.sub,0,28)}cx.restore()}
+  if(g.call){const c=g.call,f=1-c.d/c.m,s=f<.12?1.6-f*5:1;cx.save();cx.textAlign='center';cx.lineJoin='round';cx.translate(VW/2,Math.max(VH*(c.y||.27),g.boss&&HB.py?HB.py+22*(c.z||1):0,g.kei&&g.kei.k==='tri'?VH*.36:0));cx.globalAlpha=(c.d<.25?c.d*4:1)*HB.cq(c);cx.font=`400 ${c.t.length>8?32:42}px "Reggae One","Hiragino Sans",sans-serif`;{const w=cx.measureText(c.t).width+14,q=Math.min(s*(c.z||1),(VW-6)/w);cx.scale(q,q)}cx.lineWidth=9;cx.strokeStyle='#14060f';cx.strokeText(c.t,0,0);cx.fillStyle=c.c;cx.fillText(c.t,0,0);if(c.sub){cx.font='700 15px "Zen Kaku Gothic New","Hiragino Sans",sans-serif';cx.lineWidth=5;cx.strokeText(c.sub,0,28);cx.fillStyle='#fff';cx.fillText(c.sub,0,28)}cx.restore()}
   if((S.tut<2&&g.first&&has('dash')||g.pro===1&&!g.kb&&!P().dash&&!g.ms?.end||g.pro===5&&g.pt>2.6||kmUp()&&(S.tkm||0)<3&&g.boss.km.n<2)&&!inp.on&&g.state==='play'){const f=(g.t*1.25)%1,m=clamp(f*1.6-.1,0,1),x=VW*.36+m*150,y=VH*.68-m*97;cx.globalAlpha=f>.8?(1-f)*5:1;cx.strokeStyle='#ffffff88';cx.lineWidth=16;cx.lineCap='round';cx.beginPath();cx.moveTo(VW*.36,VH*.68);cx.lineTo(x,y);cx.stroke();cx.fillStyle='#fff';cx.beginPath();cx.arc(x,y,17,0,TAU);cx.fill();cx.globalAlpha=1}
   if(inp.on){cx.globalAlpha=.3;cx.strokeStyle='#fff';cx.lineWidth=2;cx.beginPath();cx.arc(inp.ox/SC,inp.oy/SC,36,0,TAU);cx.stroke();cx.fillStyle='#fff';const dx=inp.x-inp.ox,dy=inp.y-inp.oy,l=Math.hypot(dx,dy)||1,k=Math.min(34,l/SC);cx.beginPath();cx.arc(inp.ox/SC+dx/l*k,inp.oy/SC+dy/l*k,14,0,TAU);cx.fill();cx.globalAlpha=1}}
 let XB=1,XI=1,XS=1,XW=1,XL=1,XP=1,XA=1;const FM={boom:22,img:14,slash:22,arc:16,tsu:14,bolt:14,ring:14,spark:40,p:110,puff:20,thrust:8};
@@ -1199,7 +1202,7 @@ function evPop(){const st=evSt(),c=calc(),o=pop(`<h2 class="ph">期間限定　$
   <p class="lead">勝って神器が出なくても、${EV.pity}回勝つと必ず出る（あと${EV.pity-st.p}回）。期間中は福引でも出やすい（ピックアップ）</p>`);
   o.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{o.hidden=true;evGo(+b.dataset.t)});o.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{sfx('ui');jPop(b.dataset.j)});
   if($('#evr'))$('#evr').onclick=()=>{EVC=1;try{ready()}finally{EVC=0}save();sfx('forge');render();evPop()}}
-function evJPop(j){const d=J[j],n=S.inv.filter(i=>i.j===j).length;pop(`<div class="dh"><img src="${iicon({j})}" alt=""><div><small class="lead">${d.k==='w'?WT[d.wt].n:KIND[d.k]}　期間限定${n?`　${n}つ持っている`:''}</small><h2 class="ph">${d.n}</h2><p class="pd">${d.d}</p>${tokTag(j)}</div></div>
+function evJPop(j){const d=J[j],n=S.inv.filter(i=>i.j===j).length;pop(`<div class="dh"><img src="${iicon({j})}" class="${S.jdex[j]?'':'dm'}" alt=""><div><small class="lead">${d.k==='w'?WT[d.wt].n:KIND[d.k]}　期間限定${n?`　${n}つ持っている`:''}</small>${jHd(d)}${tokTag(j)}</div></div>
   <p class="lead">${evOn()?`期間限定の地「${EV.n}」で手に入る（${EV.to.slice(5).replace('-','/')}まで）。期間中は福引でも出やすい`:`期間限定の地「${EV.n}」で手に入った神器。いまは手に入らない`}</p>${d.k==='w'?'<p class="lead">武器なので、着けると無銘を外すことになる。超神器にすれば、超神器の枠に着けられる</p>':''}`)}
 function finish(win){if(g&&g.kei)return KEI.end();const r=g;if(r.te)return RB.end(r,win);if(r.kd)return KADO.end(r,win);if(r.dm)return DM.end();if(r.mcT!=null)r.maxCombo=r.mcT;/* 試し斬りの連斬は、記録に入れない */if(r.tcb){$('#bossbar').hidden=$('#coach').hidden=true;$('#toasts').innerHTML='';delete S.tro;save();r.tcb();return}if(r.tryo){S.eq=JSON.parse(r.tryo);delete S.tro;g=null;mood='home';$('#bossbar').hidden=$('#coach').hidden=true;$('#toasts').innerHTML='';save();home('eq');return}const DF=win&&!SIM&&r.area!==5&&r.area!==11&&!r.ev&&!r.fs&&!r.om;/* 先に討伐の画面。師匠の声と会得は、つぎのボタンを押してから（章の終わりの2体だけは、声が先） */if(DF&&!(S.heard||{})[r.area]&&S.vp==null){S.vp=r.area;save()}if(win&&!SIM&&!DF&&!r.vo&&!r.ev&&!r.fs&&!r.om&&!(S.heard||{})[r.area]){r.vo=1;S.heard=Object.assign({},S.heard,{[r.area]:1});save();r.state='voice';voice(r.area,()=>finish(true));return}
   if(win&&!SIM&&!DF&&owed().length){r.state='voice';mood='quiet';$('#say').hidden=true;$('#bossbar').hidden=true;learnAll(()=>finish(true));return}
@@ -1221,9 +1224,9 @@ const TM2=()=>false,tipChk=()=>{if((S.clear[11]||0)>=1&&!S.hhI){S.hhI=1;save();c
 function shinPop(){const s=calc(),k=Math.round(Math.min(2,s.gm)*100),n=nStep(),o=pop(`<h2 class="ph">神格について</h2><p class="lead"><u>神の庭では、装備の</u><u>「神格」が高いほど、</u><u>神への傷が深くなる。</u></p><p class="pmr">神格 <b>${s.shin%1?s.shin.toFixed(1):s.shin}</b>　神への傷 <b>${k}%</b></p><p class="lead">${k<100?`神格 <b>${shN()}</b> で 100%。<u>足りなくても、</u><u><b>隙に斬りこめば</b>戦える。</u>`:'じゅうぶんに、届いている。'}</p><ul class="pml"><li>神器を着ける<b>+1</b></li><li>同じ神器を重ねて、覚醒する<b>+0.25</b></li><li>第二章で拾う「天」の装備<b>+1.5</b></li>${hhOpen()?'<li>主の秘宝<b>+2</b></li>':''}<li>超神器<b>+3</b></li></ul><div class="row"><button class="pri" id="sh2">装備を見る</button></div>`);$('#sh2').onclick=()=>{o.hidden=true;home('eq')}}
 function nStep(){const aw=awKinds();if(aw.length)return{t:`同じ神器を重ねて覚醒させよう。覚醒するたび神格が上がる`,b:'装備へ',f:()=>home('eq')};
   if(S.inv.filter(i=>i.t).length<6)return{t:'第二章の雑魚が落とす「天」の装備は神格1.5。拾い集めて着替えよう',b:'もう一度',f:null};
-  for(let a=0;a<6;a++)if(!S.jdex[B[a].j])return{t:`第一章「${A[a].n}」の主から、神器「${J[B[a].j].n}」を狙おう`,b:'そこへ行く',f:()=>{S.area=a;S.dg=clamp(S.dg,1,mxD(a));save();home()}};
+  for(let a=0;a<6;a++)if(!S.jdex[B[a].j])return{t:`第一章「${A[a].n}」の主から、神器「${J[B[a].j].n}」を狙おう`,b:`${A[a].n}へ　${dn(goDg(a))}`,f:()=>{goTo(a);save();home()}};
   if((S.gy||0)>=GC1)return{t:'福引で超神器を狙おう。超神器は神格3',b:'福引へ',f:()=>home('ga')};
-  return{t:'第一章で神器を集めて重ねよう。神器は重ねるほど神格が上がる',b:'第一章へ',f:()=>{S.area=0;save();home()}}}
+  return{t:'第一章で神器を集めて重ねよう。神器は重ねるほど神格が上がる',b:`${A[0].n}へ　${dn(goDg(0))}`,f:()=>{goTo(0);save();home()}}}
 function eqTip(){const d=gainReady();const o=pop(`<h2 class="ph">装備を着替えよう</h2><p class="lead">敵が落とした装備で、カイはもっと強くなれる。<br>${d?'「整える」を押すと、何が替わるかを見てから、着替えられる。':'いまは、これがいちばん強い組み合わせ。強い装備を拾ったら、ここで着替える。'}</p>${d?`<p class="pmr kpt">${kpT(d.A,d.B)}</p><p class="lead"><b>押す力</b>が100で、主と互角</p>`:''}<div class="row">${d?'<button class="pri" id="tq1">整える</button>':''}<button id="tq2" class="${d?'':'pri'}">装備を見る</button></div><p class="lead">これからは、出陣の画面の「装備」でいつでも着替えられる</p>`);
   if($('#tq1'))$('#tq1').onclick=()=>{sfx('ui');MQ.strong(()=>{if(scr==='menu')render()})};$('#tq2').onclick=()=>{o.hidden=true;home('eq')}}
 function hhFill(){if(!S.hh)return;const H=S.hqs=S.hqs||[null,null];const own=HH.map((_,i)=>i).filter(i=>hhN(i)>0&&!H.includes(i)).sort((a,b)=>hhN(b)-hhN(a));for(let z=0;z<2;z++)if(H[z]==null&&own.length)H[z]=own.shift()}
@@ -1335,6 +1338,9 @@ const pow=p=>{p=p/Kp();return p>=1e4?fmt(p):Math.round(p).toLocaleString()};
 // 地を選んだ時の危険度：押す力が足りる中で、いちばん高いもの。足りなければ、越えたことのあるもの。
 // 危険度を選ぶ部品が出る前（2つ目の地を越えるまで）は、下げられないので、いつも1
 function fitDg(a){const mx=mxD(a);if(!S.clear[1]||mx<2)return 1;for(let d=mx;d>Math.max(0,mx-6);d--)if(kmNow(a,d)>=.6)return d;return clamp(S.clear[a]||1,1,mx)}
+/* 狩場を移る時の危険度（第7版）。ボタンに見せる数も、実際に始まる戦いも、必ずここから。
+   同じ地なら、いま選んでいる危険度のまま（前は、同じ地でも fitDg で選び直していたので、1を選んでも2で始まった）。別の地なら、自分で選んだことがあればそれ（閉じるまで覚える）、なければ fitDg */
+const DGP={},goDg=a=>a===S.area?clamp(S.dg,1,mxD(a)):DGP[a]?clamp(DGP[a],1,mxD(a)):fitDg(a),goTo=a=>{const d=goDg(a);S.area=a;S.dg=d};
 // 画面の下に、1行だけ知らせる
 function note(t){document.querySelectorAll('.hint').forEach(e=>e.remove());const d=document.createElement('div');d.className='hint nt';d.textContent=t;$('#app').append(d);setTimeout(()=>d.remove(),2800)}
 const rHome=st=>SD.home(st); // 出陣の画面は shitaku.js
@@ -1342,10 +1348,10 @@ const rHome=st=>SD.home(st); // 出陣の画面は shitaku.js
 // 主役は「つづきから」。その下に章、今月の主と今週の大物の小さな欄。神器合戦は、メニュー →「おまけ」（SD.omake）。1つ目の地を越えるまでは行き先が1つなので出さない
 const gsClr=()=>{try{return (JSON.parse(localStorage.getItem(TM?'jingi.gstest':'jingi.gs')||'null')||S.gs||{}).clr||{}}catch(e){return {}}};
 const gsOn=()=>Object.keys(gsClr()).length>0; // 神器合戦を、遊んだ事があるか
-function goCh(c){if(c&&!S.c2){$('#gate').hidden=true;tale();return}let n=c*6;for(let i=c*6;i<c*6+6;i++)if(unlocked(i))n=i;if((S.area>5?1:0)!==c){S.area=n;S.dg=fitDg(n);save()}home()}
+function goCh(c){if(c&&!S.c2){$('#gate').hidden=true;tale();return}let n=c*6;for(let i=c*6;i<c*6+6;i++)if(unlocked(i))n=i;if((S.area>5?1:0)!==c){goTo(n);save()}home()}
 // つづきから：本編のつづきを、1つだけ大きく出す（門の錠 → 第二章 → リベンジ → 狙っている神器 → まだ越えていない地）
-function contNow(){{const n=KADO.nx();if(n&&!(S.rv&&S.rv[1]<2)){const t=KADO.ti(n);return {t:`<span>${KADO.nm(n)}</span>　<span>「${t.n}」</span>`,im:'art/b'+t.a+'.webp',f(){S.area=t.a;S.dg=1;save();home();KADO.pop(n)}}}}if(ch2()&&!S.c2)return {t:'<span>門が、ひらいた</span>　<span>第二章へ</span>',im:'art/b6.webp',f(){goCh(1)}};if(S.rv&&B[S.rv[0]])return {t:`<span>${B[S.rv[0]].n}に、</span><span>リベンジ</span>`,im:'art/b'+S.rv[0]+'.webp',f(){[S.area,S.dg]=S.rv;save();home()}};
- {const j=S.aim;if(j&&J[j]&&!J[j].ev&&!J[j].mo&&!hvJ(j)&&!where(j).any&&unlocked(where(j).a))return {t:`<span>神器「${sn(j)}」を</span><span>狩りに行く</span>`,im:iicon({j}),f(){S.area=where(j).a;S.dg=fitDg(S.area);save();home()}}}
+function contNow(){{const n=KADO.nx();if(n&&!(S.rv&&S.rv[1]<2)){const t=KADO.ti(n);return {t:`<span>${KADO.nm(n)}</span>　<span>「${t.n}」</span>`,im:'art/b'+t.a+'.webp',f(){S.area=t.a;S.dg=1;save();home();KADO.pop(n)}}}}if(ch2()&&!S.c2)return {t:'<span>門が、ひらいた</span>　<span>第二章へ</span>',im:'art/b6.webp',f(){goCh(1)}};if(S.rv&&B[S.rv[0]])return {t:`<span>${B[S.rv[0]].n}に、</span><span>リベンジ${S.rv[1]>1?'　'+dn(S.rv[1]):''}</span>`,im:'art/b'+S.rv[0]+'.webp',f(){[S.area,S.dg]=S.rv;save();home()}};
+ {const j=S.aim;if(j&&J[j]&&!J[j].ev&&!J[j].mo&&!hvJ(j)&&!where(j).any&&unlocked(where(j).a))return {t:`<span>神器「${sn(j)}」を</span><span>狩りに行く</span>　<span>${dn(goDg(where(j).a))}</span>`,im:iicon({j}),f(){goTo(where(j).a);save();home()}}}
  let a=S.area,d=S.dg;{const L=[0,1,2,3,4,5].map(i=>i+(a>5?6:0)),q=S.clear[a]&&(S.dg<=S.clear[a]||a===5&&!ch2()||L.some(i=>unlocked(i)&&!S.clear[i]))&&nextStep(a);if(q){a=q.a;d=q.d}} // もう越えた所をくり返させない。まだの地 → いちばん低い危険度の次、の順（章は変えない）
  return {t:S.clear[a]?(()=>{const q=Math.min(d,S.clear[a]+1),t=KADO.tw(a,q);return a===5&&!ch2()?`<span>門の錠を外す</span>　<span>危険度${q}</span>`:`<span>${A[a].n}</span>　<span>${t?`「${t.n}」の主`:'危険度'+q}</span>`})():`${A[a].n}の主を討つ`,im:'art/b'+a+'.webp',f(){S.area=a;S.dg=d;save();home()}}}
 const YF=()=>{try{return localStorage.getItem('jingi.yuru')!=='0'}catch(e){return true}};
@@ -1563,20 +1569,26 @@ function where(j){const b=B.findIndex(x=>x.j===j);if(b>=0)return{boss:1,id:'b'+b
 function chance(j,st){const w=where(j),dg=clamp(S.dg,1,mxD(w.a)),r=jRate(w.boss||w.any,jd(w.a,dg),st.luck)*(w.any?1.2:1)*aimX(j)*wkX(j);return{...w,dg,r,p:w.boss?r:w.any?r*.25:1-Math.pow(1-r,w.k)}}
 // 第一章の十八本：どんな戦い方になるか・どの主に効くか・あと何回の狩りで手に入るか
 function jPopK(j){const d=J[j],k=EKI[j],w=where(j),op=w.any||unlocked(w.a),own=hvJ(j),n=S.inv.filter(i=>i.j===j).length,fr=S.frag[j]||0,st=calc(),c=chance(j,st),nd=KR.need(j),cb=CB.filter(c=>d.pw===c.a||d.pw===c.b).map(c=>({c,o:JP(d.pw===c.a?c.b:c.a)})).filter(x=>x.o&&(!J[x.o].ch||ch2()));
-  const o=pop(`<div class="dh"><img src="${iicon({j})}" alt=""><div><small class="lead">${d.k==='w'?WT[d.wt].n:KIND[d.k]}${n?`　${n}つ持っている`:S.jdex[j]?'　手ばなした（図鑑には残る）':''}</small><h2 class="ph">${d.n}</h2><p class="pd">${d.d}</p></div></div>
+  const o=pop(`<div class="dh"><img src="${iicon({j})}" class="${S.jdex[j]?'':'dm'}" alt=""><div><small class="lead">${d.k==='w'?WT[d.wt].n:KIND[d.k]}${n?`　${n}つ持っている`:S.jdex[j]?'　手ばなした（図鑑には残る）':''}</small>${jHd(d)}</div></div>
+  ${JIT.html(j,op&&!own&&!w.any)}
   <div class="ekb"><p><i>${k.r}</i>${k.t}</p>${k.m?`<p class="ekz"><i>主には</i>${k.m}</p>`:''}${k.b.length?`<div><small>よく効く主</small>${k.b.map(i=>`<img src="art/b${i}.webp" class="${unlocked(i)?'':'q'}" alt="${unlocked(i)?B[i].n:'まだ見ぬ主'}">`).join('')}</div>`:''}</div>
   ${cb.length?`<div class="ekc"><small>組むと</small>${cb.map(x=>`<span class="${own&&hvJ(x.o)?'on':''}"><img src="${iicon({j:x.o})}" class="${hvJ(x.o)?'':'dm'}" alt=""><b>${x.c.n}</b>${x.c.u||x.c.d}</span>`).join('')}</div>`:''}
   ${own?'':w.any?`<p class="lead">どの地にも、まれに出る「${op?w.n:'？？？'}」が落とす</p>`:`<div class="wh"><img src="${w.img}" class="${op?'':'q'}" alt=""><div><small>${op?A[w.a].n:'まだひらいていない地'}</small><b>${op?w.n:'？？？'}</b>${w.boss?'を倒す':'が背負っている'}</div><em><b class="sure">${nd===1?'1回で必ず':`${nd}回`}</b>${nd===1?YK.of(j)?`<small>${B[YK.of(j).a].n}<br>への約束</small>`:'':'<small>の狩りで<br>必ず手に入る</small>'}</em></div>`}${op&&YK.alt(j)?`<button id="yks" class="txt yks">「${sn(YK.alt(j).j)}」の約束を、こちらに替える<small>替えると、これが1回で必ず</small></button>`:''}
   ${fr>=FRAG&&w.boss||own&&w.boss?frg(j):''}
-  <div class="row">${own||w.any?`<button id="am" class="${S.aim===j?'on':''}">${S.aim===j?'狙いをやめる':'狙う<small class="aim2">出やすさ1.5倍</small>'}</button>`:''}${own||w.any||!op?'':'<button id="dmt">試し斬り</button>'}<button id="gw" class="${w.boss&&fr>=FRAG?'':'pri'}" ${op?'':'disabled'}>${own||w.any?'ここへ行く':'狩りに行く'}</button></div>
-  ${gOn()&&(own||fr<FRAG)?(()=>{const c=GEX,h=S.gy||0;return (S.tk>0?`<button id="gtk" class="awm"><b>交換札で、いますぐ手に入れる<small>のこり ${S.tk}枚</small></b></button>`:'')+(h>=c?`<button id="gyb" class="awm"><b>福玉${c}個で、いますぐ手に入れる<small>いま ${h}個${own?'　重ねて覚醒に使える':''}</small></b></button>`:'')})():''}`);
+  ${gOn()&&(own||fr<FRAG)?(()=>{const c=GEX,h=S.gy||0;return (S.tk>0?`<button id="gtk" class="awm"><b>交換札で、いますぐ手に入れる<small>のこり ${S.tk}枚</small></b></button>`:'')+(h>=c?`<button id="gyb" class="awm"><b>福玉${c}個で、いますぐ手に入れる<small>いま ${h}個${own?'　重ねて覚醒に使える':''}</small></b></button>`:'')})():''}
+  ${jAct(j,w,op,!own&&!w.any)}`);
   const get=()=>{const it=makeItem(S.lv,4,{j});S.inv.push(it);S.jdex[j]=(S.jdex[j]||0)+1;save();o.hidden=true;render();jingi(it)};
   if($('#gtk'))$('#gtk').onclick=()=>{if(!(S.tk>0))return;S.tk--;get()};
   if($('#gyb'))$('#gyb').onclick=()=>{const c=GEX;if((S.gy||0)<c)return;addGy(-c,'えらんで交換');get()};
   if($('#yks'))$('#yks').onclick=()=>{YK.put(YK.alt(j),j);S.aim=j;save();sfx('forge');jPop(j)};
-  if($('#am'))$('#am').onclick=()=>{S.aim=S.aim===j?null:j;save();sfx('forge');jPop(j)};
   if($('#dmt'))$('#dmt').onclick=()=>{const T=tab;o.hidden=true;sfx('ui');DM.go([j],null,()=>{home(T);jPop(j)})};
-  $('#gw').onclick=()=>{o.hidden=true;sfx('ui');if(!own&&!w.any)return KR.go(j);S.aim=j;if(!w.any){S.area=w.a;S.dg=fitDg(w.a)}save();home()};exB(o,()=>{o.hidden=true;render()})}
+  jActB(o,j,w,!own&&!w.any);exB(o,()=>{o.hidden=true;render()});JIT.go(j)}
+/* 神器の詳細の、いちばん下のボタン（第7版）
+   ・狙う／やめる：狙いだけを決めて、前の画面へもどる。地も危険度も変えない
+   ・行くボタンは、別の地へ移る時（と、第一章のまだ無い1本を、その場で狩る時）だけ。行き先と危険度は、押す前にボタンに書く */
+const jAct=(j,w,op,hunt)=>{const on=S.aim===j,go=op&&!w.any&&(hunt||w.a!==S.area);return`<div class="row jac">${op||w.any?`<button id="am" class="${on?'on':go?'':'pri'}" aria-pressed="${on}">${on?'狙いをやめる':'この神器を狙う<small class="aim2">出やすさ1.5倍</small>'}</button>`:'<button disabled>まだ、行けない</button>'}${go?`<button id="gw" class="pri">${hunt?`狩りに行く<small class="aim2">${A[w.a].n}　${dn(KR.dg(w.a))}</small>`:`${A[w.a].n}へ行く<small class="aim2">${dn(goDg(w.a))}</small>`}</button>`:''}</div>`},
+ jActB=(o,j,w,hunt)=>{if($('#am'))$('#am').onclick=()=>{const on=S.aim===j;S.aim=on?null:j;if(!on)YK.pick(j);save();sfx('forge');o.hidden=true;if(scr==='menu')render();const t=scr==='menu'&&$('#tg');if(t)t.classList.add('fl');else note(on?`「${sn(j)}」の狙いを、やめた`:`「${sn(j)}」を、狙う`)};
+  if($('#gw'))$('#gw').onclick=()=>{o.hidden=true;sfx('ui');if(hunt)return KR.go(j,KR.dg(w.a));S.aim=j;goTo(w.a);save();home()}};
 let dxT='j',dxC=-1;
 function rDex(st){$('#pg').className='dex';const t=(id,img,j)=>{const seen=S.dex[id]>0;return`<button class="dx ${seen?'':'un'} ${S.jdex[j]?'g':''}" data-x="${id}"><img src="${img}" alt=""><img class="j ${S.jdex[j]?'':'q'}" src="${iicon({j})}" alt=""></button>`};
   if(dxC<0)dxC=S.area>5?1:0;if(!ch2())dxC=0;const ks=dxC?JK.filter(k=>J[k].ch):J1,mu=S.inv.find(i=>i.j==='mumei');
@@ -1586,16 +1598,16 @@ function rDex(st){$('#pg').className='dex';const t=(id,img,j)=>{const seen=S.dex
   $('#pg').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{sfx('ui');dxT=b.dataset.v;render()});$('#pg').querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{sfx('ui');dxC=+b.dataset.h;render()});if($('#mub'))$('#mub').onclick=()=>{sfx('ui');if(mu)detail(mu);else pop(`<div class="gop"><img src="art/m3.webp" alt="折れた柄"><h2 class="ph">残された柄</h2><p>第一章の主を六柱すべて倒した時、何かが起きる。</p><p class="gon">いま<b>${c1n()} / 6</b></p></div>`)};if($('#hhd'))$('#hhd').onclick=()=>{sfx('ui');hhSheet()};if($('#sk'))$('#sk').onclick=seek;if($('#fq'))$('#fq').onclick=()=>{sfx('ui');fragPop()};
   $('#pg').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{sfx('ui');dexPop(b.dataset.x)});$('#pg').querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{sfx('ui');jPop(b.dataset.j)})}
 function jPop(j){if(EKI[j]&&!J[j].ev&&!J[j].mo)return jPopK(j);if(J[j].mo)return moJPop(j);if(J[j].ev)return evJPop(j);const d=J[j],st=calc(),w=chance(j,st),op=w.any||unlocked(w.a),n=S.inv.filter(i=>i.j===j).length,fr=S.frag[j]||0,p=w.boss||w.any?PITYB:PITY,left=Math.max(1,p-(S.pity[w.id]||0));
-  const o=pop(`<div class="dh"><img src="${iicon({j})}" alt=""><div><small class="lead">${d.k==='w'?WT[d.wt].n:KIND[d.k]}${n?`　${n}つ持っている`:''}</small><h2 class="ph">${d.n}</h2><p class="pd">${d.d}</p></div></div>
+  const o=pop(`<div class="dh"><img src="${iicon({j})}" class="${S.jdex[j]?'':'dm'}" alt=""><div><small class="lead">${d.k==='w'?WT[d.wt].n:KIND[d.k]}${n?`　${n}つ持っている`:''}</small>${jHd(d)}</div></div>
+  ${JIT.html(j)}
   <div class="wh"><img src="${w.img}" class="${op?'':'q'}" alt=""><div><small>${w.any?'どこにでも、まれに出る':op?A[w.a].n:'まだひらいていない地'}</small><b>${op?w.n:'？？？'}</b>を${w.boss?'倒す':'倒しつづける'}</div><em>${w.boss&&rvDrop(j,w.a)?'<b class="sure">必ず出る</b>':`${pct(w.p)}<small>1戦で<br>出る見込み</small>`}</em></div>
   ${w.boss&&rvDrop(j,w.a)?'<p class="lead">この主を倒せば、1回で手に入る</p>':`<p class="lead">あと ${left}体倒せば、必ず落ちる${w.boss||w.any?'':'　／　無傷で出る'}</p>`}
   ${w.boss?frg(j):''}
-  ${gOn()&&!(w.boss&&fr>=FRAG)?(()=>{const c=GEX,h=S.gy||0;return (S.tk>0?`<button id="gtk" class="awg"><b>交換札で、いますぐ手に入れる<small>のこり ${S.tk}枚</small></b></button>`:'')+(h>=c?`<button id="gyb" class="awg"><b>福玉${c}個で、いますぐ手に入れる<small>いま ${h}個${S.jdex[j]?'　重ねて覚醒に使える':''}</small></b></button>`:`<p class="gyl">福玉 <b>${h.toLocaleString()}</b> / ${c}個で交換できる</p>`)})():''}
-  <div class="row"><button id="am" class="${S.aim===j?'on':''}">${S.aim===j?'狙いをやめる':'狙う<small class="aim2">出やすさ1.5倍</small>'}</button><button id="gw" class="${w.boss&&fr>=FRAG?'':'pri'}" ${op?'':'disabled'}>ここへ行く</button></div>`);
+  ${gOn()&&!(w.boss&&fr>=FRAG)?(()=>{const c=GEX,h=S.gy||0;return (S.tk>0?`<button id="gtk" class="awm"><b>交換札で、いますぐ手に入れる<small>のこり ${S.tk}枚</small></b></button>`:'')+(h>=c?`<button id="gyb" class="awm"><b>福玉${c}個で、いますぐ手に入れる<small>いま ${h}個${S.jdex[j]?'　重ねて覚醒に使える':''}</small></b></button>`:`<p class="gyl">福玉 <b>${h.toLocaleString()}</b> / ${c}個で交換できる</p>`)})():''}
+  ${jAct(j,w,op)}`);
   if($('#gtk'))$('#gtk').onclick=()=>{if(!(S.tk>0))return;S.tk--;const it=makeItem(S.lv,4,{j});S.inv.push(it);S.jdex[j]=(S.jdex[j]||0)+1;save();o.hidden=true;render();jingi(it)};
   if($('#gyb'))$('#gyb').onclick=()=>{const c=GEX;if((S.gy||0)<c)return;addGy(-c,'えらんで交換');const it=makeItem(S.lv,4,{j});S.inv.push(it);S.jdex[j]=(S.jdex[j]||0)+1;save();o.hidden=true;render();jingi(it)};
-  $('#am').onclick=()=>{S.aim=S.aim===j?null:j;save();sfx('forge');jPop(j)};$('#gw').onclick=()=>{S.aim=j;if(!w.any){S.area=w.a;S.dg=fitDg(w.a)}save();o.hidden=true;sfx('ui');home()};
-  exB(o,()=>{o.hidden=true;render()})}
+  jActB(o,j,w);exB(o,()=>{o.hidden=true;render()});JIT.go(j)}
 function dexPop(id){const boss=id[0]==='b',i=+id.replace('b',''),d=boss?B[i]:E[i],j=d.j,st=calc(),dg=clamp(S.dg,1,mxD(S.area)),k=S.dex[id]||0,seen=k>0||boss&&unlocked(i),r=dropTab(jd(boss&&i>5||!boss&&i>11?6:0,dg),st.luck,boss),jr=jRate(boss||id==='11',jd(boss&&i>5||!boss&&i>11?6:0,dg),st.luck)*(id==='11'?1.2:1)*aimX(j),p=boss||id==='11'?PITYB:PITY,fr=S.frag[j]||0;
   const o=pop(`<div class="dh"><img src="art/${boss?'b':'e'}${i}.webp" class="${seen?'':'q'}" alt=""><div><h2 class="ph">${seen?d.n:'？？？'}</h2><p class="lead">${k}体 討伐</p></div></div>
   <div class="jr"><img src="${iicon({j})}" class="${S.jdex[j]?'':'q'}" alt=""><span><b>${S.jdex[j]||seen?J[j].n:'まだ見ぬ神器'}</b><small>${S.jdex[j]||seen?J[j].d:''}</small></span><em>${pct(jr)}<small>あと ${Math.max(1,p-(S.pity[id]||0))}体で必ず</small></em></div>
@@ -1633,6 +1645,6 @@ const tmBack=()=>{if(!/[?&]test\b/.test(location.search))return false;try{histor
 PD.on=1;if(PD.run())save();
 if(ch2())loadC2();if(S.intro&&tmBack())titlePg();else if(!S.intro){show('intro');$('#in').onclick=()=>prologue();$('#in2').onclick=mvPop;$('#in3').onclick=()=>KG.settings();if(window.KG&&KG.ios&&!KG.app){$('#in4').hidden=false;$('#in4').onclick=()=>KG.home()}}else if(S.clear[0]&&!window.NOTOUR){tab='home';show('menu');render();titlePg();wbPop();setTimeout(()=>PD.show(),0)}else home();
 // 合戦の「狩りに行く」から来たとき（index.html?hunt=神器）：その神器を狙って、狩り場の画面を開く
-{const m=/[?&]hunt=(\w+)/.exec(location.search);if(m){try{history.replaceState(null,'',location.pathname)}catch(e){}const j=m[1];if(EKI[j]&&S.clear[0]&&!hvJ(j)&&!where(j).any&&unlocked(where(j).a)){S.aim=j;S.hg=j;S.area=where(j).a;S.dg=fitDg(S.area);save();$('#gate').hidden=true;$('#dt').hidden=true;home();jPop(j)}}}
+{const m=/[?&]hunt=(\w+)/.exec(location.search);if(m){try{history.replaceState(null,'',location.pathname)}catch(e){}const j=m[1];if(EKI[j]&&S.clear[0]&&!hvJ(j)&&!where(j).any&&unlocked(where(j).a)){S.aim=j;S.hg=j;save();$('#gate').hidden=true;$('#dt').hidden=true;home();jPop(j)}}}
 $('#tmc').onclick=()=>{if(scr==='menu')tmOpen()};
 window.__J={BX,SIS,SHT,RD,RDQ,TEA,HB,KR,KEI,RB,TG,HU,DM,KADO,get KQ(){return KQ},get GOQ(){return GOQ},set GOQ(v){GOQ=v},hint:()=>HB.hint(),hitK,omLv,set KST(v){KST=v},hayaL,kmTag,moPop,moGo,moV,moNext,moQ,moCur,moS,moLeft,PUL,gPick,JEL,tkL,tkX,omT,ratePop,jPop,sqWin,contNow,omSt,omGo,omPop,omWin,omV,omRdy,omLost,omJ,tsPop,koPop,wbPop,get OMQ(){return OMQ},trial,finish,gRoll,GCE,shop,kmNow,rvHunt,rvSure,kmWith,kmTry,kmSet(o){if(o.a)o.a.forEach((v,i)=>KMA[i]=v);if(o.d)o.d.forEach((v,i)=>KMD[i]=v);if(o.u)KMU=o.u;if(o.e)KME=o.e;if(o.g)KMG=o.g},kpw,kmGuess,rvLose,SR,forgeAll,kmHas,elWk,tkL,rvO,JEL,get KMA(){return KMA},titlePg,goCh,fuGo,fuPop,atkT,evGo,evPop,evSt,evOn,gPick,JP2:()=>JP2(),hhGet,hhSheet,hhRate,hhBase,LVe,awAll,awKinds,lit,tmOpen,tmIn,tmOut,tmNew,TPRE,get TM(){return TM},get KEY(){return KEY},FR,KF,mumei,kasane,forge,tale,lordEv,supOf,nS,nJ,muUp,gfx,iicon,rGa,set dxC(v){dxC=v},LV,addGy,gDraw,pull,ratePop,gyPop,sellPop,sellList,revive,wr,autoTal:()=>autoTal(),ready:k=>ready(k),render:()=>render(),set tab(v){tab=v},get gBusy(){return gBusy},getItem:i=>getItem(i),set WZ(v){WZ=v},learn,owed,spin,leap,get has(){return has},prologue,proEnd,finale,weakOf,mxD,ch2,law,dn,kNeed,gainReady,nextStep,awaken,canAw,wl,tryOut,get IM(){return IM},get LOAN(){return LOAN},where,chance,combos,CB,tour,trial,openBoon,get g(){return g},get S(){return S},set S(v){S=v},set SIM(v){SIM=v},get SIM(){return SIM},start,step,dash,ult,calc,best,fresh,makeItem,equip,inp,recPower,tp,save,home,stLv,jingi,finish,near,upCost,eqItem,draw,hud,fit};

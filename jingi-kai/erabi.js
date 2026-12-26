@@ -41,8 +41,7 @@ const MQ={
  more(){if(!MQ.any())return null;const P=MQ.plan(1);return MQ.ok(P)&&P.held.length?P:null},
  // 見せた計画を、そのまま書く。見せたあとに装備が変わっていたら、書かずに false（作り直して、もう一度見せる）
  go(P){if(MQ.key()!==P.k0||Object.values(P.eqB).some(i=>!S.inv.some(x=>x.id===i)))return false;if(!P.keep){S.area=P.a;S.dg=P.d}S.eq={...P.eqB};S.tal={...P.talB};S.mq=P.mqB.slice();save();sfx('forge');return true},
- // 選んだ物も合体技も失わない着替えだけを、その場でして、何を替えたかを1行で返す（狩りに出る時。再戦では使わない）
- auto(a=S.area,d=S.dg){const P=MQ.plan(0,a,d);if(!MQ.ok(P)||P.lost.length||P.held.length||!MQ.go(P))return'';return MQ.say(P)},
+ now(){autoTal()}, // 見つもり用：いまの装備のまま、残りの特性だけ覚えた時
  fit(){const P=MQ.plan(0);if(MQ.ok(P)&&!P.lost.length&&!P.held.length){S.eq={...P.eqB};S.tal={...P.talB}}else autoTal()}, // 見つもり用（kmTry の中だけで使う）
  say:P=>(L=>L.length?`${L.slice(0,2).map(x=>MQ.nm(x[1])).join('、')}${L.length>2?` ほか${L.length-2}つ`:''}に、着替えた`:'')(P.ch.filter(x=>x[1])),
  KN:{w:'武器',x:'超神器',h:'兜',b:'鎧',f:'靴',c:'護符'},
@@ -65,8 +64,27 @@ const MQ={
  // 名前の出ている神器（この主に効く、持っている1本）に替える時
  sgJ(a,d,j){const it=KR.best(j);return MQ.one(it,KR.slot1(it,a),a,d)},
  /* 再戦のボタン（P があれば）。1か所だけなら、替わる所・外れる固定・消える合体技を、ボタンの中に全部書く。2か所より多い時は、押すと全部の一覧（MQ.sheet）を見せてから */
- card(P,o={}){if(!P||!P.ch.length)return'';const n=P.ch.length,y=P.ch[0][1];return`<button class="rsg ${o.pri?'cta':''}" data-sg><b>${n<2&&y?`${MQ.nm(y)}に替えて${o.w||'再戦'}`:`${n}か所替えて${o.w||'再戦'}`}</b><small>${n<2?MQ.tx(P).join('<br>'):`押す力 ${kp(P.A.v)} → ${kp(P.B.v)}　くわしく見てから`}</small></button>`},
+ // 1か所だけ替えるボタンに出す「押す力 n倍」（いまの装備のまま挑んだ時とくらべて。1割より小さい差は書かない）
+ kx(P){const x=P.B.v/Math.max(.01,P.v0||P.A.v);return x>=1.1?`　<span>押す力 ${x<10?x.toFixed(1):Math.round(x)}倍</span>`:''},
+ card(P,o={}){if(!P||!P.ch.length)return'';const n=P.ch.length,y=P.ch[0][1];return`<button class="rsg ${o.pri?'cta':''}" data-sg><b>${n<2&&y?`${MQ.nm(y)}に替えて${o.w||'再戦'}`:`${n}か所替えて${o.w||'再戦'}`}</b><small>${n<2?MQ.tx(P).map((t,i)=>i?t:`<span>${t}</span>${MQ.kx(P)}`).join('<br>'):`押す力 ${kp(P.A.v)} → ${kp(P.B.v)}　くわしく見てから`}</small></button>`},
  bind(el,P,f,bt='替えて再戦'){if(P)el.querySelectorAll('[data-sg]').forEach(b=>b.onclick=()=>{sfx('ui');if(MQ.key()!==P.k0)return MQ.sheet(MQ.re(P),f,bt,MQ.old);if(P.ch.length<2&&MQ.go(P))return f();MQ.sheet(P,f,bt)})},
+ /* 「装備を整える」（第7版）：進むボタンは、いつも今の装備のまま出陣する。強くなる着替えがある時だけ、その上に小さく出す。
+    押すと、替わる所を1行ずつ見せて、選んだ行だけを替える（固定が外れる行・合体技が消える行は、はじめは選ばない）。ここから出陣はしない
+    MQ.cand(a,d,w) 候補（無ければ null。w＝大物などの相手の中で計算する包み）　MQ.tdB(P) ボタン　MQ.tidy(P,end,no) 選ぶ窓（no＝「変えない」のあとに、もとの窓へもどす時） */
+ cand(a=S.area,d=S.dg,w=f=>f()){return w(()=>{let P=MQ.plan(0,a,d);if(!MQ.ok(P)||!(P.B.v>P.A.v*1.03||P.B.v>P.A.v*.97&&P.B.K.h>P.A.K.h*1.05)){if(!MQ.any())return null;P=MQ.plan(1,a,d);if(!MQ.ok(P)||!P.held.length||!(P.B.v>P.A.v*1.1))return null}return Object.assign(P,{keep:1,w})})},
+ // 何も着けていない枠（武器・兜・鎧・靴）のうち、計画 P でうまる所の名前
+ emp:P=>[...new Set(P.ch.filter(([x,y])=>!x&&y&&'whbf'.includes(y.k)&&!S.eq[y.k]).map(MQ.kn))],
+ tdB:(P,id='rtd')=>P?`<button id="${id}" class="rtd"><img src="art/i8.webp" alt=""><span>装備を整える</span>${MQ.emp(P).length?`<small><b>${MQ.emp(P).join('・')}</b>が、空いている</small>`:P.B.v>P.A.v*1.03&&kp(P.A.v)!==kp(P.B.v)?`<small>押す力 ${kp(P.A.v)} → <b>${kp(P.B.v)}</b></small>`:P.B.K.h>P.A.K.h*1.01?`<small>体力 <b>${hpT(P.B.K.h/P.A.K.h)}</b></small>`:''}<i class="ar"></i></button>`:'',
+ // 替わる枠を、行に分ける。品が枠をまたいで動く時（武器→超神器 など）は、1つの行にまとめる（片方だけ替えると、枠が空くため）
+ rows(P){const R=[];for(const[s]of SLOTS){const x=S.eq[s]||0,y=P.eqB[s]||0;if(x!==y)R.push({s:[s],i:[x,y].filter(Boolean)})}for(let n=0;n<R.length;n++)for(let m=n+1;m<R.length;m++)if(R[m].i.some(i=>R[n].i.includes(i))){R[n].s.push(...R[m].s);R[n].i.push(...R[m].i);R.splice(m,1);m=n}
+  return R.filter(r=>JSON.stringify(r.s.map(s=>S.eq[s]||0).sort())!==JSON.stringify(r.s.map(s=>P.eqB[s]||0).sort())||r.s.includes('w')||r.s.includes('x'))},
+ pick(P,R){return P.w(()=>{const e={...S.eq},L=[];for(const r of R)for(const s of r.s){const y=P.eqB[s];if(y){e[s]=y;L.push(y)}else delete e[s]}const Q=MQ.mk(e,S.tal,P.a,P.d,{keep:1});Q.mqB=[...new Set(Q.mqB.concat(L.filter(i=>{const it=S.inv.find(x=>x.id===i);return it&&it.j})))];return Q})},
+ tidy(P,end,no){const it=i=>S.inv.find(x=>x.id===i),R=MQ.rows(P),im=x=>x?`<img src="${iicon(x)}" alt="">`:'<i class="em"></i>',nm=x=>x?`${MQ.nm(x)}<i>Lv${ilv(x)}</i>`:'なし',SN=Object.fromEntries(SLOTS);
+  for(const r of R){const Q=MQ.pick(P,[r]);r.h=Q.held;r.l=Q.lost;r.on=!r.h.length&&!r.l.length}
+  const o=pop(`<h2 class="ph">装備を整える</h2><p class="lead">替えたい所だけ、選べる</p><div class="mtl">${R.map((r,n)=>`<button data-r="${n}" role="checkbox"><i class="ck"></i><div>${r.s.map(s=>{const x=it(S.eq[s]),y=it(P.eqB[s]);return`<p>${im(x)}<u>→</u>${im(y)}<span><small>${SN[s]}　${nm(x)}</small><b>${nm(y)}</b></span></p>`}).join('')}${r.h.length?`<em>「${r.h.map(MQ.nm).join('」「')}」の固定が、外れる</em>`:''}${r.l.length?`<em>合体技「${r.l.map(c=>c.n).join('」「')}」が、消える</em>`:''}</div></button>`).join('')}</div><div class="mtf"><p class="pmr kpt" id="mtk"></p><div class="row"><button id="mq0">変えない</button><button class="pri" id="mq1"></button></div></div>`);o.firstChild.classList.add('sdf','mt');
+  let Q=null;const dr=()=>{const L=R.filter(r=>r.on);Q=L.length?MQ.pick(P,L):null;o.querySelectorAll('[data-r]').forEach(e=>{const r=R[+e.dataset.r];e.classList.toggle('on',r.on);e.setAttribute('aria-checked',r.on)});$('#mtk').innerHTML=Q?(kpT(Q.A.K,Q.B.K)||'強さは、ほとんど変わらない')+(Q.gain.length?`<br>合体技「${Q.gain.map(c=>c.n).join('」「')}」が、組める`:''):'替える所を、選ぼう';$('#mq1').innerHTML=Q?`選んだ${L.length}か所を替える`:'選んでいない';$('#mq1').disabled=!Q};
+  o.querySelectorAll('[data-r]').forEach(e=>e.onclick=()=>{sfx('ui');const r=R[+e.dataset.r];r.on=!r.on;dr()});dr();
+  $('#mq0').onclick=()=>{sfx('ui');o.hidden=true;if(no)no()};$('#mq1').onclick=()=>{if(!Q)return;if(!MQ.go(Q)){const N=MQ.cand(P.a,P.d,P.w);o.hidden=true;if(N)MQ.tidy(N,end,no);else end();return}o.hidden=true;end();note(MQ.say(Q))}},
  old:'装備が変わっていたので、見直した',
  // 見せた後に装備が変わっていた時の、作り直し
  re:P=>Object.assign(P.j?MQ.re1(P):MQ.plan(P.fr,P.a,P.d),{keep:P.keep}),
