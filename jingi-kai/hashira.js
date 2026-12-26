@@ -355,6 +355,21 @@ HB.mkDraw=function(now){if(g.state!=='play'||g.cine)return;const p=P(),x=p.x,y=p
   cx.rotate(a);const s=(g.t*150)%14;for(let i=0;i<3;i++){const X=68+i*17+s;cx.globalAlpha=1-i*.22;cx.beginPath();cx.moveTo(X,-17);cx.lineTo(X+15,0);cx.lineTo(X,17);cx.lineTo(X+7,0);cx.closePath();cx.fillStyle='#fff';cx.strokeStyle='#0a5aa8';cx.lineWidth=5;cx.lineJoin='round';cx.stroke();cx.fill()}cx.restore();cx.globalAlpha=1;return}
  const W=HB.mkW(),b=HB.mkT(W+(g.kei?1.75:.62));if(!b||p.dash||p.leap)return;const d=Math.max(0,b.t-W-HB.mkX(b.z)),r=46+d*(g.kei?74:120);cx.save();cx.translate(x,y);cx.globalAlpha=clamp(1.15-d*(g.kei?.4:1.1),.35,1);cx.rotate(-d*3);for(const [w,c] of [[9,'#3a0008'],[5,'#ff3a44']]){cx.lineWidth=w;cx.strokeStyle=c;cx.beginPath();for(let i=0;i<4;i++){const a=i*Math.PI/2;cx.moveTo(Math.cos(a)*r,Math.sin(a)*r);cx.arc(0,0,r,a,a+1.06)}cx.stroke()}
  cx.fillStyle='#ff3a44';cx.strokeStyle='#3a0008';cx.lineWidth=2;for(let i=0;i<4;i++){cx.save();cx.rotate(i*Math.PI/2+1.31);cx.beginPath();cx.moveTo(r+9,-9);cx.lineTo(r-9,0);cx.lineTo(r+9,9);cx.closePath();cx.stroke();cx.fill();cx.restore()}cx.restore();cx.globalAlpha=1};
+/* 光の手前に、もう一度だけ描くもの：主の形（光が重なった時・見切りの青が出た時）と、攻撃の予告のふち */
+HB.top=function(mkb){const e=g.boss,q=g.dn||0,D=e&&e._d;if(g.state!=='play'||kmUp())return;
+ if(D&&!e.dead&&e.born<=0&&!g.cine){const bl=mkb&&mkb.e===e,w=IM[D[0]+'w'];
+  if(bl&&w){/* 青の時だけ、主のふちを光らせる */cx.save();cx.globalAlpha=.9;for(const [a,b] of [[-3,0],[3,0],[0,-3],[0,3]]){const r=D[3]/Math.max(w.width,w.height);cx.save();cx.translate(D[1]+a,D[2]+b);if(D[4]<0)cx.scale(-1,1);if(D[5].rot)cx.rotate(D[5].rot);cx.drawImage(w,-w.width*r*D[5].sx/2,-w.height*r*D[5].sy,w.width*r*D[5].sx,w.height*r*D[5].sy);cx.restore()}cx.restore();spr(...D)}
+  else if(q>.12){cx.save();cx.globalAlpha=Math.min(.62,q*.95);spr(...D);cx.restore()}}
+ if(q<.08&&!mkb)return;const p=P();let n=0;cx.save();cx.lineJoin='round';
+ for(const z of g.zn){if(z.keep!=null||z.bz||z.nop||z.t<=0||n++>26)continue;const ck=!!mkb&&(z===mkb.z||z.src===mkb.e&&z.t<=HB.mkW()&&HB.inz(z,p.x,p.y,16)),al=Math.min(1,.4+q*.9)*(ck?1:mkb?.55:1);cx.save();cx.globalAlpha=al;cx.beginPath();
+  if(z.line){const a=Math.atan2(z.y2-z.y,z.x2-z.x),l=Math.hypot(z.x2-z.x,z.y2-z.y);cx.translate(z.e?z.e.x:z.x,z.e?z.e.y:z.y);cx.rotate(a);cx.rect(0,-z.w,l,z.w*2)}
+  else{cx.translate(z.x,z.y);if(z.dn){cx.arc(0,0,z.dn,0,TAU);cx.moveTo(z.r,0)}else cx.scale(1,.82);cx.arc(0,0,z.r,0,TAU)}
+  cx.lineWidth=6;cx.strokeStyle='rgba(20,0,8,.55)';cx.stroke();cx.lineWidth=2.6;cx.strokeStyle=ck?'#8fe4ff':'#ff5a66';cx.stroke();cx.restore()}
+ cx.restore()};
+// 主が画面の外にいる時：どちらから来るかを、画面のはしの矢じりで見せる（攻撃の前は赤、見切れる時は青）
+HB.edge=function(){const e=g.boss;if(!e||e.dead||e.born>0||g.state!=='play'||g.pro)return;const x=e.x-g.cam.x+VW/2,y=e.y-g.cam.y+VH/2,m=e.r*.35;if(x>-m&&x<VW+m&&y>-m&&y<VH+m)return;
+ const T=(HB.py||110)+26,X=clamp(x,30,VW-30),Y=clamp(y,T,VH-170),a=Math.atan2(y-Y||y-VH/2,x-X||0),b=HB.mkNow(),at=!!e.act||g.zn.some(z=>z.src===e&&z.keep==null),c=b&&b.e===e?'#38c4ff':at?'#ff3a44':'#e8dcc0',s=1+(at?.14*Math.sin(g.t*16):0);
+ cx.save();cx.translate(X,Y);cx.globalAlpha=.95;cx.rotate(a);cx.scale(s,s);cx.beginPath();cx.moveTo(22,0);cx.lineTo(-10,-19);cx.lineTo(-3,0);cx.lineTo(-10,19);cx.closePath();cx.lineJoin='round';cx.lineWidth=8;cx.strokeStyle='#14060f';cx.stroke();cx.fillStyle=c;cx.fill();cx.lineWidth=2;cx.strokeStyle='#fff';cx.stroke();cx.restore()};
 // 気合の炎：主の体力の下に3つ。ともる＝カイから飛んできて入る／消える＝灰になって散る／力くらべ＝ぶつかる所へ飛んで、押す力になる
 HB.fl=function(x,y,s,on,a=1){cx.save();cx.translate(x,y);cx.scale(s,s);cx.globalAlpha=a;cx.beginPath();cx.moveTo(0,-11);cx.quadraticCurveTo(9,-1,6,6);cx.quadraticCurveTo(0,12,-6,6);cx.quadraticCurveTo(-9,0,-3,-4);cx.quadraticCurveTo(-1,-6,0,-11);cx.fillStyle=on===2?'#8b8496':on?'#ff7a2a':'#0008';cx.fill();cx.strokeStyle=on===2?'#d8d2e0':on?'#ffe45e':'#fff6';cx.lineWidth=2;cx.stroke();cx.restore()};
 HB.pips=function(){const e=g.boss;if(!e||!e.hs||e.dead||g.kei||g.state==='dead')return;const n=g.ki||0,F=g.kiF||[];if(!n&&!F.length&&!HB.kiCan())return;
