@@ -27,6 +27,18 @@ const HB={
  open(e,t,why){if(e.dead||e.km)return;e.act=null;e.op=t;e.opM=t;g.hz=[];g.zn=g.zn.filter(z=>!z.own||z.keep&&!z.fol);if(!SIM){sfx('lv');if(!g.call||g.call.d<.25)num(e.x,e.y-e.r-40,why||'隙！','#ffe45e',1.7)}HB.say('op','金色に光ったら、斬りこめ！')},
  // 気合：うまい立ち回りでたまり、力くらべを優勢から始められる
  ki(n,w){if(!g.boss||!g.boss.hs)return;const o=g.ki||0;g.ki=clamp(o+n,0,3);if(g.ki>o){g.kiT=g.t;if(!SIM){sfx('drop',2);HB.say('ki','炎がともるほど、大技を押し返しやすい')}}},
+ /* 雑魚の並び：地ごとに、いちばん気持ちのよい斬り方がちがう（2組に1組。のこりは、ばらばらに湧く）
+    竹林＝一列（ひと振りで）　谷＝氷の柱のまわり（柱を割る）　砦＝糸の輪（旋）　炉＝溶けた床　玉座＝棘の護衛（兜）　門＝囲まれる（旋・突き抜けて燕返し） */
+ squad(){const a=g.area;if(!HB.can()||g.om||g.first||g.q.length<6||(g.sqd=(g.sqd||0)+1)%2===0)return false;const p=P(),q=R()*TAU,L=[],put=(x,y,t)=>{const e=spawnE(t==null?g.q.shift():t,clamp(x,MG,WW-MG),clamp(y,MG+40,WH-MG));L.push(e);return e},in_=(x,y)=>x>MG&&x<WW-MG&&y>MG+40&&y<WH-MG,
+   far=(d)=>{let t=q;for(let i=0;i<12;i++){t=q+i*.52;const x=p.x+Math.cos(t)*d,y=p.y+Math.sin(t)*d;if(in_(x,y))return[x,y,t]}return[clamp(p.x+Math.cos(q)*d,MG,WW-MG),clamp(p.y+Math.sin(q)*d,MG+40,WH-MG),q]};
+  if(a===0){const [,,t]=far(300),n=Math.min(7,g.q.length);for(let i=0;i<n;i++)put(p.x+Math.cos(t)*(125+i*37),p.y+Math.sin(t)*(125+i*37));HB.say('q0','一列だ。ひと振りで、斬りぬけ')}
+  else if(a===1){const [x,y]=far(215);HB.pillar(x,y);for(let i=0,n=Math.min(7,g.q.length);i<n;i++)put(x+Math.cos(i/n*TAU)*62,y+Math.sin(i/n*TAU)*62);HB.say('q1','氷の柱を割れば、まわりも砕ける')}
+  else if(a===2&&has('spin')){const id=g.lg=(g.lg||0)+1,n=Math.min(8,g.q.length);for(let i=0;i<n;i++){const e=put(p.x+Math.cos(q+i/n*TAU)*175,p.y+Math.sin(q+i/n*TAU)*175);if(e.t!==11){e.ln=id;e.sh=0}}}
+  else if(a===3){const [x,y]=far(200),n=Math.min(7,g.q.length);let e;for(let i=0;i<n;i++)e=put(x+Math.cos(i/n*TAU)*70,y+Math.sin(i/n*TAU)*70);HB.pool(e,x,y);HB.say('q3','赤く溶けた床に、とどまるな')}
+  else if(a===4&&has('leap')){const [x,y]=far(215),n=Math.min(7,g.q.length),b=put(x,y,10);b.th=1;b.sh=0;b.max=b.hp*=2.6;b.r*=1.3;b.s*=1.4;for(let i=0;i<n;i++)put(x+Math.cos(i/n*TAU)*74,y+Math.sin(i/n*TAU)*74)}
+  else if(a===5){const n=Math.min(12,g.q.length);for(let i=0;i<n;i++)put(p.x+Math.cos(q+i/n*TAU)*200,p.y+Math.sin(q+i/n*TAU)*210);HB.say('q5','囲まれた！ 「旋」で払え')}
+  else return false;
+  for(const e of L)e.born=.45;return true},
  /* 主に入る傷の倍率 */
  mul(e,o,el,mult){const d=g.ds,main=o.mn&&d;let k=1;
   if(e.ic>0){ // 氷の鎧：火なら、とける
