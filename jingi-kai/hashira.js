@@ -29,7 +29,7 @@ const HB={
  ki(n,w){if(!g.boss||!g.boss.hs)return;const o=g.ki||0;g.ki=clamp(o+n,0,3);if(g.ki>o){g.kiT=g.t;if(!SIM){sfx('drop',2);HB.say('ki','炎がともるほど、大技を押し返しやすい')}}},
  /* 雑魚の並び：地ごとに、いちばん気持ちのよい斬り方がちがう（2組に1組。のこりは、ばらばらに湧く）
     竹林＝一列（ひと振りで）　谷＝氷の柱のまわり（柱を割る）　砦＝糸の輪（旋）　炉＝溶けた床　玉座＝棘の護衛（兜）　門＝囲まれる（旋・突き抜けて燕返し） */
- squad(){const a=g.area;if(!HB.can()||g.om||g.first||g.q.length<6||(g.sqd=(g.sqd||0)+1)%2===0)return false;const p=P(),q=R()*TAU,L=[],put=(x,y,t)=>{const e=spawnE(t==null?g.q.shift():t,clamp(x,MG,WW-MG),clamp(y,MG+40,WH-MG));L.push(e);return e},in_=(x,y)=>x>MG&&x<WW-MG&&y>MG+40&&y<WH-MG,
+ squad(){let a=g.area;if(!HB.can()||g.om||g.first||g.q.length<6||(g.sqd=(g.sqd||0)+1)%2===0)return false;if(g.dg>2&&g.sqd%4===3){const L=[0,1,2,3,4,5].filter(i=>i!==g.area&&S.clear[i]&&(i!==2||has('spin'))&&(i!==4||has('leap')));if(L.length)a=L[(g.sqd>>2)%L.length]}const p=P(),q=R()*TAU,L=[],put=(x,y,t)=>{const e=spawnE(t==null?g.q.shift():t,clamp(x,MG,WW-MG),clamp(y,MG+40,WH-MG));L.push(e);return e},in_=(x,y)=>x>MG&&x<WW-MG&&y>MG+40&&y<WH-MG,
    far=(d)=>{let t=q;for(let i=0;i<12;i++){t=q+i*.52;const x=p.x+Math.cos(t)*d,y=p.y+Math.sin(t)*d;if(in_(x,y))return[x,y,t]}return[clamp(p.x+Math.cos(q)*d,MG,WW-MG),clamp(p.y+Math.sin(q)*d,MG+40,WH-MG),q]};
   if(a===0){const [,,t]=far(300),n=Math.min(7,g.q.length);for(let i=0;i<n;i++)put(p.x+Math.cos(t)*(125+i*37),p.y+Math.sin(t)*(125+i*37));HB.say('q0','一列だ。ひと振りで、斬りぬけ')}
   else if(a===1){const [x,y]=far(215);HB.pillar(x,y);for(let i=0,n=Math.min(7,g.q.length);i<n;i++)put(x+Math.cos(i/n*TAU)*62,y+Math.sin(i/n*TAU)*62);HB.say('q1','氷の柱を割れば、まわりも砕ける')}
@@ -129,8 +129,8 @@ const HB={
   case 1:return q?[['buki'],['fan',X?2:1],['rain'],['charge'],...(Y?[['bolt']]:[])]:[['fan'],['rain'],['buki'],...(X?[['charge']]:[]),...(Y?[['bolt']]:[])];
   case 2:return q?[['taiko',X?4:3],['bolt'],['cross',X?3:2],['quake']]:[['taiko'],['bolt'],['cross'],...(Y?[['pillar']]:[])];
   case 3:return q?[['moe',3.4],['slam',2],['lava'],['charge'],...(Y?[['cross']]:[])]:[['moe',2.8],['slam'],['lava'],...(X?[['charge']]:[]),...(Y?[['quake']]:[])];
-  case 4:return q?[['yami',X?4:3],['spiral',2],['fan'],...(Y?[['moe',2.4]]:[])]:[['yami'],['spiral'],['fan'],...(X?[['quake']]:[]),...(Y?[['bolt']]:[])];
-  default:return q?[['quake'],['charge',3],['issen',X?2:1],['mure'],['quake'],['issen',X?2:1],...(Y?[['bolt']]:[])]:[['charge',X?2:1],['quake'],['mure'],['slam'],...(Y?[['fan']]:[])]}},
+  case 4:return q?[['yami',d>4?5:X?4:3],['spiral',2],['fan'],...(Y?[['moe',2.4]]:[])]:[['yami'],['spiral'],['fan'],...(X?[['quake']]:[]),...(Y?[['bolt']]:[])];
+  default:return q?[['quake'],['charge',3],['issen',d>4?3:X?2:1],['mure'],['quake'],['issen',d>4?3:X?2:1],...(Y?[['bolt']]:[])]:[['charge',X?2:1],['quake'],['mure'],['slam'],...(Y?[['fan']]:[])]}},
  mv:{
   // 突進：線が出て、かたまったら走る。外すと、背中ががら空き
   charge(e,a,dt,p){const T=(a.c?.62:e.p2?.85:1)-(g.dg>2?.08:0);
