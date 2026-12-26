@@ -23,7 +23,7 @@ const R=await p.evaluate(()=>{const O=[],full=()=>['w','h','b','f','c1','c2'].fi
  // 大物・今月の主に負けた画面の「選んだ神器を替えて」で、出陣先が変わらない（弱点でない武器を手で選び、もっと強い弱点の武器を持っている時に出る）
  for(const kd of ['om','mo']){g=null;const s=MK({lv:60,c:6,d:3,js:['homura','setsu','naru','ryu','shio']});s.clear[1]=2;if(kd==='mo'){s.c2=1;for(let i=6;i<12;i++)s.clear[i]=2;s.c2b=60}
   let a,dg;if(kd==='om'){const o=omSt();a=o.a;dg=o.dg}else{const q=moQ(moCur(),1);a=q.a;dg=q.dg}const good={1:'homura',2:'setsu',3:'naru'}[weakOf(a,dg)],it=S.inv.find(i=>i.j===good);it.aw=4;it.lv=70;it.atk=(it.atk||1)*3;MQ.wear(S.inv.find(i=>i.j!==good&&['homura','setsu','naru'].includes(i.j)),'w');
-  S.area=a===0?1:0;S.dg=a===0?1:2;save();const q=[S.area,S.dg];if(kd==='om'){for(let t=0;t<4&&!g;t++)omGo(t)}else moGo(1);TOBOSS();LOSE();const bt=[...document.querySelectorAll('#rs [data-h],#rs #rh0')].find(e=>/選んだ神器を替えて/.test(e.innerText));const v=()=>kmTry(a,dg,()=>{}),v0=v(),tx=bt?+(bt.innerText.match(/([\d.]+)\s*倍/)||[])[1]:0;if(bt)bt.click();const v1=v();
+  S.area=a===0?1:0;S.dg=a===0?1:2;save();const q=[S.area,S.dg];if(kd==='om'){for(let t=0;t<4&&!g;t++)omGo(t)}else moGo(1);TOBOSS();LOSE();const bt=[...document.querySelectorAll('#rs button')].find(e=>/に替えて再戦/.test(e.innerText));const v=()=>kmTry(a,dg,()=>{}),v0=v(),tx=bt?+(document.querySelector('#rs').innerText.match(/([\d.]+)\s*倍/)||[])[1]:0;if(bt)bt.click();const v1=v();
   O.push([(kd==='om'?'今週の大物':'今月の主')+'に負けた画面から神器を替えても、出陣先は同じで、書いてある押す力になる',!!bt&&S.area===q[0]&&S.dg===q[1]&&v1>v0&&Math.abs(v1/v0-tx)<.06,[q,[S.area,S.dg],bt?`画面 いまの${tx}倍　実際 ${(v1/v0).toFixed(2)}倍`:'ボタンが出ない']])}
  return O});for(const r of R)C(...r);
 // 三連の稽古：前の回の「崩し」を持ちこさない・受けそこねた記録があれば稽古が出る

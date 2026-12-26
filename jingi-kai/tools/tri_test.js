@@ -1,4 +1,4 @@
-// 三連の8とおり：node tools/tri_test.js ポート 場(kd5|rd5|sho|free) パターン(,区切り) 回 レベル [神器] [EV]
+// 三連の8とおり：node tools/tri_test.js ポート 場(kd5＝第五の錠|rd5＝その再戦|sho＝師匠の試練。自由手合わせのアマツは三連を出さない) パターン(,区切り) 回 レベル [神器] [EV]
 // パターンの字：o＝青い輪で見切る／x＝何もしない（受ける）／e＝早く弾く
 const L=require('./lib.js');const [,,PORT='8790',WH='kd5',PT='ooo,oox,oxo,xoo,oxx,xox,xxo,xxx',N='24',LV='35',GE='homura,kage',EV='']=process.argv;
 (async()=>{const {b,p,er}=await L.open(+PORT,{to:0});await p.evaluate(L.mk);

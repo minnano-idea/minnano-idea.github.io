@@ -5,7 +5,7 @@ const cases={
  '討伐直後':{at:'kill'},'神器の出現直後':{at:'t',t:.05},'引き抜き演出中':{at:'t',t:1.2},'引き抜いた直後（入手画面）':{at:'pulled'},'装備を選ぶ画面で「いますぐ装備」のあと':{at:'equip'},
  '結果画面の直前':{at:'pre'},'受け取り完了後（結果画面）':{at:'res'},'出現直後→続けて3回読み直す':{at:'t',t:.05,n:3},
  '同じ神器を持っている（無作為のドロップ）':{at:'t',t:.4,own:1},'重なる神器で覚醒できる状態':{at:'t',t:.4,own:1,aw:1},
- '雑魚が落とした神器（拾う前）':{at:'zako'},'獣が背負った神器（引き抜く前）':{at:'nu'},'初めての討伐の極の武器（拾う前）':{at:'loot'},'退却（拾う前にやめる）':{at:'quit'}};
+ '雑魚が落とした神器（拾う前）':{at:'zako'},'獣が背負った神器（引き抜く前）':{at:'nu'},'初めての討伐の落とし物2つ（拾う前）':{at:'loot'},'退却（拾う前にやめる）':{at:'quit'}};
 (async()=>{const S0=await L.open(PORT);const {c}=S0;
  for(const [nm,o] of Object.entries(cases)){if(ONLY&&!nm.includes(ONLY))continue;const p=await c.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));await p.addInitScript(()=>{window.NOTOUR=1});await p.goto(`http://localhost:${PORT}/jingi-kai/`);await p.waitForTimeout(250);await p.evaluate(L.mk);
   const r=await p.evaluate(async o=>{const J=__J,q=(n,j)=>n.inv.filter(i=>i.j===j).length;let J0='homura';
@@ -28,6 +28,6 @@ const cases={
     let n=0;while(g&&n++<4000&&!(o.at==='pre'&&g.over>2.4&&!g.dr.some(d=>d.it)))step(1/60);return Object.assign(z,{end:!g})},o);
   // 読み直し：自動保存の記録だけから
   const reads=[];for(let i=0;i<(o.n||1)+1;i++){await p.reload();await p.waitForTimeout(300);reads.push(await p.evaluate(J0=>{const s=__J.S,x=s.inv.filter(i=>i.j===J0);return{n:x.length,af:JSON.stringify(x.map(i=>[i.id,i.lv,i.af])),jd:s.jdex[J0]||0,fr:s.frag[J0]||0,vw:Object.keys(s.vw||{}).length,rvG:Object.keys(s.rvG||{}).length,inv:s.inv.length,k3:s.inv.filter(i=>i.k==='w'&&i.r===3&&!i.j).length,pd:(s.pd||[]).length,ids:new Set(s.inv.map(i=>i.id)).size===s.inv.length,jg:!document.querySelector('#jg').hidden}},r.J0))}
-  const a=reads[0],z=reads[reads.length-1],ok=r.lootW?a.k3>=1&&z.k3===a.k3:a.n-r.n0===1&&z.n===a.n&&a.af===z.af&&a.ids;
+  const a=reads[0],z=reads[reads.length-1],ok=r.lootW?a.inv===r.inv0+2&&z.inv===a.inv&&z.k3===a.k3/* 落とした2つが、読み直しても残る（極かどうかは運） */:a.n-r.n0===1&&z.n===a.n&&a.af===z.af&&a.ids;
   console.log(PORT,ok?'○':'×',nm.padEnd(22,'　'),`${r.J0} 前${r.n0}→読み直し後${reads.map(x=>x.n).join('→')}本`,`図鑑${a.jd} 欠片${a.fr} 約束${r.pr}→${a.vw} 受取印${a.rvG} 所持${r.inv0}→${a.inv}`,r.lootW?'極の武器 '+a.k3+'→'+z.k3:'',r.dr!=null?'落ちていた物'+r.dr:'','知らせ',a.jg,er.length?er.join('/'):'');await p.close()}
  await S0.b.close()})();

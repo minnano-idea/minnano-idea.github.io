@@ -46,8 +46,10 @@ const RB={
       ①主の体力が1段ごとに6.5%減る（HB.hp）　②「要のかたさ」で割るので、刃が最大1.4倍　③力くらべの見積もりが最大1.5倍（KMRD）
     3つとも打ち消してから、下の表をかける。DF＝主の体力に対する刃の強さ　CF＝力くらべの押す力（どちらも、危険度1を1とする） */
  DF:[0,1.15,1.08,1,.95,.9],CF:[0,1.35,1.2,1.05,.95,.9],
- df:(a,d)=>RB.DF[d]*HB.hp(a,d)/HB.hp(a,1)*KMF(a,1)/KMF(a,d),
- cf:(a,d)=>RB.CF[d]*KMRD[1]/KMRD[d]/Math.pow(RB.df(a,d),KMRP),
+ df:(a,d)=>(a===3?RB.GR.DF:RB.DF)[d]*HB.hp(a,d)/HB.hp(a,1)*KMF(a,1)/KMF(a,d),
+ /* グレンだけの表（第6版）。前は、危険度3から力くらべに押し負けはじめ、2から3で急に勝てなくなっていた（主を狙って弾く手で 23/24 → 10/24）。自由手合わせだけに効く */
+ GR:{DF:[0,1.15,1.08,1,.96,.95],CF:[0,1.35,1.2,1.15,1.1,1.1]},
+ cf:(a,d)=>(a===3?RB.GR.CF:RB.CF)[d]*KMRD[1]/KMRD[d]/Math.pow(RB.df(a,d),KMRP),
  te(a,d){GOQ={te:1};start(a,d);const G=GOKU[a];if(!SIM)call('手合わせ','#ffd85a',1.8,'極意　'+G[0])},
  win(e){const b=B[e.bi];g.state='win';g.over=1.2;g.sh=[];g.zn=[];g.slow=1.1;g.stop=.25;g.shake=26;g.flash=.8;sfx('brk');sfx('boom');parts(e.x,e.y,b.col,60,560,10);for(const o of g.en)if(!o.boss&&!o.dead){o.dead=1;parts(o.x,o.y,'#fff',6)}if(!SIM)$('#coach').hidden=$('#say').hidden=true;call('見事','#ffd85a',2);if(!SIM)BX.real(()=>RB.keep(g))},
  /* 倒したその時に、星と勝ち数を残す（結果の画面の前に閉じても、星は消えない）。秒数は、結果の画面で決まる。
@@ -61,10 +63,8 @@ const RB={
   if(!win&&!(r.boss&&!r.boss.dead&&r.state!=='play')){save();home();return}
   o.n=(o.n||0)+1;if(win){o.w=(o.w||0)+1;L.forEach((x,i)=>{if(x[1])o.m|=1<<i});if(!t0||t<t0){o.t=+t.toFixed(1);o.e=TEA.gear()}}S.te=Object.assign({},S.te,{[k]:o});save();
   const lf=win?0:Math.max(1,Math.ceil(r.boss.hp/r.boss.max*100)),W=win?null:KR.why(r),sc=x=>x.toFixed(1)+'秒';
-  $('#rs').innerHTML=`<div class="rvh2"><img src="art/b${a}.webp" alt=""><div><small>自由手合わせ${d>1?'　'+dn(d):''}</small><h2 class="${win?'':'lose'}">${win?'見事！':`あと <b>${lf}%</b>`}</h2>${win?`<p>${!t0?`${sc(t)}で勝った${o.tp?`<small>　前の版の記録 ${sc(o.tp)}</small>`:''}`:t<t0?`${sc(t0)} → <b>${sc(t)}</b>　自己記録！`:`${sc(t)}　（自己記録 ${sc(t0)}）`}</p>`:''}</div></div>
-  ${RB.tem(L.map((x,i)=>[x[0],m0&(1<<i),x[1],x[2]]))}
-  ${TG.html(r,win)}${W?`<div class="krw"><p>${W.t}</p>${W.x||''}<small>${W.s}</small>${W.n?`<em>${W.n}</em>`:''}</div>`:''}
-  <div class="gos rvg"><button id="r1" class="pri big">もう一度</button><div class="row">${KEI.rb(r)}<button id="r2" class="txt">神器を変える</button><button id="r3" class="txt">出陣の画面</button></div></div>`;
+  const nm=`自由手合わせ　${b.n}`,ds=d>1?dn(d):'',T=RB.tem(L.map((x,i)=>[x[0],m0&(1<<i),x[1],x[2]])),ac=SR.cta('r1','もう一度')+SR.row([KEI.rb(r),['r2','神器を変える'],['r3','出陣画面へ']]);
+  $('#rs').innerHTML=win?SR.win({g:a,b:a,h:'見事！',s:`${nm}${ds?`<i>${ds}</i>`:''}`,hero:SR.hero(r,true,1),rh:`<p class="srt">${!t0?`<b>${sc(t)}</b>で勝った${o.tp?`<small>前の版の記録 ${sc(o.tp)}</small>`:''}`:t<t0?`${sc(t0)} → <b>${sc(t)}</b>　自己記録！`:`<b>${sc(t)}</b>　自己記録 ${sc(t0)}`}</p>${T}`,acts:ac}):SR.lz({g:a,b:a,s:`${nm}${ds?'　'+ds:''}`,h:`あと <b>${lf}%</b>`,W,n:W.n||W.s,d:T,acts:ac});
   show('result');sfx(win?'lv':'hurt');if(o.m!==m0)setTimeout(()=>sfx('jingi'),350);$('#r1').onclick=()=>RB.te(a,d);$('#r2').onclick=()=>{home();TEA.pop('f',a)};$('#r3').onclick=()=>home();KEI.rg(r,()=>RB.te(a,d))},
  pop:a=>TEA.pop('f',a), // 入り口（shisho.js）
  // --- ③ 残り少ない雑魚 ---

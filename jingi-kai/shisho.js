@@ -76,12 +76,9 @@ const SIS={
   if(!win&&!(r.boss&&!r.boss.dead&&r.state!=='play')){home();return}
   const a=r.area,t0=SHT[a],b=B[a],o=Object.assign({m:0},SIS.rec(a)),t=r.bt||r.t,c=r.shc,L=SIS.lines(a),ok=[win,win&&c.b>=t0.q2[1],win&&c.c>=t0.q3[1]],m0=o.m,b0=o.t,all0=SIS.all();
   o.n=(o.n||0)+1;if(win){o.w=(o.w||0)+1;ok.forEach((x,i)=>{if(x)o.m|=1<<i});if(!b0||t<b0)o.t=+t.toFixed(1)}S.sh=Object.assign({},S.sh,{[a]:o});save();
-  const lf=win?0:Math.max(1,Math.ceil(r.boss.hp/r.boss.max*100)),n=SIS.n(m0|(ok[0]?1:0)|(ok[1]?2:0)|(ok[2]?4:0)),say=win?t0.v[ok[2]?2:ok[1]?1:0]:'',nw=o.m&4&&!(m0&4),alln=SIS.all()&&!all0,num=[0,`${Math.min(c.b,t0.q2[1])}/${t0.q2[1]}`,`${Math.min(c.c,t0.q3[1])}/${t0.q3[1]}`];T=TG.html(r,win,innerHeight>720?3:nw?1:2);
-  $('#rs').innerHTML=`<div class="rvh2"><img src="art/b${a}.webp" alt=""><div><small>師匠の試練　${b.n}</small><h2 class="${win?'':'lose'}">${win?'見事！':`あと <b>${lf}%</b>`}</h2>${win?`<p>${!b0?`${t.toFixed(1)}秒で勝った`:t<b0?`${b0.toFixed(1)}秒 → <b>${t.toFixed(1)}秒</b>　自己記録！`:`${t.toFixed(1)}秒　（自己記録 ${b0.toFixed(1)}秒）`}</p>`:''}</div></div>
-  ${win?`<div class="shv"><small>師匠</small><p>${say.replace(/　+/g,'<br>')}</p>${nw?`<b class="shs">${t0.n}<i>の印を、さずかった</i></b>`:''}${alln?'<b class="shs al">師匠超え<i>すべての試練で、星3</i></b>':''}</div>`:''}
-  ${RB.tem(L.map((x,i)=>[x,m0&(1<<i),ok[i],num[i],AD[0]===i&&AD[1]]),win?`師匠の試練の星　<b>${SIS.sum()}</b> / 18`:'')}
-  ${W?`<div class="krw"><p>${W.t}</p>${W.x||''}<small>${W.s}</small>${W.n?`<em>${W.n}</em>`:''}</div>`:T}
-  <div class="gos rvg"><button id="r1" class="pri big">もう一度</button><div class="row">${KEI.rb(r)}<button id="r2" class="txt">ほかの試練</button><button id="r3" class="txt">出陣の画面</button></div></div>`;
+  const lf=win?0:Math.max(1,Math.ceil(r.boss.hp/r.boss.max*100)),n=SIS.n(m0|(ok[0]?1:0)|(ok[1]?2:0)|(ok[2]?4:0)),say=win?t0.v[ok[2]?2:ok[1]?1:0]:'',nw=o.m&4&&!(m0&4),alln=SIS.all()&&!all0,num=[0,`${Math.min(c.b,t0.q2[1])}/${t0.q2[1]}`,`${Math.min(c.c,t0.q3[1])}/${t0.q3[1]}`];
+  const sc=x=>x.toFixed(1)+'秒',ac=SR.cta('r1','もう一度')+SR.row([KEI.rb(r),['r2','ほかの試練'],['r3','出陣画面へ']]);T=RB.tem(L.map((x,i)=>[x,m0&(1<<i),ok[i],num[i],AD[0]===i&&AD[1]]),win?`師匠の試練の星　<b>${SIS.sum()}</b> / 18`:'');
+  $('#rs').innerHTML=win?SR.win({g:a,b:a,h:'見事！',s:`師匠の試練　${b.n}`,hero:nw||alln?null:SR.hero(r,true,1),rh:`<p class="srt">${!b0?`<b>${sc(t)}</b>で勝った`:t<b0?`${sc(b0)} → <b>${sc(t)}</b>　自己記録！`:`<b>${sc(t)}</b>　自己記録 ${sc(b0)}`}</p><div class="shv"><small>師匠</small><p>${say.replace(/　+/g,'<br>')}</p>${nw?`<b class="shs">${t0.n}<i>の印を、さずかった</i></b>`:''}${alln?'<b class="shs al">師匠超え<i>すべての試練で、星3</i></b>':''}</div>${T}`,acts:ac}):SR.lz({g:a,b:a,s:`師匠の試練　${b.n}`,h:`あと <b>${lf}%</b>`,W,n:W.n||W.s,d:T,acts:ac});
   show('result');sfx(win?'lv':'hurt');if(nw)setTimeout(()=>sfx('jingi'),350);$('#r1').onclick=()=>SIS.go(a);$('#r2').onclick=()=>{home();TEA.pop('s',a)};$('#r3').onclick=()=>home();KEI.rg(r,()=>SIS.go(a))},
  /* つぎに役立つことを、1つだけ（第5版）。まだ取っていない星のうち、1つめについて、この戦いの実際の数から言う。言えることが無ければ ''
     もう取ってある星については、言わない（すんだ話を、くり返さない） */
@@ -111,16 +108,14 @@ const RD={
  RU:[0,0,'<u>疾走4回ごとに、</u><u>時が止まる</u>','<u>ふつうの刃では、</u><u>氷が割れない</u>','<u>ほかの主の技も、</u><u>使ってくる</u>','はじめから、本気でくる'],
  rule:i=>{const t=TRI[i-1];return`<small class="tru">${(t.lx||[]).map(j=>`<img src="${iicon({j})}" alt="${sn(j)}">`).join('')}${(t.bo||[]).map(k=>{const q=BOON.find(x=>x.k===k);return`<i style="--c:${q.c}">${q.g}</i>`}).join('')}<span>${RD.RU[i]}</span></small>`},
  go(i){const T=BX.copy();delete T.kdl;BX.in(T);KADO.go(i,1,1)},
- end(r,win){const i=r.kd,t=TRI[i-1],Q=RDQ[i-1],W=win?null:KR.why(r),AD=win&&!RD.rec(i).sp&&Q.f(r)<Q.n?RD.adv(r,i):'',T=TG.html(r,win,innerHeight>720?3:2);KQ=null;g=null;mood='home';LOAN=null;for(const q of['#bossbar','#coach','#say'])$(q).hidden=true;$('#toasts').innerHTML='';BX.out();RB.back(r);
+ end(r,win){const i=r.kd,t=TRI[i-1],Q=RDQ[i-1],W=win?null:KR.why(r),AD=win&&!RD.rec(i).sp&&Q.f(r)<Q.n?RD.adv(r,i):'';KQ=null;g=null;mood='home';LOAN=null;for(const q of['#bossbar','#coach','#say'])$(q).hidden=true;$('#toasts').innerHTML='';BX.out();RB.back(r);
   if(SIM){window.__res={win,t:r.bt||r.t,rd:i,hp:r.p.hp/r.st.HP,boss:r.boss?r.boss.hp/r.boss.max:1};return}
   if(!win&&!(r.boss&&!r.boss.dead&&r.state!=='play')){home();return}
   const o0=RD.rec(i),o=Object.assign({},o0),tm=r.bt||r.t,t0=o.t,gv=Math.min(Q.n,Q.f(r)),nh=!(r.hl||[]).length,nw=[win&&(!t0||tm<t0),win&&nh&&!o.nh,win&&gv>=Q.n&&!o.sp];
   o.n=(o.n||0)+1;if(win){o.w=(o.w||0)+1;if(nw[0])o.t=+tm.toFixed(1);if(nh)o.nh=1;if(gv>=Q.n)o.sp=1}S.tr=Object.assign({},S.tr,{[i]:o});save();
   const lf=win?0:Math.max(1,Math.ceil(r.boss.hp/r.boss.max*100));
-  $('#rs').innerHTML=`<div class="rvh2"><img src="art/b${t.a}.webp" alt=""><div><small>門の試練　${KADO.nm(i)}</small><h2 class="${win?'':'lose'}">${win?'見事！':`あと <b>${lf}%</b>`}</h2>${win?`<p>${!t0?`${tm.toFixed(1)}秒で勝った`:tm<t0?`${t0.toFixed(1)}秒 → <b>${tm.toFixed(1)}秒</b>　自己記録！`:`${tm.toFixed(1)}秒　（自己記録 ${t0.toFixed(1)}秒）`}</p>`:''}</div></div>
-  ${RB.tem([['ひと傷も受けずに勝つ',o0.nh,win&&nh],[Q.q,o0.sp,win&&gv>=Q.n,`${gv}/${Q.n}`,AD]])}
-  ${W?`<div class="krw"><p>${W.t}</p>${W.x||''}<small>${W.s}</small>${W.n?`<em>${W.n}</em>`:''}</div>`:T}
-  <div class="gos rvg"><button id="r1" class="pri big">もう一度</button><div class="row">${KEI.rb(r)}<button id="r2" class="txt">ほかの試練</button><button id="r3" class="txt">出陣の画面</button></div></div>`;
+  const sc=x=>x.toFixed(1)+'秒',nm=`門の試練　${KADO.nm(i)}`,ac=SR.cta('r1','もう一度')+SR.row([KEI.rb(r),['r2','ほかの試練'],['r3','出陣画面へ']]),TM_=RB.tem([['ひと傷も受けずに勝つ',o0.nh,win&&nh],[Q.q,o0.sp,win&&gv>=Q.n,`${gv}/${Q.n}`,AD]]);
+  $('#rs').innerHTML=win?SR.win({g:t.a,b:t.a,h:'見事！',s:nm,hero:SR.hero(r,true,1),rh:`<p class="srt">${!t0?`<b>${sc(tm)}</b>で勝った`:tm<t0?`${sc(t0)} → <b>${sc(tm)}</b>　自己記録！`:`<b>${sc(tm)}</b>　自己記録 ${sc(t0)}`}</p>${TM_}`,acts:ac}):SR.lz({g:t.a,b:t.a,s:nm,h:`あと <b>${lf}%</b>`,W,n:W.n||W.s,d:TM_,acts:ac});
   show('result');sfx(win?'lv':'hurt');$('#r1').onclick=()=>RD.go(i);$('#r2').onclick=()=>{home();TEA.pop('r')};$('#r3').onclick=()=>home();KEI.rg(r,()=>RD.go(i))},
  adv(r,i){const n=RDQ[i-1].f(r),k=RDQ[i-1].n-n;return i===5?(HB.triSay(r)||{}).t||'':i===2?n?`${n}回、くじけた。<b>あと${k}回</b>。`:'突進の前に、疾走を3回。4回目で、時が止まる。':i===3?n?`${n}回、溶かせた。<b>あと${k}回</b>。`:'氷をまとったら、「大噴火」を当てよう。':n?`${n}つ、見切れた。<b>あと${k}つ</b>。`:''},
 };
@@ -131,10 +126,10 @@ const TEA={
  // 着けている神器と刃（記録に残す形）。[神器,覚醒,重ね] か [刃の種類,色]
  gear:()=>SLOTS.map(([s])=>eqItem(s)).filter(i=>i&&(i.j||i.k==='w')).map(i=>i.j?[i.j,i.aw||0,i.sp||0]:['',i.wt,i.el||0]),
  pic:L=>(L||[]).map(x=>x[0]?J[x[0]]?`<span><img src="${iicon({j:x[0],aw:x[1],sp:x[2]})}" alt=""><b>${x[1]>3&&SJ[x[0]]?SJ[x[0]][0]:sn(x[0])}</b>${x[1]?`<small>覚醒${x[1]}</small>`:''}</span>`:'':WT[x[1]]?`<span><img src="${iicon({k:'w',wt:x[1]})}" alt=""><b>${WT[x[1]].n}</b>${x[2]?`<small style="color:${EL[x[2]].c}">${EL[x[2]].n}</small>`:''}</span>`:'').join(''),
- /* 師匠の試練・門の試練がひらいたことを、ホームの1行で1度だけ知らせる（開くか、3回狩りに出たら、もう出さない）。いつもある入り口は、メニューの「手合わせ・試練」 */
- news(){const n=S.tnw||{},L=[RD.any()&&['r','門の試練','門の、光の中から','第一章の試練に<br><u>もう一度</u>'],(S.clear[1]||0)>0&&[0,1].some(RB.can)&&['s','師匠の試練','師匠が、待っている','だれでも同じ力<br><u>うでだけの勝負</u>']].filter(x=>x&&n[x[0]]!==-1&&!(S.runs>=n[x[0]]+3)),x=L[0];if(!x)return'';if(n[x[0]]==null){S.tnw=Object.assign({},n,{[x[0]]:S.runs||0});save()}return`<button class="ykl tnw" data-tn="${x[0]}"><span><small>${x[2]}</small><b>${x[1]}</b></span><em>${x[3]}</em></button>`},
+ /* 師匠の試練・門の試練がひらいたことを、下の「稽古」の点と、稽古の一覧の「新しい」で知らせる（開くか、3回狩りに出たら、もう出さない） */
+ nw(){const n=S.tnw||{},L=[RD.any()&&'r',(S.clear[1]||0)>0&&[0,1].some(RB.can)&&'s'].filter(x=>x&&n[x]!==-1&&!(S.runs>=n[x]+3)),x=L[0];if(!x)return'';if(n[x]==null){S.tnw=Object.assign({},n,{[x]:S.runs||0});save()}return x},
  seen(t){if(t!=='f'&&(S.tnw||{})[t]!==-1){S.tnw=Object.assign({},S.tnw,{[t]:-1});save()}},
- pop(tab,a){TEA.tab=tab||TEA.tab;const L=[0,1,2,3,4,5].filter(RB.can);if(!L.length)return;if(a!=null)TEA.a=a;if(!L.includes(TEA.a))TEA.a=L[0];TEA.w=clamp(S.dg||1,1,5);if(TEA.tab==='r'&&!RD.any())TEA.tab='f';const o=pop('<div id="tea2"></div>');TEA.draw(o,L)},
+ pop(tab,a){TEA.tab=tab||TEA.tab;const L=[0,1,2,3,4,5].filter(RB.can);if(!L.length)return;if(a!=null)TEA.a=a;if(!L.includes(TEA.a))TEA.a=L[0];TEA.w=clamp(S.dg||1,1,5);if(TEA.tab==='r'&&!RD.any())TEA.tab='f';const o=pop('<h2 class="ph tea1">稽古</h2><div id="tea2"></div>');TEA.draw(o,L)},
  draw(o,L){TEA.seen(TEA.tab);const T=TEA.tab,a=TEA.a,b=B[a],rd=RD.any(),bx=o.querySelector('#tea2'),top=`<div class="seg tmt ${rd?'t3':''}"><button data-tb="f" class="${T==='f'?'on':''}">自由</button><button data-tb="s" class="${T==='s'?'on':''}">師匠の試練</button>${rd?`<button data-tb="r" class="${T==='r'?'on':''}">門の試練</button>`:''}</div>`,
   st=i=>{if(T==='s')return RB.st(SIS.rec(i).m);const d=RB.td(i,TEA.w);return RB.st(RB.rec(i,d).m)+(d!==TEA.w?`<u>危険度${d}</u>`:'')},faces=`<div class="tfa">${L.map(i=>`<button data-a="${i}" class="${i===a?'on':''}" style="--a:${A[i].a}"><img src="art/b${i}.webp" alt="${B[i].n}"><small>${st(i)}</small></button>`).join('')}</div>`;let h='';
   if(T==='r')h=`<p class="lead tl">第一章の終わりの試練に、もう一度。<br>いまの装備で挑む。力は、門の光がおさえる。</p>${[2,3,4,5].filter(RD.can).map(i=>{const t=TRI[i-1],r=RD.rec(i);return`<div class="trc" style="--a:${A[t.a].a}"><img src="art/b${t.a}.webp" alt=""><div><b>${t.n}</b><small>${r.t?`自己記録 <u>${r.t.toFixed(1)}秒</u>`:'まだ、記録がない'}</small>${RD.rule(i)}<small class="${r.nh?'on':''}">${r.nh?'★':'☆'} 無傷</small><small class="${r.sp?'on':''}">${r.sp?'★':'☆'} ${RDQ[i-1].q}</small></div><p><button class="pri" data-r="${i}">挑む</button><button class="txt" data-v="${i}">物語</button></p></div>`}).join('')}`;
