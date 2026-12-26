@@ -1093,7 +1093,7 @@ function draw(){if(!g)return;const calm=window.KG&&KG.calm(),p=P(),q=g.shake*(ca
   cx.globalCompositeOperation='source-over';cx.globalAlpha=1;if(kmUp()){kmDraw(g.boss);const e=g.boss;spr('b'+e.bi,e.x,e.y+e.r*.75,e.s*.92,1,{sx:1+Math.sin(g.t*30)*.012,sy:1})}if(p.hp>0&&g.state==='play'&&!(p.inv>0&&!p.dash&&p.cast<=0&&p.inv<.5&&(g.t*20|0)%2)){const z=112;cx.globalAlpha=.55;cx.drawImage(SHD(),p.x-z/2,p.y-z/2-12,z,z);cx.globalAlpha=1;hero(p.x,p.y+16-(p.z||0),p.face,kmUp()?4:p.cast>0||p.leap?5:p.dash||p.sp>0?3:p.sw>.25?4:p.anim?1+((p.anim|0)%2):0,.95)}if(g.tk0){for(const f of g.tk0)KY.dot(cx,f);cx.globalAlpha=1}
   if(kmUp())kmNum(g.boss);hsDraw();
   // 数字
-  cx.textAlign='center';cx.lineJoin='round';const hz=g.hs&&g.state==='play'&&g.hs.t<.24;for(const n of g.num){if(hz&&!n.hu)continue;const f=Math.max(0,n.t/.75),z=n.lab?27:(n.s>1?19:15)*n.s*(f<.12?.6+f*4:1.08-f*.15);cx.globalAlpha=f>.6?(1-f)/.4:1;cx.font=`900 ${z|0}px "Reggae One","Hiragino Sans",sans-serif`;cx.lineWidth=4;cx.strokeStyle='#1a0a16';let x=n.x+n.vx*f,y=n.y-38*f;if(g.boss&&HB.py)y=Math.max(y,g.cam.y-VH/2+HB.py+30);const nw=cx.measureText(n.v).width/2+8,L0=g.cam.x-VW/2,T0=g.cam.y-VH/2;if(!n.lab&&!n.hu&&(x<L0-10||x>L0+VW+10))continue;x=nw*2>VW?g.cam.x:clamp(x,L0+nw,L0+VW-nw);if(g.call&&!n.hu){const cy=T0+VH*(g.call.y||.27),b=cy+(g.call.sub?62:36);if(y>cy-52&&y<b)y=b}cx.strokeText(n.v,x,y);cx.fillStyle=n.c;cx.fillText(n.v,x,y)}cx.globalAlpha=1;
+  cx.textAlign='center';cx.lineJoin='round';const hz=g.hs&&g.state==='play'&&g.hs.t<.24;for(const n of g.num){if(hz&&!n.hu)continue;const f=Math.max(0,n.t/.75),z=n.lab?27:(n.s>1?19:15)*n.s*(f<.12?.6+f*4:1.08-f*.15);cx.globalAlpha=(f>.6?(1-f)/.4:1)*(mkb&&!n.hu&&!n.lab?.3:1);cx.font=`900 ${z|0}px "Reggae One","Hiragino Sans",sans-serif`;cx.lineWidth=4;cx.strokeStyle='#1a0a16';let x=n.x+n.vx*f,y=n.y-38*f;if(g.boss&&HB.py)y=Math.max(y,g.cam.y-VH/2+HB.py+30);const nw=cx.measureText(n.v).width/2+8,L0=g.cam.x-VW/2,T0=g.cam.y-VH/2;if(!n.lab&&!n.hu&&(x<L0-10||x>L0+VW+10))continue;x=nw*2>VW?g.cam.x:clamp(x,L0+nw,L0+VW-nw);if(g.call&&!n.hu){const cy=T0+VH*(g.call.y||.27),b=cy+(g.call.sub?62:36);if(y>cy-52&&y<b)y=b}cx.strokeText(n.v,x,y);cx.fillStyle=n.c;cx.fillText(n.v,x,y)}cx.globalAlpha=1;
   cx.restore();
   if(g.dark>0){cx.fillStyle=`rgba(8,2,14,${Math.min(.35,g.dark*.5)})`;cx.fillRect(0,0,VW,VH)}
   edgeDraw();HB.pips();
@@ -1133,7 +1133,9 @@ function fxDraw(f){if(f.nd)return;const q=clamp(f.t/f.d,0,1),i=1-q;cx.globalAlph
 /* ===== 画面まわり ===== */
 let scr='home',tab='home';
 function show(s){scr=s;document.body.dataset.s=s}
-let hc={};function hud(f){if(!g||SIM)return;const p=P(),st=g.st,b=g.boss;const set=(k,v,fn)=>{if(f||hc[k]!==v){hc[k]=v;fn(v)}};
+// 赤い所や見切りの合図が、右下のボタン・吹き出しの下に来た時だけ、そのボタンを透かす（隠れて見えないまま傷を受けない）
+let ghT=0;const GHB=[['ult',30],['bsp',22],['blp',22],['coach',0]],ghost=()=>{const n=performance.now();if(n-ghT<90)return;ghT=n;const z=g.state==='play'?g.zn.filter(z=>z.keep==null&&!z.bz&&z.t>0):[];for(const [id,m] of GHB){const e=$('#'+id);if(!e||e.hidden)continue;let on=false;if(z.length||g.sh.length){const r=e.getBoundingClientRect(),xs=id==='coach'?[.1,.5,.9]:[.5];for(const f of xs){const x=g.cam.x+(r.left+r.width*f)/SC-VW/2,y=g.cam.y+(r.top+r.height/2)/SC-VH/2;if(z.some(z=>HB.inz(z,x,y,m)))on=true}}e.classList.toggle('gho',on)}};
+let hc={};function hud(f){if(!g||SIM)return;ghost();const p=P(),st=g.st,b=g.boss;const set=(k,v,fn)=>{if(f||hc[k]!==v){hc[k]=v;fn(v)}};
   set('hp',Math.round(Math.max(0,p.hp)/st.HP*200),v=>$('#hp i').style.width=v/2+'%');set('hpt',fe(Math.max(0,p.hp)),v=>$('#hpt').textContent=v);
   set('lv',LV(),v=>$('#hlv').textContent=v);set('xp',Math.round(xpP()),v=>$('#xp i').style.width=v+'%');
   set('ul',Math.floor(p.ult),v=>{const u=$('#ult');u.style.setProperty('--p',v+'%');u.classList.toggle('full',v>=100)});
