@@ -376,7 +376,7 @@ HB.mkDraw=function(now){if(g.state!=='play'||g.cine)return;const p=P(),x=p.x,y=p
 HB.top=function(mkb){const e=g.boss,q=g.dn||0,D=e&&e._d;if(g.state!=='play'||kmUp())return;
  if(D&&!e.dead&&e.born<=0&&!g.cine){const bl=mkb&&mkb.e===e,w=IM[D[0]+'w'];
   if(bl&&w){/* 青の時だけ、主のふちを光らせる */cx.save();cx.globalAlpha=.9;for(const [a,b] of [[-3,0],[3,0],[0,-3],[0,3]]){const r=D[3]/Math.max(w.width,w.height);cx.save();cx.translate(D[1]+a,D[2]+b);if(D[4]<0)cx.scale(-1,1);if(D[5].rot)cx.rotate(D[5].rot);cx.drawImage(w,-w.width*r*D[5].sx/2,-w.height*r*D[5].sy,w.width*r*D[5].sx,w.height*r*D[5].sy);cx.restore()}cx.restore();spr(...D)}
-  else if(q>.12){cx.save();cx.globalAlpha=Math.min(.62,q*.95);spr(...D);cx.restore()}}
+  else if(q>.12&&!(e.belly>0)){cx.save();cx.globalAlpha=Math.min(.62,q*.95);spr(...D);cx.restore()}}
  if(q<.08&&!mkb)return;const p=P();let n=0;cx.save();cx.lineJoin='round';
  for(const z of g.zn){if(z.keep!=null||z.bz||z.nop||z.t<=0||n++>26)continue;const ck=!!mkb&&(z===mkb.z||z.src===mkb.e&&z.t<=HB.mkW()&&HB.inz(z,p.x,p.y,16)),al=Math.min(1,.4+q*.9)*(ck?1:mkb?.55:1);cx.save();cx.globalAlpha=al;cx.beginPath();
   if(z.line){const a=Math.atan2(z.y2-z.y,z.x2-z.x),l=Math.hypot(z.x2-z.x,z.y2-z.y);cx.translate(z.e?z.e.x:z.x,z.e?z.e.y:z.y);cx.rotate(a);cx.rect(0,-z.w,l,z.w*2)}
