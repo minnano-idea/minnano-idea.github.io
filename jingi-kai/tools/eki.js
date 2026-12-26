@@ -1,0 +1,11 @@
+// 神器ごとの効き目：同じ記録に、神器を1つだけ足して着け、六柱と戦う。
+// SV=記録のフォルダ node tools/eki.js 地 回数 [手] [神器,神器…／all／none] [危険度]
+const {chromium}=require('playwright'),fs=require('fs');const [,,A='1',N='8',po='mid',JS='all',D='1']=process.argv,E=process.env,PORT=E.PORT||8765;
+(async()=>{const b=await chromium.launch(),p=await b.newPage();p.setDefaultTimeout(0);p.on('pageerror',e=>console.log('ERR',e.message,(e.stack||'').split('\n')[1]));await p.addInitScript(require('./bot.js'));await p.addInitScript(()=>{window.NOTOUR=1});await p.goto(`http://localhost:${PORT}/jingi-kai/`);await p.waitForTimeout(500);
+const SV=fs.readdirSync(E.SV).filter(f=>f.startsWith(A+'-'+D+'_')).sort().map(f=>fs.readFileSync(E.SV+'/'+f,'utf8'));
+const r=await p.evaluate(([a,d,N,po,JS,SV])=>{const J=__J,L=JS==='all'?['',...Object.keys(EKI)]:JS==='none'?['']:['',...JS.split(',')],R=[];let sd=1;Math.random=()=>{sd|=0;sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};J.SIM=true;
+ for(const js of L){const o={j:js,w:0,t:0,h:0,hp:0,b:0,r:0};for(let q=0;q<N;q++){sd=500+q*131;const S=Object.assign(J.fresh(),JSON.parse(SV[q%SV.length]));S.inv=S.inv.filter(i=>!i.j);S.jdex={};for(const k in S.eq)if(!S.inv.some(i=>i.id===S.eq[k]))delete S.eq[k];J.S=S;S.area=a;S.dg=d;J.ready(1);J.forgeAll();J.ready(1);
+   if(js)for(const j of js.split('+')){const it=J.makeItem(S.lv,4,{j});it.up=Math.max(0,...S.inv.map(i=>i.up||0));S.inv.push(it);S.jdex[j]=1;J.equip(it)}
+   J.WZ='s';J.start(a,d);const g=J.g;g.first=false;const B=BOT(J,po),dt=1/45;let T=0;while(J.g===g&&T<150&&g.state!=='dead'&&g.state!=='win'){T+=g.boss?dt:dt/900;B.tick(g,dt);J.step(dt)}J.inp.on=false;J.inp.kx=J.inp.ky=0;const e=g.boss;o.w+=g.state==='win'?1:0;o.t+=T/N;o.h+=(g.hl||[]).length/N;o.hp+=Math.max(0,g.p.hp/g.st.HP)/N;o.b+=e?Math.max(0,e.hp/e.max)/N:1/N;o.r+=(g.kmB||0)/N;if(J.g)J.g.state='x'}R.push(o)}return R},[+A,+D,+N,po,JS,SV]);
+const z=r[0];console.log(`■ 地${A} 危険度${D} ${po}　神器なし：勝ち ${z.w}/${N}　${z.t.toFixed(0)}秒　被弾 ${z.h.toFixed(1)}　体力 ${(z.hp*100).toFixed(0)}%　主 ${(z.b*100).toFixed(0)}%`);
+for(const o of r.slice(1).sort((x,y)=>y.w-x.w||x.t-y.t))console.log(`  ${o.j.padEnd(9)} 勝ち ${o.w}/${N}　${o.t.toFixed(0)}秒　被弾 ${o.h.toFixed(1)}　体力 ${(o.hp*100).toFixed(0)}%　主 ${(o.b*100).toFixed(0)}%　押 ${o.r.toFixed(2)}`);await b.close()})();
