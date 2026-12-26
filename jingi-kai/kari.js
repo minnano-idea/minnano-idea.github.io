@@ -23,7 +23,7 @@ const KR={
  // その主に効いて、まだ持っていなくて、いま取りに行けるもの
  cand:(a)=>KR.L(a).filter(j=>!KR.has(j)&&KR.can(j,a)),
  // 負けた主のための1本か（1回の狩りで必ず）
- grudge(j){const v=S.rv;return !!v&&KR.on(...v)&&!!rvO(...v)&&KR.L(v[0]).includes(j)&&!KR.has(j)&&!(S.rvG||{})[rvK(...v)]},
+ grudge(j){const v=S.rv;return !!v&&KR.on(...v)&&!!rvO(...v)&&KR.L(v[0]).includes(j)&&KR.can(j,v[0])&&!KR.has(j)&&!(S.rvG||{})[rvK(...v)]},
  need:j=>KR.grudge(j)?1:Math.max(1,Math.ceil((FRAG-(S.frag[j]||0))/5)),
  sure:j=>!KR.has(j)&&(KR.grudge(j)||S.aim===j&&(S.frag[j]||0)+5>=FRAG),
  took(j){if(KR.grudge(j))S.rvG=Object.assign({},S.rvG,{[rvK(...S.rv)]:1});else S.frag[j]=Math.max(0,(S.frag[j]||0)+5-FRAG)},
@@ -52,7 +52,7 @@ const KR={
   if(top&&top[1].n>=2&&MVN[top[0]])return{t:`「<b>${MVN[top[0]][0]}</b>」に、${top[1].n}回当たった`,s:MVN[top[0]][1],k:top[0]};
   if((r.opT||0)<r.t*.1&&hp>.5)return{t:'<b>隙</b>に、斬りこめなかった',s:'主が金色に光ったら、斬る',k:'op'};
   return top&&MVN[top[0]]?{t:`「<b>${MVN[top[0]][0]}</b>」に当たった`,s:MVN[top[0]][1],k:top[0]}:{t:'<b>攻撃を受けすぎた</b>',s:'赤い所から、はなれて斬る',k:'zone'}},
- card(j,o={}){const q=where(j),n=KR.need(j);return`<button class="krc ${o.own?'own':''} ${o.top?'top':''}" data-kr="${j}"><img src="${iicon({j})}" alt=""><span><b>${sn(j)}<i>${EKI[j].r}</i></b><small>${EKI[j].t}</small></span><em>${o.own?'着ける':`${A[q.a].n}<u>${n===1?'1回で必ず':'あと'+n+'回'}</u>`}</em></button>`},
+ card(j,o={}){const q=where(j),n=KR.need(j);return`<button class="krc ${o.own?'own':''} ${o.top?'krt':''}" data-kr="${j}"><img src="${iicon({j})}" alt=""><span><b>${sn(j)}<i>${EKI[j].r}</i></b><small>${EKI[j].t}</small></span><em>${o.own?'着ける':`${A[q.a].n}<u>${n===1?'1回で必ず':'あと'+n+'回'}</u>`}</em></button>`},
  // 負けた画面（第一章の主）
  lose(r){const a=r.area,d=r.dg,o=(S.rvl||{})[rvK(a,d)]||{n:1,left:100},b=B[a],boss=!!r.boss,W=KR.why(r);
   const view=()=>{const own=KR.L(a).filter(j=>KR.has(j)&&!KR.worn(j)),C=KR.cand(a),v=kmNow(a,d),
