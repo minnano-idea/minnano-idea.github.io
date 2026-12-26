@@ -64,13 +64,17 @@ const KR={
  top(r){const T={};for(const h of r.hl||[])if(h.w!=='km'&&h.mv&&MVN[h.mv]){T[h.mv]=T[h.mv]||{n:0,f:0};T[h.mv].n++;T[h.mv].f+=h.f}return Object.entries(T).sort((x,y)=>y[1].f-x[1].f)[0]||null},
  /* 力くらべに負けたわけ（最後に押し負けた時の、実際の記録 g.kmF だけから話す）
     n 何度目か／ki 始まりの炎／got ともした数／lost 傷で消えた数／ago 最後に消えてから何秒／pv 前の力くらべで使った炎 */
- kmW(f,sh){const a=f.lost?(f.lost<2&&f.ago<9?'直前の被弾で':f.lost>1?'傷を受けるたびに':'傷を受けて')+(sh?'、炎を失った':f.lost>1?'、<b>炎が消えた</b>':`、<b>炎を1つ</b>失った`):f.pv>0&&!f.got?sh?'炎は、前に使いきった':'炎は、前の力くらべで<b>使いきっていた</b>':!f.got?sh?'炎をともしてから、ぶつかれ':'炎を、まだ<b>ともしていなかった</b>':'';return a||(sh?'炎が、足りなかった':'')},
+ kmW(f,sh){const a=f.lost?(f.lost<2&&f.ago<9?'直前の被弾で':f.lost>1?'傷を受けるたびに':'傷を受けて')+(sh?'、炎を失った':f.lost>1?'、<b>炎が消えた</b>':`、<b>炎を1つ</b>失った`):f.ki?'':f.pv>0&&!f.got?sh?'炎は、前に使いきった':'炎は、前の力くらべで<b>使いきっていた</b>':!f.got?sh?'炎をともしてから、ぶつかれ':'炎を、まだ<b>ともしていなかった</b>':'';return a||(sh?'炎が、足りなかった':'')},
  // もし炎が ki つだったら（同じ速さで弾いて）押し返せたか
  kmIf(f,ki,rt,lag=KML){const M=[1,1.15,1.45,2];return kmSim(.4+[0,.14,.29,.46][ki],f.r/M[f.ki]*M[ki],f.f,ki,Math.max(.2,rt==null?f.rt:rt),lag)},
- kmY(r){const f=r.kmF;if(!f||!f.can)return null;const ki=f.ki,m=r.wz&&r.wz.mk||0,slow=f.rt<.7,tip=slow?'ぶつかったら、<b>すばやく何度も弾け</b>':has('iai')&&(m||!has('dodge'))?'金色の隙に<b>居合</b>を決めて、炎をともせ':has('dodge')?'<u>青くなった瞬間に</u><b>見切って</b>、<u>炎をともせ</u>':'<b>合体技</b>を主に当てて、炎をともせ',
-   top3=KR.kmIf(f,3,6,.1)/* 「届かない」と言うのは、すぐに速く弾いても届かない時だけ */,one=ki<3&&KR.kmIf(f,ki+1),all=ki<2&&KR.kmIf(f,3),fast=f.rt<2.3&&KR.kmIf(f,ki,4),w=KR.kmW(f);
-  const s=slow?'ぶつかった時に、弾いていなかった':!top3?'いまの力では、炎が3つでも<b>届かない</b>':fast&&ki?`もっと速く弾けば、<b>押し返せた</b>`:one?`${w?w+'。<br>':''}炎があと1つあれば、<b>押し返せた</b>`:all?`${w?w+'。<br>':''}炎が3つなら、<b>押し返せた</b>`:ki>=2?(fast?'もっと速く弾けば、<b>押し返せた</b>':'レベルと装備を上げれば、押し返せる'):w||'炎が、足りなかった';
-  return{t:`<u>${f.n>1?f.n+'度目の':''}力くらべで、</u><u><b>押し負けた</b></u>`,x:`<div class="kmp"><span>始まりの炎</span>${[0,1,2].map(i=>`<i class="${i<ki?'on':''}"></i>`).join('')}<b>${ki}<small>/3</small></b></div>`,s,n:!top3?'つぎは　<b>レベルと装備</b>を上げて':slow||ki<3&&!(fast&&ki)?`つぎは　${tip}`:'',k:'km'}},
+ /* 何が足りなかったか（第5版）。弾いた回数 f.fk は、力くらべの間に受け付けた数そのもの
+      0回 → 1回 → 装備（炎が3つで、すぐに速く弾いても届かない） → 速さ（炎の数はそのままで、速く弾けば届く） → 炎 → 弱点・装備、の順に、はじめに当てはまった1つだけを言う
+      「勝てた」とは言わない（計算は見つもり）。すすめる技は、会得している物・いま組めている合体技だけ */
+ kmY(r){const f=r.kmF;if(!f||!f.can)return null;const ki=f.ki,m=r.wz&&r.wz.mk||0,n=f.fk==null?2:f.fk,w=weakOf(r.area,r.dg),wk=r.st.elm!==w&&!(r.tkn||[]).length,
+   tip=has('iai')&&(m||!has('dodge'))?'金色の隙に<b>居合</b>を決めて、炎をともせ':has('dodge')?'<u>青くなった瞬間に</u><b>見切って</b>、<u>炎をともせ</u>':r.st.cb.length?'<b>合体技</b>を主に当てて、炎をともせ':'',
+   top3=[.1,.2,.3,.45].some(l=>KR.kmIf(f,3,6,l))/* すぐに、とても速く弾いても届かない時だけ「装備が足りない」と言う */,fast=ki>2?top3:f.rt<3.2&&KR.kmIf(f,ki,4),q=KR.kmW(f),gear=wk?`「${EL[w].n}」の刃か神器なら、<b>もっと強く押せる</b>`:'いまの装備では、<b>押す力が足りない</b>',lv='つぎは　<b>レベルと装備</b>を上げて';
+  const[s,t]=n<1?['ぶつかったら、<b>すばやく弾こう</b>',top3?'':'いまの装備では、押す力も足りない']:n<2?['1回押せた。<b>続けて弾こう</b>',top3?'':'いまの装備では、押す力も足りない']:!top3?[gear,lv]:fast?['もう少し<b>速く、何度も</b>弾こう','']:ki<3&&tip?[q||'<b>炎</b>が、足りなかった','つぎは　'+tip]:[gear,wk?'':lv];
+  return{t:`<u>${f.n>1?f.n+'度目の':''}力くらべで、</u><u><b>押し負けた</b></u>`,x:`<div class="kmp"><span>始まりの炎</span>${[0,1,2].map(i=>`<i class="${i<ki?'on':''}"></i>`).join('')}<b>${ki}<small>/3</small></b><span class="kmn">弾いた</span><b>${n}<small>回</small></b></div>`,s,n:t,k:'km'}},
  // 主の守りを、破れていない
  wall(r,b,hp){if(b.bi===1&&!r.melN&&(r.icH||0)>=4&&hp>.55)return{t:'<b>氷の鎧</b>を、割りきれなかった',s:'火の神器なら、ひと太刀で溶ける',k:'ic'};
   if(b.bi===4&&!r.arN&&hp>.45)return{t:'<b>鎧</b>を、崩せなかった',s:'紫の灯を倒してから、「兜」で砕く',k:'ar'};
@@ -80,7 +84,7 @@ const KR={
   if(!b)return{t:'敵に<b>囲まれた</b>',s:has('spin')?'囲まれたら「旋」で払う':'一列に並んだ所を、斬りぬける',k:'mob'};
   const l=L[L.length-1],top=Object.entries(T).sort((x,y)=>y[1].f-x[1].f)[0],hp=b.hp/b.max,mk=KR.mkw(top);
   /* 守りを一度も破れず、ほとんど減らせていないなら、力くらべの前に、それがいちばんの理由 */const wl=KR.wall(r,b,hp);if(wl&&hp>.88)return wl;
-  if(T.km&&(l&&l.w==='km'||top&&top[0]==='km'||T.km.f>=S0*.45))return KR.kmY(r)||{t:'力くらべで、<b>押し負けた</b>',s:r.st.elm!==weakOf(r.area,r.dg)&&!(r.tkn||[]).length?`弱点「${EL[weakOf(r.area,r.dg)].n}」の刃や、効く神器があると、強く押せる`:(r.kmR||0)<2.3?'<b>もっと速く弾けば</b>、押し返せた':'レベルと装備を上げれば、押し返せる',k:'km'};
+  if(T.km&&(l&&l.w==='km'||top&&top[0]==='km'||T.km.f>=S0*.45))return KR.kmY(r)||{t:'力くらべで、<b>押し負けた</b>',s:r.st.elm!==weakOf(r.area,r.dg)&&!(r.tkn||[]).length?`弱点「${EL[weakOf(r.area,r.dg)].n}」の刃や、効く神器があると、強く押せる`:(r.kmR||0)<2.3?'もっと<b>速く、何度も</b>弾こう':'いまの装備では、<b>押す力が足りない</b>',k:'km'};
   /* 守り（氷・鎧・糸）を破れず、ほとんど減らせていない時は、それがいちばんの理由。少しは減らせているなら、いちばん痛かった技が先 */if(wl&&hp>.72)return wl;
   if(top&&top[1].n>1&&top[1].f>=S0*.5&&MVN[top[0]])return KR.tw(top,mk,MVN);
   if(wl)return wl;

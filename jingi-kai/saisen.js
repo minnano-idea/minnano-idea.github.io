@@ -28,7 +28,7 @@ const RB={
  rec:(a,d)=>{const o=(S.te||{})[a+'-'+d];if(!o)return{m:0};if(o.v===5)return o;const q=Object.assign({},o,{v:5});if(o.t){q.tp=o.t;delete q.t}return q},
  st:m=>[1,2,4].map(b=>m&b?'★':'☆').join(''),
  /* 結果の画面の星（自由・師匠・門で同じ形）。前からの星と、今回の星を分けて見せる。L=[[条件,前からあるか,今回できたか,今回の数]] */
- tem:(L,ft)=>`<div class="tem">${L.map(([q,o,n,c])=>`<p class="${o||n?'on':''} ${n&&!o?'nw':''}"><i>${o||n?'★':'☆'}</i><span>${q}</span><em class="${n?'':'old'}">${n?o?'今回も':'達成！':o?'達成ずみ':c||''}</em></p>`).join('')}${ft?`<small>${ft}</small>`:''}</div>`,
+ tem:(L,ft)=>`<div class="tem">${L.map(([q,o,n,c,u])=>`<p class="${o||n?'on':''} ${n&&!o?'nw':''}"><i>${o||n?'★':'☆'}</i><span>${q}${u?`<u>${u}</u>`:''}</span><em class="${n?'':'old'}">${n?o?'今回も':'達成！':o?'達成ずみ':c||''}</em></p>`).join('')}${ft?`<small>${ft}</small>`:''}</div>`,
  /* 自由手合わせの力。
     そろえる：レベル・刃の強さ（強化と性能）・特性・秘宝・百柱の主の力・重ね
     そのまま効く：着けている神器の技・覚醒の技・刃の種類と色・合体技・おぼえた技
@@ -58,8 +58,8 @@ const RB={
   $('#rs').innerHTML=`<div class="rvh2"><img src="art/b${a}.webp" alt=""><div><small>自由手合わせ${d>1?'　'+dn(d):''}</small><h2 class="${win?'':'lose'}">${win?'見事！':`あと <b>${lf}%</b>`}</h2>${win?`<p>${!t0?`${sc(t)}で勝った${o.tp?`<small>　前の版の記録 ${sc(o.tp)}</small>`:''}`:t<t0?`${sc(t0)} → <b>${sc(t)}</b>　自己記録！`:`${sc(t)}　（自己記録 ${sc(t0)}）`}</p>`:''}</div></div>
   ${RB.tem(L.map((x,i)=>[x[0],m0&(1<<i),x[1],x[2]]))}
   ${TG.html(r,win)}${W?`<div class="krw"><p>${W.t}</p>${W.x||''}<small>${W.s}</small>${W.n?`<em>${W.n}</em>`:''}</div>`:''}
-  <div class="gos rvg"><button id="r1" class="pri big">もう一度</button><div class="row">${KEI.can('dodge')&&r.mkE&&(r.mkE.hay+r.mkE.oso+r.mkE.muki+r.mkE.ren)>1?'<button id="r4" class="txt">見切りの稽古</button>':''}<button id="r2" class="txt">神器を変える</button><button id="r3" class="txt">出陣の画面</button></div></div>`;
-  show('result');sfx(win?'lv':'hurt');if(o.m!==m0)setTimeout(()=>sfx('jingi'),350);$('#r1').onclick=()=>RB.te(a,d);$('#r2').onclick=()=>{home();TEA.pop('f',a)};$('#r3').onclick=()=>home();if($('#r4'))$('#r4').onclick=()=>KEI.run('dodge',()=>RB.te(a,d),1)},
+  <div class="gos rvg"><button id="r1" class="pri big">もう一度</button><div class="row">${KEI.rb(r)}<button id="r2" class="txt">神器を変える</button><button id="r3" class="txt">出陣の画面</button></div></div>`;
+  show('result');sfx(win?'lv':'hurt');if(o.m!==m0)setTimeout(()=>sfx('jingi'),350);$('#r1').onclick=()=>RB.te(a,d);$('#r2').onclick=()=>{home();TEA.pop('f',a)};$('#r3').onclick=()=>home();KEI.rg(r,()=>RB.te(a,d))},
  pop:a=>TEA.pop('f',a), // 入り口（shisho.js）
  // --- ③ 残り少ない雑魚 ---
  FEW:5,
