@@ -1,7 +1,7 @@
 // 通信が切れていても開けるようにする。文字とプログラムは「いつも新しい方」、絵と字の形は「手元のを先に」
 // やめる時：このファイルの中身を、下の1行だけにして公開する
 //   self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('kai-')).map(n=>caches.delete(n)))).then(()=>self.registration.unregister())));
-const C='kai-2',CORE=['./','gassen.html','mamori.js','koyomi.js','data.js','hashira.js','kari.js','kado.js','keiko.js','game.js','yuru.js','kitan.js','shikake.js','art2.js','waza.js','gassen.js',...['reggae','zen5','zen7','zen9'].flatMap(f=>[`font/${f}.woff2`,`font/${f}l.woff2`]),'icon.png','art/title.webp'];
+const C='kai-2',CORE=['./','gassen.html','mamori.js','koyomi.js','data.js','hashira.js','kari.js','kado.js','keiko.js','saisen.js','game.js','yuru.js','kitan.js','shikake.js','art2.js','waza.js','gassen.js',...['reggae','zen5','zen7','zen9'].flatMap(f=>[`font/${f}.woff2`,`font/${f}l.woff2`]),'icon.png','art/title.webp'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.all(CORE.map(u=>c.add(new Request(u,{cache:'no-cache'})).catch(()=>{})))))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('kai-')&&n!==C).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 const seen=new Set();
