@@ -84,8 +84,9 @@ const HB={
   const dr=g.en.filter(q=>q.tk===1&&!q.dead);if(dr.length&&tg!=='moon'&&tg!=='soul'){k*=.14;if(!SIM&&R()<.08)num(e.x,e.y-e.r-20,'糸に守られている','#d9a0ff',1)}
   if(e.moe>0){if(main&&d.rd&&e.moe<=MOW){HB.quell(e,HB.who(o));return 1}if(!thru&&!g.st.pw.aura)k*=.4;if(el===2){e.dz=(e.dz||0)+(main?2:tg==='ift'?1.6:.6);if(e.dz>=3){HB.douse(e,HB.who(o,1))}}}
   if(e.ar){if(o.cr&&!o.cut)return 1.2;if(o.cut)k*=.55;else if(!thru)k*=.16;else k*=.7;if(!SIM&&R()<.12)num(e.x,e.y-e.r-20,'鎧','#ff8a7a',1)}
-  if(e.brk>0)return k; // 崩れ（2倍）は hurtE がかける
-  if(e.op>0){k*=OPX2;if(main){if(d.ia){k*=1.35;addBreak(e,34);if(!e.opb){e.opb=1;HB.ki(1,'iai')}wLab('隙に、居合！','#ffd85a')}else if(d.bk){k*=1.15;addBreak(e,8)}}}
+  const ch=e.chl>g.t?1.35:1; // 冷えてひびが入った炎帝は、もろい
+  if(e.brk>0)return k*ch; // 崩れ（2倍）は hurtE がかける
+  if(e.op>0){k*=OPX2*ch;if(main){if(d.ia){k*=1.35;addBreak(e,34);if(!e.opb){e.opb=1;HB.ki(1,'iai')}wLab('隙に、居合！','#ffd85a')}else if(d.bk){k*=1.15;addBreak(e,8)}}}
   else{if(!thru)k*=GUARD;if(main&&d.bk)k*=1.3/([2,2.6,3.2,3.2][wl('back')]||2);if(e.act&&e.act.guard)k*=.6}
   return k},
  /* 不壊＝大技を、雪鏡＝小さな攻撃を、受け止めてはね返す */
@@ -119,7 +120,11 @@ const HB={
  topple(e,by,t,sm){HB.did('chg',by);g.zn=g.zn.filter(z=>!z.own||z.keep);e.tip=1;g.shake=Math.max(g.shake,24);sfx('boom');sfx('brk');parts(e.x,e.y+20,B[e.bi].col,30,420,9);for(let i=0;i<2;i++)g.fx.push({k:'ring',x:e.x,y:e.y+e.r*.5,t:-.07*i,d:.5,c:'#ffd85a',z:190+i*70});if(sm){HB.ki(1,'stop');addBreak(e,34);g.flash=.4;g.stop=Math.max(g.stop,.1);g.call=null;call('突進を、打ち破った！','#ffd85a',1.2,'いまだ、斬れ')}HB.open(e,t,'ひっくり返った！')},
  heavy(e,o,tg){const a=e.act;if(e.bi!==0||g.first||!a||a.k!=='charge'||!(a.ph===2||a.ph===1&&a.lk)||g.smT>g.t)return false;if(!(o.cr||o.mn&&g.ds&&g.st.wt==='great'&&a.ph===2||tg==='erupt'||o.cb&&g.by==='c:funka2'))return false;g.smT=g.t+7;HB.topple(e,HB.who(o),2.4,1);return true},
  // 炎の構えの、燃えつきるまぎわ（MOW 秒）に斬りこむと、炎ごと斬りはらえる
- quell(e,by){g.moN=(g.moN||0)+1;HB.did('moe',by);e.moe=0;e.dz=0;g.zn=g.zn.filter(z=>!z.fol);g.shake=18;g.stop=Math.max(g.stop,.09);g.flash=.35;sfx('cut');sfx('brk');parts(e.x,e.y,'#ffb03a',44,560,9);g.fx.push({k:'ring',x:e.x,y:e.y,t:0,d:.5,c:'#ffb03a',z:260});call('炎を、斬りはらった！','#ffd85a',1.1,'いまだ、斬れ');HB.ki(1,'douse');HB.open(e,3)},
+ // その主に合った色の神器で破ったか（by は HB.who の印。着けているだけでは、合わない）
+ hue:(by,...L)=>{const j=/^j:/.test(by||'')?by.slice(2):0,el=j?(JEL[j]||J[j]&&J[j].el):/^e:/.test(by||'')?+by.slice(2):0;return L.includes(el)?el:0},
+ // 炎の主を、氷で急に冷やす：体にひびが入り、大きくくずれかける
+ chill(e){parts(e.x,e.y,'#bfeaff',30,460,8);g.fx.push({k:'ring',x:e.x,y:e.y,t:0,d:.6,c:'#8fe3ff',z:300});call('冷えて、ひびが入った！','#8fe3ff',1.2,'いまだ、斬れ');g.shake=Math.max(g.shake,22);e.chl=g.t+4.6;HB.open(e,3.9,' ');addBreak(e,38)},
+ quell(e,by){g.moN=(g.moN||0)+1;HB.did('moe',by);e.moe=0;e.dz=0;g.zn=g.zn.filter(z=>!z.fol);g.shake=18;g.stop=Math.max(g.stop,.09);g.flash=.35;sfx('cut');sfx('brk');parts(e.x,e.y,'#ffb03a',44,560,9);g.fx.push({k:'ring',x:e.x,y:e.y,t:0,d:.5,c:'#ffb03a',z:260});call('炎を、斬りはらった！','#ffd85a',1.1,'いまだ、斬れ');HB.ki(1,'douse');if(HB.hue(by,2))return HB.chill(e);HB.open(e,3)},
  // 影分身：糸の先（灯が無ければ、足もとに影のある方）が本体。見破ると、鎧ごと消える
  seen(e,by){const a=e.act;HB.did('seen',by);for(const f of a.fk||[]){g.fx.push({k:'puff',x:f.x,y:f.y,t:0,d:.45,c:'#c08bff'});parts(f.x,f.y,'#8a4aff',14,260,7)}a.fk=[];if(e.ar){e.ar=0;e.arT=3.2}HB.ki(1,'arm');g.shake=18;g.stop=Math.max(g.stop,.1);g.flash=.35;sfx('brk');g.fx.push({k:'ring',x:e.x,y:e.y,t:0,d:.5,c:'#ffd85a',z:240});call('本体を、見破った！','#ffd85a',1.1,'いまだ、斬れ');HB.open(e,2.9)},
  kgF:e=>e.act&&e.act.k==='kage'&&e.act.fk||[],
@@ -135,7 +140,7 @@ const HB={
  /* 海神ワダツミの大波：氷なら凍る・雷なら水を伝う・旋風と兜割りなら割れる。まとめて止めると、腹が光る */
  nami(by,x,y,r,ic){const e=g.boss,a=e&&e.act;if(g.area!==6||!e||e.dead||!a||!/^tide/.test(a.k))return;const L=g.zn.filter(z=>z.own&&z.im==='x0'&&Math.hypot(z.x-x,z.y-y)<r+z.r*.6);if(!L.length)return;const S0=new Set(L);g.zn=g.zn.filter(z=>!S0.has(z));for(const z of L.slice(0,9)){parts(z.x,z.y,ic?'#dff6ff':'#5ac8ff',7,300,8);g.fx.push({k:'ring',x:z.x,y:z.y,t:0,d:.35,c:ic?'#bff0ff':'#5ac8ff',z:90})}sfx(ic?'ice':'cut');a.nb=(a.nb||0)+L.length;if(a.nb<4||g.nmT>g.t){if(!SIM)num(x,y-60,ic?'波が、凍った！':'波を、割った！','#bff0ff',1.4);return}HB.namiB(e,by,ic?'波が、凍りついた！':'大波を、割った！')},
  namiB(e,by,t){g.nmT=g.t+9;HB.did('wave',by);g.zn=g.zn.filter(z=>!z.own);e.act={k:'big',t:0};e.belly=2.1;e.stg=.5;g.shake=20;g.stop=Math.max(g.stop,.1);g.flash=.35;sfx('brk');sfx('warn');addBreak(e,16);g.call=null;call(t,'#bff0ff',1.2,'光る腹へ、はじけ')},
- douse(e,by){g.moN=(g.moN||0)+1;HB.did('moe',by);e.moe=0;e.dz=0;g.zn=g.zn.filter(z=>!z.fol);sfx('ice');g.shake=16;parts(e.x,e.y,'#dff6ff',36,420,9);call('炎を消した！','#8fe3ff',1.1,'いまだ、斬れ');HB.ki(1,'douse');HB.open(e,3.2)},
+ douse(e,by){g.moN=(g.moN||0)+1;HB.did('moe',by);e.moe=0;e.dz=0;g.zn=g.zn.filter(z=>!z.fol);sfx('ice');g.shake=16;parts(e.x,e.y,'#dff6ff',36,420,9);call('炎を消した！','#8fe3ff',1.1,'いまだ、斬れ');HB.ki(1,'douse');if(HB.hue(by,2))return HB.chill(e);HB.open(e,3.2)},
  // 兜割りが鎧に入った
  arm(e,by){g.arN=(g.arN||0)+1;HB.did('arm',by||'w:leap');e.ar=0;parts(e.x,e.y,'#ff8a5a',40,480,10);const l=g.en.find(q=>q.lamp&&!q.dead);HB.ki(1,'arm');if(l){e.arT=1.5;call('鎧砕き！','#ff8a5a',1);num(l.x,l.y-l.r-30,'灯が、鎧を戻す','#c08bff',1.4);HB.say('lamp','紫の灯が、鎧を戻す。灯から倒せ')}else{e.arT=11;call('鎧砕き！','#ff8a5a',1.2,'いまだ、斬れ');addBreak(e,30);HB.open(e,3.2)}},
  lamp(e){const n=e.p2&&HB.md()>1||HB.ran()?2:1;for(let i=0;i<n;i++){const a=R()*TAU,l=spawnE(1,clamp(e.x+Math.cos(a)*200,90,WW-90),clamp(e.y+Math.sin(a)*200,150,WH-110));l.lamp=1;l.sh=0;l.max=l.hp=eHP(g.lv)*5;l.s*=1.25;l.r*=1.15;l.la=a+i*Math.PI;l.dk=HB.ran()&&i>0?1:0}if(HB.ran())HB.say('rn4','光っている灯から、倒せ')
@@ -295,7 +300,7 @@ const HB={
     a.w-=dt;if(a.w>.4){const q=Math.atan2(p.y-e.y,p.x-e.x);a.z.x2=e.x+Math.cos(q)*900;a.z.y2=e.y+Math.sin(q)*900;a.q=q}
     if(a.w<=0){const x=e.x,y=e.y;e.x=clamp(e.x+Math.cos(a.q)*430,80,WW-80);e.y=clamp(e.y+Math.sin(a.q)*430,140,WH-100);g.fx.push({k:'slash',x,y,x2:e.x,y2:e.y,t:0,d:.4,c:'#ffd85a',z:2});g.shake=18;sfx('cut');a.c++;if(e.bi===5&&HB.ran()){const n=Math.atan2(p.y-e.y,p.x-e.x)+Math.PI/2,z=HB.zl(e,p.x-Math.cos(n)*420,p.y-Math.sin(n)*420,p.x+Math.cos(n)*420,p.y+Math.sin(n)*420,34,.78,.14,{is:1});if(a.c>=a.N)z.own=0;HB.say('rn5','返し刃だ。もう一太刀 くる')}if(a.c>=a.N)return{op:1.6};a.ph0=0}},
  },
- cutAll(e){const yo=e.bi===5&&HB.yom('cut');g.cutN=(g.cutN||0)+1;HB.did('cut',g.cutBy);g.zn=g.zn.filter(z=>!z.own);HB.ki(1,'cut');addBreak(e,24);g.shake=20;sfx('brk');call('守りが消えた！','#ffd85a',1.1,'いまだ、斬れ');if(yo)HB.yomC();HB.open(e,yo?4:3);return null},
+ cutAll(e){const yo=e.bi===5&&HB.yom('cut');g.cutN=(g.cutN||0)+1;HB.did('cut',g.cutBy);g.zn=g.zn.filter(z=>!z.own);HB.ki(1,'cut');/* 雷の主の糸は、氷なら凍って砕け、雷なら焼き切れる：主まで大きくくずれる */const hu=e.bi===2?HB.hue(g.cutBy,2,3):0;g.shake=20;sfx('brk');call(hu===2?'凍った糸が、砕けた！':hu?'雷が、糸を焼き切った！':'守りが消えた！',hu===2?'#8fe3ff':hu?'#ffe45e':'#ffd85a',1.1,'いまだ、斬れ');if(hu)parts(e.x,e.y,hu===2?'#bfeaff':'#ffe45e',34,480,8);if(yo)HB.yomC();HB.open(e,yo?4:hu?3.6:3);addBreak(e,hu?46:24);return null},
  pool(e,x,y){const L=g.zn.filter(z=>z.pl);if(L.length>4)L[0].keep=0;g.zn.push({src:e,own:0,pl:1,keep:7,m0:.45,x:clamp(x,40,WW-40),y:clamp(y,90,WH-50),r:58,t:99,m:99,f:.07,d:0,c:'#ff5a1a'})},
  pillar(x,y,q){if(g.wl.length>7)g.wl.shift();g.wl.push({x:clamp(x,60,WW-60),y:clamp(y,110,WH-80),r:30,hp:2,t:0});if(!q){sfx('ice')}},
  // 疾走が氷の柱に当たる：火なら貫く
@@ -340,7 +345,8 @@ HB.under=function(){ // 床：残る赤い床・吹雪・柱
 HB.kgDraw=function(e,o,dy){for(const f of HB.kgF(e)){const k=clamp((e.act.W-e.act.w)*5,0,1);cx.globalAlpha=k;spr('b'+e.bi,f.x,f.y+dy,e.s,P().x<f.x?-1:1,{...o});if(e.p2){cx.globalCompositeOperation='lighter';cx.globalAlpha=(.34+Math.sin(g.t*9)*.1)*k;const z=e.s*1.25;cx.drawImage(glow(B[e.bi].col),f.x-z/2,f.y-z*.62,z,z);cx.globalCompositeOperation='source-over'}cx.globalAlpha=1}
  // 三連の一閃：いま何太刀目か（青＝受けた／赤＝受けそこねた／白＝これから）
  if(HB.tri(e)&&e.act.got){const a=e.act;for(let i=0;i<3;i++){const x=e.x+(i-1)*30,y=e.y-e.s*.62-14,on=a.got[i],now=i===a.i&&!on&&a.ph0,z=now?11+Math.sin(g.t*14)*2:9;cx.save();cx.translate(x,y);cx.rotate(Math.PI/4);cx.fillStyle=on?'#38c4ff':i<a.i?'#8a2430':'#14060fcc';cx.strokeStyle=on?'#fff':now?'#fff':i<a.i?'#ff6a7a':'#ffffff88';cx.lineWidth=now?4:3;cx.beginPath();cx.rect(-z,-z,z*2,z*2);cx.fill();cx.stroke();cx.restore()}}};
-HB.body=function(e){ // 主の体：氷の鎧・隙の輪・灯とのつながり
+HB.body=function(e){ // 主の体：氷の鎧・隙の輪・灯とのつながり・冷えたひび
+ if(e.chl>g.t){const q=Math.min(1,(e.chl-g.t)*1.5),x=e.x,y=e.y-e.s*.18,z=e.s*.42;cx.save();cx.globalCompositeOperation='lighter';cx.globalAlpha=.5*q;cx.drawImage(glow('#5ac8ff'),x-z*1.6,y-z*1.6,z*3.2,z*3.2);cx.globalCompositeOperation='source-over';cx.lineCap=cx.lineJoin='round';for(const [w,c] of [[7,'#0a3a66'],[3,'#dff8ff']]){cx.lineWidth=w;cx.strokeStyle=c;cx.globalAlpha=.95*q;cx.beginPath();for(let i=0;i<6;i++){const a=i*1.05+.3;cx.moveTo(x+Math.cos(a)*z*.12,y+Math.sin(a)*z*.12);cx.lineTo(x+Math.cos(a+.3)*z*.5,y+Math.sin(a+.3)*z*.5);cx.lineTo(x+Math.cos(a-.12)*z*.78,y+Math.sin(a-.12)*z*.78);cx.lineTo(x+Math.cos(a+.16)*z*1.05,y+Math.sin(a+.16)*z*1.05)}cx.stroke()}cx.restore()}
  if(e.dead||e.born>0||e.km)return;const y=e.y-e.s*.18-(e.z||0);
  if(e.ic>0){cx.globalCompositeOperation='lighter';cx.globalAlpha=.5;const z=e.s*.72;cx.drawImage(glow('#7fd0ff'),e.x-z,y-z,z*2,z*2);cx.globalAlpha=.95;cx.globalCompositeOperation='source-over';const n=10,k=e.ic/HB.icN(),br=HB.brth(e);e.icO=(e.icO||0)+((br?1:0)-(e.icO||0))*.18;const oq=.5+e.icO*.2;for(let i=0;i<n;i++){if(i/n>=k)continue;const a=i/n*TAU+g.t*.25,x=e.x+Math.cos(a)*e.s*oq,Y=y+Math.sin(a)*e.s*(oq-.04);cx.save();cx.translate(x,Y);cx.rotate(a+1.57);cx.fillStyle='#dff6ff';cx.strokeStyle='#3a86b8';cx.lineWidth=2;cx.beginPath();cx.moveTo(-11,9);cx.lineTo(0,-20);cx.lineTo(11,9);cx.closePath();cx.fill();cx.stroke();cx.restore()}cx.globalAlpha=1}
  if(e.moe>0){cx.globalCompositeOperation='lighter';cx.globalAlpha=.7+.2*Math.sin(g.t*20);const z=e.s*.95;cx.drawImage(glow('#ff5a1a'),e.x-z,y-z,z*2,z*2);cx.globalAlpha=1;cx.globalCompositeOperation='source-over'}
