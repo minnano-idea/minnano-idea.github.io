@@ -24,10 +24,17 @@ const KR={
  // その主に効いて、まだ持っていなくて、いま取りに行けるもの
  cand:(a)=>KR.L(a).filter(j=>!KR.has(j)&&KR.can(j,a)),
  // 負けた主のための1本か（1回の狩りで必ず）
- grudge(j){const v=S.rv;return !!v&&KR.on(...v)&&!!rvO(...v)&&KR.L(v[0]).includes(j)&&KR.can(j,v[0])&&!KR.has(j)&&!(S.rvG||{})[rvK(...v)]},
- need:j=>KR.grudge(j)?1:Math.max(1,Math.ceil((FRAG-(S.frag[j]||0))/5)),
- sure:j=>!KR.has(j)&&(KR.grudge(j)||S.aim===j&&(S.frag[j]||0)+5>=FRAG),
- took(j){if(KR.grudge(j))S.rvG=Object.assign({},S.rvG,{[rvK(...S.rv)]:1});else S.frag[j]=Math.max(0,(S.frag[j]||0)+5-FRAG)},
+ /* 保証の道は2つ。どちらも「主1柱につき、危険度1〜2で1回・3〜5で1回」を分け合うので、負けても勝っても数は同じ（わざと負ける得はない）
+    ・くやしさ：負けた主に効く神器が、1回の狩りで必ず　・見抜いた：その主の極意（GOKU）を戦いの中で決めると、好きな神器が1回の狩りで必ず */
+ used:(a,d)=>(d>2?[3,4,5]:[1,2]).some(x=>(S.rvG||{})[a*100+x]),
+ grudge(j){const v=S.rv;return !!v&&KR.on(...v)&&!!rvO(...v)&&KR.L(v[0]).includes(j)&&KR.can(j,v[0])&&!KR.has(j)&&!KR.used(...v)},
+ // 見抜いた：ためられるのは1つ。使うまで、次は出ない（極意は、また決めればよい）
+ mi(){if(g.miD||!g.boss||g.boss.dead||g.te||g.esc||g.first||g.om||!KR.on(g.area,g.dg)||S.mt||KR.used(g.area,g.dg)||GOKU[g.area][1](g)<GOKU[g.area][2]||!KR.any())return;g.miD=1;S.mt=1;S.rvG=Object.assign({},S.rvG,{[g.area*100+g.dg]:1});if(!SIM){sfx('awaken');call('見抜いた！','#7dffb0',1.8,'つぎの狩りは、1回で必ず手に入る');save()}},
+ any:()=>J1.some(j=>!KR.has(j)&&KR.can(j,-1)),
+ tok:j=>!!S.mt&&!!J[j]&&!J[j].ch&&KR.can(j,-1)&&!KR.has(j),
+ need:j=>KR.grudge(j)||KR.tok(j)?1:Math.max(1,Math.ceil((FRAG-(S.frag[j]||0))/5)),
+ sure:j=>!KR.has(j)&&(KR.grudge(j)||S.aim===j&&KR.tok(j)||S.aim===j&&(S.frag[j]||0)+5>=FRAG),
+ took(j){if(KR.grudge(j))S.rvG=Object.assign({},S.rvG,{[rvK(...S.rv)]:1});else if(KR.tok(j))delete S.mt;else S.frag[j]=Math.max(0,(S.frag[j]||0)+5-FRAG)},
  // 狩りに行く：迷わず、その場で始まる
  go(j){const q=where(j);S.aim=j;S.area=q.a;S.dg=clamp(Math.min(fitDg(q.a),Math.max(1,S.clear[q.a]||1)),1,mxD(q.a));ready(1);save();start(S.area,S.dg)},
  // 着ける：その主に効く神器を、空いた所や、効かない装備の所へ（着けた名前を返す）
@@ -62,7 +69,7 @@ const KR={
   const view=()=>{const own=KR.L(a).filter(j=>KR.has(j)&&!KR.worn(j)),C=KR.cand(a),v=kmNow(a,d),
     up=kmTry(a,d,()=>{ready(1);forgeAll();ready(1)}),near=boss&&(o.left<=35||KR.fx(a,d,v)>=1.04),bf=RB.ok(a,d)&&boss,HN=!own.length&&C.length&&!KR.L(a).some(j=>KR.worn(j))&&!near,K=[...own.slice(0,1).map(j=>KR.card(j,{own:1,top:1})),...C.slice(0,innerHeight<600?1-Math.min(1,own.length):innerHeight<700?2:3-Math.min(1,own.length)).map((j,i)=>KR.card(j,{top:!own.length&&!i}))];
    $('#rs').innerHTML=`<div class="rvh2"><img src="art/b${a}.webp" alt=""><div><small>${o.n}度目の負け</small><h2 class="lose">${boss?`あと <b>${o.left}%</b>`:'主まで届かず'}</h2>${boss&&o.left<=35?'<p>あと少しだった！</p>':''}</div></div>
-   <div class="krw"><p>${W.t}</p><small>${W.s}</small>${W.k==='mk'&&KEI.can('dodge')?'<button id="rkk" class="txt">稽古する</button>':''}</div>
+   ${TG.html(r,false)}<div class="krw"><p>${W.t}</p><small>${W.s}</small>${W.k==='mk'&&KEI.can('dodge')?'<button id="rkk" class="txt">稽古する</button>':''}</div>
    ${K.length?`<div class="rvl krl"><h3>${b.n}に効く神器</h3>${K.join('')}</div>`:''}
    <div class="rvd"><span>持ち帰った</span><p>${r.loot.slice(0,6).map(i=>`<img class="r${i.r}" src="${iicon(i)}" alt="">`).join('')||'<small>なし</small>'}</p>${LV()>r.lv0?`<em>レベル ${LV()}（+${LV()-r.lv0}）</em>`:''}</div>
    <div class="gos rvg">${HN?`<button id="r1" class="kup rv1">${bf?'主にもう一度挑む':'もう一度挑む'}</button><button id="khn" class="pri big">「${sn(C[0])}」を狩りに行く<small>${A[where(C[0]).a].n}　${KR.need(C[0])===1?'1回で必ず':'あと'+KR.need(C[0])+'回'}</small></button>`:`${up>v*1.04?'<button id="kup" class="kup">装備を整える<small>強くなる</small></button>':''}<button id="r1" class="pri big">${bf?'主にもう一度挑む<small>主の前から、すぐ始まる</small>':'もう一度挑む'}</button>`}<div class="row">${bf?'<button id="r5" class="txt">道中から</button>':''}<button id="r2" class="txt">装備</button><button id="r3" class="txt">出陣の画面</button></div></div>`;
