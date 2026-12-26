@@ -314,7 +314,8 @@ function showLetter(value, preview = false) {
   $('fromLabel').textContent = value.from ? tr(`${value.from}さんから`, `From ${value.from}`) : tr('言葉を包んだ、小さな贈りもの', 'A small gift of words');
   $('board').replaceChildren();
   $('board').style.gridTemplateColumns=`repeat(${board.cols},1fr)`;
-  $('board').style.gridTemplateRows=`repeat(${board.rows},1fr)`;
+  $('board').style.gridTemplateRows=`repeat(${board.rows},minmax(0,1fr))`;
+  $('board').style.setProperty('--cols',board.cols);
   $('board').style.aspectRatio=`${board.cols} / ${board.rows}`;
   $('board').setAttribute('aria-label',tr(`${board.rows}かける${board.cols}の一筆パズル`,`${board.rows} by ${board.cols} one-stroke puzzle`));
   document.querySelector('svg.route').setAttribute('viewBox',`0 0 ${board.cols*100} ${board.rows*100}`);
