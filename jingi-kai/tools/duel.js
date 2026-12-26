@@ -1,0 +1,15 @@
+// 主との一騎打ちを、操作のしかたごとに比べる。
+// node tools/duel.js 地 危険度 レベル 回数 [none,updown,rand,aim,mid,look] ／ PORT=版 GEAR=plain|<神器,神器> GR=武器の段,防具の段 UP=強化 SEC=打ち切り秒 IV=弾く間隔 SK=0（技なし）
+// SV=フォルダ なら、road.js の DUMP で作った記録（地-危険度_番号.json）で、群れから主まで通して戦う（レベルと GEAR は使わない）
+const {chromium}=require('playwright'),fs=require('fs');const [,,A='1',D='1',LV='9',N='24',PO='none,updown,rand,aim,mid,look']=process.argv,E=process.env,PORT=E.PORT||8765,SVL=E.SV?fs.readdirSync(E.SV).filter(f=>f.startsWith(A+'-'+D+'_')).sort().map(f=>fs.readFileSync(E.SV+'/'+f,'utf8')):null;
+(async()=>{const b=await chromium.launch();await Promise.all(PO.split(',').map(async po=>{const p=await b.newPage();p.setDefaultTimeout(0);p.on('pageerror',e=>console.log('ERR',e.message,(e.stack||'').split('\n')[1]));await p.addInitScript(require('./bot.js'));await p.addInitScript(()=>{window.NOTOUR=1});await p.goto(`http://localhost:${PORT}/jingi-kai/`);await p.waitForTimeout(500);
+const r=await p.evaluate(([a,d,lv,N,po,GEAR,GR,UP,SEC,IV,SK,SVL])=>{const J=__J;let sd=1;const rng=()=>{sd|=0;sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};const out=[];
+ for(let q=0;q<N;q++){sd=1000+q*77;Math.random=rng;J.SIM=true;let S=J.fresh();if(SVL){S=Object.assign(S,JSON.parse(SVL[q%SVL.length]));J.S=S}else{J.S=S;Object.assign(S,{intro:true,tut:4,ttl:1,lv,hi:lv,waza:{dash:1},hq:{}});for(let i=0;i<6;i++)S.clear[i]=d>1?d-1:0;for(let i=0;i<a;i++)S.clear[i]=d;if(a===0&&d===1)S.clear[0]=1;if(d===1)S.clear[a]=a?0:1;
+  for(const [k,o] of [['w',{wt:'katana'}],['h'],['b'],['f'],['c'],['c']]){const it=J.makeItem(lv,k==='w'?GR[0]:GR[1],Object.assign({k},o||{}));it.el=0;it.af=[];it.up=UP;S.inv.push(it)}
+  if(GEAR!=='plain')for(const j of GEAR.split(',')){const it=J.makeItem(lv,4,{j});it.up=UP;S.inv.push(it);S.jdex[j]=1}}
+  S.area=a;S.dg=d;if(SK)for(const w of J.owed())S.waza[w.k]=1;J.ready(1);J.WZ=J.hint?'s':false;
+  J.start(a,d);const g=J.g;if(!SVL){g.first=false;g.q=[];g.en=[];g.wave=3}let T=0;const B0=BOT(J,po,IV),dt=1/60;
+  while(J.g===g&&T<SEC&&g.state!=='dead'&&g.state!=='win'){T+=!SVL||g.boss?dt:dt/1e3;B0.tick(g,dt);J.step(dt)}J.inp.on=false;J.inp.kx=J.inp.ky=0;
+  const B=g.boss,C=B0.C;out.push({w:g.state==='win'?1:0,t:T,h:(g.hl||[]).length,hp:Math.max(0,g.p.hp/g.st.HP),b:B?Math.max(0,B.hp/B.max):1,kw:g.kmW||0,kl:g.kmL||0,r:g.kmB||0,mk:C.mk,bk:C.bk,ia:C.ia,sp:C.sp,lp:C.lp,n:C.n});if(J.g)J.g.state='x'}
+ const av=k=>+(out.reduce((x,o)=>x+o[k],0)/out.length).toFixed(2);return{win:out.reduce((x,o)=>x+o.w,0),N,nohit:out.filter(o=>!o.h).length,t:av('t'),hit:av('h'),hp:Math.round(av('hp')*100),boss:Math.round(av('b')*100),kw:av('kw'),kl:av('kl'),r:av('r'),mk:av('mk'),bk:av('bk'),ia:av('ia'),sp:av('sp'),lp:av('lp'),n:av('n')}},[+A,+D,+LV,+N,po,E.GEAR||'plain',(E.GR||'2,1').split(',').map(Number),+(E.UP||0),+(E.SEC||120),+(E.IV||.3),E.SK!=='0',SVL]);
+console.log(`${A}-${D} ${po.padEnd(6)} 勝ち ${r.win}/${r.N}　無傷 ${r.nohit}　${r.t}秒　被弾 ${r.hit}　体力 ${r.hp}%　主 ${r.boss}%　力くらべ 勝${r.kw} 負${r.kl} 押${r.r}　見切り ${r.mk} 燕 ${r.bk} 居合 ${r.ia} 旋 ${r.sp} 兜 ${r.lp}　弾き ${r.n}`)}));await b.close()})();

@@ -1,20 +1,17 @@
-// road.js 手つき 人数 [地の数] : はじめての子が、1つ目の地から順に進む。負けたら、画面のすすめどおり「狩り→着替え→もう一度」。負けの回数と、受けた傷の原因を数える
-const {chromium}=require('playwright');const [,,pol='mid',NP='1',NN='30']=process.argv,PORT=process.env.PORT||8765;
-(async()=>{const b=await chromium.launch(),p=await b.newPage();p.setDefaultTimeout(0);p.on('pageerror',e=>console.log('ERR',e.message,(e.stack||'').split('\n')[1]));await p.addInitScript(()=>{window.NOTOUR=1});await p.goto(`http://localhost:${PORT}/jingi-kai/`);await p.waitForTimeout(700);
-const out=await p.evaluate(([pol,NP,NN,FR,KE])=>{const J=__J,R=Math.random;if(KE)J.kmSet({e:KE});J.SIM=true;const ALL=[];
- for(let q=0;q<NP;q++){let S=J.fresh();J.S=S;Object.assign(S,{intro:true,tut:4,waza:{dash:1},ttl:1});const RB=[],RT=[],WY={},LS=[],HN=[];let tm=0,lossWhy={},minHP=[];
- const fight=go=>{window.__res=null;J.WZ=!!S.waza.leap;go();let nd=.3,mn=1,T=0,G0=J.g;const dt=1/30;
-  while(J.g&&T<240){const g=J.g,P=g.p;G0=g;T+=dt;mn=Math.min(mn,P.hp/g.st.HP);if(g.state==='pause')g.state='play';if(g.state==='boon'){const b=document.querySelector('#bo button');b&&b.click()}
-   if(g.state==='play'){nd-=dt;if(S.waza.leap&&g.en.some(e=>e.th&&!e.dead||e.ar)&&P.cl<=0)J.leap();if(S.waza.spin&&g.en.some(e=>e.ln&&!e.dead)&&P.cs<=0)J.spin();
-    let e=null,bd=1e9;for(const o of g.en){if(o.dead)continue;const z=Math.hypot(o.x-P.x,o.y-P.y);if(z<bd){bd=z;e=o}}const B=g.boss&&!g.boss.dead?g.boss:null,km=B&&B.km;
-    if(pol==='mash'){J.inp.kx=J.inp.ky=0;if(nd<=0){nd=km?1/FR:.3+R()*.2;if(e){const a=(R()-.5)*.5,x=e.x-P.x,y=e.y-P.y;J.dash(x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a))}}if(P.ult>=100)J.ult()}
-    else{let mx=0,my=0;if(R()<.5){for(const z of g.zn){if(z.line)continue;const w=Math.hypot(P.x-z.x,P.y-z.y)||1;if(w<z.r+30&&z.t<.45){mx+=(P.x-z.x)/w;my+=(P.y-z.y)/w}}}
-     J.inp.kx=Math.max(-1,Math.min(1,mx));J.inp.ky=Math.max(-1,Math.min(1,my));
-     if(nd<=0&&(P.ch===undefined||P.ch>=1||km)){nd=(km?1/FR:B&&B.brk>0?.34:.5)*(.9+R()*.2);const t=B&&(km||B.brk>0||R()<.5)?B:e;if(t)J.dash(t.x-P.x+(R()-.5)*40,t.y-P.y+(R()-.5)*40)}if(P.ult>=100&&(!B||km||B.brk>0||R()<.02))J.ult()}}
-   J.step(dt)}
-  for(const k in G0.why||{})WY[k]=(WY[k]||0)+G0.why[k];const r=window.__res;if(J.g)J.g.state='x';J.inp.kx=J.inp.ky=0;tm+=T;return {rb:r&&r.km&&r.km.b,mn,T,why:G0.why||{},km:G0.kmL||0,boss:!!G0.boss}};
+// はじめての子が、1つ目の地から順に進む。負けたら、画面のすすめどおり「狩り→着替え→もう一度」。
+// node tools/road.js 手(mid/look/aim) 人数 [地の数] ／ PORT=版 V=1 で1戦ごとに出す DUMP=フォルダ その地にはじめて着いた時の記録を書き出す
+const {chromium}=require('playwright');const [,,pol='mid',NP='1',NN='6']=process.argv,PORT=process.env.PORT||8765;
+(async()=>{const b=await chromium.launch(),p=await b.newPage();p.setDefaultTimeout(0);p.on('pageerror',e=>console.log('ERR',e.message,(e.stack||'').split('\n')[1]));await p.addInitScript(require('./bot.js'));await p.addInitScript(()=>{window.NOTOUR=1});await p.goto(`http://localhost:${PORT}/jingi-kai/`);await p.waitForTimeout(600);
+const out=await p.evaluate(([pol,NP,NN,DUMP])=>{const J=__J;J.SIM=true;const ALL=[];
+ for(let q=0;q<NP;q++){const S=J.fresh();J.S=S;Object.assign(S,{intro:true,tut:4,waza:{dash:1},ttl:1});const LOG=[],WY={},LW={},SVS=DUMP?{}:null;let tm=0;
+ const fight=(a,d,why)=>{J.WZ=J.hint?'s':!!S.waza.leap;const lv=S.lv;J.start(a,d);const G0=J.g,hk0=J.hitK?+J.hitK(G0.st).toFixed(2):0,B0=BOT(J,pol),dt=1/40;let T=0,bs=0,mn=1,hb=1;while(J.g===G0&&T<240){T+=dt;if(G0.boss&&!bs){bs=T;hb=G0.p.hp/G0.st.HP}mn=Math.min(mn,G0.p.hp/G0.st.HP);B0.tick(G0,dt);J.step(dt)}
+  const win=G0.state==='win',B=G0.boss;if(J.g)J.g.state='x';J.inp.on=false;J.inp.kx=J.inp.ky=0;tm+=T;for(const k in G0.why||{})WY[k]=(WY[k]||0)+G0.why[k];
+  LOG.push({s:(why||'')+a+'-'+d,lv,w:win?1:0,t:Math.round(T),bt:Math.round(T-bs),hb:Math.round(hb*100),mn:Math.round(mn*100),b:B?Math.max(0,Math.round(B.hp/B.max*100)):100,r:G0.kmB?+G0.kmB.toFixed(2):0,kw:G0.kmW||0,kl:G0.kmL||0,mk:B0.C.mk,h:(G0.hl||[]).length,nj:(G0.nj||[]).map(i=>i.j).join('+'),hk:hk0});return win};
  const grow=(a,d)=>{for(const w of J.owed())S.waza[w.k]=1;S.area=a;S.dg=d;J.ready(1);J.forgeAll();J.ready(1)};
- const ORD=[];for(const d of[1,2,3,4,5])for(let a=0;a<6;a++)ORD.push([a,d]);let hunts=0;
- for(const [a,d] of ORD.slice(0,NN)){let n=0;for(;n<8&&(S.clear[a]||0)<d;){grow(a,d);const v0=J.kmNow(a,d);const r=fight(()=>J.start(a,d));RT.push(Math.round(v0*100)+'>'+Math.round((r.rb||0)*100)+((S.clear[a]||0)<d?'x':''));if(!n)RB.push(Math.round((r.rb||0)*100));if((S.clear[a]||0)<d){n++;const w=Object.entries(r.why).sort((x,y)=>y[1]-x[1])[0]||['?'];lossWhy[(r.boss?'主:':'雑魚:')+w[0]]=(lossWhy[(r.boss?'主:':'雑魚:')+w[0]]||0)+1;const h=J.rvHunt(a,d);if(h&&h.sure){hunts++;grow(h.q.a,h.dg);fight(()=>J.start(h.q.a,h.dg))}}else minHP.push(Math.round(r.mn*100))}LS.push(n);S.clear[a]=Math.max(S.clear[a]||0,d)}
- ALL.push({RT:RT.join(' '),loss:LS.reduce((x,y)=>x+y,0),LS:LS.join(''),hunts,min:Math.round(tm/60),WY:Object.fromEntries(Object.entries(WY).map(([k,v])=>[k,+v.toFixed(1)])),lossWhy,minHP:minHP.sort((x,y)=>x-y)[minHP.length>>1]})}return ALL},[pol,+NP,+NN,+process.env.FR||2.4,+process.env.KE||0]);
-for(const o of out)console.log(pol,process.env.FR,process.env.KE,JSON.stringify(o));await b.close()})();
+ const ORD=[];for(const d of[1,2,3,4,5])for(let a=0;a<6;a++)ORD.push([a,d]);let loss=0,hunts=0;const at=[];
+ for(const [a,d] of ORD.slice(0,NN)){for(let n=0;n<8&&(S.clear[a]||0)<d;n++){grow(a,d);if(!n&&SVS)SVS[a+'-'+d]=JSON.stringify(S);if(!fight(a,d)&&(S.clear[a]||0)<d){loss++;LW[a+'-'+d]=(LW[a+'-'+d]||0)+1;const h=J.rvHunt(a,d);if(h&&h.sure){hunts++;grow(h.q.a,h.dg);fight(h.q.a,h.dg,'狩')}}}S.clear[a]=Math.max(S.clear[a]||0,d);at.push(Math.round(tm/60*10)/10)}
+ ALL.push({SVS,LOG,loss,hunts,min:Math.round(tm/60),at,LW,j:Object.keys(S.jdex),WY:Object.fromEntries(Object.entries(WY).map(([k,v])=>[k,+v.toFixed(1)]))})}return ALL},[pol,+NP,+NN,!!process.env.DUMP]);if(process.env.DUMP)out.forEach((o,i)=>{for(const k in o.SVS)require('fs').writeFileSync(`${process.env.DUMP}/${k}_${i}.json`,o.SVS[k])});
+// 地ごとのまとめ：はじめての挑戦で勝った割合・主との時間・押す力・被弾・見切り・勝つまでの挑戦の数
+{const M={};for(const o of out){const seen={};for(const l of o.LOG){if(l.s[0]==='狩')continue;const m=M[l.s]=M[l.s]||{f:0,n:0,all:0,t:[],r:[],h:[],mk:0,left:[],kl:0,lv:[]};m.all++;if(!seen[l.s]){seen[l.s]=1;m.n++;m.f+=l.w;m.r.push(l.r);m.lv.push(l.lv);m.t.push(l.bt);m.h.push(l.h);m.mk+=l.mk;m.kl+=l.kl;if(!l.w)m.left.push(l.b)}}}
+const A=v=>v.length?(v.reduce((x,y)=>x+y,0)/v.length):0;for(const k in M){const m=M[k];console.log(`${pol.padEnd(5)} ${k}　初見で勝ち ${m.f}/${m.n}　挑戦 ${(m.all/m.n).toFixed(1)}回　レベル${A(m.lv).toFixed(0)}　主と ${A(m.t).toFixed(0)}秒　押す力 ${A(m.r).toFixed(2)}　被弾 ${A(m.h).toFixed(1)}　押し負け ${(m.kl/m.n).toFixed(1)}　見切り ${(m.mk/m.n).toFixed(1)}　負けた時の主ののこり ${m.left.join(',')}`)}}
+for(const o of out){if(process.env.V)for(const l of o.LOG)console.log(' ',JSON.stringify(l).replace(/"/g,''));console.log(pol,'負け',o.loss,'狩り',o.hunts,'分',o.min,'神器',o.j.length,o.j.join(','),'負けた所',JSON.stringify(o.LW),'傷',JSON.stringify(o.WY),'到達(分)',o.at.join(' '))}await b.close()})();
