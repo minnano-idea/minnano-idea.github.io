@@ -42,5 +42,5 @@ const YK={
   if(!S.vwM){S.vwM=1;const o=Object.assign({},S.vw);for(const [k,x] of Object.entries(S.rvl||{})){if(!/^\d+$/.test(k)||!x||x.w||!x.n)continue;const a=Math.floor(k/100),d=k%100;if(a>5||d<1||YK.mk(a,d)||Object.values(o).some(v=>v.a===a&&(v.d>2)===(d>2)))continue;o[k]={a,d,j:null,t:S.rv&&S.rv[0]===a&&S.rv[1]===d?2:1}}S.vw=o}},
  // 見せ方：狩場・負けた画面で使う1行。押すと、その神器の画面（狩りに行く・約束を替える）
  line(a,c){const x=YK.at(a)||YK.main();if(!x)return'';const h=x.q.a===a;return`<button class="ykl ${h?'here':''} ${c||''}" data-yk="${x.j}"><img src="${iicon({j:x.j})}" alt=""><span><small>約束の1本</small><b>「${sn(x.j)}」</b></span><em>${h?'':A[x.q.a].n+'の<br>'}${x.q.boss?(h?'ここの':'')+'主を倒せば':(h?'背負った':'')+'獣を倒せば'}、<u>必ず</u></em></button>`},
- bind(el){el.querySelectorAll('[data-yk]').forEach(e=>e.onclick=()=>{sfx('ui');jPop(e.dataset.yk)})},
+ bind(el){el.querySelectorAll('[data-tn]').forEach(e=>e.onclick=()=>{sfx('ui');TEA.pop(e.dataset.tn)});el.querySelectorAll('[data-yk]').forEach(e=>e.onclick=()=>{sfx('ui');jPop(e.dataset.yk)})},
 };
