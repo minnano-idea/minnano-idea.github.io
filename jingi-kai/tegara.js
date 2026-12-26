@@ -32,7 +32,7 @@ const TG={
   return L.sort((x,y)=>y.v-x.v).slice(0,win?3:1)},
  html(r,win){const L=TG.pick(r,win);return L.length?`<div class="tgr">${L.map((x,i)=>`<p style="--d:${.25+i*.22}s">${x.t}${x.s?`<em>${x.s}</em>`:''}</p>`).join('')}</div>`:''},
  // 主ごとの、いちばん速い記録（ほんとうの戦いだけ）
- save(r){if(!r.boss||r.te||r.om||r.ev||r.fs||r.first)return;const s=r.tg||TG.snap(r),k=r.area+'-'+r.dg,o=Object.assign({},(S.rcd||{})[k]);if(!o.t||s.t<o.t)o.t=+s.t.toFixed(1);if(!s.h)o.nh=1;S.rcd=Object.assign({},S.rcd,{[k]:o})},
+ save(r){if(!r.boss||r.te||r.kd||r.om||r.ev||r.fs||r.first)return;const s=r.tg||TG.snap(r),k=r.area+'-'+r.dg,o=Object.assign({},(S.rcd||{})[k]);if(!o.t||s.t<o.t)o.t=+s.t.toFixed(1);if(!s.h)o.nh=1;S.rcd=Object.assign({},S.rcd,{[k]:o})},
 };
 const HU={
  // この戦いは、狙っている神器の狩りだったか

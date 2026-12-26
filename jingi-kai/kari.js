@@ -29,7 +29,7 @@ const KR={
  used:(a,d)=>(d>2?[3,4,5]:[1,2]).some(x=>(S.rvG||{})[a*100+x]),
  grudge(j){const v=S.rv;return !!v&&KR.on(...v)&&!!rvO(...v)&&KR.L(v[0]).includes(j)&&KR.can(j,v[0])&&!KR.has(j)&&!KR.used(...v)},
  // 見抜いた：ためられるのは1つ。使うまで、次は出ない（極意は、また決めればよい）
- mi(){if(g.miD||!g.boss||g.boss.dead||g.te||g.esc||g.first||g.om||!KR.on(g.area,g.dg)||S.mt||KR.used(g.area,g.dg)||GOKU[g.area][1](g)<GOKU[g.area][2]||!KR.any())return;g.miD=1;S.mt=1;S.rvG=Object.assign({},S.rvG,{[g.area*100+g.dg]:1});if(!SIM){sfx('awaken');call('見抜いた！','#7dffb0',1.8,'つぎの狩りは、1回で必ず手に入る');save()}},
+ mi(){if(g.miD||g.kd||!g.boss||g.boss.dead||g.te||g.esc||g.first||g.om||!KR.on(g.area,g.dg)||S.mt||KR.used(g.area,g.dg)||GOKU[g.area][1](g)<GOKU[g.area][2]||!KR.any())return;g.miD=1;S.mt=1;S.rvG=Object.assign({},S.rvG,{[g.area*100+g.dg]:1});if(!SIM){sfx('awaken');call('見抜いた！','#7dffb0',1.8,'つぎの狩りは、1回で必ず手に入る');save()}},
  any:()=>J1.some(j=>!KR.has(j)&&KR.can(j,-1)),
  tok:j=>!!S.mt&&!!J[j]&&!J[j].ch&&KR.can(j,-1)&&!KR.has(j),
  need:j=>KR.grudge(j)||KR.tok(j)?1:Math.max(1,Math.ceil((FRAG-(S.frag[j]||0))/5)),
