@@ -124,8 +124,8 @@ const kmSub=(r,v)=>r>=.6&&v<2.3?'もっと速く弾こう':'カイ '+Math.floor(
 const kmOff=()=>{delete document.body.dataset.km};
 const kmY=k=>k.Y1-52+(k.Y0+30-k.Y1+52)*clamp(k.vx==null?.5:k.vx,0,1);
 // 体力が残り KMV に着いて、まだ1度も押し勝っていない：もう傷は入らないので、待たせずに次の力くらべへ
-const kmFl=e=>!g.kmW&&!e.km&&e.hp<=e.max*kmV(e)+1&&(!e.hs||!g.kmL||(g.ki||0)>1||g.t-(g.kmLt||0)>14);
-// 押し負けるたびに、止まる所が下がる（六柱：残り25%→12%→5%）。次の力くらべまで14秒（炎が2つともれば、すぐ）。負けても前へ進み、炎をともす間がある。前は1秒後にまた始まり、25%の所で3回つづけて押し負けて終わっていた
+const kmFl=e=>!g.kmW&&!e.km&&e.hp<=e.max*kmV(e)+1&&(!e.hs||!g.kmL||(g.ki||0)>1||g.t-(g.kmLt||0)>7);
+// 押し負けるたびに、止まる所が下がる（六柱：残り25%→12%→5%）。止まる所に着いたら、次の力くらべ（押し負けてから7秒は待つ。炎が2つともれば、すぐ）。負けても前へ進み、炎をともす間がある。前は1秒後にまた始まり、25%の所で3回つづけて押し負けて終わっていた
 const kmV=e=>e.hs?[KMV,.12,.05][Math.min(2,g.kmL||0)]:KMV;
 // 第二章と危険度6から先: 神器の技が重なると傷が桁ちがいになり、敵の体力も1段で11倍になる。そのままだと「一瞬」か「絶対に無理」しかないので、
 // 攻撃力の差は縮めて効かせ（11倍強くて1.4倍）、弱点の色の刃と神器でいちばん伸びるようにする
@@ -585,7 +585,7 @@ function hurtE(e,mult,o={}){
   if(!SIM&&g.fx.length<200)g.fx.push({k:'spark',x:e.x+rnd(-8,8),y:e.y+rnd(-14,6),a:R()*TAU,t:0,d:.14,c:el?EL[el].c:'#fff',z:cr?44:26});
   if(e.hp<=0)kill(e,o)}
 function crack(e){sfx('ice');g.fx.push({k:'ring',x:e.x,y:e.y,t:0,d:.4,c:'#9fdcff',z:100});parts(e.x,e.y,'#bfeaff',12,320,7);const x=e.x,y=e.y;g.later.push({t:.07,f:()=>{g.fx.push({k:'boom',x,y,t:0,d:.3,c:'#7fd0ff',z:92});for(const q of[...g.en])if(!q.dead&&!q.boss&&Math.hypot(q.x-x,q.y-y)<92+q.r)hurtE(q,1.9,{nocrit:1,ch:1,ch2:1,noult:1,dash:1})}})}
-function addBreak(e,v){if(e.brk>0||g.pro||e.km||kmHas()&&kmFl(e))return;e.br+=e.hs?v*HB.oq():v;if(e.br>=100){e.br=0;e.brk=e.brM=e.hs?3.2*HB.oq():4.2;e.op=0;e.act=null;e.belly=0;if(g.hz)g.hz=[];g.zn=g.zn.filter(z=>!z.own);call('崩し！','#ffd85a',1.2,'威力2倍の好機');sfx('brk');g.shake=18;g.stop=.16;g.slow=.35;parts(e.x,e.y,'#ffd85a',34,420,8);g.fx.push({k:'ring',x:e.x,y:e.y,t:0,d:.5,c:'#ffd85a',z:230})}}
+function addBreak(e,v){if(e.brk>0||g.pro||e.km||kmHas()&&kmFl(e))return;e.br+=e.hs?v*HB.oq()*(e.ttT>0&&v<20?.2:1):v;if(e.br>=100){e.br=0;e.brk=e.brM=e.hs?3.2*HB.oq():4.2;e.op=0;e.act=null;e.belly=0;if(g.hz)g.hz=[];g.zn=g.zn.filter(z=>!z.own);call('崩し！','#ffd85a',1.2,'威力2倍の好機');sfx('brk');g.shake=18;g.stop=.16;g.slow=.35;parts(e.x,e.y,'#ffd85a',34,420,8);g.fx.push({k:'ring',x:e.x,y:e.y,t:0,d:.5,c:'#ffd85a',z:230})}}
 function kill(e,o){if(e.dead)return;if(g.st.pw.haya&&!e.boss){g.hyn=Math.min(20,(g.hyn||0)+1);g.hyt=3}if(e.pr==='so'&&!e.boss&&(e.rv||0)<PR.so.rv){const el=o&&o.el!==undefined?o.el:g.st.elm;if(el!==1){e.rv=(e.rv||0)+1;e.hp=e.max*.5;e.born=.35;e.sh=0;if(!SIM){g.fx.push({k:'ring',x:e.x,y:e.y,t:0,d:.45,c:PR.so.c,z:120});num(e.x,e.y-e.r-24,'よみがえった',PR.so.c,1.1)}return}}e.dead=1;const p=P(),st=g.st,pw=st.pw;g.kills++;g.combo++;g.ct=3;g.maxCombo=Math.max(g.maxCombo,g.combo);if(g.combo===g.nf&&g.state==='play'){g.nf+=g.nf<100?50:100;g.fev=5;call(g.combo+'連斬','#ff6a4d',1.3,'攻撃が速くなる');sfx('lv');sfx('ult');g.flash=.3;g.fx.push({k:'ring',x:p.x,y:p.y,t:0,d:.6,c:'#ff6a4d',z:260})}
   if(e.boss){bossDie(e);return}
   if(!g.esc)S.dex[e.t]=(S.dex[e.t]||0)+1;sfx('kill');if(!SIM&&g.fx.filter(f=>f.k==='cut').length<14)g.fx.unshift({k:'cut',x:e.x,y:e.y+e.r*.75,t:0,d:.42,c:'#fff',i:'e'+e.t,s:e.s,face:e.face,a:o.kx!==undefined?Math.atan2(o.ky,o.kx):rnd(-.6,.6),vx:(o.kx||0)*.9,vy:(o.ky||0)*.9});parts(e.x,e.y,EL[o.el||st.elm]?.c||'#fff',9,230,6);g.fx.push({k:'puff',x:e.x,y:e.y,t:0,d:.3,c:'#ffffff'});

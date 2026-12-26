@@ -89,7 +89,7 @@ const HB={
   arashi(b,L){const p=P();for(let i=0;i<14;i++)g.later.push({t:i*.03,f:()=>{const e=b&&!b.dead&&i%2?b:L[i%Math.max(1,L.length)];if(!e||e.dead)return;const q=P();g.fx.push({k:'bolt',x:q.x,y:q.y-30,x2:e.x,y2:e.y,t:0,d:.16,c:'#ffd9a0',s:0,w:2});if(e.boss)HB.hitB(e,1.1,0);else hurtE(e,2.2,{nocrit:1,ch:1,ch2:1})}})},
   soei(b,L,D){for(let i=0;i<6;i++)g.later.push({t:.1+i*.07,f:()=>{const p=P(),t=b&&!b.dead?b:L[i%Math.max(1,L.length)];if(!t)return;const a=i/6*TAU,x=t.x+Math.cos(a)*120,y=t.y+Math.sin(a)*120;g.fx.push({k:'slash',x,y,x2:t.x*2-x,y2:t.y*2-y,t:0,d:.22,c:'#c08bff',w:22});sfx('cut');if(t.boss)HB.hitB(t,1.5,0);for(const e of[...g.en])if(!e.dead&&!e.boss&&dist(e,t)<130)hurtE(e,1.6,{nocrit:1,ch:1,ch2:1,dash:1})}})},
   raiya(b,L){const p=P(),Q=[...(b?[b,b,b,b,b]:[]),...L.filter(e=>!e.boss)].slice(0,12);Q.forEach((e,i)=>g.later.push({t:.12+i*.04,f:()=>{if(e.dead)return;const q=P();g.fx.push({k:'bolt',x:q.x,y:q.y-20,x2:e.x,y2:e.y,t:0,d:.22,c:'#ffe45e',s:R()*99,w:2.6});sfx('zap');if(e.boss)HB.hitB(e,1.7,3);else hurtE(e,3.4,{el:3,nocrit:1,ch:1,ch2:1})}}))}},
- brk(e,o,bv){return e.op>0?Math.min(6,bv*.3):Math.min(1.6,bv*.1)},
+ brk(e,o,bv){const m=HB.md()>=4&&!(o.mn&&g.ds)?.3:1;/* 危険度4から：崩すのは、カイ自身の太刀と師匠の技（見切り・燕返し・居合・兜割り）。神器の技は傷だけ */return m*(e.op>0?Math.min(6,bv*.3):Math.min(1.6,bv*.1))},
  melt(e,f){g.melN=(g.melN||0)+1;if(f)g.melF=(g.melF||0)+1;e.ic=0;e.icT=HB.ran()?(f?7.5:6.5):f?11:9;sfx('brk');sfx('ice');g.shake=20;g.stop=Math.max(g.stop,.12);parts(e.x,e.y,'#dff6ff',44,520,10);g.fx.push({k:'ring',x:e.x,y:e.y,t:0,d:.5,c:'#bff0ff',z:250});call(f?'氷を溶かした！':'氷が割れた！',f?'#ff9a5a':'#bff0ff',1.1,'いまだ、斬れ');if(f)HB.ki(1);HB.open(e,f?3.6:2.6)},
  douse(e){g.moN=(g.moN||0)+1;e.moe=0;e.dz=0;g.zn=g.zn.filter(z=>!z.fol);sfx('ice');g.shake=16;parts(e.x,e.y,'#dff6ff',36,420,9);call('炎を消した！','#8fe3ff',1.1,'いまだ、斬れ');HB.ki(1);HB.open(e,3.2)},
  // 兜割りが鎧に入った
@@ -145,7 +145,7 @@ const HB={
   if(e.km){e.face=dx<0?-1:1;return}
   if(g.first){if(!e.t50&&e.hp<e.max*.5&&e.born<=0&&!(e.op>0)){e.t50=1;e.brk=0;HB.open(e,6,'光る腹！');e.belly=0;if(!SIM)coach('いまだ！ 光る腹へ はじけ');return}}
   else if(e.born<=0&&!e.p2&&e.hp<e.max*(g.kd===4?.985:HB.md()>=4?.66:.5)){bossP2(e);return}
-  if(e.brk>0){e.brk-=dt;return}
+  if(e.ttT>0)e.ttT-=dt;if(e.brk>0){e.brk-=dt;/* 危険度4から：崩れが終わると、すぐ立て直して攻めてくる。しばらくは、師匠の技でしか崩せない（続けて崩しつづけて終わらないように） */if(e.brk<=0&&HB.md()>=4&&!g.kd){e.cd=.1;e.ttT=6;if(!SIM)num(e.x,e.y-e.r-44,'立て直した','#ff9a8a',1.3)}return}
   if(e.icT>0&&!(e.op>0)&&(e.icT-=dt)<=0){e.ic=HB.icN();if(!SIM&&HB.ran())num(e.x,e.y-e.r-46,'また、凍った！','#9fdcff',1.5);sfx('ice');g.fx.push({k:'ring',x:e.x,y:e.y,t:0,d:.5,c:'#bff0ff',z:190})}
   if(e.arT>0&&(e.arT-=dt)<=0){const l=g.en.find(q=>q.lamp&&!q.dead);if(!l&&e.bi===4&&!e.p2)HB.lamp(e);e.ar=1;e.op=0;sfx('warn');g.fx.push({k:'ring',x:e.x,y:e.y,t:0,d:.5,c:'#c08bff',z:190})}
   if(e.moe>0){if(HB.ran()&&e.bi===3&&e.moe>.9&&(e.mrT-=dt)<=0){e.mrT=1.25;const o=(e.mrN=(e.mrN||0)+1)%2;HB.zc(e,e.x,e.y,o?430:285,1,.11,{dn:o?268:120,mv:'moe',hring:1});sfx('warn');HB.say('rn3',o?'火の輪だ。輪の内がわへ':'火の輪だ')}e.moe-=dt;if(e.moe<=0){e.moe=0;e.dz=0;g.zn=g.zn.filter(z=>!z.fol);g.moN=(g.moN||0)+1;if(!(e.op>0))HB.open(e,2.2,'息が切れた！')}}
