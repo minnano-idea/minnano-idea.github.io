@@ -174,10 +174,11 @@ const HB={
  mkDir(b,ax,ay){const p=P(),dx=b.e.x-p.x,dy=b.e.y-p.y,D=Math.hypot(dx,dy);return D<=62||(dx*ax+dy*ay)/D>=.57},
  threat(ax,ay){const b=HB.mkNow();return b&&HB.mkDir(b,ax,ay)?b:null},
  /* 三連の一撃ごとに、弾いた記録を残す（t＝当たるまでの秒 W＝青くともる長さ d＝主の方か r＝前の動きから間があったか）。結果の画面・稽古の「なぜ失敗したか」は、かならずこの記録から言う（推測しない） */
- triIn(ax,ay){const a=g.triA,p=P(),e=g.boss;if(!a||!a.got||!e)return;const l=a.lh;if(l&&!a.got[l.i]&&g.t-l.t<.3){if(HB.mkDir({e},ax,ay)){a.lt=a.lt||{};if(a.lt[l.i]==null)a.lt[l.i]=g.t-l.t}return}const z=a.z;if(!z||!(z.t>0))return;((a.in=a.in||[[],[],[]])[a.i]).push({t:z.t,W:HB.mkW()+HB.mkX(z),d:HB.mkDir({e},ax,ay),r:HB.mkRest()<=0})},
+ triIn(ax,ay){const a=g.triA,p=P(),e=g.boss;if(!a||!a.got||!e)return;const l=a.lh,z=a.z&&a.z.t>0?a.z:null;if(l&&!a.got[l.i]&&g.t-l.t<.3&&!(z&&(a.lt&&a.lt[l.i]!=null||((a.in||[])[l.i]||[]).some(q=>q.d)))){if(HB.mkDir({e},ax,ay)){a.lt=a.lt||{};if(a.lt[l.i]==null)a.lt[l.i]=g.t-l.t}return}if(!z)return;((a.in=a.in||[[],[],[]])[a.i]).push({t:z.t,W:HB.mkW()+HB.mkX(z),d:HB.mkDir({e},ax,ay),r:HB.mkRest()<=0})},
+ // 前の太刀にもう弾いていて（早すぎて、または遅れて）、つぎの赤い線が出てから弾いた分は、つぎの太刀の分。前の太刀の「遅かった」にはしない
  // i＝何撃目。ok 見切った／hay 早い／oso 遅い／muki 向き／ren 前の動きから間が短い／no 弾いていない／yoke よけた（傷なし）／null まだ来ていない
- triWhy(a,i){if(a.got[i])return{k:'ok'};if(a.lt&&a.lt[i]!=null)return{k:'oso',s:a.lt[i]};if(!(a.sw&&a.sw[i]))return null;const hit=!!(a.hh&&a.hh[i]),x=((a.in||[])[i]||[]).filter(q=>q.t<=q.W+.55).pop();
-  if(!x)return{k:hit?'no':'yoke'};if(!x.d)return{k:hit?'muki':'yoke'};if(x.t>x.W)return{k:'hay',s:x.t-x.W};if(!x.r)return{k:'ren'};return{k:hit?'no':'yoke'}},
+ triWhy(a,i){if(a.got[i])return{k:'ok'};const L=(a.in||[])[i]||[],x=L.filter(q=>q.t<=q.W+.55).pop(),o=L[L.length-1];/* 青の近くで弾いた分が、いちばん先。つぎに、当たったすぐあと。それも無ければ、赤い線が出てすぐに弾いた分（早すぎた） */if(!x&&a.lt&&a.lt[i]!=null)return{k:'oso',s:a.lt[i]};if(!(a.sw&&a.sw[i]))return null;const hit=!!(a.hh&&a.hh[i]);
+  if(!x)return hit&&o?{k:'hay',s:o.t-o.W}:{k:hit?'no':'yoke'};if(!x.d)return{k:hit?'muki':'yoke'};if(x.t>x.W)return{k:'hay',s:x.t-x.W};if(!x.r)return{k:'ren'};return{k:hit?'no':'yoke'}},
  triWhys:a=>[0,1,2].map(i=>HB.triWhy(a,i)),
  TW:{ok:()=>'見切った',hay:s=>s<.2?'少し早かった':'早すぎた',oso:()=>'少し遅かった',muki:()=>'向きが違った',ren:()=>'間が短かった',no:()=>'弾かなかった',yoke:()=>'よけた'},
  tw:w=>w?HB.TW[w.k](w.s):'',
