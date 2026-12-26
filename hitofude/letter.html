@@ -12,9 +12,9 @@
 <meta property="og:image" content="https://minnano-idea.github.io/hitofude/assets/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="apple-itunes-app" content="app-id=6831685266, affiliate-data=pt=129688056&amp;ct=web_banner">
-<link rel="stylesheet" href="letter.css">
+<link rel="stylesheet" href="letter.css?v=4">
 <script src="letter-links.js" defer></script>
-<script src="letter.js" defer></script>
+<script src="letter.js?v=4" defer></script>
 </head>
 <body>
 <header><a class="brand" href="./" data-en-html="Hito<span>fude</span>">ヒト<span>フデ</span></a><span class="eyebrow" data-en="ONE-STROKE LETTER">一筆の手紙</span></header>
@@ -56,10 +56,11 @@
 <p id="difficultyLabel" class="fine"></p>
 <div class="seal" aria-hidden="true">✉</div>
 <p class="instruction" data-en-html="From “1”, visit every square exactly once.<br>Each number shows <strong>when you pass</strong> that square.">「1」から、すべてのマスを一度ずつ。<br>数字は、そのマスを<strong>何番目に通るか</strong>です。</p>
-<p class="fine" data-en="Move up, down, left or right, or tap the squares in order. If you get stuck, press “Next step” as often as you like.">上下左右につなげます。順にタップしても遊べます。困ったら「次の一歩」を何度でも。</p>
-<div class="boardFrame"><div id="board" class="board" role="group" aria-label="4かける4の一筆パズル" data-en-aria="4 by 4 one-stroke puzzle"></div><svg class="route" viewBox="0 0 400 400" aria-hidden="true"><polyline id="thread" points=""/></svg></div>
+<p class="fine" data-en="Move up, down, left or right, or tap the squares in order. If you get stuck, press “Next step” as often as you like. Your line is never erased without asking.">上下左右につなげます。順にタップしても遊べます。困ったら「次の一歩」を何度でも。線が勝手に消えることはありません。</p>
+<div class="boardFrame"><div id="board" class="board" role="group" aria-label="4かける4の一筆パズル" data-en-aria="4 by 4 one-stroke puzzle"></div><svg class="route" viewBox="0 0 400 400" aria-hidden="true"><polyline id="leavingThread" class="leaving" points=""/><polyline id="thread" points=""/></svg></div>
 <p id="guidance" class="guidance" role="status" data-en="From “1”, visit every square exactly once.">「1」から、すべてのマスを一度ずつ。</p>
-<div class="tools"><button id="undo" class="secondary" data-en="Undo">一つ戻す</button><button id="reset" class="secondary" data-en="Start over">はじめから</button><button id="hint" class="secondary" data-en="Next step">次の一歩</button></div>
+<div id="rewindAsk" class="rewindAsk" role="group" aria-labelledby="guidance" hidden><p id="rewindText"></p><div><button id="rewindYes" class="primary" data-en="Go back to here">ここまで戻す</button><button id="rewindNo" class="secondary" data-en="Think for myself">自分で考える</button></div></div>
+<div id="tools" class="tools"><button id="undo" class="secondary" data-en="Undo">一つ戻す</button><button id="reset" class="secondary" data-en="Start over">はじめから</button><button id="hint" class="secondary" data-en="Next step">次の一歩</button></div>
 <button id="skip" class="textButton wide" data-en="Read the letter without solving">解かずに手紙を読む</button>
 </div>
 <article id="opened" class="paper opened" hidden aria-labelledby="openTitle">
