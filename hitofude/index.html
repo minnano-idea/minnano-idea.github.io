@@ -443,6 +443,8 @@ const SHARE_URL=location.origin+location.pathname;
 const $=id=>document.getElementById(id);
 const store={get(k){try{return JSON.parse(localStorage.getItem('hitofude:'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('hitofude:'+k,JSON.stringify(v))}catch(e){}}};
 function todayKey(){const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()}
+// 画面・リンク・勝敗は、同じ「秒（切り捨て）」で数える
+function whole(ms){return Math.floor(ms/1000)*1000}
 function fmt(ms){const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 const reduceMotion=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 // 開いているダイアログの上に出す（モーダルの最前面レイヤーより下に隠れないように）
@@ -617,6 +619,20 @@ function drawRoute(){
   syncGuide();syncControls();
 }
 function cellAt(x,y){const el=document.elementFromPoint(x,y);return el&&el.closest('.c')}
+// 数字のマスの番には、その数字のマスだけへ進める（アプリの PuzzleRules.swift と同じ決まり）
+function clueCell(n){for(const [key,k] of puz.clues)if(k===n)return key.split(',').map(Number);return null}
+// 保存した道が今の決まりに合わないときは、正しくたどれるところまでを残す
+function validRoute(cells){
+  const out=[],seen=new Set();
+  for(const cell of Array.isArray(cells)?cells:[]){
+    if(!Array.isArray(cell))break;
+    const [r,c]=cell,key=r+','+c,n=out.length+1,k=puz.clues.get(key),last=out[out.length-1];
+    if(!(r>=0&&r<puz.R&&c>=0&&c<puz.C)||seen.has(key)||(last&&Math.abs(last[0]-r)+Math.abs(last[1]-c)!==1))break;
+    if(k!==undefined?k!==n:clueCell(n))break;
+    seen.add(key);out.push([r,c]);
+  }
+  return out;
+}
 function tryStep(r,c){
   if(finished||!puz)return;
   const key=r+','+c,last=route[route.length-1];
@@ -632,6 +648,8 @@ function tryStep(r,c){
   if(route.some(p=>p[0]===r&&p[1]===c)){mistakes++;flash(r,c);SFX.bad();return}
   const k=puz.clues.get(key),step=route.length+1;
   if(k!==undefined&&k!==step){mistakes++;flash(r,c);SFX.bad();buzz([20,30,20]);setMsg(tr(`そのマスは${k}番目に通ってね`,`That square must be step ${k}`));return}
+  const due=k===undefined&&clueCell(step);
+  if(due){mistakes++;flash(...due);SFX.bad();setMsg(tr(`次は「${step}」のマスを通ろう`,`Next, pass the “${step}” square`));return}
   if(mode==='tutorial'&&!same(puz.path[route.length],[r,c])){flash(r,c);SFX.bad();setMsg(tr('練習では、目印のマスへ進もう。数字は通る順番です','In Practice, follow the marker. Numbers show the order'));return}
   advance(r,c,k);
 }
@@ -669,7 +687,7 @@ function finish(){
 }
 // 完成画面で「もう一問」が向かう先。Web版で遊べないときはアプリへ案内する
 function nextMode(){return mode==='tutorial'?'daily':mode==='daily'?'medium':mode}
-function verdictText(ms){return ms<rival.ms?tr('あなたの勝ち！','You win!'):ms===rival.ms?tr('引き分け！','It’s a tie!'):tr('相手の勝ち。もう一度挑戦しよう！','They win this time. Try again!')}
+function verdictText(ms){ms=whole(ms);return ms<rival.ms?tr('あなたの勝ち！','You win!'):ms===rival.ms?tr('引き分け！','It’s a tie!'):tr('相手の勝ち。もう一度挑戦しよう！','They win this time. Try again!')}
 function openDone(){
   if(!finished||!puz)return;
   const ms=finalMs,{R,C}=puz;
@@ -696,7 +714,7 @@ function emojiGrid(){
   const rows=[];for(let r=0;r<puz.R;r++){let row='';for(let c=0;c<puz.C;c++)row+=puz.clues.has(r+','+c)?'🟧':'⬜';rows.push(row)}return rows.join('\n');
 }
 function modeCode(){return {easy:'e',medium:'m',hard:'h',daily:'d',oni:'o'}[mode]}
-function challengeLink(ms){return `${SHARE_URL}#c-${modeCode()}-${seed}-${Math.round(ms/1000)}`}
+function challengeLink(ms){return `${SHARE_URL}#c-${modeCode()}-${seed}-${Math.floor(ms/1000)}`}
 const SHARE_TAG=tr('#ヒトフデ @MinnanoIdeaGame','#Hitofude @MinnanoIdeaGame');
 function shareText(withLink){
   const ms=finalMs??elapsed();
@@ -709,7 +727,7 @@ function shareText(withLink){
 // Replying to a challenge is different from inviting a friend: send the score,
 // not a puzzle grid and another URL preview. Both times are labeled by role.
 function challengeResultText(){
-  const ms=finalMs??elapsed();
+  const ms=whole(finalMs??elapsed());
   const delta=Math.abs(ms-rival.ms),sec=Math.floor(delta/1000);
   if(EN){
     const difference=delta===0?'same time':sec===0?'under 1s':sec<60?sec+'s':Math.floor(sec/60)+'m '+sec%60+'s';
@@ -1007,7 +1025,7 @@ const SOURCE=readSource();
 function start(data){
   const m=/^#c-([emhdo])-(\d+)-(\d+)$/.exec(location.hash||'');
   if(m){const md={e:'easy',m:'medium',h:'hard',d:'daily',o:'oni'}[m[1]];rival={seed:+m[2],ms:+m[3]*1000};newGame(md,+m[2]);toast(tr('友だちからの挑戦です。同じ問題で挑もう','A challenge from a friend! Beat their time on the same puzzle'),3000);return}
-  if(data&&data.seed&&data.mode){rival=data.rival||null;newGame(data.mode,data.seed).then(()=>{if(!puz)return;route=data.route||[];if(route.length)startTimer();drawRoute()})}
+  if(data&&data.seed&&data.mode){rival=data.rival||null;newGame(data.mode,data.seed).then(()=>{if(!puz)return;route=validRoute(data.route);if(route.length)startTimer();drawRoute()})}
   else if(SOURCE!==null)newGame('daily').then(()=>toast(tr('1から順に、全部のマスを一筆で。数字は"何番目に通るか"','Connect every square in one stroke, starting at 1. Each number shows when you pass it'),4000));
   else newGame(store.get('tut')?'daily':'tutorial');
 }
