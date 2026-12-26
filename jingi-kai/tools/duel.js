@@ -1,12 +1,12 @@
 // 主との一騎打ちを、操作のしかたごとに比べる。
-// node tools/duel.js 地 危険度 レベル 回数 [none,updown,rand,aim,mid,look] ／ PORT=版 GEAR=plain|<神器,神器> GR=武器の段,防具の段 UP=強化 SEC=打ち切り秒 IV=弾く間隔 SK=0（技なし）
+// node tools/duel.js 地 危険度 レベル 回数 [none,updown,rand,aim,mid,look] ／ PORT=版 GEAR=plain|el（弱点の色の刀）|<神器,神器> GR=武器の段,防具の段 UP=強化 SEC=打ち切り秒 IV=弾く間隔 SK=0（技なし）
 // SV=フォルダ なら、road.js の DUMP で作った記録（地-危険度_番号.json）で、群れから主まで通して戦う（レベルと GEAR は使わない）
 const {chromium}=require('playwright'),fs=require('fs');const [,,A='1',D='1',LV='9',N='24',PO='none,updown,rand,aim,mid,look']=process.argv,E=process.env,PORT=E.PORT||8765,SVL=E.SV?fs.readdirSync(E.SV).filter(f=>f.startsWith(A+'-'+D+'_')).sort().map(f=>fs.readFileSync(E.SV+'/'+f,'utf8')):null;
 (async()=>{const b=await chromium.launch();await Promise.all(PO.split(',').map(async po=>{const p=await b.newPage();p.setDefaultTimeout(0);p.on('pageerror',e=>console.log('ERR',e.message,(e.stack||'').split('\n')[1]));await p.addInitScript(require('./bot.js'));await p.addInitScript(()=>{window.NOTOUR=1});await p.goto(`http://localhost:${PORT}/jingi-kai/`);await p.waitForTimeout(500);
 const r=await p.evaluate(([a,d,lv,N,po,GEAR,GR,UP,SEC,IV,SK,SVL])=>{const J=__J;let sd=1;const rng=()=>{sd|=0;sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};const out=[];
- for(let q=0;q<N;q++){sd=1000+q*77;Math.random=rng;J.SIM=true;let S=J.fresh();if(SVL){S=Object.assign(S,JSON.parse(SVL[q%SVL.length]));J.S=S}else{J.S=S;Object.assign(S,{intro:true,tut:4,ttl:1,lv,hi:lv,waza:{dash:1},hq:{}});for(let i=0;i<6;i++)S.clear[i]=d>1?d-1:0;for(let i=0;i<a;i++)S.clear[i]=d;if(a===0&&d===1)S.clear[0]=1;if(d===1)S.clear[a]=a?0:1;
-  for(const [k,o] of [['w',{wt:'katana'}],['h'],['b'],['f'],['c'],['c']]){const it=J.makeItem(lv,k==='w'?GR[0]:GR[1],Object.assign({k},o||{}));it.el=0;it.af=[];it.up=UP;S.inv.push(it)}
-  if(GEAR!=='plain')for(const j of GEAR.split(',')){const it=J.makeItem(lv,4,{j});it.up=UP;S.inv.push(it);S.jdex[j]=1}}
+ for(let q=0;q<N;q++){sd=1000+q*77;Math.random=rng;J.SIM=true;let S=J.fresh();if(SVL){S=Object.assign(S,JSON.parse(SVL[q%SVL.length]));J.S=S}else{J.S=S;Object.assign(S,{intro:true,tut:4,ttl:1,lv,hi:lv,waza:{dash:1},tips:{}});for(let i=0;i<6;i++)S.clear[i]=d>1?d-1:0;for(let i=0;i<a;i++)S.clear[i]=d;if(a===0&&d===1)S.clear[0]=1;if(d===1)S.clear[a]=a?0:1;
+  for(const [k,o] of [['w',{wt:'katana'}],['h'],['b'],['f'],['c'],['c']]){const it=J.makeItem(lv,k==='w'?GR[0]:GR[1],Object.assign({k},o||{}));it.el=GEAR==='el'&&k==='w'?[3,1,2,2,3,3][a]:0;it.af=[];it.up=UP;S.inv.push(it)}
+  if(GEAR!=='plain'&&GEAR!=='el')for(const j of GEAR.split(',')){const it=J.makeItem(lv,4,{j});it.up=UP;S.inv.push(it);S.jdex[j]=1}}
   S.area=a;S.dg=d;if(SK)for(const w of J.owed())S.waza[w.k]=1;J.ready(1);J.WZ=J.hint?'s':false;
   J.start(a,d);const g=J.g;if(!SVL){g.first=false;g.q=[];g.en=[];g.wave=3}let T=0,bt=0,ot=0;const B0=BOT(J,po,IV),dt=1/60;
   while(J.g===g&&T<SEC&&g.state!=='dead'&&g.state!=='win'){T+=!SVL||g.boss?dt:dt/1e3;B0.tick(g,dt);J.step(dt);if(g.boss){bt+=dt;if(g.boss.op>0||g.boss.brk>0)ot+=dt}}J.inp.on=false;J.inp.kx=J.inp.ky=0;

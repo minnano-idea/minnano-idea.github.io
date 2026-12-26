@@ -138,18 +138,20 @@ function kmDraw(e){const k=e.km,x=k.X,y=kmY(k),yb=k.Y0+20,yk=k.Y1-46,c=g.tkn.len
   cx.globalCompositeOperation='source-over';cx.restore()}
 function kmNum(e){const k=e.km,on=clamp((k.t-.1)/.25,0,1);if(on<=0)return;const T=(t,x,y,f,c)=>{cx.font=`900 ${f}px "Reggae One","Zen Kaku Gothic New","Hiragino Sans",sans-serif`;cx.lineWidth=8;cx.strokeStyle='#14060f';cx.strokeText(t,x,y);cx.fillStyle=c;cx.fillText(t,x,y)},R=Math.floor(k.r*100),s=1+.8*(1-on);
   cx.save();cx.globalAlpha=on;cx.lineJoin='round';cx.textAlign='left';const x=k.X+48;T('主',x,k.Y0+88,17,'#ffb0a8');T('100',x+22,k.Y0+90,30*s,'#ff5a4a');T('カイ',x,k.Y1-62,15,'#fff');T(''+R,x+34,k.Y1-60,(R>=100?40:32)*s,R>=100?'#ffe45e':R>=80?'#ffc83a':'#cfd6e6');
-  if(g.tkn.length){const im=IM[iicon({j:g.tkn[0]}).slice(4,-5)];if(im&&im.ok)cx.drawImage(im,x-4,k.Y1-48,34,34*im.height/im.width);T('が効く',x+32,k.Y1-26,14,EL[k.w].c)}cx.restore()}
+  // なぜ押せるのか：炎（隙と見切りでともす）・弱点の色の刃・効く神器。ついていないものは、うすく見せる
+  if(e.hs){const X=k.X-188,Y=k.Y1-78,R3=[['炎',k.ki||0,'#ffb03a'],['弱点の刃',g.st.elm===k.w?1:0,EL[k.w].c],['効く神器',g.tkn.length?1:0,'#ffe45e']];R3.forEach(([n,v,c],i)=>{const y=Y+i*31,q=clamp((k.t-.15-i*.12)/.18,0,1);if(q<=0)return;cx.globalAlpha=on*(v?1:.62)*q;cx.fillStyle=v?'#2a1604ee':'#0b0611cc';cx.strokeStyle=v?c:'#6b6378';cx.lineWidth=2;cx.beginPath();cx.roundRect(X-(1-q)*20,y,112,27,8);cx.fill();cx.stroke();cx.textAlign='left';cx.font='900 14px "Zen Kaku Gothic New","Hiragino Sans",sans-serif';cx.lineWidth=0;cx.fillStyle=v?c:'#a79db5';if(i===0){cx.fillText('炎',X+9,y+19);for(let f=0;f<3;f++){const fx=X+42+f*22,fy=y+14;cx.beginPath();cx.moveTo(fx,fy-10);cx.quadraticCurveTo(fx+9,fy,fx+5,fy+6);cx.quadraticCurveTo(fx,fy+11,fx-5,fy+6);cx.quadraticCurveTo(fx-9,fy,fx,fy-10);cx.fillStyle=f<v?'#ff8a2a':'#3a3346';cx.fill();if(f<v){cx.fillStyle='#ffe45e';cx.beginPath();cx.arc(fx,fy+4,3,0,TAU);cx.fill()}}}else{cx.fillText(n,X+9,y+19);if(i===2&&v){const im=IM[iicon({j:g.tkn[0]}).slice(4,-5)];if(im&&im.ok)cx.drawImage(im,X+78,y-3,32,32*im.height/im.width)}else{cx.textAlign='right';cx.fillText(v?'○':'―',X+104,y+19)}}})}
+  else if(g.tkn.length){const im=IM[iicon({j:g.tkn[0]}).slice(4,-5)];if(im&&im.ok)cx.drawImage(im,x-4,k.Y1-48,34,34*im.height/im.width);T('が効く',x+32,k.Y1-26,14,EL[k.w].c)}cx.restore()}
 const kmUp=()=>{const e=g&&g.boss;return !!(e&&!e.dead&&e.km)}; // 力くらべの間。弾きは、ぜんぶ押す力になる
 function kmNote(k){S.tkm=(+S.tkm||0)+1;const R=rvM(g.area,g.dg);g.kmB=k.r;g.kmP=kpw(g.st,g.area,g.dg)*R;g.kmR=k.n/Math.max(.6,k.t)}/* kmB: 押す力 kmR: 1秒に弾いた数 */
 function kmBreak(e){const k=e.km,p=P(),st=g.st,rv=rvO(g.area,g.dg);kmNote(k);e.km=null;kmOff();e.kmT=e.hs?32:KMT1;e.br=0;e.act=null;e.ar=0;if(e.hs){if(e.bi===4||e.p2&&(e.bi===5||g.dg>=5))e.arT=12;if(e.bi===1){e.ic=0;e.icT=11}}g.kmW=(g.kmW||0)+1;
-  addBreak(e,1e6);e.brk=4.6;const tk=(g.tkn||[])[0];g.call=null;call(rv&&!rv.w&&!g.kmC?'リベンジ成功！':'押し勝った！','#ffd85a',1.7,tk?J[tk].n+'が効いた':'いまだ、斬りまくれ');g.kmC=1;
+  addBreak(e,1e6);e.brk=4.6;const tk=(g.tkn||[])[0];g.call=null;call(rv&&!rv.w&&!g.kmC?'リベンジ成功！':'押し勝った！','#ffd85a',1.7,tk?J[tk].n+'が効いた':k.ki>1?'ともした炎が、効いた':'いまだ、斬りまくれ');g.kmC=1;
   g.flash=.75;g.shake=26;g.stop=.2;g.slow=.55;sfx('brk');sfx('boom');sfx('lv');parts(e.x,e.y,'#fff',40,520,10);parts(e.x,e.y,B[e.bi].col,40,460,9);for(let i=0;i<3;i++)g.fx.push({k:'ring',x:e.x,y:e.y,t:-.07*i,d:.6,c:i?'#ffd85a':'#fff',z:200+i*90});
   p.ult=Math.min(100,p.ult+25);p.inv=Math.max(p.inv,.5);if(!g.pf){g.pf=1;g.frag++;num(e.x,e.y-110,'欠片 +1','#ffd85a',1.4)}
   const d=Math.min(e.max*KMX,Math.max(0,e.hp-1));e.hp-=d;num(e.x,e.y-e.r-30,fe(d),'#ffd85a',1.9)}
 function kmFire(e){const k=e.km,p=P(),st=g.st,b=B[e.bi];kmNote(k);e.km=null;kmOff();e.kmT=e.hs?14:KMT1;g.kmLt=g.t;g.kmL=(g.kmL||0)+1;
   const d=st.HP*Math.min(p.hp>=st.HP*.98?.8:2,clamp(eDM(g.lv)*KMH/(1+st.def/(14*G(g.lv)+20))/st.HP,.34,.46)*Math.pow(1.15,g.kmL-1));
   g.flash=.6;g.shake=30;g.stop=.12;g.zn=[];sfx('boom');sfx('brk');g.fx.push({k:'boom',x:p.x,y:p.y,t:0,d:.6,c:b.col,z:420});g.fx.push({k:'ring',x:p.x,y:p.y,t:0,d:.7,c:b.col,z:520});
-  call('押し負けた！','#ff5a4a',1.6,kmSub(k.r,g.kmR),.3);p.inv=0;hurtP(d,e.x,e.y,'km',1,e);e.cd=1.1}
+  g.kiL=k.ki||0;call('押し負けた！','#ff5a4a',1.6,e.hs&&(k.ki||0)<2?'炎をともしてから、ぶつかれ':kmSub(k.r,g.kmR),.3);p.inv=0;hurtP(d,e.x,e.y,'km',1,e);e.cd=1.1}
 // 傷のわけ: 負けた画面で「なぜ」を出す
 const TIPS={slow:'押し合いでは、<b>とにかく速く弾く</b>',km:'弱点の色の<b>神器</b>を着けると、押す力が約2倍',zone:'<b>赤い所</b>が出たら、弾いて外へ',moe:'主が燃えたら、<b>離れて待つ</b>'},TIPC={slow:'押し合いでは、とにかく速く弾く',zone:'赤い所が出たら、弾いて外へ',moe:'主が燃えたら、離れて待つ'};
 const WHY={km:'主の大技に、押し負けた',zone:'赤い所の上にいた',moe:'燃えている主に、さわった'};
@@ -554,6 +556,7 @@ function hurtE(e,mult,o={}){
   if(g.area>5){const k=e.boss?Math.max(.05,st.gm):Math.max(.2,Math.sqrt(st.gm));d*=k;if(k<.6&&!SIM&&e.boss&&R()<.06)num(e.x,e.y-e.r-30,'神格が足りない','#c9d8ff',1)}
   const cr=!o.nocrit&&R()*100<st.crit;if(cr)d*=1.5+st.cd/100;
   if(e.ln&&!o.cut&&!o.zz){d*=e.tk?.55:.1;if(!e.tk&&!SIM&&R()<.1)num(e.x,e.y-e.r-20,'糸','#d9a0ff',1);if(o.mn&&!S.tln&&has('spin')){S.tln=1;coach('紫の糸は「旋」で断つ')}}
+  if(e.dk){d*=.06;if(!SIM&&R()<.2)num(e.x,e.y-e.r-24,'光る灯から','#ffd85a',1.1)}
   if(e.th&&!o.cr){d*=.1;if(!SIM&&R()<.3)num(e.x,e.y-e.r-26,'硬い！','#ff8a7a',1)}
   if(e.ar&&!o.cr&&!e.hs)d*=.5;if(el===3)HB.zap(e,mult,o);
   if(e.sh){if(o.dash){e.sh=0;crack(e)}else{d*=.08;if(!SIM&&R()<.25)num(e.x,e.y-e.r-20,'殻','#9fdcff',.9)}}
@@ -977,7 +980,7 @@ function step(rdt){
   else if(fin){g.over+=dt;if(g.over>2.6&&!g.later.length&&!g.dr.some(d=>d.it)||g.over>9){g.dr.forEach(d=>{if(d.it)getItem(d.it)});g.dr=[];finish(true)}}
   if(g&&g.state==='dead'){g.over-=dt;if(g.over<=0){if(!SIM&&!g.rv&&!g.first&&S.clear[5]&&gOn()&&(S.gy||0)>=30)revive();else finish(false)}}
   if(g)cam(rd)}
-function cam(dt){const p=P();let tx=p.x,ty=p.y;if(g.pull){tx=g.pull.x;ty=g.pull.y}else if(g.cam.look>0&&g.boss){g.cam.look-=dt;tx=g.boss.x;ty=g.boss.y}else if(g.boss&&!g.boss.dead){tx=p.x*.75+g.boss.x*.25;ty=p.y*.72+g.boss.y*.28;if(g.kei)ty=(p.y+Math.min(p.y,g.boss.y))/2-34}
+function cam(dt){const p=P();let tx=p.x,ty=p.y;if(g.pull){tx=g.pull.x;ty=g.pull.y}else if(g.cam.look>0&&g.boss){g.cam.look-=dt;tx=g.boss.x;ty=g.boss.y}else if(g.boss&&!g.boss.dead){const e=g.boss;tx=p.x+clamp((e.x-p.x)*.36,-VW*.26,VW*.26);ty=p.y+clamp((e.y-p.y)*.37,-VH*.2,VH*.2)-(VH<800?16:0);/* 主とカイを、いっしょに見せる（小さい画面で主が切れないように） */if(g.kei)ty=(p.y+Math.min(p.y,g.boss.y))/2-34}
   if(kmUp()){const q=g.boss.km;tx=q.X;ty=(q.Y0+q.Y1)/2+10}
   const k=1-Math.pow(kmUp()?.00001:.002,dt);g.cam.x+=(tx-g.cam.x)*k;g.cam.y+=(ty-g.cam.y)*k;g.cam.x=clamp(g.cam.x,VW/2,WW-VW/2);g.cam.y=VH>WH?WH/2:clamp(g.cam.y,VH/2-120,WH-VH/2+60)/* 上は、主の体力の棒に主が隠れない所まで */}
 function fxStep(dt){if(g.tk0){for(const f of g.tk0)f.t+=dt;g.tk0=g.tk0.filter(f=>f.t<f.d)}for(const a of[g.fx,g.num,g.tr])for(const f of a)f.t+=dt;g.fx=g.fx.filter(f=>f.t<f.d);g.num=g.num.filter(f=>f.t<.75);g.tr=g.tr.filter(f=>f.t<.28);for(const f of g.fx)if(f.vx||f.vy){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.94;f.vy*=.94}}
@@ -1086,7 +1089,7 @@ function draw(){if(!g)return;const calm=window.KG&&KG.calm(),p=P(),q=g.shake*(ca
   cx.globalCompositeOperation='source-over';cx.globalAlpha=1;if(kmUp()){kmDraw(g.boss);const e=g.boss;spr('b'+e.bi,e.x,e.y+e.r*.75,e.s*.92,1,{sx:1+Math.sin(g.t*30)*.012,sy:1})}if(p.hp>0&&g.state==='play'&&!(p.inv>0&&!p.dash&&p.cast<=0&&p.inv<.5&&(g.t*20|0)%2)){const z=112;cx.globalAlpha=.55;cx.drawImage(SHD(),p.x-z/2,p.y-z/2-12,z,z);cx.globalAlpha=1;hero(p.x,p.y+16-(p.z||0),p.face,kmUp()?4:p.cast>0||p.leap?5:p.dash||p.sp>0?3:p.sw>.25?4:p.anim?1+((p.anim|0)%2):0,.95)}if(g.tk0){for(const f of g.tk0)KY.dot(cx,f);cx.globalAlpha=1}
   if(kmUp())kmNum(g.boss);hsDraw();
   // 数字
-  cx.textAlign='center';cx.lineJoin='round';const hz=g.hs&&g.state==='play'&&g.hs.t<.24;for(const n of g.num){if(hz&&!n.hu)continue;const f=Math.max(0,n.t/.75),z=n.lab?27:(n.s>1?19:15)*n.s*(f<.12?.6+f*4:1.08-f*.15);cx.globalAlpha=f>.6?(1-f)/.4:1;cx.font=`900 ${z|0}px "Reggae One","Hiragino Sans",sans-serif`;cx.lineWidth=4;cx.strokeStyle='#1a0a16';let x=n.x+n.vx*f,y=n.y-38*f;const nw=cx.measureText(n.v).width/2+8,L0=g.cam.x-VW/2,T0=g.cam.y-VH/2;if(!n.lab&&!n.hu&&(x<L0-10||x>L0+VW+10))continue;x=nw*2>VW?g.cam.x:clamp(x,L0+nw,L0+VW-nw);if(g.call&&!n.hu){const cy=T0+VH*(g.call.y||.27),b=cy+(g.call.sub?62:36);if(y>cy-52&&y<b)y=b}cx.strokeText(n.v,x,y);cx.fillStyle=n.c;cx.fillText(n.v,x,y)}cx.globalAlpha=1;
+  cx.textAlign='center';cx.lineJoin='round';const hz=g.hs&&g.state==='play'&&g.hs.t<.24;for(const n of g.num){if(hz&&!n.hu)continue;const f=Math.max(0,n.t/.75),z=n.lab?27:(n.s>1?19:15)*n.s*(f<.12?.6+f*4:1.08-f*.15);cx.globalAlpha=f>.6?(1-f)/.4:1;cx.font=`900 ${z|0}px "Reggae One","Hiragino Sans",sans-serif`;cx.lineWidth=4;cx.strokeStyle='#1a0a16';let x=n.x+n.vx*f,y=n.y-38*f;if(g.boss&&HB.py)y=Math.max(y,g.cam.y-VH/2+HB.py+30);const nw=cx.measureText(n.v).width/2+8,L0=g.cam.x-VW/2,T0=g.cam.y-VH/2;if(!n.lab&&!n.hu&&(x<L0-10||x>L0+VW+10))continue;x=nw*2>VW?g.cam.x:clamp(x,L0+nw,L0+VW-nw);if(g.call&&!n.hu){const cy=T0+VH*(g.call.y||.27),b=cy+(g.call.sub?62:36);if(y>cy-52&&y<b)y=b}cx.strokeText(n.v,x,y);cx.fillStyle=n.c;cx.fillText(n.v,x,y)}cx.globalAlpha=1;
   cx.restore();
   if(g.dark>0){cx.fillStyle=`rgba(8,2,14,${Math.min(.35,g.dark*.5)})`;cx.fillRect(0,0,VW,VH)}
   edgeDraw();HB.pips();
