@@ -1,0 +1,11 @@
+// 試験の共通の部品（12/26）。open(ポート,{w,h}) で開き、page.evaluate(mk) のあと、MK(…)＝記録を作る・TOBOSS()＝主へ・WIN()・LOSE()・SEED(数)＝乱数をそろえる。写真は環境変数 SHOT のフォルダへ。
+// 注意：同じ context で2つ開くと、先の画面は保存を止める（正しい動き）。SIM=true で見切りを試す時は __J.WZ='s'。NOTOUR=1 では稽古の誘い（KEI.can）も出ない
+const {chromium}=require('playwright');
+exports.open=async(port,o={})=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:o.w||390,height:o.h||844},hasTouch:true,isMobile:true,deviceScaleFactor:o.dsf||1});const p=await c.newPage();p.setDefaultTimeout(o.to||20000);const er=[];p.on('pageerror',e=>er.push(e.message+' '+((e.stack||'').split('\n')[1]||'')));await p.addInitScript(()=>{window.NOTOUR=1;let sd=(Math.random()*1e9)|0;window._n=0;window.SEED=s=>{sd=s;window._n=0};Math.random=()=>{window._n++;sd|=0;sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}});await p.addInitScript(require('./bot.js'));await p.goto(`http://localhost:${port}/jingi-kai/`);await p.waitForTimeout(500);return{b,c,p,er}};
+// 第一章のとちゅうの記録（ヒョウガに挑むところ）
+exports.mk=`window.MK=(o={})=>{const J=__J;const s=J.fresh();S=s;Object.assign(s,{intro:true,tut:9,ttl:1,tq1:1,tq2:1,lv:o.lv||14,hi:o.lv||14,waza:{dash:1,dodge:1,spin:1},heard:{0:1,1:1,2:1,3:1,4:1,5:1},kei:{dodge:1,spin:1,iai:1,leap:1,back:1},tips:{}},o.s||{});for(let i=0;i<(o.c==null?1:o.c);i++)s.clear[i]=o.d||1;for(const [k,q] of [['w',{wt:'katana'}],['h'],['b'],['f'],['c'],['c']]){const it=J.makeItem(o.lv||14,o.r==null?2:o.r,Object.assign({k},q||{}));it.el=0;it.af=[];s.inv.push(it)}for(const j of o.js||[]){const it=J.makeItem(o.lv||14,4,{j});it.aw=o.aw||0;s.inv.push(it);s.jdex[j]=1}for(const w of J.owed())s.waza[w.k]=1;s.area=0;s.dg=1;J.ready(1);save();return s};
+window.LOSE=()=>{const G=g;G.p.inv=0;G.boss.born=0;G.boss.hp=G.boss.max*.4;G.p.hp=1;hurtP(0,G.p.x+30,G.p.y,'zone',0,G.boss,.3);finish(false)};
+window.TOBOSS=()=>{const G=g;G.q=[];G.en=[];G.wave=3;G.state='play';nextWave();G.boss.born=0};
+window.WIN=()=>{const G=g;G.state='play';G.boss.km=null;G.kmW=1;G.boss.gd=0;G.boss.hp=1;G.boss.p2=1;hurtE(G.boss,50,{cb:1});const n0=g;let c=0;while(g===n0&&c++<1500&&g){if(g.pull&&g.pull.t>.4)pullOut();g.later.forEach(l=>0);step(1/30)}};`;
+
+exports.shot=n=>(process.env.SHOT||require('os').tmpdir())+'/'+n;
