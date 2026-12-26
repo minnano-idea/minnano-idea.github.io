@@ -6,7 +6,7 @@
    グレン＝燃えている間は待つ／ヨミ＝灯→鎧の順にくずす／アマツ＝ぜんぶ
    神器の効き目は、火＝氷をとかす・氷＝炎を消す・雷＝つながりを伝う（どれも、無くても技で越えられる） */
 const HASHIRA=1;
-const HOT=.24,MKW=.27,MKC=.36,GUARD=.42,OPX2=2.6; // MKW:見切れる時間 MKC:前の疾走からこれだけ間があいていること（連打では出ない） GUARD:隙でない時の傷 OPX2:隙の時の傷
+const HOT=.24,MKW=[.36,.36,.36,.32,.28,.28],MKC=.36,GUARD=.42,OPX2=2.6; // MKW:見切れる時間（危険度ごと。人が「青くなった」と見てから弾いて間に合う長さ。3から短くなる） MKC:前の疾走からこれだけ間があいていること（連打では出ない） GUARD:隙でない時の傷 OPX2:隙の時の傷
 const MKX={hay:'早い！　青くなるまで待て',ren:'連打では出ない。ひと呼吸 待て',muki:'敵の方へ はじけ！',oso:'遅い！　青くなったら、すぐ'};
 const HB={
  on:e=>!!e&&!!e.hs,
@@ -100,7 +100,7 @@ const HB={
  p2(e){e.op=0;e.act=null;e.moe=0;e.sq=0;g.zn=g.zn.filter(z=>!z.own);g.wl=[];e.kmT=.35;if(e.bi===1)e.ic=HB.icN();if((e.bi===5||HB.md()>=5)&&has('leap'))e.ar=1;if(e.bi===4){e.ar=1;HB.lamp(e)}for(const q of g.en)if(q.tk)q.dead=1},
  /* ===== 見切りの受付 =====
     青い輪を出す・弾いた時に決める・早い遅いを教える、の3つは、かならず下の同じ計算を使う（表示と判定がずれないように） */
- mkW:()=>MKW*(wl('dodge')?1.25:1)*(g.st.pw.dash2?1.3:1),
+ mkW:()=>MKW[clamp(HB.md(),0,5)]*(wl('dodge')?1.25:1)*(g.st.pw.dash2?1.3:1),
  // いま、見切りを受け付けるか（前の疾走からの間・動きの途中・見切った直後）。居合の構えからなら、間はいらない
  mkRest:()=>{const p=P();return p.iai?0:Math.max(0,MKC-(g.t-(p.dt0==null?-9:p.dt0)))},
  mkOk(){const p=P();return has('dodge')&&g.state==='play'&&!p.dash&&!p.leap&&!(p.mk>g.t)&&!(g.freeze>0)&&!kmUp()&&HB.mkRest()<=0},
@@ -111,7 +111,7 @@ const HB={
  threat(ax,ay){const b=HB.mkNow();return b&&HB.mkDir(b,ax,ay)?b:null},
  // 見切れなかったわけ（弾いた瞬間におぼえ、当たった時だけ見せる）：hay 早い／ren 連打／muki 向き／oso 遅い
  mkMiss(ax,ay){const p=P();if(!has('dodge')||!g.zn.length&&!(g.boss&&g.boss.act))return;const W=HB.mkW(),b=HB.mkT(W+.55);if(!b)return;const d=HB.mkDir(b,ax,ay);p.mt=d?{e:b.e,t:g.t,w:b.t>W?'hay':'ren'}:HB.mkNow()?{e:b.e,t:g.t,w:'muki'}:null},
- mkHit(src){const p=P(),m=p.mt,E0=g.mkE=g.mkE||{hay:0,ren:0,muki:0,oso:0};if(!has('dodge'))return'';if(m&&m.e===src&&g.t-m.t<1){p.mt=null;E0[m.w]++;return MKX[m.w]}
+ mkHit(src){const p=P(),m=p.mt,E0=g.mkE=g.mkE||{hay:0,ren:0,muki:0,oso:0};if(!has('dodge'))return'';if(m&&m.e===src&&g.t-m.t<1){p.mt=null;E0[m.w]++;g.mkL=m.w;return MKX[m.w]}
   if(g.mbE===src&&g.t-(g.mbT||-9)<.12)p.lt={e:src,t:g.t};return''},
  // 当たったすぐあとに、相手へ弾いた＝遅かった
  mkLate(ax,ay){const p=P(),l=p.lt;if(!l||g.t-l.t>.3||l.e.dead){p.lt=null;return}if(!HB.mkDir(l,ax,ay))return;p.lt=null;g.mkE.oso++;if(g.kei)KEI.late();else if(g.hs)g.hs.t1=MKX.oso;else if(!SIM)num(p.x,p.y+62,MKX.oso,'#fff',1)},
@@ -153,7 +153,7 @@ const HB={
   if(!(e.act&&(e.act.ph===2||e.act.lock))&&Math.abs(dx)>10)e.face=dx<0?-1:1;
   if(e.act){const r=HB.mv[e.act.k](e,e.act,dt,p,D,dx,dy);if(r){e.act=null;e.z=0;e.cd=(r.cd||.45)*(e.p2?.75:1);if(r.op)HB.open(e,r.op,r.w)}return}
   const sp=e.moe>0?88:62;if(D>(e.moe>0?40:130)){e.x+=dx/D*sp*dt;e.y+=dy/D*sp*dt}
-  e.cd-=dt*(1+.12*Math.min(5,HB.md()-1));if(e.cd<=0){const L=HB.seq(e),k=L[e.sq++%L.length];e.act={k:k[0],N:k[1]||1,t:0,n:0}}},
+  e.cd-=dt*(1+.12*Math.min(5,HB.md()-1));if(e.cd<=0){const L=HB.seq(e);if(g.rvm&&!e.rvq){/* リベンジ：前にいちばん痛かった技から来る */const i=L.findIndex(q=>q[0]===g.rvm);if(i>=0){e.rvq=1;e.sq=i;if(!SIM){call(`前に負けた「${MVN[g.rvm][0]}」`,'#ff9a8a',1.3,'',.2);g.call.z=.66}}}const k=L[e.sq++%L.length];(g.mvN=g.mvN||{})[k[0]]=(g.mvN[k[0]]||0)+1;e.act={k:k[0],N:k[1]||1,t:0,n:0}}},
  // 主ごとの手順。くり返しなので、おぼえれば先が読める。危険度2から技が1つ増え、3からは別の主の技を借りる
  seq(e){const d=HB.md(),q=!!e.p2,X=d>1,Y=d>2;if(g.first)return[['charge'],['charge'],['slam']];if(g.kd===4)return[['charge',2],['moe',2.4],['bolt'],['quake'],['fan',2],['lava'],['slam',2],['pillar']];switch(e.bi){
   case 0:return q?[['slam',X?2:1],['charge',3],['quake'],['charge',X?2:1],...(Y?[['lava']]:[])]:[['charge'],['slam'],['charge'],...(X?[['quake']]:[]),...(Y?[['lava']]:[])];

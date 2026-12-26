@@ -11,7 +11,9 @@ const TG={
  // うれしい順に点をつけて、上から3つ
  pick(r,win){const s=r.tg||TG.snap(r),a=r.area,o=r.rc0||{},L=[],add=(v,t,s2)=>L.push({v,t,s:s2||''}),n=k=>s.wz[k]||0,mk=k=>s.mkv[k]||0,B1=r.boss;
   if(!B1)return s.mc>=60?[{v:1,t:`<b>${s.mc}</b>連斬！`,s:''}]:[];
-  if(win&&!s.h)add(100,'<b>ひと傷も受けず</b>に、討った！');
+  if(win&&r.miD)add(99,'主の技を、<b>見抜いた！</b>','<button data-mi>好きな神器が、1回で必ず</button>');
+  if(win&&r.rvm&&(r.mvN||{})[r.rvm]){const n=(r.hl||[]).filter(h=>h.mv===r.rvm).length;if(!n)add(96,`前に負けた「<b>${MVN[r.rvm][0]}</b>」を、受けずに勝った！`);else if(n<r.rvn)add(64,`「${MVN[r.rvm][0]}」の傷、${r.rvn}回から <b>${n}回</b> に！`)}
+  if(win&&!s.h&&!r.first)add(100,'<b>ひと傷も受けず</b>に、討った！');
   for(const c of s.cbF.slice(0,1))add(97,`初めて「<b>${c}</b>」を決めた！`);
   if(win&&o.t&&o.t-s.t>=1)add(92,`前より、<b>${o.t-s.t>=10?Math.round(o.t-s.t):(o.t-s.t).toFixed(1)}秒</b>も速い！`,s.t.toFixed(1)+'秒');
   if(a===0&&mk('charge'))add(62+mk('charge')*4,`突進を、<b>${mk('charge')}回</b> 斬り返した！`);
@@ -30,7 +32,7 @@ const TG={
   if(!r.te&&s.mc>(r.bc0||0)&&s.mc>=40&&r.bc0)add(70,`<b>${s.mc}</b>連斬！　自己記録`);else if(!r.te&&s.mc>=80)add(36,`<b>${s.mc}</b>連斬！`);
   if(!win){const l0=o.left,l1=Math.ceil(B1.hp/B1.max*100);if(l0&&l0-l1>=3)add(90,`前より、<b>${l0-l1}%</b> 追いつめた！`)}
   return L.sort((x,y)=>y.v-x.v).slice(0,win?3:1)},
- html(r,win){const L=TG.pick(r,win);return L.length?`<div class="tgr">${L.map((x,i)=>`<p style="--d:${.25+i*.22}s">${x.t}${x.s?`<em>${x.s}</em>`:''}</p>`).join('')}</div>`:''},
+ html(r,win){const L=TG.pick(r,win);return L.length?`<div class="tgr">${L.map((x,i)=>`<p style="--d:${.25+i*.22}s"><span>${x.t}</span>${x.s?x.s[0]==='<'?x.s:`<em>${x.s}</em>`:''}</p>`).join('')}</div>`:''},
  // 主ごとの、いちばん速い記録（ほんとうの戦いだけ）
  save(r){if(!r.boss||r.te||r.kd||r.om||r.ev||r.fs||r.first)return;const s=r.tg||TG.snap(r),k=r.area+'-'+r.dg,o=Object.assign({},(S.rcd||{})[k]);if(!o.t||s.t<o.t)o.t=+s.t.toFixed(1);if(!s.h)o.nh=1;S.rcd=Object.assign({},S.rcd,{[k]:o})},
 };

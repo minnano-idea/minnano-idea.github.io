@@ -37,7 +37,7 @@ const KEI={
  ai(e){e.kx=e.ky=0;const p=P(),dx=p.x-e.x;if(Math.abs(dx)>10)e.face=dx<0?-1:1;if(e.stg>0)return;
   if(e.boss){const D=Math.hypot(dx,p.y-e.y);if(D>250){e.x+=dx/D*160*.016;e.y+=(p.y-e.y)/D*160*.016}}},
  // 青の間だけ、時間がゆっくりになる（はじめの稽古だけ。まちがえるほど、長く待ってくれる）
- sp(){const c=g.kei;return!c.free&&c.k==='dodge'&&c.st==='b'&&HB.mkNow()?c.bad>1?.12:.3:1},
+ sp(){const c=g.kei;return!c.free&&c.k==='dodge'&&c.st==='b'&&HB.mkNow()?c.bad>1?.12:c.bad?.28:.4:1},
  tick(dt){const c=g.kei,p=P(),e=g.boss,T=KEI.T[c.k];c.t+=dt;p.ult=0;p.hp=g.st.HP;p.cs=0;if(c.k!=='leap'||!p.leap)p.cl=0;g.combo=0;p.lvK=0;
   if(c.st==='ok'){if(c.t>(c.free?.75:1.9)){if(c.free){KEI.set('a');if(c.k==='dodge')KEI.set('b')}else KEI.end(1)}return}
   if(c.st==='ng'){if(c.t>(c.free?.9:1.5))KEI.set(c.k==='dodge'?'b':'a');return}

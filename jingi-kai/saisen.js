@@ -20,7 +20,7 @@ const RB={
  q:(a,d)=>RB.ok(a,d)?{bf:1,bo:S.rb.bo,u:S.rb.u}:null,
  go(a,d,mob){GOQ=mob?null:RB.q(a,d);S.area=a;S.dg=d;save();start(a,d)},
  // start() の中から：主の前・手合わせの形にする
- set(Q){const p=P();g.wave=3;g.hy=0;g.bf=1;if(Q.te){g.te=1;g.esc=1;g.tano=0;g.st=RB.even(g.area,g.dg)}else{g.boon={};for(const k of Q.bo||[])g.boon[k]=1;g.st=calc(S.eq,g.boon);p.ult=Math.min(100,Q.u||0)}p.hp=g.st.HP},
+ set(Q){const p=P();p.y=WH*.52;/* 下のボタンに重ならない所から */g.wave=3;g.hy=0;g.bf=1;if(Q.te){g.te=1;g.esc=1;g.tano=0;g.st=RB.even(g.area,g.dg)}else{g.boon={};for(const k of Q.bo||[])g.boon[k]=1;g.st=calc(S.eq,g.boon);p.ult=Math.min(100,Q.u||0)}p.hp=g.st.HP},
  // --- ② 手合わせ ---
  td:(a,d)=>clamp(Math.min(d,S.clear[a]||0),1,5),
  can:a=>KR.on(a,1)&&(S.clear[a]||0)>0&&!(a===0&&!has('dodge')),
@@ -40,7 +40,7 @@ const RB={
   const lf=win?0:Math.max(1,Math.ceil(r.boss.hp/r.boss.max*100)),W=win?null:KR.why(r),sc=x=>x.toFixed(1)+'秒';
   $('#rs').innerHTML=`<div class="rvh2"><img src="art/b${a}.webp" alt=""><div><small>手合わせ${d>1?'　'+dn(d):''}</small><h2 class="${win?'':'lose'}">${win?'見事！':`あと <b>${lf}%</b>`}</h2>${win?`<p>${!t0?`${sc(t)}で勝った`:t<t0?`${sc(t0)} → <b>${sc(t)}</b>　自己記録！`:`${sc(t)}　（自己記録 ${sc(t0)}）`}</p>`:''}</div></div>
   <div class="tem">${L.map((x,i)=>`<p class="${o.m&(1<<i)?'on':''} ${!(m0&(1<<i))&&o.m&(1<<i)?'nw':''}"><i>${o.m&(1<<i)?'★':'☆'}</i><span>${x[0]}</span>${x[2]&&!(o.m&(1<<i))?`<em>${x[2]}</em>`:''}</p>`).join('')}</div>
-  ${window.TG?TG.html(r,win):''}${W?`<div class="krw"><p>${W.t}</p><small>${W.s}</small></div>`:''}
+  ${TG.html(r,win)}${W?`<div class="krw"><p>${W.t}</p><small>${W.s}</small></div>`:''}
   <div class="gos rvg"><button id="r1" class="pri big">もう一度</button><div class="row">${KEI.can('dodge')&&r.mkE&&(r.mkE.hay+r.mkE.oso+r.mkE.muki+r.mkE.ren)>1?'<button id="r4" class="txt">見切りの稽古</button>':''}<button id="r3" class="txt">出陣の画面</button></div></div>`;
   show('result');sfx(win?'lv':'hurt');if(o.m!==m0)setTimeout(()=>sfx('jingi'),350);$('#r1').onclick=()=>RB.te(a,d);$('#r3').onclick=()=>home();if($('#r4'))$('#r4').onclick=()=>KEI.run('dodge',()=>RB.te(a,d),1)},
  pop(a,d){d=RB.td(a,d);const o=RB.rec(a,d),b=B[a],G=GOKU[a],L=['勝つ',G[0],'ひと傷も受けずに勝つ'],x=pop(`<div class="teh"><img src="art/b${a}.webp" alt=""><div><h2 class="ph">${b.n}と、手合わせ</h2><p class="lead">力は五分と五分。腕だけで勝て。</p></div></div><div class="tem">${L.map((t,i)=>`<p class="${o.m&(1<<i)?'on':''}"><i>${o.m&(1<<i)?'★':'☆'}</i><span>${t}</span></p>`).join('')}</div><p class="lead">${o.t?`自己記録　<b>${o.t.toFixed(1)}秒</b>`:'レベルや覚醒は関係ない。ほうびも無い。'}${(S.clear[a]||0)>1?`<br>${dn(d)}の戦い方で来る`:''}</p><div class="row"><button class="pri" id="te1">手合わせする</button></div>`);$('#te1').onclick=()=>{x.hidden=true;RB.te(a,d)}},

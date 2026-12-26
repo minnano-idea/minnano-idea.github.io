@@ -52,17 +52,20 @@ const KR={
  nuDraw(e){const s=e.s,q=.5+.5*Math.sin(g.t*5);cx.globalCompositeOperation='lighter';cx.globalAlpha=.42+.18*q;cx.drawImage(glow('#ffd85a'),e.x-s*.8,e.y-s*.85,s*1.6,s*1.6);cx.globalAlpha=1;cx.globalCompositeOperation='source-over';const im=KR.im(e.nu);if(im&&im.width){const z=62;cx.save();cx.translate(e.x,e.y-s*.62+Math.sin(g.t*3)*5);cx.drawImage(glow('#ffffff'),-z*.7,-z*.7,z*1.4,z*1.4);cx.drawImage(im,-z/2,-z/2,z,z);cx.restore()}},
  im(j){const k='kr_'+j;if(!KR.ims)KR.ims={};if(!KR.ims[k]){const i=new Image();i.src=iicon({j});KR.ims[k]=i}return KR.ims[k]},
  /* --- 負けたわけ：戦いの中身から、いちばん効いた1つだけ --- */
- why(r){const L=r.hl||[],b=r.boss,T={};let S0=0;for(const h of L){const k=h.w==='km'?'km':h.w==='moe'?'moe':h.mv||'';if(k){T[k]=T[k]||{n:0,f:0};T[k].n++;T[k].f+=h.f}S0+=h.f}
+ /* 名指しするのは、傷の合計がいちばん大きかった技。見切りのことを言うのは、その技に見切ろうとして当たった回が半分をこえた時だけ */
+ mkw(t){if(!t)return'';const o=Object.entries(t[1].mk).sort((x,y)=>y[1]-x[1]),n=o.reduce((q,x)=>q+x[1],0);return n>1&&n>t[1].n/2?{hay:'輪が<b>青くなるまで待って</b>、主の方へ弾く',ren:'<b>ひと呼吸おく</b>と、輪が青くなる',muki:'青くなったら、<b>主の方へ</b>弾く'}[o[0][0]]||'':''},
+ // いちばん痛かった技（力くらべは除く）
+ top(r){const T={};for(const h of r.hl||[])if(h.mv&&MVN[h.mv]){T[h.mv]=T[h.mv]||{n:0,f:0};T[h.mv].n++;T[h.mv].f+=h.f}return Object.entries(T).sort((x,y)=>y[1].f-x[1].f)[0]||null},
+ why(r){const L=r.hl||[],b=r.boss,T={};let S0=0;for(const h of L){const k=h.w==='km'?'km':h.w==='moe'?'moe':h.mv||'';if(k){T[k]=T[k]||{n:0,f:0,mk:{}};T[k].n++;T[k].f+=h.f;if(h.mk)T[k].mk[h.mk]=(T[k].mk[h.mk]||0)+1}S0+=h.f}
   if(!b)return{t:'敵に<b>囲まれた</b>',s:has('spin')?'囲まれたら「旋」で払う':'一列に並んだ所を、斬りぬける',k:'mob'};
-  {const q=r.mkE,n=q?q.hay+q.ren+q.oso+q.muki:0;if(n>=3&&n>(r.mkN||0)){const k=['hay','ren','oso','muki'].sort((x,y)=>q[y]-q[x])[0];return{t:{hay:'見切りが、<b>早すぎた</b>',ren:'見切りの前に、<b>弾きすぎた</b>',oso:'見切りが、<b>少し遅かった</b>',muki:'見切りの<b>向き</b>が、ちがった'}[k],s:{hay:'輪が青くなるまで、待つ',ren:'ひと呼吸おくと、輪が青くなる',oso:'輪が青くなったら、すぐ弾く',muki:'逃げずに、敵の方へ弾く'}[k],k:'mk'}}}
-  const l=L[L.length-1],top=Object.entries(T).sort((x,y)=>y[1].f-x[1].f)[0],hp=b.hp/b.max;
+  const l=L[L.length-1],top=Object.entries(T).sort((x,y)=>y[1].f-x[1].f)[0],hp=b.hp/b.max,mk=KR.mkw(top);
   if(T.km&&(l&&l.w==='km'||T.km.f>=S0*.45))return{t:'力くらべで、<b>押し負けた</b>',s:(r.kiL||0)<2&&has('dodge')?`<b>炎が${r.kiL?'1つ':'0'}</b>だった。隙に斬る・見切ると、ともる`:r.st.elm!==weakOf(r.area,r.dg)&&!(r.tkn||[]).length?`弱点「${EL[weakOf(r.area,r.dg)].n}」の刃や、効く神器があると、強く押せる`:(r.kmR||0)<2.3?'<b>もっと速く弾けば</b>、押し返せた':'レベルと装備を上げれば、押し返せる',k:'km'};
   if(b.bi===1&&!r.melN&&(r.icH||0)>=4&&hp>.55)return{t:'<b>氷の鎧</b>を、割りきれなかった',s:'火の神器なら、ひと太刀で溶ける',k:'ic'};
   if(b.bi===4&&!r.arN&&hp>.45)return{t:'<b>鎧</b>を、崩せなかった',s:'紫の灯を倒してから、「兜」で砕く',k:'ar'};
   if((b.bi===2||b.bi===5)&&!r.cutN&&(r.tkN||0)>0&&hp>.45)return{t:'<b>糸</b>を、断てなかった',s:'「旋」で、糸をまとめて断つ',k:'tk'};
-  if(top&&top[1].n>=2&&MVN[top[0]])return{t:`「<b>${MVN[top[0]][0]}</b>」に、${top[1].n}回当たった`,s:MVN[top[0]][1],k:top[0]};
+  if(top&&top[1].n>=2&&MVN[top[0]])return{t:`「<b>${MVN[top[0]][0]}</b>」に、${top[1].n}回当たった`,s:mk||MVN[top[0]][1],k:mk?'mk':top[0]};
   if((r.opT||0)<r.t*.1&&hp>.5)return{t:'<b>隙</b>に、斬りこめなかった',s:'主が金色に光ったら、斬る',k:'op'};
-  return top&&MVN[top[0]]?{t:`「<b>${MVN[top[0]][0]}</b>」に当たった`,s:MVN[top[0]][1],k:top[0]}:{t:'<b>攻撃を受けすぎた</b>',s:'赤い所から、はなれて斬る',k:'zone'}},
+  return top&&MVN[top[0]]?{t:`「<b>${MVN[top[0]][0]}</b>」に当たった`,s:mk||MVN[top[0]][1],k:mk?'mk':top[0]}:{t:'<b>攻撃を受けすぎた</b>',s:'赤い所から、はなれて斬る',k:'zone'}},
  card(j,o={}){const q=where(j),n=KR.need(j);return`<button class="krc ${o.own?'own':''} ${o.top?'krt':''}" data-kr="${j}"><img src="${iicon({j})}" alt=""><span><b>${sn(j)}<i>${EKI[j].r}</i></b><small>${EKI[j].t}</small></span><em>${o.own?'着ける':`${A[q.a].n}<u>${n===1?'1回で必ず':'あと'+n+'回'}</u>`}</em></button>`},
  // 負けた画面（第一章の主）
  lose(r){const a=r.area,d=r.dg,o=(S.rvl||{})[rvK(a,d)]||{n:1,left:100},b=B[a],boss=!!r.boss,W=KR.why(r);

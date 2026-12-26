@@ -40,7 +40,7 @@ const KADO={
   if(t.lx){const id=S.id;KQ.lx={};t.lx.forEach((j,n)=>{const own=j==='mumei'&&S.inv.find(x=>x.j===j),it=own||Object.assign(makeItem(KQ.lv,4,{j}),{id:-20-n});KQ.lx[it.k]=it});S.id=id}
   save();start(t.a,1)},
  // 門の光：力の下限と上限。calc() の最後で呼ぶ
- norm(s){const L=[0,0,2,3,3,1.35][KQ.i],r=kpw(s,KQ.a,1)*kmBase(KQ.a,1)*KMB;KQ.ov=clamp(Math.pow(r/L/2,.55),1,2.4);/* おさえた分は、力くらべで返す */s.ATK*=clamp(r,L,L*2)/r*(1+.06*Math.min(8,S.kdl||0));const h=eDM0(KQ.lv)*8/(1+s.def/(14*G(KQ.lv)+20));s.HP=clamp(s.HP,h/.95,h/.62)},
+ norm(s){const L=[0,0,2,3,3,1.35][KQ.i],r=kpw(s,KQ.a,1)*kmBase(KQ.a,1)*KMB;KQ.ov=clamp(Math.pow(r/L/2,.55),1,2.4);/* おさえた分は、力くらべで返す */s.ATK*=clamp(r,L,L*2)/r*(1+(KQ.i===4?.11:.06)*Math.min(8,S.kdl||0));const h=eDM0(KQ.lv)*8/(1+s.def/(14*G(KQ.lv)+20));s.HP=clamp(s.HP,h/.95,h/.62)},
  // start() の中から
  set(){const t=TRI[KQ.i-1];g.kd=KQ.i;g.hy=0;g.wave=KQ.bf?3:2;g.md=[0,0,2,2,3,5][KQ.i];g.abn=1;g.aim0=null;g.nuJ=null;if(t.bo){g.boon={};for(const k of t.bo)g.boon[k]=1;g.st=calc(S.eq,g.boon)}g.p.hp=g.st.HP;
   if(!SIM){call(t.n,'#ffd85a',2.4,KADO.nm(KQ.i));g.later.push({t:2.6,f:()=>coach(t.w[KQ.i===2||KQ.i===3?1:0])})}},
@@ -52,14 +52,14 @@ const KADO={
   if(win){if(KADO.jo()<i){S.jko=i;S.jo=i;addGy(dgGy(i),KADO.nm(i))}delete S.kdl}else S.kdl=(S.kdl||0)+1;
   if(win&&!r.mcT)S.bestCombo=Math.max(S.bestCombo||0,r.maxCombo);save();if(SIM){window.__res={win,t:r.t,kd:i,hp:r.p.hp/r.st.HP,lv:r.lv,boss:r.boss?r.boss.hp/r.boss.max:1};return}
   const LT=r.loot.sort((x,y)=>y.r-x.r),lt=LT.length?`<div class="loot">${LT.slice(0,5).map(x=>`<div class="op">${card(x)}</div>`).join('')}</div>`:'',lv=`<div class="rm"><div class="rlv"><span>レベル <b>${LV()}</b>${LV()>r.lv0?`<em>${LV()-r.lv0}つ上がった</em>`:''}${r.gy>0?`<em class="gyp">福玉 +${r.gy}</em>`:''}</span><div class="bar"><i style="width:${xpP()}%"></i></div></div></div>`;
-  const page=()=>{const n=KADO.nx(),W=win?null:KR.why(r),lf=r.boss?Math.max(1,Math.ceil(r.boss.hp/r.boss.max*100)):100;
+  const page=()=>{const gr=win?null:gainReady(),gu=gr&&(gr.B.v>gr.A.v*1.04||gr.B.h>gr.A.h*1.04),n=KADO.nx(),W=win?null:KR.why(r),lf=r.boss?Math.max(1,Math.ceil(r.boss.hp/r.boss.max*100)):100;
    $('#rs').innerHTML=win?`<div class="rh"><h2 class="kth">${KADO.nm(i)}が、外れた</h2>${KADO.locks(KADO.jo())}</div>${TG.html(r,true)}${lv}${lt}<div class="gos">${n?`<p class="ktn">つぎの錠</p>${KADO.card(n,'r1')}`:`<button id="r1" class="nxt g2" style="--a:#ffd85a"><i style="background-image:url(art/c2.webp)"></i><span><small>門が、ひらいた</small><b>門の奥へ</b><em>第二章「神の庭」</em></span></button>`}<div class="row"><button id="r2" class="txt">装備</button><button id="r3" class="txt">出陣の画面</button></div></div>`
-   :`<div class="rvh2"><img src="art/b${t.a}.webp" alt=""><div><small>${KADO.nm(i)}　${t.n}</small><h2 class="lose">あと <b>${lf}%</b></h2></div></div>${TG.html(r,false)}<div class="krw"><p>${W.t}</p><small>${W.s}</small>${W.k==='mk'&&KEI.can('dodge')?'<button id="r4">稽古する</button>':''}</div>${lv}${lt}<div class="gos rvg"><button id="r1" class="pri big">${r.boss?'主にもう一度挑む':'もう一度'}<small>負けるほど、門の光が強くなる</small></button><div class="row"><button id="r2" class="txt">装備</button><button id="r3" class="txt">出陣の画面</button></div></div>`;
-   show('result');sfx(win?'lv':'hurt');$('#r1').onclick=()=>win?n?KADO.pop(n):tale():KADO.go(i,!!r.boss);$('#r2').onclick=()=>home('eq');$('#r3').onclick=()=>home();if($('#r4'))$('#r4').onclick=()=>KEI.run('dodge',()=>KADO.go(i,1),1);$('#rs').querySelectorAll('.it').forEach(e=>e.onclick=()=>detail(S.inv.find(x=>x.id==e.dataset.id)))};
+   :`<div class="rvh2"><img src="art/b${t.a}.webp" alt=""><div><small>${KADO.nm(i)}　${t.n}</small><h2 class="lose">あと <b>${lf}%</b></h2></div></div>${TG.html(r,false)}<div class="krw"><p>${W.t}</p><small>${W.s}</small>${W.k==='mk'&&KEI.can('dodge')?'<button id="r4">稽古する</button>':''}</div>${lv}${lt}<div class="gos rvg"><button id="r1" class="pri big">${gu?'装備を整えて、挑む':r.boss?'主にもう一度挑む':'もう一度'}<small>負けるほど、門の光が強くなる</small></button><div class="row"><button id="r2" class="txt">装備</button><button id="r3" class="txt">出陣の画面</button></div></div>`;
+   show('result');sfx(win?'lv':'hurt');$('#r1').onclick=()=>win?n?KADO.pop(n):tale():(gu&&(ready(1),forgeAll(),ready(1),save(),sfx('forge')),KADO.go(i,!!r.boss));$('#r2').onclick=()=>home('eq');$('#r3').onclick=()=>home();if($('#r4'))$('#r4').onclick=()=>KEI.run('dodge',()=>KADO.go(i,1),1);$('#rs').querySelectorAll('.it').forEach(e=>e.onclick=()=>detail(S.inv.find(x=>x.id==e.dataset.id)))};
   if(!win)return page();
   const q=()=>owed().length?learnAll(page):page();KADO.open(i,q)},
  // 負けるほど、受ける傷が軽くなる
- pw:()=>[1,.88,.76,.64,.54,.45,.38,.32,.27][Math.min(8,S.kdl||0)]*(g.kd>3?.8:1),
+ pw:()=>[1,.88,.76,.64,.54,.45,.38,.32,.27][Math.min(8,S.kdl||0)]*(g.kd>3?.8:1)*(g.kd===4?1-.05*Math.min(8,S.kdl||0):1),
  locks:n=>`<span class="jol">${[0,1,2,3,4].map(i=>`<i class="${i<n?'on':''}"></i>`).join('')}</span>`,
  // 錠がひとつ外れる場面
  open(n,cb){const o=$('#pro'),L=JOL[n-1];if(!L)return cb();mood='quiet';o.onpointerdown=o.onpointerup=o.onpointermove=o.onpointercancel=null;o.className='ov tal2 jo';o.innerHTML='<img class="tb" src="art/c3.webp" alt="天喰いの門"><div class="jog"></div><div class="tt"></div>';o.hidden=false;sfx('slow');let i=-1,at=0;const me=o.firstChild,ok=()=>!o.hidden&&me.isConnected;
