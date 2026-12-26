@@ -52,9 +52,9 @@ const HB={
     強い神器を弱くせずに、見て・かわして・見切る場面を残すため。師匠の技で止められている間は、数えない（HB.did の w: ・見切り） */
  SG:[['charge',2],['buki'],['cross',3],['slam',2],['yami',4],['issen',2]],
  FR:[0,14,10,8,7,7],
- furi(e,dt){if(g.first||g.sho||g.kei||g.khH||e.born>0||e.km||HB.hold(e)||kmFl(e)){return}e.na=(e.na||0)+dt;if(e.na<HB.FR[clamp(HB.md(),1,5)]||g.ts>0||e.act&&!(e.frz>0)&&e.act.lock)return;
-  e.na=0;e.brk=e.op=e.frz=0;e.cz=e.tip=0;if(e.moe>0)return;const q=HB.SG[e.bi];g.zn=g.zn.filter(z=>!z.own||z.keep);e.act={k:q[0],N:q[1]||1,t:0,n:0,sup:1};(g.mvN=g.mvN||{})[q[0]]=(g.mvN[q[0]]||0)+1;g.fuN=(g.fuN||0)+1;if(SIM)return;sfx('warn');sfx('brk');g.shake=Math.max(g.shake,14);g.fx.push({k:'ring',x:e.x,y:e.y,t:0,d:.5,c:'#ff9a5a',z:230});g.call=null;call('振りほどいた！','#ff9a5a',1.1,'来るぞ')},
- open(e,t,why){if(e.dead||e.km||HB.tri(e)||HB.sup(e))return;if(!g.first)t*=HB.oq()*(g.khH?.6:1);e.act=null;e.op=t;e.opM=t;g.hz=[];g.zn=g.zn.filter(z=>!z.own||z.keep&&!z.fol);if(!SIM){sfx('lv');if(!g.call||g.call.d<.25)num(e.x,e.y-e.r-40,why||'隙！','#ffe45e',1.7)}HB.say('op','金色に光ったら、斬りこめ！')},
+ furi(e,dt){if(g.first||g.sho||g.kei||g.khH||e.born>0||e.km||HB.hold(e)||kmFl(e)){return}e.na=(e.na||0)+dt;const H=e.p2&&!e.fuH&&(e.nT||0)<3;if(e.p2)e.fuH=1;if(e.na<HB.FR[clamp(HB.md(),1,5)]&&!H||g.ts>0&&!H||e.act&&!(e.frz>0)&&e.act.lock)return;
+  e.na=0;e.brk=e.op=e.frz=0;e.cz=e.tip=0;if(e.moe>0)return;const q=HB.SG[e.bi];g.zn=g.zn.filter(z=>!z.own||z.keep);e.act={k:q[0],N:q[1]||1,t:0,n:0,sup:1};(g.mvN=g.mvN||{})[q[0]]=(g.mvN[q[0]]||0)+1;g.fuN=(g.fuN||0)+1;if(SIM)return;sfx('warn');sfx('brk');g.shake=Math.max(g.shake,14);g.fx.push({k:'ring',x:e.x,y:e.y,t:0,d:.5,c:'#ff9a5a',z:230});if(H)return;g.call=null;call('振りほどいた！','#ff9a5a',1.1,'来るぞ')},
+ open(e,t,why){if(e.dead||e.km||HB.tri(e)||HB.sup(e))return;if(g.khH&&!KADO.free()){/* 倒せない間は、金色に光らせない（斬っても減らない隙は、うそになる） */e.act=null;e.cd=Math.min(e.cd,.45);g.zn=g.zn.filter(z=>!z.own||z.keep&&!z.fol);return}if(!g.first)t*=HB.oq();e.act=null;e.op=t;e.opM=t;g.hz=[];g.zn=g.zn.filter(z=>!z.own||z.keep&&!z.fol);if(!SIM){sfx('lv');if(!g.call||g.call.d<.25)num(e.x,e.y-e.r-40,why||'隙！','#ffe45e',1.7)}HB.say('op','金色に光ったら、斬りこめ！')},
  // 気合：うまい立ち回りでたまり、力くらべを優勢から始められる
  /* 炎の増減は、ぜんぶここを通る。w＝わけ。負けた画面（KR.why）は、この記録だけを見て話す
       ともる：mk 見切り／iai 隙に居合（隙1回につき1つ）／melt 火や合体技で氷を溶かす・砕く／douse 炎の構えを消す／arm 鎧を砕く／cut 糸を断つ／blk 不壊で受け止める／cb 合体技が主に入る（7秒に1つ）
@@ -205,7 +205,7 @@ const HB={
  mikiri(b,d,ia){const p=P(),e=b.e,st=g.st;const T3=HB.tri(e)&&b.z&&b.z.tri;if(T3&&HB.triHit(b))return;p.mk=g.t+.5;g.mkN=(g.mkN||0)+1;g.mks=(g.mks||0)+1;g.mkB=Math.max(g.mkB||0,g.mks);wzN('mk');{const k=b.z&&b.z.mv||e.act&&e.act.k||(e.boss?'':'mob'),o=g.mkv=g.mkv||{};if(k)o[k]=(o[k]||0)+1}p.inv=Math.max(p.inv,.75);p.ult=Math.min(100,p.ult+14);p.hp=Math.min(st.HP,p.hp+st.HP*.04);const mkz=g.zn.filter(z=>z===b.z||z.src===e&&!z.keep&&HB.inz(z,p.x,p.y,60)).slice(0,4);g.zn=g.zn.filter(z=>z!==b.z&&!(z.src===e&&!z.keep));
   const big=e.boss||!(g.mkS>g.t);for(const z of mkz)HB.shat(z);g.stop=big?.075:.03;HB.vib(18);sfx('mk',big?1:0);d.tb2=e;/* 打ち合った一瞬だけ止めて、すぐ斬り抜ける。次の弾きは、いつでも受け付ける */if(big){g.mkS=g.t+1.6;g.cine={t:0,d:e.boss?.5:.32,k:.05,z:e.boss?1.36:1.2,c:'#0a2c7a',a:.62,mk:1};g.flash=.4;g.call=null;call(ia?'神速の見切り':'見切り','#bff4ff',.9)}else wLab('見切り');g.fx.push({k:'ring',x:p.x,y:p.y,t:0,d:.45,c:'#9ff0ff',z:190});for(let i=1;i<4;i++)g.later.push({rt:1,t:i*.05,f:()=>g.fx.push({k:'ring',x:p.x,y:p.y,t:0,d:.14,c:'#9ff0ff',z:60+i*60})});
   if(wl('dodge')>2)for(const q of g.en)if(!q.dead&&!q.boss&&dist(q,p)<330)q.frz=2.6;
-  if(e.boss){const A=e.act,N3=T3?A.n3:0;if(g.khH&&HB.sup(e))g.khN++;e.act=null;e.z=0;e.na=0;if(e.hs){HB.ki(1,'mk');if(N3>2){HB.triWin(e);d.tri=1}else if(e.moe>0)HB.douse(e,'w:dodge');else{const yo=e.bi===5&&HB.yom(A?A.k:'mk');if(g.sho)SIS.on('mk',A&&A.k);
+  if(e.boss){const A=e.act,N3=T3?A.n3:0;e.act=null;e.z=0;e.na=0;if(e.hs){HB.ki(1,'mk');if(N3>2){HB.triWin(e);d.tri=1}else if(e.moe>0)HB.douse(e,'w:dodge');else{const yo=e.bi===5&&HB.yom(A?A.k:'mk');if(g.sho)SIS.on('mk',A&&A.k);
     // 氷の鎧は、見切りの斬り返しでも割れる（2回で割れる。ひびが入った分は、のこる）
     if(e.ic>0){e.ic-=4;g.icM=1;if(e.ic<=0){HB.melt(e,0,'w:dodge')}else{sfx('ice');parts(e.x,e.y,'#dff6ff',24,380,8);HB.open(e,1.2+(st.pw.dash2?.4:0),'氷に、ひびが入った！')}}
     else if(e.bi===0&&A&&A.k==='charge')HB.topple(e,'w:dodge',2.7+(ia?.6:0)+(st.pw.dash2?.6:0));
@@ -233,7 +233,7 @@ const HB={
   if(e.moe>0){if(HB.ran()&&e.bi===3&&e.moe>.9&&(e.mrT-=dt)<=0){e.mrT=1.25;const o=(e.mrN=(e.mrN||0)+1)%2;HB.zc(e,e.x,e.y,o?430:285,1,.11,{dn:o?268:120,mv:'moe',hring:1});sfx('warn');HB.say('rn3',o?'火の輪だ。輪の内がわへ':'火の輪だ')}e.moe-=dt;if(e.moe<=0){e.moe=0;e.dz=0;g.zn=g.zn.filter(z=>!z.fol);g.moN=(g.moN||0)+1;if(!(e.op>0))HB.open(e,2.2,'息が切れた！')}}
   if(e.op>0){g.opT=(g.opT||0)+dt;e.op-=dt;if(e.op<=0){e.opb=0;e.tip=0;e.cd=.35}return}
   if(!(e.act&&(e.act.ph===2||e.act.lock))&&Math.abs(dx)>10)e.face=dx<0?-1:1;
-  if(e.act){const r=HB.mv[e.act.k](e,e.act,dt,p,D,dx,dy);if(r){e.act=null;e.z=0;e.na=0;if(g.khH)g.khN++;e.cd=(r.cd||.45)*(e.p2?.75:1);if(r.op)HB.open(e,r.op,r.w)}return}
+  if(e.act){const r=HB.mv[e.act.k](e,e.act,dt,p,D,dx,dy);if(r){e.act=null;e.z=0;e.na=0;e.nT=(e.nT||0)+1;e.cd=(r.cd||.45)*(e.p2?.75:1);if(r.op)HB.open(e,r.op,r.w)}return}
   const sp=e.moe>0?88:62;if(D>(e.moe>0?40:130)){e.x+=dx/D*sp*dt;e.y+=dy/D*sp*dt}
   e.cd-=dt*(1+.12*Math.min(5,HB.md()-1));if(e.cd<=0){const L=HB.seq(e);if(g.rvm&&!e.rvq){/* リベンジ：前にいちばん痛かった技から来る */const i=L.findIndex(q=>q[0]===g.rvm);if(i>=0){e.rvq=1;e.sq=i;if(!SIM){call(`前に負けた「${MVN[g.rvm][0]}」`,'#ff9a8a',1.3,'',.2);g.call.z=.66}}}const k=L[e.sq++%L.length];(g.mvN=g.mvN||{})[k[0]]=(g.mvN[k[0]]||0)+1;e.act={k:k[0],N:k[1]||1,t:0,n:0,sup:g.khH&&k[0]!=='tri'&&g.kd!==3?1:0}}},
  // 主ごとの手順。くり返しなので、おぼえれば先が読める。危険度2から技が1つ増え、3からは別の主の技を借りる

@@ -14,6 +14,8 @@ const TG={
  by(b){const k=b.slice(2),W={dash:'斬撃',dodge:'見切り',spin:'旋風',iai:'居合',leap:'兜割り',back:'燕返し'};return b[0]==='j'?`「${sn(k)}」`:b[0]==='c'?`「${CB.find(c=>c.k===k).n}」`:b[0]==='e'?EL[+k].n+'の刃':W[k]||''},
  // その場面を、言葉にする
  say(k,by,a){const f=by==='e:1'||by[0]==='j'&&(J[by.slice(2)]||{}).el===1,ic=by==='e:2'||by[0]==='j'&&(J[by.slice(2)]||{}).el===2;return{ice:f?'氷の鎧を溶かした！':'氷の鎧を打ち砕いた！',chg:'突進を止めた！',moe:ic?'炎を消した！':by==='w:dodge'?'炎ごと、斬り返した！':'燃える炎を斬りはらった！',cut:a===2?'太鼓の糸を断った！':'影狼の糸を断った！',line:'雷の道を断った！',arm:'主の鎧を砕いた！',seen:'影分身の本体を見破った！',frz:'主を凍らせて、止めた！',wave:ic?'大波を凍らせた！':'大波を割った！',yom:'主の流れを読みきった！'}[k]},
+ // リベンジの「決め手」：ほんとうに主をやぶった神器・合体技（着けているだけの物は言わない）
+ key(r){const n={},add=(b,v)=>{if(b&&(b[0]==='j'||b[0]==='c'))n[b]=(n[b]||0)+v};for(const d of (r.tg||TG.snap(r)).did)add(d.by,1);add((r.tg||{}).fin||r.finBy,3);const L=Object.entries(n).sort((x,y)=>y[1]-x[1]).slice(0,2).map(x=>TG.by(x[0]));return L.join('・')},
  KV:{ice:70,chg:70,moe:68,cut:66,line:74,arm:70,seen:78,frz:72,wave:78,yom:84},
  /* うれしい順に点をつけて、上から3つ。同じ話は2つ出さない（q が同じものは、点の高い1つだけ）
     戦いの中で、ほんとうに起きた事の印だけを見る。持ち物は見ない */
@@ -44,7 +46,7 @@ const TG={
   if(!r.te&&s.mc>(r.bc0||0)&&s.mc>=40&&r.bc0)add(70,'mc',`<b>${s.mc}</b>連斬！　自己記録`);else if(!r.te&&s.mc>=80)add(36,'mc',`<b>${s.mc}</b>連斬！`);
   if(!win){const l0=o.left,l1=Math.ceil(B1.hp/B1.max*100);if(l0&&l0-l1>=3)add(90,'left',`前より、<b>${l0-l1}%</b> 追いつめた！`)}
   const Q={};return L.sort((x,y)=>y.v-x.v).filter(x=>Q[x.q]?0:Q[x.q]=1).slice(0,win?3:1)},
- html(r,win){const L=TG.pick(r,win);return L.length?`<div class="tgr">${L.map((x,i)=>`<p style="--d:${.25+i*.22}s"${x.t.replace(/<[^>]*>/g,'').length>15?' class="lg"':''}><span>${x.t}</span>${x.s?x.s[0]==='<'?x.s:`<em>${x.s}</em>`:''}</p>`).join('')}</div>`:''},
+ html(r,win){const L=TG.pick(r,win);return L.length?`<div class="tgr">${L.map((x,i)=>`<p style="--d:${.25+i*.22}s"${x.t.replace(/<[^>]*>/g,'').length+(x.s&&x.s[0]!=='<'?3:0)>15?' class="lg"':''}><span>${x.t}</span>${x.s?x.s[0]==='<'?x.s:`<em>${x.s}</em>`:''}</p>`).join('')}</div>`:''},
  // 主ごとの、いちばん速い記録（ほんとうの戦いだけ）
  save(r){if(!r.boss||r.te||r.kd||r.om||r.ev||r.fs||r.first)return;const s=r.tg||TG.snap(r),k=r.area+'-'+r.dg,o=Object.assign({},(S.rcd||{})[k]);if(!o.t||s.t<o.t)o.t=+s.t.toFixed(1);if(!s.h)o.nh=1;S.rcd=Object.assign({},S.rcd,{[k]:o});TG.fd(r)},
  // はじめてやった破り方の印（S.fd）。勝っても負けても残す。ほんとうの戦いだけ

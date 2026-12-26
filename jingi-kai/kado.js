@@ -46,19 +46,19 @@ const KADO={
  norm(s){const L=[0,0,2,3,3,1.35][KQ.i],r=kpw(s,KQ.a,1)*kmBase(KQ.a,1)*KMB;KQ.ov=clamp(Math.pow(r/L/2,.55),1,2.4);/* おさえた分は、力くらべで返す */s.ATK*=clamp(r,L,L*2)/r*(1+(KQ.i===4?.11:.06)*Math.min(8,S.kdl||0));if(KQ.rd)RB.ease(s);const h=eDM0(KQ.lv)*8/(1+s.def/(14*G(KQ.lv)+20));s.HP=clamp(s.HP,h/.95,h/.62)},
  // start() の中から
  set(){const t=TRI[KQ.i-1];g.kd=KQ.i;if(KQ.rd)g.rd=g.esc=1;g.hy=0;g.wave=KQ.bf?3:2;g.md=[0,0,2,2,3,5][KQ.i];g.abn=1;g.aim0=null;g.nuJ=null;if(t.bo){g.boon={};for(const k of t.bo)g.boon[k]=1;g.st=calc(S.eq,g.boon)}g.p.hp=g.st.HP;
-  if(!SIM){call(t.n,'#ffd85a',2.4,KQ.rd?'試練の再戦':KADO.nm(KQ.i));g.later.push({t:2.6,f:()=>coach(t.w[KQ.i===2||KQ.i===3?1:0])})}},
+  if(!SIM){call(t.n,'#ffd85a',2.4,KADO.nm(KQ.i));g.later.push({t:2.6,f:()=>coach(t.w[KQ.i===2||KQ.i===3?1:0])})}},
  /* 見せ場が来る前に倒してしまわないように：主は、残り3割で踏みとどまり、その試練の見せ場だけを出す（師匠の試練 SIS と同じ考え）
     本編の「狼の、本当の力」は、三連が1度おわるまで。再戦は、★の機会が十分に来るまで。機会が来たら、★を決めていなくても倒せる */
  HQ:{2:{h:'時を止めて、突進をくじけ',fs:[['charge']],ok:()=>(g.tsN||0)>1||(g.khN||0)>4},
   3:{h:'また凍る。合体技で、溶かせ',fs:[['fan'],['charge']],ok:()=>(g.melN||0)>2||(g.khI||0)>5},
   4:{h:'来る技を、見切れ',fs:0,ok:()=>Object.keys(g.mkv||{}).length>3||(g.khN||0)>6},
   5:{h:'……三連の一閃が、来る',fs:[['tri']],ok:()=>g.kd&&!g.rd?(g.trE||0)>0:(g.triN||0)>0||(g.trE||0)>1}},
- free(){if(!g.khF&&(!g.rd&&g.kd!==5||KADO.HQ[g.kd].ok()))g.khF=1;return !!g.khF},
- stay(e){if(g.khH)return;g.khH=1;g.khN=g.khI=0;e.sq=0;e.brk=e.op=0;e.cd=.5;if(e.act&&!HB.tri(e))e.act=null;g.zn=g.zn.filter(z=>!z.own);if(!SIM){sfx('warn');g.fx.push({k:'ring',x:e.x,y:e.y,t:0,d:.6,c:'#ffe9a8',z:260});const f=()=>{if(e.dead||!g||!g.khH)return;g.call=null;call('まだだ、カイ','#ffe9a8',2,KADO.HQ[g.kd].h)};if(e.p2&&!(g.call&&g.call.t<1))f();else g.later.push({t:1.3,f})/* 「真の姿」の字のあとで */}},
+ free(){if(!g.khF&&(!g.rd&&g.kd!==5||KADO.HQ[g.kd].ok()||g.khH&&g.t-g.khT>10&&(g.kd!==5||(g.trE||0)>0)))g.khF=1;return !!g.khF},
+ stay(e){if(g.khH)return;g.khH=1;g.khT=g.t;g.khA=null;g.khN=g.khI=0;e.sq=0;e.brk=e.op=0;e.cd=.5;if(e.act&&!HB.tri(e))e.act=null;g.zn=g.zn.filter(z=>!z.own);if(!SIM){sfx('warn');g.fx.push({k:'ring',x:e.x,y:e.y,t:0,d:.6,c:'#ffe9a8',z:260});const f=()=>{if(e.dead||!g||!g.khH)return;g.call=null;call('まだだ、カイ','#ffe9a8',2,KADO.HQ[g.kd].h)};if(e.p2&&!(g.call&&g.call.t<1))f();else g.later.push({t:1.3,f})/* 「真の姿」の字のあとで */}},
  // 踏みとどまっている間の技。4つめの錠は、まだ見切っていない技から
  fs(){const q=KADO.HQ[g.kd];if(q.fs)return q.fs;const L=['charge','slam','bolt','lava','fan','quake'],M=g.mkv||{},N=L.filter(k=>!M[k]);return(N.length?N:L).map(k=>[k])},
  // 踏みとどまっている間：氷は、すぐに張りなおす
- tick(e,dt){if(!g.khH)return;if(KADO.free()){g.khH=0;return}if(g.kd===3&&!(e.ic>0)&&(e.icT=Math.min(e.icT==null?2.4:e.icT,2.4)-dt)<=0){e.ic=HB.icN();e.op=e.brk=0;g.khI++;sfx('ice');g.fx.push({k:'ring',x:e.x,y:e.y,t:0,d:.5,c:'#bff0ff',z:190});if(!SIM)num(e.x,e.y-e.r-46,'また、凍った！','#9fdcff',1.5)}},
+ tick(e,dt){if(!g.khH)return;if(g.khA&&e.act!==g.khA){/* 技が1つおわった（見切り・時止め・最後まで、どれも1回） */g.khN++;if(!SIM&&!KADO.free()&&g.kd!==5&&!g.call)coach(KADO.HQ[g.kd].h)}g.khA=e.act;if(KADO.free()){g.khH=0;return}if(g.kd===3&&!(e.ic>0)&&(e.icT=Math.min(e.icT==null?2.4:e.icT,2.4)-dt)<=0){e.ic=HB.icN();e.op=e.brk=0;g.khI++;sfx('ice');g.fx.push({k:'ring',x:e.x,y:e.y,t:0,d:.5,c:'#bff0ff',z:190});if(!SIM)num(e.x,e.y-e.r-46,'また、凍った！','#9fdcff',1.5)}},
  // 試練の知らせ（ホーム・タイトル・結果で使う）
  card:(i,id)=>{const t=TRI[i-1];return`<button id="${id}" class="nxt ktc" style="--a:${A[t.a].a}"><i style="background-image:url(art/g${t.a}.webp)"></i><img src="art/b${t.a}.webp" alt=""><span><small>${KADO.nm(i)}</small><b>${t.n}</b><em>${t.s}</em></span></button>`},
  pop(i){const t=TRI[i-1],o=pop(`<div class="ktp"><img src="art/b${t.a}.webp" alt=""><div><small>${KADO.nm(i)}　${KADO.locks(i-1)}</small><h2 class="ph">${t.n}</h2><p>${t.g}</p></div></div>${t.lx||t.bo?`<div class="ktl">${(t.lx||[]).map(j=>`<span><img src="${iicon({j})}" alt=""><b>${j==='mumei'?'無銘':sn(j)}</b><small>${j==='mumei'?'カイの刀':'門が貸す'}</small></span>`).join('<i>＋</i>')}${(t.bo||[]).map(k=>{const q=BOON.find(x=>x.k===k);return`<span class="bo" style="--c:${q.c}"><u>${q.g}</u><b>${q.n}</b><small>加護</small></span>`}).join('<i>＋</i>')}</div>`:''}<ul class="ktw">${t.w.map(x=>`<li>${x}</li>`).join('')}</ul><p class="lead">門の光が、力を貸す。いまのカイのままで、挑める。</p><div class="row"><button class="pri" id="kt1">挑む</button></div>`);$('#kt1').onclick=()=>{o.hidden=true;KADO.go(i)}},
