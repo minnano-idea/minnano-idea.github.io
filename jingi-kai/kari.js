@@ -12,7 +12,9 @@ const KRL=[ // 主ごとの、効く神器（左ほどすすめる）
  ['naru','raishin','hoshi','kuro','fukai','funka'],
  ['naru','hoshi','raishin','kuro','senri','shura','fukai','ryu','funka']];
 // 主の技の名前と、よけ方（ひとこと）
-const MVN={charge:['突進','赤い線の、横へ はじけ'],slam:['跳びかかり','影から、はなれろ'],quake:['地響き','主のふところへ、踏みこめ'],fan:['氷の息','円のすき間へ はじけ'],rain:['降る氷','足を止めるな'],buki:['吹雪','白い輪の中へ'],taiko:['太鼓の雷','太鼓をつなぐ糸を断て'],bolt:['落雷','足を止めるな'],cross:['十字の雷','線と線の、間へ'],moe:['炎の構え','消えるまで、さわるな'],lava:['溶けた床','赤い床に、とどまるな'],yami:['闇の珠','円の外へ はじけ'],spiral:['うずまき','主から、はなれろ'],mure:['影狼','2頭をつなぐ糸を断て'],issen:['一閃','当たる直前に、主へ はじけ'],ware:['割れる道','主の真うしろを、追わない'],pillar:['氷の柱','']};
+// 第二章の神の技（負けた画面で、名前と、どうよけるか）
+const MVN2={ring:['水の輪','輪のすき間へ はじけ'],fan:['扇の波','主の横へ、まわれ'],tide:['大波','波の切れ目へ はじけ'],tide3:['大津波','波の切れ目へ はじけ'],gale:['かまいたち','主から、はなれろ'],gale3:['大かまいたち','主から、はなれろ'],charge:['突進','赤い線の、横へ はじけ'],vine:['茨','茨と茨の、間へ'],vine3:['大茨','茨と茨の、間へ'],rain:['天の雨','足を止めるな'],slam:['叩きつけ','影から、はなれろ'],hand:['骨の手','影から、はなれろ'],hand3:['骨の大手','影から、はなれろ'],blink:['鏡うつり','主の横へ、まわれ'],blink4:['鏡の乱れ舞い','主の横へ、まわれ'],spiral:['うずまき','主から、はなれろ'],sun3:['日輪','大きな影の、外へ']};
+const MVN={charge:['突進','赤い線の、横へ はじけ'],slam:['跳びかかり','影から、はなれろ'],quake:['地響き','主のふところへ、踏みこめ'],fan:['氷の息','円のすき間へ はじけ'],rain:['降る氷','足を止めるな'],buki:['吹雪','白い輪の中へ'],taiko:['太鼓の雷','太鼓をつなぐ糸を断て'],bolt:['落雷','足を止めるな'],cross:['十字の雷','線と線の、間へ'],moe:['炎の構え','消えるまで、さわるな'],lava:['溶けた床','赤い床に、とどまるな'],yami:['闇の珠','円の外へ はじけ'],spiral:['うずまき','主から、はなれろ'],mure:['影狼','2頭をつなぐ糸を断て'],issen:['一閃','当たる直前に、主へ はじけ'],tri:['三連の一閃','青くなるたびに、主へ はじけ'],kage:['影分身','影のある方だけを、斬れ'],ware:['割れる道','主の真うしろを、追わない'],pillar:['氷の柱','']};window.MVN1=MVN;
 const KR={
  on:(a,d)=>typeof a==='number'&&a>=0&&a<6&&!omOn(a,d),
  L:a=>KRL[a]||[],
@@ -65,7 +67,7 @@ const KR={
    one=ki<3&&KR.kmIf(f,ki+1),all=ki<2&&KR.kmIf(f,3),fast=f.rt<2.3&&KR.kmIf(f,ki,2.4),w=KR.kmW(f);
   const s=slow?'ぶつかった時に、弾いていなかった':fast&&ki?`もっと速く弾けば、<b>押し返せた</b>`:one?`${w?w+'。<br>':''}炎があと1つあれば、<b>押し返せた</b>`:all?`${w?w+'。<br>':''}炎が3つなら、<b>押し返せた</b>`:ki>=2?(fast?'もっと速く弾けば、<b>押し返せた</b>':'レベルと装備を上げれば、押し返せる'):w||'炎が、足りなかった';
   return{t:`<u>${f.n>1?f.n+'度目の':''}力くらべで、</u><u><b>押し負けた</b></u>`,x:`<div class="kmp"><span>始まりの炎</span>${[0,1,2].map(i=>`<i class="${i<ki?'on':''}"></i>`).join('')}<b>${ki}<small>/3</small></b></div>`,s,n:slow||ki<3&&!(fast&&ki)?`つぎは　${tip}`:'',k:'km'}},
- why(r){const L=r.hl||[],b=r.boss,T={};let S0=0;for(const h of L){const k=h.w==='km'?'km':h.w==='moe'?'moe':h.mv||'';if(k){T[k]=T[k]||{n:0,f:0,mk:{}};T[k].n++;T[k].f+=h.f;if(h.mk)T[k].mk[h.mk]=(T[k].mk[h.mk]||0)+1}S0+=h.f}
+ why(r){const L=r.hl||[],b=r.boss,T={},MVN=r.area>5?MVN2:window.MVN1;let S0=0;for(const h of L){const k=h.w==='km'?'km':h.w==='moe'?'moe':h.mv||'';if(k){T[k]=T[k]||{n:0,f:0,mk:{}};T[k].n++;T[k].f+=h.f;if(h.mk)T[k].mk[h.mk]=(T[k].mk[h.mk]||0)+1}S0+=h.f}
   if(!b)return{t:'敵に<b>囲まれた</b>',s:has('spin')?'囲まれたら「旋」で払う':'一列に並んだ所を、斬りぬける',k:'mob'};
   const l=L[L.length-1],top=Object.entries(T).sort((x,y)=>y[1].f-x[1].f)[0],hp=b.hp/b.max,mk=KR.mkw(top);
   if(T.km&&(l&&l.w==='km'||T.km.f>=S0*.45))return KR.kmY(r)||{t:'力くらべで、<b>押し負けた</b>',s:r.st.elm!==weakOf(r.area,r.dg)&&!(r.tkn||[]).length?`弱点「${EL[weakOf(r.area,r.dg)].n}」の刃や、効く神器があると、強く押せる`:(r.kmR||0)<2.3?'<b>もっと速く弾けば</b>、押し返せた':'レベルと装備を上げれば、押し返せる',k:'km'};
@@ -73,7 +75,7 @@ const KR={
   if(b.bi===4&&!r.arN&&hp>.45)return{t:'<b>鎧</b>を、崩せなかった',s:'紫の灯を倒してから、「兜」で砕く',k:'ar'};
   if((b.bi===2||b.bi===5)&&!r.cutN&&(r.tkN||0)>0&&hp>.45)return{t:'<b>糸</b>を、断てなかった',s:'「旋」で、糸をまとめて断つ',k:'tk'};
   if(top&&top[1].n>=2&&MVN[top[0]])return{t:`<u>「<b>${MVN[top[0]][0]}</b>」に、</u><u>${top[1].n}回当たった</u>`,s:mk||MVN[top[0]][1],k:mk?'mk':top[0]};
-  if((r.opT||0)<r.t*.1&&hp>.5)return{t:'<b>隙</b>に、斬りこめなかった',s:'主が金色に光ったら、斬る',k:'op'};
+  if(r.area<6&&(r.opT||0)<r.t*.1&&hp>.5)return{t:'<b>隙</b>に、斬りこめなかった',s:'主が金色に光ったら、斬る',k:'op'};
   return top&&MVN[top[0]]?{t:`「<b>${MVN[top[0]][0]}</b>」に当たった`,s:mk||MVN[top[0]][1],k:mk?'mk':top[0]}:{t:'<b>攻撃を受けすぎた</b>',s:'赤い所から、はなれて斬る',k:'zone'}},
  card(j,o={}){const q=where(j),n=KR.need(j);return`<button class="krc ${o.own?'own':''} ${o.top?'krt':''}" data-kr="${j}"><img src="${iicon({j})}" alt=""><span><b>${sn(j)}<i>${EKI[j].r}</i></b><small>${EKI[j].t}</small></span><em>${o.own?'着ける':`${A[q.a].n}<u>${n===1?'1回で必ず':'あと'+n+'回'}</u>`}</em></button>`},
  // 負けた画面（第一章の主）

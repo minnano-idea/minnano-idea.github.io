@@ -5,36 +5,50 @@
    DM：持っていない神器・合体技を、14秒だけ借りて試す。記録には残らない */
 const TG={
  // 主が出た時・倒れた時の印
- boss(){g.bt0=g.t;g.hl0=(g.hl||[]).length},
- snap(r){const w=r.wz||{};return{t:r.t-(r.bt0||0),h:(r.hl||[]).length-(r.hl0||0),wz:{...w},mkv:{...r.mkv},melN:r.melN||0,melF:r.melF||0,cutN:r.cutN||0,moN:r.moN||0,arN:r.arN||0,kmW:r.kmW||0,ki:r.kiW||0,bl:r.blN||0,cb:{...r.cbC},cbF:(r.cbF||[]).slice(),mc:r.maxCombo,tkn:(r.tkn||[]).slice()}},
+ boss(){g.bt0=g.t;g.hl0=(g.hl||[]).length;g.lo=P().hp/g.st.HP;if(!S.fd){S.fd={};if(S.clear[0])S.fdo=1}g.fd0=S.fd},
+ // 前の版から続けている記録では、前からあった破り方を「初めて」と言わない
+ nw:(k,b)=>!S.fdo||/^(chg|line|seen|wave)$/.test(k)||k==='moe'&&/^w:(dash|iai|back)$/.test(b)||k==='ice'&&b==='w:leap',
+ snap(r){const w=r.wz||{};return{t:r.t-(r.bt0||0),h:(r.hl||[]).length-(r.hl0||0),wz:{...w},mkv:{...r.mkv},did:(r.did||[]).slice(),fin:r.finBy||'',lo:r.lo==null?1:r.lo,mb:r.mkB||0,tri:r.triN||0,han:r.hanN||0,cutN:r.cutN||0,moN:r.moN||0,kmW:r.kmW||0,ki:r.kiW||0,bl:r.blN||0,cb:{...r.cbC},cbF:(r.cbF||[]).slice(),mc:r.maxCombo,tkn:(r.tkn||[]).slice()}},
  rec:(a,d)=>(S.rcd||{})[a+'-'+d]||{},
- // うれしい順に点をつけて、上から3つ
- pick(r,win){const s=r.tg||TG.snap(r),a=r.area,o=r.rc0||{},L=[],add=(v,t,s2)=>L.push({v,t,s:s2||''}),n=k=>s.wz[k]||0,mk=k=>s.mkv[k]||0,B1=r.boss;
+ /* 何でやったか。HB.who が「その場面を起こした一撃」に付けた札だけを、言葉にする。着けているだけの神器は、ここに来ない */
+ by(b){const k=b.slice(2),W={dash:'斬撃',dodge:'見切り',spin:'旋風',iai:'居合',leap:'兜割り',back:'燕返し'};return b[0]==='j'?`「${sn(k)}」`:b[0]==='c'?`「${CB.find(c=>c.k===k).n}」`:b[0]==='e'?EL[+k].n+'の刃':W[k]||''},
+ // その場面を、言葉にする
+ say(k,by,a){const f=by==='e:1'||by[0]==='j'&&(J[by.slice(2)]||{}).el===1,ic=by==='e:2'||by[0]==='j'&&(J[by.slice(2)]||{}).el===2;return{ice:f?'氷の鎧を溶かした！':'氷の鎧を打ち砕いた！',chg:'突進を止めた！',moe:ic?'炎を消した！':by==='w:dodge'?'炎ごと、斬り返した！':'燃える炎を斬りはらった！',cut:a===2?'太鼓の糸を断った！':'影狼の糸を断った！',line:'雷の道を断った！',arm:'主の鎧を砕いた！',seen:'影分身の本体を見破った！',frz:'主を凍らせて、止めた！',wave:ic?'大波を凍らせた！':'大波を割った！',yom:'主の流れを読みきった！'}[k]},
+ KV:{ice:70,chg:70,moe:68,cut:66,line:74,arm:70,seen:78,frz:72,wave:78,yom:84},
+ /* うれしい順に点をつけて、上から3つ。同じ話は2つ出さない（q が同じものは、点の高い1つだけ）
+    戦いの中で、ほんとうに起きた事の印だけを見る。持ち物は見ない */
+ pick(r,win){const s=r.tg||TG.snap(r),a=r.area,o=r.rc0||{},L=[],add=(v,q,t,s2)=>L.push({v,q,t,s:s2||''}),n=k=>s.wz[k]||0,mk=k=>s.mkv[k]||0,B1=r.boss,real=!r.te&&!r.rd&&!r.kd;
   if(!B1)return s.mc>=60?[{v:1,t:`<b>${s.mc}</b>連斬！`,s:''}]:[];
-  if(win&&r.miD)add(99,'主の技を、<b>見抜いた！</b>','<button data-mi>好きな神器が、1回で必ず</button>');
-  if(win&&r.rvm&&(r.mvN||{})[r.rvm]){const n=(r.hl||[]).filter(h=>h.mv===r.rvm).length;if(!n)add(96,`前に負けた「<b>${MVN[r.rvm][0]}</b>」を、受けずに勝った！`);else if(n<r.rvn)add(64,`「${MVN[r.rvm][0]}」の傷、${r.rvn}回から <b>${n}回</b> に！`)}
-  if(win&&!s.h&&!r.first)add(100,'<b>ひと傷も受けず</b>に、討った！');
-  for(const c of s.cbF.slice(0,1))add(97,`初めて「<b>${c}</b>」を決めた！`);
-  if(win&&o.t&&o.t-s.t>=1)add(92,`前より、<b>${o.t-s.t>=10?Math.round(o.t-s.t):(o.t-s.t).toFixed(1)}秒</b>も速い！`,s.t.toFixed(1)+'秒');
-  if(a===0&&mk('charge'))add(62+mk('charge')*4,`突進を、<b>${mk('charge')}回</b> 斬り返した！`);
-  if(a===1&&s.melF)add(72,`${hvJ('homura')&&r.st.pw.blast?'「焔喰」':'火'}で、<b>氷の鎧を溶かした！</b>`);else if(a===1&&s.melN)add(62+s.melN*3,`氷の鎧を、<b>${s.melN}回</b> 割った！`);
-  if((a===2||a===5)&&s.cutN)add(62+s.cutN*3,a===2?`太鼓の糸を、<b>${s.cutN}回</b> 断った！`:`影狼の糸を、<b>${s.cutN}回</b> 断った！`);
-  if(a===3&&s.moN)add(62+s.moN*3,`炎の構えを、<b>${s.moN}回</b> しのいだ！`);
-  if(a===4&&s.arN)add(66+s.arN*3,`主の鎧を、<b>${s.arN}回</b> 砕いた！`);
-  if(a===5&&mk('issen'))add(78,`一閃を、<b>${mk('issen')}回</b> 見切った！`);
-  if(a===5&&Object.keys(s.wz).length>=5)add(74,'師匠の技を、<b>5つとも</b> 決めた！');
-  if(n('mk')>1)add(56+Math.min(20,n('mk')*3),`見切りを、<b>${n('mk')}回</b> 決めた！`);
-  if(s.kmW&&s.ki>2)add(68,'炎を3つともして、<b>押し勝った！</b>');else if(s.kmW)add(46,'力くらべで、<b>押し勝った！</b>');
-  if(s.bl)add(54+s.bl,`攻撃を、<b>${s.bl}回</b> はね返した！`);
-  {const c=Object.entries(s.cb).sort((x,y)=>y[1]-x[1])[0];if(c&&c[1]>1)add(58,`「<b>${CB.find(q=>q.k===c[0]).n}</b>」が、${c[1]}回 さくれつ！`)}
-  if(n('back')>4)add(40+Math.min(12,n('back')/2),`燕返しを、<b>${n('back')}回</b> 決めた！`);
-  if(n('iai')>2)add(44,`居合を、<b>${n('iai')}回</b> 決めた！`);
-  if(!r.te&&s.mc>(r.bc0||0)&&s.mc>=40&&r.bc0)add(70,`<b>${s.mc}</b>連斬！　自己記録`);else if(!r.te&&s.mc>=80)add(36,`<b>${s.mc}</b>連斬！`);
-  if(!win){const l0=o.left,l1=Math.ceil(B1.hp/B1.max*100);if(l0&&l0-l1>=3)add(90,`前より、<b>${l0-l1}%</b> 追いつめた！`)}
-  return L.sort((x,y)=>y.v-x.v).slice(0,win?3:1)},
+  if(win&&r.miD)add(103,'mi','主の技を、<b>見抜いた！</b>','<button data-mi>好きな神器が、1回で必ず</button>');
+  if(win&&!s.h&&!r.first)add(100,'nh','<b>一度も攻撃を受けなかった！</b>');
+  if(s.tri)add(99,'tri','三連の一閃を、<b>すべて見切った！</b>');
+  if(win&&s.lo<=.15&&s.h)add(98-s.lo*40,'lo',`残り体力 <b>${Math.max(1,Math.round(s.lo*100))}%</b> から、<b>逆転勝利！</b>`);
+  if(win&&r.rvm&&(r.mvN||{})[r.rvm]){const c=(r.hl||[]).filter(h=>h.mv===r.rvm).length;if(!c)add(96,'rv',`前に負けた「<b>${MVN[r.rvm][0]}</b>」を、受けずに勝った！`);else if(c<r.rvn)add(64,'rv',`「${MVN[r.rvm][0]}」の傷、${r.rvn}回から <b>${c}回</b> に！`)}
+  for(const c of s.cbF.slice(0,1))add(97,'cb',`初めて「<b>${c}</b>」を決めた！`);
+  if(win&&o.t&&o.t-s.t>=1)add(92,'t',`前より、<b>${(o.t-s.t).toFixed(1)}秒</b> 速く討った！`,s.t.toFixed(1)+'秒');
+  // 主の守りや技を、何でやぶったか
+  {const G={};for(const d of s.did){if(d.k==='tri')continue;const g0=G[d.k]=G[d.k]||{n:0,by:{}};g0.n++;g0.by[d.by]=(g0.by[d.by]||0)+1}
+   for(const k in G){const x=G[k],by=Object.entries(x.by).sort((p,q)=>q[1]-p[1]||('cjewy'.indexOf(p[0][0]||'y')-'cjewy'.indexOf(q[0][0]||'y')))[0],b=by[0],t=b&&TG.by(b),f=real&&k!=='yom'&&b&&!(r.fd0||{})[k+' '+b]&&TG.nw(k,b)&&!r.first,top=b[0]==='c'?8:b[0]==='j'?5:0;
+    if(k==='chg'&&b==='w:dodge')continue;add((f?86:TG.KV[k])+top+Math.min(6,by[1]*2),k,`${f?'初めて、':''}${t?t+'で、':''}<b>${TG.say(k,b,a)}</b>`,!f&&by[1]>1?by[1]+'回':'')}}
+  if(mk('charge'))add(64+Math.min(12,mk('charge')*4),'mk',`突進を、<b>${mk('charge')}回</b> 斬り返した！`);
+  if(a===5&&mk('issen')&&!s.tri)add(80,'mk',`一閃を、<b>${mk('issen')}回</b> 見切った！`);
+  if(s.mb>2)add(62+Math.min(24,s.mb*4),'mk',`<b>${s.mb}回つづけて</b>、見切った！`);
+  if(n('mk')>1)add(56+Math.min(16,n('mk')*2),'mk',`見切りを、<b>${n('mk')}回</b> 決めた！`);
+  if(a===5&&Object.keys(s.wz).length>=5)add(74,'wz','師匠の技を、<b>5つとも</b> 決めた！');
+  if(s.kmW&&s.ki>2)add(68,'km','炎を3つともして、<b>押し勝った！</b>');else if(s.kmW)add(46,'km','力くらべで、<b>押し勝った！</b>');
+  if(s.bl)add(54+s.bl,'bl',`攻撃を、<b>${s.bl}回</b> はね返した！`);
+  {const c=Object.entries(s.cb).sort((x,y)=>y[1]-x[1])[0];if(c&&c[1]>1)add(60+Math.min(12,c[1]*2),'cb',`「<b>${CB.find(q=>q.k===c[0]).n}</b>」が、${c[1]}回 さくれつ！`)}
+  if(win&&s.fin&&TG.by(s.fin))add(s.fin==='w:dash'?20:s.fin[0]==='w'?52:63,'fin',`最後の一撃は、<b>${TG.by(s.fin)}</b>！`);
+  if(n('back')>4)add(40+Math.min(12,n('back')/2),'bk',`燕返しを、<b>${n('back')}回</b> 決めた！`);
+  if(n('iai')>2)add(44,'ia',`居合を、<b>${n('iai')}回</b> 決めた！`);
+  if(!r.te&&s.mc>(r.bc0||0)&&s.mc>=40&&r.bc0)add(70,'mc',`<b>${s.mc}</b>連斬！　自己記録`);else if(!r.te&&s.mc>=80)add(36,'mc',`<b>${s.mc}</b>連斬！`);
+  if(!win){const l0=o.left,l1=Math.ceil(B1.hp/B1.max*100);if(l0&&l0-l1>=3)add(90,'left',`前より、<b>${l0-l1}%</b> 追いつめた！`)}
+  const Q={};return L.sort((x,y)=>y.v-x.v).filter(x=>Q[x.q]?0:Q[x.q]=1).slice(0,win?3:1)},
  html(r,win){const L=TG.pick(r,win);return L.length?`<div class="tgr">${L.map((x,i)=>`<p style="--d:${.25+i*.22}s"><span>${x.t}</span>${x.s?x.s[0]==='<'?x.s:`<em>${x.s}</em>`:''}</p>`).join('')}</div>`:''},
  // 主ごとの、いちばん速い記録（ほんとうの戦いだけ）
- save(r){if(!r.boss||r.te||r.kd||r.om||r.ev||r.fs||r.first)return;const s=r.tg||TG.snap(r),k=r.area+'-'+r.dg,o=Object.assign({},(S.rcd||{})[k]);if(!o.t||s.t<o.t)o.t=+s.t.toFixed(1);if(!s.h)o.nh=1;S.rcd=Object.assign({},S.rcd,{[k]:o})},
+ save(r){if(!r.boss||r.te||r.kd||r.om||r.ev||r.fs||r.first)return;const s=r.tg||TG.snap(r),k=r.area+'-'+r.dg,o=Object.assign({},(S.rcd||{})[k]);if(!o.t||s.t<o.t)o.t=+s.t.toFixed(1);if(!s.h)o.nh=1;S.rcd=Object.assign({},S.rcd,{[k]:o});TG.fd(r)},
+ // はじめてやった破り方の印（S.fd）。勝っても負けても残す。ほんとうの戦いだけ
+ fd(r){if(!r.boss||r.te||r.rd||r.kd||r.om||r.ev||r.fs||r.first)return;const L=(r.did||[]).filter(d=>d.k!=='yom'&&d.k!=='tri');if(L.length)S.fd=Object.assign({},S.fd,Object.fromEntries(L.map(d=>[d.k+' '+d.by,1])))},
 };
 const HU={
  // この戦いは、狙っている神器の狩りだったか
