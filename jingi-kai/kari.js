@@ -26,17 +26,17 @@ const KR={
  // 負けた主のための1本か（1回の狩りで必ず）
  /* 保証の道は2つ。どちらも「主1柱につき、危険度1〜2で1回・3〜5で1回」を分け合うので、負けても勝っても数は同じ（わざと負ける得はない）
     ・くやしさ：負けた主に効く神器が、1回の狩りで必ず　・見抜いた：その主の極意（GOKU）を戦いの中で決めると、好きな神器が1回の狩りで必ず */
- used:(a,d)=>(d>2?[3,4,5]:[1,2]).some(x=>(S.rvG||{})[a*100+x]),
- grudge(j){const v=S.rv;return !!v&&KR.on(...v)&&!!rvO(...v)&&KR.L(v[0]).includes(j)&&KR.can(j,v[0])&&!KR.has(j)&&!KR.used(...v)},
+ used:(a,d)=>YK.mk(a,d)||!!YK.band(a,d),
+ grudge:j=>!!YK.of(j), // 約束（yakusoku.js）。負けた主ごとに覚え、受け取るまで消えない
  // 見抜いた：ためられるのは1つ。使うまで、次は出ない（極意は、また決めればよい）
  mi(){if(g.miD||g.kd||!g.boss||g.boss.dead||g.te||g.esc||g.first||g.om||!KR.on(g.area,g.dg)||S.mt||KR.used(g.area,g.dg)||GOKU[g.area][1](g)<GOKU[g.area][2]||!KR.any())return;g.miD=1;S.mt=1;S.rvG=Object.assign({},S.rvG,{[g.area*100+g.dg]:1});if(!SIM){sfx('awaken');call('見抜いた！','#7dffb0',1.8,'つぎの狩りは、1回で必ず手に入る');save()}},
  any:()=>J1.some(j=>!KR.has(j)&&KR.can(j,-1)),
  tok:j=>!!S.mt&&!!J[j]&&!J[j].ch&&KR.can(j,-1)&&!KR.has(j),
  need:j=>KR.grudge(j)||KR.tok(j)?1:Math.max(1,Math.ceil((FRAG-(S.frag[j]||0))/5)),
  sure:j=>!KR.has(j)&&(KR.grudge(j)||S.aim===j&&KR.tok(j)||S.aim===j&&(S.frag[j]||0)+5>=FRAG),
- took(j){if(KR.grudge(j))S.rvG=Object.assign({},S.rvG,{[rvK(...S.rv)]:1});else if(KR.tok(j))delete S.mt;else S.frag[j]=Math.max(0,(S.frag[j]||0)+5-FRAG)},
+ took(j){if(YK.took(j));else if(KR.tok(j))delete S.mt;else S.frag[j]=Math.max(0,(S.frag[j]||0)+5-FRAG)},
  // 狩りに行く：迷わず、その場で始まる
- go(j){const q=where(j);S.aim=j;S.area=q.a;S.dg=clamp(Math.min(fitDg(q.a),Math.max(1,S.clear[q.a]||1)),1,mxD(q.a));ready(1);save();start(S.area,S.dg)},
+ go(j){const q=where(j);S.aim=j;YK.pick(j);S.area=q.a;S.dg=clamp(Math.min(fitDg(q.a),Math.max(1,S.clear[q.a]||1)),1,mxD(q.a));ready(1);save();start(S.area,S.dg)},
  // 着ける：その主に効く神器を、空いた所や、効かない装備の所へ（着けた名前を返す）
  wear(a){const out=[];for(const j of KR.L(a)){if(!KR.has(j)||KR.worn(j))continue;const it=KR.best(j);if(!it)continue;const sl=it.k==='c'?['c1','c2']:[it.k];const free=sl.find(s=>{const o=eqItem(s);return !o||!(o.j&&KR.L(a).includes(o.j))&&!o.lock});if(!free)continue;S.eq[free]=it.id;out.push(j)}return out},
  rdy:()=>!!S.rv&&KR.on(...S.rv)&&(KR.L(S.rv[0]).some(j=>KR.has(j))||KR.fx(...S.rv)>=1.5),
@@ -45,7 +45,7 @@ const KR={
  fx:(a,d,v)=>(v==null?kmNow(a,d):v)*[1.19,1.73,1.79,1.56,2.51,4.04][a]*Math.pow(1.156,d-1),
  feel(a,d,v){const x=KR.on(a,d)&&d<6?KR.fx(a,d,v):v==null?kmNow(a,d):v;return KR.on(a,d)&&d<6?x>=1.5?['余裕','優勢']:x>=1.04?['互角','互角']:x>=.8?['強敵','手ごわい']:['強敵','格上']:x>=1?['余裕','優勢']:x>=.6?['互角','互角']:x>=.3?['強敵','手ごわい']:['強敵','格上']},
  /* --- 神器を背負った獣（雑魚が落とす神器を狙っている時） --- */
- nuJ(){const j=S.aim;if(!j||!J[j]||J[j].ev||J[j].mo||KR.has(j)||g.om||g.ev||g.fs||g.pro||g.esc||g.first)return null;const q=where(j);return !q.boss&&!q.any&&q.a===g.area?j:null},
+ nuJ(){if(g.om||g.ev||g.fs||g.pro||g.esc||g.first)return null;const ok=j=>{if(!j||!J[j]||J[j].ev||J[j].mo||KR.has(j))return false;const q=where(j);return !q.boss&&!q.any&&q.a===g.area};if(ok(S.aim))return S.aim;const y=YK.at(g.area);/* 狙いを変えていても、約束の1本はここで待っている */return y&&y.v.j===y.j&&ok(y.j)?y.j:null},
  nu(){const j=KR.nuJ();if(!j||g.nuD)return;g.nuD=1;g.later.push({t:SIM?.1:2.4,f:()=>{if(g.state!=='play')return;const p=P(),q=R()*TAU,e=spawnE(E.findIndex(x=>x.j===j),clamp(p.x+Math.cos(q)*270,90,WW-90),clamp(p.y+Math.sin(q)*290,150,WH-110));e.nu=j;e.sh=0;e.ln=0;e.max=e.hp=e.max*16;e.s*=1.9;e.r*=1.7;e.born=.8;g.cam.look=0;if(!SIM){call('神器を背負った獣！','#ffd85a',1.8,'「'+sn(j)+'」'+(KR.sure(j)?'を取り返せ':'の欠片を、はぎ取れ'));sfx('warn');g.shake=14}}})},
  nuDie(e){const j=e.nu;g.nuK=1;if(KR.sure(j)){KR.took(j);S.pity[e.t]=0;const it=makeItem(g.lv,4,{j});if(SIM){getItem(it);return}g.pull={x:clamp(e.x,90,WW-90),y:clamp(e.y,160,WH-190),it,t:0,bi:g.area,f:e.face,nu:1};mood='quiet'}
   else{S.frag[j]=(S.frag[j]||0)+5;if(!SIM){num(e.x,e.y-60,'欠片 +5','#ffd85a',1.8);coach(`「${sn(j)}」　あと${KR.need(j)}回の狩りで、手に入る`)}}},
@@ -56,10 +56,19 @@ const KR={
  mkw(t){if(!t)return'';const o=Object.entries(t[1].mk).sort((x,y)=>y[1]-x[1]),n=o.reduce((q,x)=>q+x[1],0);return n>1&&n>t[1].n/2?{hay:'輪が<b>青くなるまで待って</b>、主の方へ弾く',ren:'<b>ひと呼吸おく</b>と、輪が青くなる',muki:'青くなったら、<b>主の方へ</b>弾く'}[o[0][0]]||'':''},
  // いちばん痛かった技（力くらべは除く）
  top(r){const T={};for(const h of r.hl||[])if(h.mv&&MVN[h.mv]){T[h.mv]=T[h.mv]||{n:0,f:0};T[h.mv].n++;T[h.mv].f+=h.f}return Object.entries(T).sort((x,y)=>y[1].f-x[1].f)[0]||null},
+ /* 力くらべに負けたわけ（最後に押し負けた時の、実際の記録 g.kmF だけから話す）
+    n 何度目か／ki 始まりの炎／got ともした数／lost 傷で消えた数／ago 最後に消えてから何秒／pv 前の力くらべで使った炎 */
+ kmW(f,sh){const a=f.lost?(f.ago<9?'直前の被弾で':'傷を受けて')+(sh?'、炎を失った':`、<b>炎を${f.lost}つ</b>失った`):f.pv>0&&!f.got?sh?'炎は、前に使いきった':'炎は、前の力くらべで<b>使いきっていた</b>':!f.got?sh?'炎をともしてから、ぶつかれ':'炎を、まだ<b>ともしていなかった</b>':'';return a||(sh?'炎が、足りなかった':'')},
+ // もし炎が ki つだったら（同じ速さで弾いて）押し返せたか
+ kmIf(f,ki,rt){const M=[1,1.15,1.45,2],r=f.r/M[f.ki]*M[ki],v=Math.min(KMQ,rt==null?f.rt:rt);let x=.4+[0,.14,.29,.46][ki];for(let t=0;t<14;t+=.05){x+=KMK/KMQ*r*v*.05;if(t>.45)x-=KMP*f.f*(1-.13*ki)*(1+.3*Math.max(0,t-5))*.05;if(x>=1)return true;if(x<=0)return false}return false},
+ kmY(r){const f=r.kmF;if(!f||!f.can)return null;const ki=f.ki,m=r.wz&&r.wz.mk||0,slow=f.rt<.7,tip=slow?'ぶつかったら、<b>すばやく何度も弾け</b>':has('iai')&&(m||!has('dodge'))?'金色の隙に<b>居合</b>を決めて、炎をともせ':has('dodge')?'青くなった瞬間に<b>見切って</b>、炎をともせ':'<b>合体技</b>を主に当てて、炎をともせ',
+   one=ki<3&&KR.kmIf(f,ki+1),all=ki<2&&KR.kmIf(f,3),fast=f.rt<2.3&&KR.kmIf(f,ki,2.4),w=KR.kmW(f);
+  const s=slow?'ぶつかった時に、弾いていなかった':fast&&ki?`もっと速く弾けば、<b>押し返せた</b>`:one?`${w?w+'。<br>':''}炎があと1つあれば、<b>押し返せた</b>`:all?`${w?w+'。<br>':''}炎が3つなら、<b>押し返せた</b>`:ki>=2?(fast?'もっと速く弾けば、<b>押し返せた</b>':'レベルと装備を上げれば、押し返せる'):w||'炎が、足りなかった';
+  return{t:`<u>${f.n>1?f.n+'度目の':''}力くらべで、</u><u><b>押し負けた</b></u>`,x:`<div class="kmp"><span>始まりの炎</span>${[0,1,2].map(i=>`<i class="${i<ki?'on':''}"></i>`).join('')}<b>${ki}<small>/3</small></b></div>`,s,n:slow||ki<3&&!(fast&&ki)?`つぎは　${tip}`:'',k:'km'}},
  why(r){const L=r.hl||[],b=r.boss,T={};let S0=0;for(const h of L){const k=h.w==='km'?'km':h.w==='moe'?'moe':h.mv||'';if(k){T[k]=T[k]||{n:0,f:0,mk:{}};T[k].n++;T[k].f+=h.f;if(h.mk)T[k].mk[h.mk]=(T[k].mk[h.mk]||0)+1}S0+=h.f}
   if(!b)return{t:'敵に<b>囲まれた</b>',s:has('spin')?'囲まれたら「旋」で払う':'一列に並んだ所を、斬りぬける',k:'mob'};
   const l=L[L.length-1],top=Object.entries(T).sort((x,y)=>y[1].f-x[1].f)[0],hp=b.hp/b.max,mk=KR.mkw(top);
-  if(T.km&&(l&&l.w==='km'||T.km.f>=S0*.45))return{t:'力くらべで、<b>押し負けた</b>',s:(r.kiL||0)<2&&has('dodge')?`<b>炎が${r.kiL?'1つ':'0'}</b>だった。隙に斬る・見切ると、ともる`:r.st.elm!==weakOf(r.area,r.dg)&&!(r.tkn||[]).length?`弱点「${EL[weakOf(r.area,r.dg)].n}」の刃や、効く神器があると、強く押せる`:(r.kmR||0)<2.3?'<b>もっと速く弾けば</b>、押し返せた':'レベルと装備を上げれば、押し返せる',k:'km'};
+  if(T.km&&(l&&l.w==='km'||T.km.f>=S0*.45))return KR.kmY(r)||{t:'力くらべで、<b>押し負けた</b>',s:r.st.elm!==weakOf(r.area,r.dg)&&!(r.tkn||[]).length?`弱点「${EL[weakOf(r.area,r.dg)].n}」の刃や、効く神器があると、強く押せる`:(r.kmR||0)<2.3?'<b>もっと速く弾けば</b>、押し返せた':'レベルと装備を上げれば、押し返せる',k:'km'};
   if(b.bi===1&&!r.melN&&(r.icH||0)>=4&&hp>.55)return{t:'<b>氷の鎧</b>を、割りきれなかった',s:'火の神器なら、ひと太刀で溶ける',k:'ic'};
   if(b.bi===4&&!r.arN&&hp>.45)return{t:'<b>鎧</b>を、崩せなかった',s:'紫の灯を倒してから、「兜」で砕く',k:'ar'};
   if((b.bi===2||b.bi===5)&&!r.cutN&&(r.tkN||0)>0&&hp>.45)return{t:'<b>糸</b>を、断てなかった',s:'「旋」で、糸をまとめて断つ',k:'tk'};
@@ -72,12 +81,12 @@ const KR={
   const view=()=>{const own=KR.L(a).filter(j=>KR.has(j)&&!KR.worn(j)),C=KR.cand(a),v=kmNow(a,d),
     up=kmTry(a,d,()=>{ready(1);forgeAll();ready(1)}),near=boss&&(o.left<=35||KR.fx(a,d,v)>=1.04),bf=RB.ok(a,d)&&boss,/* 3回負けても近づけない時は、同じ事をくり返させない */stk=o.n>=3&&boss&&Math.min(o.left,o.best||100)>30,ow=own[0]&&!KR.L(a).some(j=>KR.worn(j))?own[0]:null,HN=!own.length&&C.length&&(stk||!near&&!KR.L(a).some(j=>KR.worn(j))),eqG=!HN&&(ow||up>v*1.04),K=[...own.slice(0,1).map(j=>KR.card(j,{own:1,top:1})),...C.slice(0,innerHeight<600?1-Math.min(1,own.length):innerHeight<700?2:3-Math.min(1,own.length)).map((j,i)=>KR.card(j,{top:!own.length&&!i}))];
    $('#rs').innerHTML=`<div class="rvh2"><img src="art/b${a}.webp" alt=""><div><small>${o.n}度目の負け</small><h2 class="lose">${boss?`あと <b>${o.left}%</b>`:'主まで届かず'}</h2>${boss&&o.left<=35?'<p>あと少しだった！</p>':''}</div></div>
-   ${TG.html(r,false)}<div class="krw"><p>${W.t}</p><small>${W.s}</small>${W.k==='mk'&&KEI.can('dodge')?'<button id="rkk" class="txt">稽古する</button>':''}</div>
-   ${K.length?`<div class="rvl krl"><h3>${b.n}に効く神器</h3>${K.join('')}</div>`:''}
+   ${TG.html(r,false)}<div class="krw"><p>${W.t}</p>${W.x||''}<small>${W.s}</small>${W.n?`<em>${W.n}</em>`:''}${W.k==='mk'&&KEI.can('dodge')?'<button id="rkk" class="txt">稽古する</button>':''}</div>
+   ${YK.main()&&YK.main().v.a!==a?YK.line(-1,'lz'):''}${K.length?`<div class="rvl krl"><h3>${b.n}に効く神器${C.filter(j=>YK.of(j)).length>1?'<small>どれか1つ、1回の狩りで必ず</small>':''}</h3>${K.join('')}</div>`:''}
    ${r.loot.length||LV()>r.lv0?`<div class="rvd">${r.loot.length?`<span>持ち帰った</span><p>${r.loot.slice(0,6).map(i=>`<img class="r${i.r}" src="${iicon(i)}" alt="">`).join('')}</p>`:''}${LV()>r.lv0?`<em>レベル ${LV()}（+${LV()-r.lv0}）</em>`:''}</div>`:''}
    <div class="gos rvg">${HN?`<button id="r1" class="kup rv1">${bf?'主にもう一度挑む':'もう一度挑む'}</button><button id="khn" class="pri big">「${sn(C[0])}」を狩りに行く<small>${A[where(C[0]).a].n}　${KR.need(C[0])===1?'1回で必ず':'あと'+KR.need(C[0])+'回'}</small></button>`:`<button id="r1" class="pri big">${ow?`「${sn(ow)}」を着けて、挑む`:eqG?'装備を整えて、挑む':bf?'主にもう一度挑む':'もう一度挑む'}<small>${eqG?(ow?'この主に、よく効く':'落とした装備で、強くなる')+(bf?'　主の前から':''):bf?'主の前から、すぐ始まる':''}</small></button>`}<div class="row">${bf?'<button id="r5" class="txt">道中から</button>':''}<button id="r2" class="txt">装備</button><button id="r3" class="txt">出陣の画面</button></div></div>`;
    $('#r1').onclick=()=>{if(eqG){S.area=a;S.dg=d;if(up>v*1.04){ready(1);forgeAll();ready(1)}if(ow&&!KR.worn(ow))KR.wear1(ow,a);save();sfx('forge')}RB.go(a,d,!bf)};if($('#r5'))$('#r5').onclick=()=>RB.go(a,d,1);if($('#rkk'))$('#rkk').onclick=()=>{sfx('ui');KEI.run('dodge',()=>{show('result')},1)};$('#r2').onclick=()=>{S.area=a;S.dg=d;home('eq')};$('#r3').onclick=()=>{S.area=a;S.dg=d;home()};
-   if($('#khn'))$('#khn').onclick=()=>{sfx('ui');if(up>v*1.04){S.area=a;S.dg=d;ready(1);save()}KR.go(C[0])};
+   YK.bind($('#rs'));if($('#khn'))$('#khn').onclick=()=>{sfx('ui');if(up>v*1.04){S.area=a;S.dg=d;ready(1);save()}KR.go(C[0])};
    $('#rs').querySelectorAll('[data-kr]').forEach(e=>e.onclick=()=>{const j=e.dataset.kr;sfx('ui');if(KR.has(j)){KR.wear1(j,a);save();sfx('forge');view()}else KR.go(j)})};
   view()},
  wear1(j,a){const it=KR.best(j);if(!it)return;if(it.k!=='c'){S.eq[it.k]=it.id;return}const f=['c1','c2'].find(s=>{const o=eqItem(s);return !o||!(o.j&&KR.L(a).includes(o.j))})||'c2';S.eq[f]=it.id},
