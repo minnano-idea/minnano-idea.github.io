@@ -15,13 +15,13 @@ const HB={
  /* ===== 何が決め手だったか =====
     その場面を起こした一撃の札だけをおぼえる（身につけているだけの神器は、入らない）。結果の画面の手がら（TG）と、師匠の試練の星が、これを見る
     k：ice 氷の鎧をこわした／chg 突進を止めた／moe 炎の構えを破った／cut 守りの糸を断った／line 雷の道を断った／arm 鎧を砕いた／seen 本体を見破った／frz 凍らせて止めた／wave 大波を止めた／yom 流れを読みきった／tri 三連を受けきった */
- did(k,by){(g.did=g.did||[]).push({k,by:by||'',t:g.t});if(g.sho&&window.SH)SH.on(k,by)},
+ did(k,by){(g.did=g.did||[]).push({k,by:by||'',t:g.t});if(g.sho)SIS.on(k,by)},
  BY:{erupt:'funka',aura:'hgoromo',arrow:'kara',soul:'tama',clone:'kage',ift:'koori',mirror:'kagami',spark:'raishin',moon:'kuro',dragon:'ryu',wave:'shio',shard:'setsu'},
  // その一撃は、何だったか。fx＝刃の色が効いた場面（氷をとかす・炎を消す・雷を伝える）
  who(o={},fx){if(g.by)return g.by;const d=o.mn&&g.ds,w=g.st.w;if(d){if(fx&&g.st.elm)return w&&w.j?'j:'+w.j:'e:'+g.st.elm;return d.tri?'w:tri':d.mk?'w:dodge':d.ia?'w:iai':d.bk?'w:back':w&&w.j?'j:'+w.j:'w:dash'}const j=HB.BY[g.tg||o.k];return j?'j:'+j:o.leap||o.cr?'w:leap':o.cut?'w:spin':fx&&g.st.elm&&(o.el==null||o.el===g.st.elm)&&w&&w.j?'j:'+w.j:''},
  // 主の体力の倍率：隙に斬れば短く、隙でない所を斬りつづけると長い（前は、技を1つも見ないうちに倒れていた）
  hp:(a,d)=>(window.__HB||[2.4,3,2.5,3.4,1.9,4.5])[a]*(1-.065*(d-1)),
- can:()=>typeof g.area==='number'&&g.area<6&&!(g.om&&g.om.b)&&!g.pro&&!g.ev&&!g.fs&&!(g.trial>0)&&(!g.esc||!!g.te),
+ can:()=>typeof g.area==='number'&&g.area<6&&!(g.om&&g.om.b)&&!g.pro&&!g.ev&&!g.fs&&!(g.trial>0)&&(!g.esc||!!g.te||!!g.rd),
  init(e){if(!HB.can())return;e.hs=1;e.op=0;e.sq=0;e.cd=1.1;e.pa=0;g.wl=[];g.ki=0;const f=HB.in[e.bi];f&&f(e)},
  say(k,t){if(SIM||!g)return;if((S.tips||{})[k])return;S.tips=Object.assign({},S.tips,{[k]:1});coach(t)}, // 見せた教えの印は S.tips（12/26：S.hq は秘宝の古い鍵で、混ざると秘宝の枠がこわれた）
  // 赤い円を置く。t は秒、f は体力の割合
@@ -82,7 +82,7 @@ const HB={
    if(!SIM&&(main||R()<.12)){num(e.x+rnd(-20,20),e.y-e.r-20,el===1?'とける！':'氷','#9fdcff',el===1?1.4:1);if(el!==1&&g.icH===3)HB.say('ic','氷の鎧だ。斬りつづければ、割れる');if(el!==1&&g.icH>=6&&!hvJ('homura')&&!(g.icS)){g.icS=1;coach('火の神器なら、ひと太刀で溶けるのに…')}}
    if(e.ic<=0)HB.melt(e,el===1?1:0,HB.who(o,el===1));return .22}
   const dr=g.en.filter(q=>q.tk===1&&!q.dead);if(dr.length&&tg!=='moon'&&tg!=='soul'){k*=.14;if(!SIM&&R()<.08)num(e.x,e.y-e.r-20,'糸に守られている','#d9a0ff',1)}
-  if(e.moe>0){if(main&&e.moe<=MOW){HB.quell(e,HB.who(o));return 1}if(!thru&&!g.st.pw.aura)k*=.4;if(el===2){e.dz=(e.dz||0)+(main?2:tg==='ift'?1.6:.6);if(e.dz>=3){HB.douse(e,HB.who(o,1))}}}
+  if(e.moe>0){if(main&&d.rd&&e.moe<=MOW){HB.quell(e,HB.who(o));return 1}if(!thru&&!g.st.pw.aura)k*=.4;if(el===2){e.dz=(e.dz||0)+(main?2:tg==='ift'?1.6:.6);if(e.dz>=3){HB.douse(e,HB.who(o,1))}}}
   if(e.ar){if(o.cr&&!o.cut)return 1.2;if(o.cut)k*=.55;else if(!thru)k*=.16;else k*=.7;if(!SIM&&R()<.12)num(e.x,e.y-e.r-20,'鎧','#ff8a7a',1)}
   if(e.brk>0)return k; // 崩れ（2倍）は hurtE がかける
   if(e.op>0){k*=OPX2;if(main){if(d.ia){k*=1.35;addBreak(e,34);if(!e.opb){e.opb=1;HB.ki(1,'iai')}wLab('隙に、居合！','#ffd85a')}else if(d.bk){k*=1.15;addBreak(e,8)}}}
@@ -182,14 +182,14 @@ const HB={
  triWin(e){g.triN=(g.triN||0)+1;HB.did('tri','w:tri');e.act=null;e.triO=1;HB.open(e,4/HB.oq(),' ');addBreak(e,40);e.stg=1.1;g.han=g.t+3.4;g.call=null;g.slow=Math.max(g.slow,.9);g.flash=.7;g.shake=26;sfx('brk');sfx('boom');sfx('lv');
   for(let i=0;i<3;i++)g.fx.push({k:'ring',x:e.x,y:e.y,t:-.08*i,d:.7,c:i?'#ffd85a':'#fff',z:220+i*90});parts(e.x,e.y,'#ffd85a',44,520,9);call('半歩でいい。前へ、出ろ。','#ffe9a8',3,'')},
  // 半歩の一太刀：三連を受けきったあとの、さいしょのひと弾き
- han(e,d){g.han=0;const p=P(),q=Math.atan2(d.y2-d.y,d.x2-d.x);if(!e||e.dead||e.km)return;const v=Math.max(0,Math.min(e.max*.1,e.hp-Math.max(1,e.max*kmV(e))));e.hp-=v;g.hanN=(g.hanN||0)+1;
+ han(e,d){g.han=0;const p=P(),q=Math.atan2(d.y2-d.y,d.x2-d.x);if(!e||e.dead||e.km)return;const v=Math.max(0,Math.min(e.max*.1,e.hp-Math.max(1,e.max*(g.sho&&!SIS.free()?SIS.FL:kmV(e)))));e.hp-=v;g.hanN=(g.hanN||0)+1;
   g.stop=.2;g.shake=30;g.flash=.9;g.slow=Math.max(g.slow,.6);sfx('cut');sfx('crit');sfx('brk');sfx('boom');HB.vib([40,30,90]);for(let i=0;i<5;i++)g.fx.push({k:'slash',x:e.x-Math.cos(q)*(300+i*40)+Math.sin(q)*(i-2)*16,y:e.y-20-Math.sin(q)*(300+i*40)-Math.cos(q)*(i-2)*16,x2:e.x+Math.cos(q)*(300+i*40)+Math.sin(q)*(i-2)*16,y2:e.y-20+Math.sin(q)*(300+i*40)-Math.cos(q)*(i-2)*16,t:-.03*i,d:.6,c:i%2?'#ffd85a':'#ffffff',z:2.1-i*.25});
   for(let i=0;i<3;i++)g.fx.push({k:'ring',x:e.x,y:e.y,t:-.06*i,d:.6,c:i?'#ffd85a':'#fff',z:240+i*100});parts(e.x,e.y-20,'#ffffff',36,620,9);parts(e.x,e.y-20,'#ffd85a',36,560,9);g.call=null;call('一閃','#ffffff',1.1,'');if(!SIM&&v>0)num(e.x,e.y-e.r-34,fe(v),'#ffe45e',2.2)},
  /* 見切り：攻撃が当たる直前に、相手へ踏みこむ */
  mikiri(b,d,ia){const p=P(),e=b.e,st=g.st;const T3=HB.tri(e)&&b.z&&b.z.tri;if(T3&&HB.triHit(b))return;p.mk=g.t+.5;g.mkN=(g.mkN||0)+1;g.mks=(g.mks||0)+1;g.mkB=Math.max(g.mkB||0,g.mks);wzN('mk');{const k=b.z&&b.z.mv||e.act&&e.act.k||(e.boss?'':'mob'),o=g.mkv=g.mkv||{};if(k)o[k]=(o[k]||0)+1}p.inv=Math.max(p.inv,.75);p.ult=Math.min(100,p.ult+14);p.hp=Math.min(st.HP,p.hp+st.HP*.04);const mkz=g.zn.filter(z=>z===b.z||z.src===e&&!z.keep&&HB.inz(z,p.x,p.y,60)).slice(0,4);g.zn=g.zn.filter(z=>z!==b.z&&!(z.src===e&&!z.keep));
   const big=e.boss||!(g.mkS>g.t);for(const z of mkz)HB.shat(z);g.stop=big?.075:.03;HB.vib(18);sfx('mk',big?1:0);d.tb2=e;/* 打ち合った一瞬だけ止めて、すぐ斬り抜ける。次の弾きは、いつでも受け付ける */if(big){g.mkS=g.t+1.6;g.cine={t:0,d:e.boss?.5:.32,k:.05,z:e.boss?1.36:1.2,c:'#0a2c7a',a:.62,mk:1};g.flash=.4;g.call=null;call(ia?'神速の見切り':'見切り','#bff4ff',.9)}else wLab('見切り');g.fx.push({k:'ring',x:p.x,y:p.y,t:0,d:.45,c:'#9ff0ff',z:190});for(let i=1;i<4;i++)g.later.push({rt:1,t:i*.05,f:()=>g.fx.push({k:'ring',x:p.x,y:p.y,t:0,d:.14,c:'#9ff0ff',z:60+i*60})});
   if(wl('dodge')>2)for(const q of g.en)if(!q.dead&&!q.boss&&dist(q,p)<330)q.frz=2.6;
-  if(e.boss){const A=e.act,N3=T3?A.n3:0;e.act=null;e.z=0;if(e.hs){HB.ki(1,'mk');if(N3>2){HB.triWin(e);d.tri=1}else if(e.moe>0)HB.douse(e,'w:dodge');else{const yo=e.bi===5&&HB.yom(A?A.k:'mk');if(g.sho&&window.SH)SH.on('mk',A&&A.k);
+  if(e.boss){const A=e.act,N3=T3?A.n3:0;e.act=null;e.z=0;if(e.hs){HB.ki(1,'mk');if(N3>2){HB.triWin(e);d.tri=1}else if(e.moe>0)HB.douse(e,'w:dodge');else{const yo=e.bi===5&&HB.yom(A?A.k:'mk');if(g.sho)SIS.on('mk',A&&A.k);
     // 氷の鎧は、見切りの斬り返しでも割れる（2回で割れる。ひびが入った分は、のこる）
     if(e.ic>0){e.ic-=4;g.icM=1;if(e.ic<=0){HB.melt(e,0,'w:dodge')}else{sfx('ice');parts(e.x,e.y,'#dff6ff',24,380,8);HB.open(e,1.2+(st.pw.dash2?.4:0),'氷に、ひびが入った！')}}
     else if(e.bi===0&&A&&A.k==='charge')HB.topple(e,'w:dodge',2.7+(ia?.6:0)+(st.pw.dash2?.6:0));
@@ -208,7 +208,7 @@ const HB={
   if(st.pw.shura)g.later.push({t:.12,f:()=>slash(D.x,D.y,D.x2,D.y2,m*.5)})},
  /* 主の動き */
  ai(e,dt){SRC=e;const p=P(),dx=p.x-e.x,dy=p.y-e.y,D=Math.hypot(dx,dy)||1;if(e.gd>0)e.gd-=dt;
-  if(e.km){e.face=dx<0?-1:1;return}
+  if(e.km){e.face=dx<0?-1:1;return}if(g.sho&&e.born<=0)SIS.tick(e,dt);
   if(g.first){if(!e.t50&&e.hp<e.max*.5&&e.born<=0&&!(e.op>0)){e.t50=1;e.brk=0;HB.open(e,6,'光る腹！');e.belly=0;if(!SIM)coach('いまだ！ 光る腹へ はじけ');return}}
   else if(e.born<=0&&!e.p2&&!HB.hold(e)&&e.hp<e.max*(g.kd===4?.985:HB.md()>=4?.66:.5)){bossP2(e);return}
   if(e.ttT>0)e.ttT-=dt;if(e.brk>0){e.brk-=dt;/* 危険度4から：崩れが終わると、すぐ立て直して攻めてくる。しばらくは、師匠の技でしか崩せない（続けて崩しつづけて終わらないように） */if(e.brk<=0&&HB.md()>=4&&!g.kd){e.cd=.1;e.ttT=6;if(!SIM)num(e.x,e.y-e.r-44,'立て直した','#ff9a8a',1.3)}return}
@@ -221,7 +221,7 @@ const HB={
   const sp=e.moe>0?88:62;if(D>(e.moe>0?40:130)){e.x+=dx/D*sp*dt;e.y+=dy/D*sp*dt}
   e.cd-=dt*(1+.12*Math.min(5,HB.md()-1));if(e.cd<=0){const L=HB.seq(e);if(g.rvm&&!e.rvq){/* リベンジ：前にいちばん痛かった技から来る */const i=L.findIndex(q=>q[0]===g.rvm);if(i>=0){e.rvq=1;e.sq=i;if(!SIM){call(`前に負けた「${MVN[g.rvm][0]}」`,'#ff9a8a',1.3,'',.2);g.call.z=.66}}}const k=L[e.sq++%L.length];(g.mvN=g.mvN||{})[k[0]]=(g.mvN[k[0]]||0)+1;e.act={k:k[0],N:k[1]||1,t:0,n:0}}},
  // 主ごとの手順。くり返しなので、おぼえれば先が読める。危険度2から技が1つ増え、3からは別の主の技を借りる
- seq(e){const d=HB.md(),q=!!e.p2,X=d>1,Y=d>2;if(g.first)return[['charge'],['charge'],['slam']];if(g.kd===4)return[['charge',2],['moe',2.4],['bolt'],['quake'],['fan',2],['lava'],['slam',2],['pillar']];switch(e.bi){
+ seq(e){const d=HB.md(),q=!!e.p2,X=d>1,Y=d>2;if(g.sho)return SIS.seq(e);if(g.first)return[['charge'],['charge'],['slam']];if(g.kd===4)return[['charge',2],['moe',2.4],['bolt'],['quake'],['fan',2],['lava'],['slam',2],['pillar']];switch(e.bi){
   case 0:return q?[['slam',X?2:1],['charge',3],['quake'],['charge',X?2:1],...(Y?[['lava']]:[])]:[['charge'],['slam'],['charge'],...(X?[['quake']]:[]),...(Y?[['lava']]:[])];
   case 1:return q?[['buki'],['fan',X?2:1],['rain'],['charge'],...(Y?[['bolt']]:[])]:[['fan'],['rain'],['buki'],...(X?[['charge']]:[]),...(Y?[['bolt']]:[])];
   case 2:return q?[['taiko',X?4:3],['bolt'],['cross',X?3:2],['quake']]:[['taiko'],['bolt'],['cross'],...(Y?[['pillar']]:[])];
@@ -301,7 +301,7 @@ const HB={
  // 疾走が氷の柱に当たる：火なら貫く
  wall(p,d){if(!g.wl||!g.wl.length)return null;const fire=g.st.elm===1||g.st.pw.blast||g.st.pw.aura;for(const w of g.wl)if(w.hp>0&&Math.hypot(w.x-p.x,w.y-p.y)<w.r+16&&d.hw!==w){d.hw=w;w.hp-=fire?2:1;parts(w.x,w.y,'#dff6ff',14,300,7);sfx('ice');g.shake=Math.max(g.shake,8);if(w.hp<=0){g.fx.push({k:'boom',x:w.x,y:w.y,t:0,d:.3,c:fire?'#ff9a5a':'#7fd0ff',z:90});for(const e of[...g.en])if(!e.dead&&Math.hypot(e.x-w.x,e.y-w.y)<110+e.r)hurtE(e,fire?3:1.6,{el:fire?1:2,nocrit:1,ch:1});g.wl=g.wl.filter(q=>q!==w);if(!fire&&!d.mk)return w}else if(!fire&&!d.mk)return w}return null},
  // 疾走の着地：火は吹雪に道をあけ、氷は溶岩を凍らせる
- land(p,d){{const e=g.boss;if(e&&e.hs&&!e.dead){const L=g.zn.filter(z=>z.bt&&z.line&&z.mv==='cross'&&z.t>0&&z.t<.5&&HB.cross2(z,{x:d.x,y:d.y,x2:p.x,y2:p.y})&&Math.abs(Math.sin(Math.atan2(z.y2-z.y,z.x2-z.x)-Math.atan2(p.y-d.y,p.x-d.x)))>.75);if(L.length)HB.cutB(e,L,'w:dash',1.2)}}const st=g.st,fire=st.elm===1||st.pw.blast||st.pw.aura||st.pw.erupt,ice=st.elm===2||st.pw.icefoot||st.pw.mirror;if(ice)HB.nami(st.pw.icefoot?'j:koori':st.elm===2?st.w&&st.w.j?'j:'+st.w.j:'e:2':'j:kagami',p.x,p.y,130,1);
+ land(p,d){{const e=g.boss;if(e&&e.hs&&!e.dead&&d.rd){/* 連打では出ない（見切りと同じ、ひと呼吸の間がいる） */const L=g.zn.filter(z=>z.bt&&z.line&&z.mv==='cross'&&z.t>0&&z.t<.5&&HB.cross2(z,{x:d.x,y:d.y,x2:p.x,y2:p.y})&&Math.abs(Math.sin(Math.atan2(z.y2-z.y,z.x2-z.x)-Math.atan2(p.y-d.y,p.x-d.x)))>.75);if(L.length)HB.cutB(e,L,'w:dash',1.2)}}const st=g.st,fire=st.elm===1||st.pw.blast||st.pw.aura||st.pw.erupt,ice=st.elm===2||st.pw.icefoot||st.pw.mirror;if(ice)HB.nami(st.pw.icefoot?'j:koori':st.elm===2?st.w&&st.w.j?'j:'+st.w.j:'e:2':'j:kagami',p.x,p.y,130,1);
   for(const z of g.zn){if(z.bz&&fire){z.safe.push({x:p.x,y:p.y,r:92,fire:1});if(z.safe.length>9)z.safe.shift();if(!SIM)num(p.x,p.y-60,'炎が、吹雪を割る','#ff9a5a',1.3)}
    if(z.pl&&ice&&Math.hypot(z.x-p.x,z.y-p.y)<z.r+90){z.keep=0;parts(z.x,z.y,'#dff6ff',16,260,7);sfx('ice');if(!SIM)num(z.x,z.y-20,'凍った','#8fe3ff',1.2);if(g.boss&&g.boss.hs&&dist(z,g.boss)<230)addBreak(g.boss,8)}}},
  // 雷は、つながった相手へ伝う
@@ -315,7 +315,7 @@ const HB={
  // 1コマごと：柱に体が当たる、残る床にふれる
  tick(dt){const p=P(),mb=HB.mkNow();KR.mi();if(mb){if(g.mbE!==mb.e||g.t-(g.mbT||-9)>.1){g.mbS=g.t;g.mbN=(g.mbN||0)+1;sfx('mkr')}g.mbE=mb.e;g.mbT=g.t}if(g.boss&&g.boss.stg>0)g.boss.stg-=dt;if(g.hz&&g.hz.length&&!(g.ts>0)){for(const h of g.hz){h.t-=dt;if(h.t>0)HB.burn(h.z)}g.hz=g.hz.filter(h=>h.t>0)}for(const w of g.wl||[]){w.t+=dt;if(!p.dash&&!p.leap){const d=Math.hypot(p.x-w.x,p.y-w.y)||1,m=w.r+13;if(d<m){p.x=w.x+(p.x-w.x)/d*m;p.y=w.y+(p.y-w.y)/d*m}}}
   for(const z of g.zn){if(!z.keep&&z.keep!==0)continue;z.t=99;if(z.fol){if(z.fol.dead||!(z.fol.moe>0)){z.keep=0}else{z.x=z.fol.x;z.y=z.fol.y}}z.keep-=dt;if(z.keep<=0){z.t=0;z.line=1;z.nop=1;continue}z.m0-=dt;if(z.m0<=0&&!p.leap&&!p.dash&&!g.st.pw.aura&&Math.hypot(z.x-p.x,z.y-p.y)<z.r+2){g.lmv=z.fol?'moe':'lava';hurtP(0,z.x,z.y,z.fol?'moe':'zone',0,z.src,z.f)}}
-  {const Q=g.en.filter(l=>l.lamp&&!l.dead);if(Q.length&&Q.every(l=>l.dk)){Q[0].dk=0;g.fx.push({k:'ring',x:Q[0].x,y:Q[0].y,t:0,d:.4,c:'#ffd85a',z:120});sfx('coin')}}
+  {const Q=g.en.filter(l=>l.lamp&&!l.dead);if(Q.length&&Q.every(l=>l.dk)){Q[0].dk=0;g.fx.push({k:'ring',x:Q[0].x,y:Q[0].y,t:0,d:.4,c:'#ffd85a',z:120});sfx('drop',2)}}
   for(const l of g.en)if(l.lamp&&!l.dead&&g.boss){const b=g.boss;l.la=(l.la||0)+dt*.7;const x=b.x+Math.cos(l.la)*205,y=b.y+Math.sin(l.la)*205;l.x+=(clamp(x,70,WW-70)-l.x)*Math.min(1,dt*2.4);l.y+=(clamp(y,130,WH-90)-l.y)*Math.min(1,dt*2.4)}},
  /* 目に見えている正しい動き（自動で遊ばせて測る時だけ使う） */
  hint(){const e=g.boss,p=P();if(!e||e.dead||!e.hs)return null;if(g.kd===3&&e.ic>0&&!(e.op>0)&&!e.km&&!(p.cl>0)&&dist(e,p)<330)return{k:'leap'};const D=dist(e,p),aw=(x,y,r)=>{const q=Math.atan2(p.y-y,p.x-x);return{x:clamp(x+Math.cos(q)*r,60,WW-60),y:clamp(y+Math.sin(q)*r,100,WH-80)}};

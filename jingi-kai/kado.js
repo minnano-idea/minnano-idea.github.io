@@ -38,19 +38,20 @@ const KADO={
  nx:()=>{const n=KADO.jo();return n&&!ch2()?n+1:0},
  ti:i=>TRI[i-1],nm:i=>`第${JNK[i-1]}の錠`,
  // 試練に入る。bf＝主の前から（負けた時のもう一度）
- go(i,bf){const t=TRI[i-1];S.area=t.a;S.dg=1;KQ={i,a:t.a,lv:clamp(LVe(),24,130),bf:bf?1:0,go:1};
+ go(i,bf,rd){const t=TRI[i-1];S.area=t.a;S.dg=1;KQ={i,a:t.a,lv:clamp(LVe(),24,130),bf:bf?1:0,go:1,rd:rd?1:0}; // rd＝試練の再戦（shisho.js。記録は差し替えてある）
+  
   if(t.lx){const id=S.id;KQ.lx={};t.lx.forEach((j,n)=>{const own=j==='mumei'&&S.inv.find(x=>x.j===j),it=own||Object.assign(makeItem(KQ.lv,4,{j}),{id:-20-n});KQ.lx[it.k]=it});S.id=id}
   save();start(t.a,1)},
  // 門の光：力の下限と上限。calc() の最後で呼ぶ
  norm(s){const L=[0,0,2,3,3,1.35][KQ.i],r=kpw(s,KQ.a,1)*kmBase(KQ.a,1)*KMB;KQ.ov=clamp(Math.pow(r/L/2,.55),1,2.4);/* おさえた分は、力くらべで返す */s.ATK*=clamp(r,L,L*2)/r*(1+(KQ.i===4?.11:.06)*Math.min(8,S.kdl||0));const h=eDM0(KQ.lv)*8/(1+s.def/(14*G(KQ.lv)+20));s.HP=clamp(s.HP,h/.95,h/.62)},
  // start() の中から
- set(){const t=TRI[KQ.i-1];g.kd=KQ.i;g.hy=0;g.wave=KQ.bf?3:2;g.md=[0,0,2,2,3,5][KQ.i];g.abn=1;g.aim0=null;g.nuJ=null;if(t.bo){g.boon={};for(const k of t.bo)g.boon[k]=1;g.st=calc(S.eq,g.boon)}g.p.hp=g.st.HP;
-  if(!SIM){call(t.n,'#ffd85a',2.4,KADO.nm(KQ.i));g.later.push({t:2.6,f:()=>coach(t.w[KQ.i===2||KQ.i===3?1:0])})}},
+ set(){const t=TRI[KQ.i-1];g.kd=KQ.i;if(KQ.rd)g.rd=g.esc=1;g.hy=0;g.wave=KQ.bf?3:2;g.md=[0,0,2,2,3,5][KQ.i];g.abn=1;g.aim0=null;g.nuJ=null;if(t.bo){g.boon={};for(const k of t.bo)g.boon[k]=1;g.st=calc(S.eq,g.boon)}g.p.hp=g.st.HP;
+  if(!SIM){call(t.n,'#ffd85a',2.4,KQ.rd?'試練の再戦':KADO.nm(KQ.i));g.later.push({t:2.6,f:()=>coach(t.w[KQ.i===2||KQ.i===3?1:0])})}},
  // 試練の知らせ（ホーム・タイトル・結果で使う）
  card:(i,id)=>{const t=TRI[i-1];return`<button id="${id}" class="nxt ktc" style="--a:${A[t.a].a}"><i style="background-image:url(art/g${t.a}.webp)"></i><img src="art/b${t.a}.webp" alt=""><span><small>${KADO.nm(i)}</small><b>${t.n}</b><em>${t.s}</em></span></button>`},
  pop(i){const t=TRI[i-1],o=pop(`<div class="ktp"><img src="art/b${t.a}.webp" alt=""><div><small>${KADO.nm(i)}　${KADO.locks(i-1)}</small><h2 class="ph">${t.n}</h2><p>${t.g}</p></div></div>${t.lx||t.bo?`<div class="ktl">${(t.lx||[]).map(j=>`<span><img src="${iicon({j})}" alt=""><b>${j==='mumei'?'無銘':sn(j)}</b><small>${j==='mumei'?'カイの刀':'門が貸す'}</small></span>`).join('<i>＋</i>')}${(t.bo||[]).map(k=>{const q=BOON.find(x=>x.k===k);return`<span class="bo" style="--c:${q.c}"><u>${q.g}</u><b>${q.n}</b><small>加護</small></span>`}).join('<i>＋</i>')}</div>`:''}<ul class="ktw">${t.w.map(x=>`<li>${x}</li>`).join('')}</ul><p class="lead">門の光が、力を貸す。いまのカイのままで、挑める。</p><div class="row"><button class="pri" id="kt1">挑む</button></div>`);$('#kt1').onclick=()=>{o.hidden=true;KADO.go(i)}},
  // 試練のあと
- end(r,win){const i=r.kd,t=TRI[i-1],b=B[t.a];if(win)gain(need(S.lv));KQ=null;g=null;mood='home';LOAN=null;for(const q of['#bossbar','#coach','#say'])$(q).hidden=true;$('#toasts').innerHTML='';
+ end(r,win){if(r.rd)return RD.end(r,win);const i=r.kd,t=TRI[i-1],b=B[t.a];if(win)gain(need(S.lv));KQ=null;g=null;mood='home';LOAN=null;for(const q of['#bossbar','#coach','#say'])$(q).hidden=true;$('#toasts').innerHTML='';
   if(win){if(KADO.jo()<i){S.jko=i;S.jo=i;addGy(dgGy(i),KADO.nm(i))}delete S.kdl}else S.kdl=(S.kdl||0)+1;
   if(win&&!r.mcT)S.bestCombo=Math.max(S.bestCombo||0,r.maxCombo);save();if(SIM){window.__res={win,t:r.t,kd:i,hp:r.p.hp/r.st.HP,lv:r.lv,boss:r.boss?r.boss.hp/r.boss.max:1};return}
   const LT=r.loot.sort((x,y)=>y.r-x.r),lt=LT.length?`<div class="loot">${LT.slice(0,5).map(x=>`<div class="op">${card(x)}</div>`).join('')}</div>`:'',lv=`<div class="rm"><div class="rlv"><span>レベル <b>${LV()}</b>${LV()>r.lv0?`<em>${LV()-r.lv0}つ上がった</em>`:''}${r.gy>0?`<em class="gyp">福玉 +${r.gy}</em>`:''}</span><div class="bar"><i style="width:${xpP()}%"></i></div></div></div>`;
@@ -64,9 +65,10 @@ const KADO={
  pw:()=>[1,.88,.76,.64,.54,.45,.38,.32,.27][Math.min(8,S.kdl||0)]*(g.kd>3?.8:1)*(g.kd===4?1-.05*Math.min(8,S.kdl||0):1),
  locks:n=>`<span class="jol">${[0,1,2,3,4].map(i=>`<i class="${i<n?'on':''}"></i>`).join('')}</span>`,
  // 錠がひとつ外れる場面
- open(n,cb,tri){const o=$('#pro'),L=n===5&&tri?JO5:JOL[n-1];if(!L)return cb();mood='quiet';o.onpointerdown=o.onpointerup=o.onpointermove=o.onpointercancel=null;o.className='ov tal2 jo';o.innerHTML='<img class="tb" src="art/c3.webp" alt="天喰いの門"><div class="jog"></div><div class="tt"></div>';o.hidden=false;sfx('slow');let i=-1,at=0;const me=o.firstChild,ok=()=>!o.hidden&&me.isConnected;
+ // vw＝あとから見返す時（錠の絵は出さない）
+ open(n,cb,tri,vw){const o=$('#pro'),L=n===5&&tri?JO5:JOL[n-1];if(!L)return cb();mood='quiet';o.onpointerdown=o.onpointerup=o.onpointermove=o.onpointercancel=null;o.className='ov tal2 jo';o.innerHTML='<img class="tb" src="art/c3.webp" alt="天喰いの門"><div class="jog"></div><div class="tt"></div><button class="txt jsk">とばす</button>';o.hidden=false;sfx('slow');let i=-1,at=0;const me=o.firstChild,ok=()=>!o.hidden&&me.isConnected;o.querySelector('.jsk').onclick=()=>{i=L.length-1;at=0;nx()};
   const nx=()=>{const t=performance.now();if(t-at<450)return;at=t;if(++i<L.length){const [w,x,c]=L[i];$('#pro .tt').innerHTML=`<div class="${c||''}">${w?`<small>${w}</small>`:''}<p>${x.replace('\n','<br>')}</p></div><i></i>`;if(c==='m'){tone(98,88,1.6,.12,'triangle');o.querySelector('.jog').classList.add('on')}else sfx('ui');return}
-   o.onclick=null;$('#pro .tt').innerHTML=`<div class="job">${KADO.locks(n-1)}<h2>${n<5?'門の錠が、ひとつ外れた':'最後の錠が、外れた'}</h2><p class="s">${n<5?`つぎは「<b>${TRI[n].n}</b>」。あと${5-n}つ`:'門が、ひらく'}</p><button class="pri big" id="jo1">${"つづける"}</button></div>`;setTimeout(()=>{if(!ok())return;const e=o.querySelectorAll('.jol i')[n-1];if(e)e.className='on nw';sfx('brk');sfx('forge');navigator.vibrate&&navigator.vibrate([40,30,120])},620);$('#jo1').onclick=()=>{o.hidden=true;o.innerHTML='';cb()}};
+   o.onclick=null;const sk=o.querySelector('.jsk');if(sk)sk.remove();if(vw){o.hidden=true;o.innerHTML='';return cb()}$('#pro .tt').innerHTML=`<div class="job">${KADO.locks(n-1)}<h2>${n<5?'門の錠が、ひとつ外れた':'最後の錠が、外れた'}</h2><p class="s">${n<5?`つぎは「<b>${TRI[n].n}</b>」。あと${5-n}つ`:'門が、ひらく'}</p><button class="pri big" id="jo1">${"つづける"}</button></div>`;setTimeout(()=>{if(!ok())return;const e=o.querySelectorAll('.jol i')[n-1];if(e)e.className='on nw';sfx('brk');sfx('forge');navigator.vibrate&&navigator.vibrate([40,30,120])},620);$('#jo1').onclick=()=>{o.hidden=true;o.innerHTML='';cb()}};
   o.onclick=e=>{if(!e.target.closest('button'))nx()};nx()},
  /* 主を倒したあと、結果の画面の前にはさむ場面。はさんだら true（終わったら again() で続ける） */
  after(r,again){if(r.area!==5||r.om||r.ev||r.fs)return false;
