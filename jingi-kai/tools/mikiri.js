@@ -1,0 +1,23 @@
+// 見切りの受付テスト：青い輪の表示と、弾いた時の判定が、いつも同じか。PORT=版 node tools/mikiri.js
+const {chromium}=require('playwright');const PORT=process.env.PORT||8765;
+(async()=>{const b=await chromium.launch(),p=await b.newPage();p.setDefaultTimeout(0);p.on('pageerror',e=>console.log('ERR',e.message,(e.stack||'').split('\n')[1]));await p.addInitScript(()=>{window.NOTOUR=1});await p.goto(`http://localhost:${PORT}/jingi-kai/`);await p.waitForTimeout(500);
+const r=await p.evaluate(()=>{const J=__J,HB=J.HB,out={};let sd=7;const rng=()=>{sd|=0;sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};Math.random=rng;
+ const mk=(a,o={})=>{J.SIM=true;const S=J.fresh();J.S=S;Object.assign(S,{intro:true,tut:4,ttl:1,lv:12,hi:12,waza:{dash:1,dodge:1,spin:1,iai:1,leap:1,back:1},tal:o.wr?{w_dodge:o.wr}:{}});for(let i=0;i<6;i++)S.clear[i]=1;for(const [k,q] of [['w',{wt:'katana'}],['h'],['b'],['f'],['c'],['c']]){const it=J.makeItem(12,1,Object.assign({k},q||{}));it.el=0;it.af=[];S.inv.push(it)}if(o.senri){const it=J.makeItem(12,4,{j:'senri'});S.inv.push(it);S.jdex.senri=1}J.ready(1);if(o.senri)S.eq.f=S.inv.find(i=>i.j==='senri').id;J.WZ='s';J.start(a,1);const g=J.g;g.first=false;g.q=[];g.en=[];g.wave=3;for(let i=0;i<400&&!(g.boss&&g.boss.born<=0);i++)J.step(1/60);return g};
+ // 青い輪（画面と同じ計算）。前の版には mkNow が無いので、前の版の描く条件をそのまま使う
+ const blue=g=>{if(HB.mkNow)return !!HB.mkNow();const W=.27;return g.zn.some(z=>z.keep==null&&!z.bz&&!z.nop&&z.t<W&&HB.inz(z,g.p.x,g.p.y,16))};
+ // 1：同じ敵・同じ場所・同じ向き・当たる0.12秒前。前の疾走からの間だけを変える
+ out.iv=[.1,.2,.25,.3,.35,.37,.4,.5,.8,2].map(v=>{const g=mk(0),P=g.p,B=g.boss;P.x=450;P.y=700;B.x=450;B.y=560;B.act=null;B.cd=99;g.zn=[{src:B,own:1,x:450,y:690,r:120,t:.12,m:1,d:0,f:.1,c:'#fff'}];P.dash=null;P.dt0=g.t-v;const bl=blue(g);J.dash(0,-1);return{v,bl,ok:!!(P.dash&&P.dash.mk)}});
+ // 2：ふつうの戦いの中で、ためし続ける。1コマごとに「青か」と「いま相手へ弾いたら見切れるか」をくらべる
+ out.rnd={};for(const [nm,o] of [['ふつう',{}],['見切りの伝授',{wr:1}],['千里',{senri:1}]])for(const fps of [60,30,20]){let n=0,bad1=0,bad2=0,bf=0,wd=0,wok=0,side=0,sideOk=0;for(let a=0;a<6;a++){const g=mk(a,o);let nd=0,T=0;while(T<40&&J.g===g){const dt=1/fps;T+=dt;const P=g.p;P.hp=g.st.HP;if(g.boss.hp<g.boss.max*.4)g.boss.hp=g.boss.max;if(g.state==='pause'||g.state==='boon')g.state='play';if(g.state!=='play')break;
+    if(!(g.boss.km)&&!P.dash&&!P.leap){const bl=blue(g);const t=HB.mkT?HB.mkT(HB.mkW()):null;const e=t?t.e:g.boss;const ax=e.x-P.x,ay=e.y-P.y,L=Math.hypot(ax,ay)||1;n++;if(bl)bf++;
+      // 写しを取り、相手の方へ弾いた結果だけ見て、もどす
+      const sv={x:P.x,y:P.y,dash:P.dash,inv:P.inv,mk:P.mk,ult:P.ult,hp:P.hp,dt0:P.dt0,ld:P.ld,iai:P.iai,ang:P.ang,face:P.face,buf:P.buf,mt:P.mt,lt:P.lt},gz=g.zn.slice(),G0={mkN:g.mkN,mkS:g.mkS,cine:g.cine,ki:g.ki,kiT:g.kiT,stop:g.stop,flash:g.flash,call:g.call,wk:g.wk,shake:g.shake,opT:g.opT},ba={act:g.boss.act,op:g.boss.op,opM:g.boss.opM,br:g.boss.br,brk:g.boss.brk,brM:g.boss.brM,z:g.boss.z,moe:g.boss.moe,dz:g.boss.dz,cd:g.boss.cd,sq:g.boss.sq},E0=g.en.map(q=>[q,q.run,q.wind]),lt=g.later.length,fx=g.fx.length,hz=g.hz,mkE=g.mkE&&{...g.mkE};
+      const tr=(x,y)=>{J.dash(x,y);const ok=!!(P.dash&&P.dash.mk);Object.assign(P,sv);if(!sv.dash)P.dash=null;Object.assign(g,G0);g.zn=gz.slice();Object.assign(g.boss,ba);E0.forEach(([q,r,w])=>{q.run=r;q.wind=w});g.later.length=lt;g.fx.length=Math.min(g.fx.length,fx);g.hz=hz;if(mkE)g.mkE=mkE;return ok};
+      const ok=tr(ax/L,ay/L);if(bl&&!ok)bad1++;if(!bl&&ok)bad2++;if(bl&&L>62){wd++;if(tr(-ax/L,-ay/L))wok++;side++;if(tr(-ay/L,ax/L))sideOk++}}
+    nd-=dt;if(nd<=0){nd=.25+rng()*.9;const q=rng()*6.283;J.dash(Math.cos(q),Math.sin(q))}J.step(dt)}if(J.g)J.g.state='x'}out.rnd[nm+' '+fps+'コマ']={n,bf,bad1,bad2,wd,wok,side,sideOk}}
+ // 3：連打（間 IV 秒、相手の方へ弾き続ける）で、見切りが出る回数（40秒×6主）
+ out.mash=[.1,.15,.2,.25,.3,.35,.4,.5].map(iv=>{let k=0,n=0;for(let a=0;a<6;a++){const g=mk(a);let nd=0,T=0;while(T<40&&J.g===g&&g.state!=='win'){T+=1/60;const P=g.p;P.hp=g.st.HP;if(g.boss.hp<g.boss.max*.4)g.boss.hp=g.boss.max;if(g.state==='pause'||g.state==='boon')g.state='play';if(g.state!=='play')break;nd-=1/60;if(nd<=0){nd=iv;const e=g.boss;J.dash(e.x-P.x,e.y-P.y);n++}J.step(1/60)}k+=g.mkN||0;if(J.g)J.g.state='x'}return{iv,k,n}});
+ return out});
+console.log('1) 当たる0.12秒前、前の疾走からの間を変える（青い輪 / 見切り）');for(const o of r.iv)console.log(`   ${o.v.toFixed(2)}秒  青 ${o.bl?'出る':'出ない'}  見切り ${o.ok?'成功':'失敗'}  ${o.bl===o.ok?'一致':'★ずれ'}`);
+console.log('2) 六柱の戦いの中で、1コマごとにくらべる');for(const k in r.rnd){const o=r.rnd[k];console.log(`   ${k}: ${o.n}コマ（青 ${o.bf}）  青なのに失敗 ${o.bad1}  青でないのに成功 ${o.bad2}  逆向きで成功 ${o.wok}/${o.wd}  真横で成功 ${o.sideOk}/${o.side}`)}
+console.log('3) 主へ向けて連打した時の見切り（6主 各40秒）');console.log('   '+r.mash.map(o=>`${o.iv}秒ごと ${o.k}回/${o.n}弾き`).join('　'));await b.close()})();

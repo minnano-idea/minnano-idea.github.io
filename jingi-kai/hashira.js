@@ -7,13 +7,14 @@
    神器の効き目は、火＝氷をとかす・氷＝炎を消す・雷＝つながりを伝う（どれも、無くても技で越えられる） */
 const HASHIRA=1;
 const HOT=.24,MKW=.27,MKC=.36,GUARD=.42,OPX2=2.6; // MKW:見切れる時間 MKC:前の疾走からこれだけ間があいていること（連打では出ない） GUARD:隙でない時の傷 OPX2:隙の時の傷
+const MKX={hay:'早い！　青くなるまで待て',ren:'連打では出ない。ひと呼吸 待て',muki:'敵の方へ はじけ！',oso:'遅い！　青くなったら、すぐ'};
 const HB={
  on:e=>!!e&&!!e.hs,
  // 主の体力の倍率：隙に斬れば短く、隙でない所を斬りつづけると長い（前は、技を1つも見ないうちに倒れていた）
  hp:(a,d)=>(window.__HB||[2.4,3,2.5,3.4,1.9,4.5])[a]*(1-.065*(d-1)),
  can:()=>typeof g.area==='number'&&g.area<6&&!(g.om&&g.om.b)&&!g.pro&&!g.ev&&!g.fs&&!(g.trial>0)&&!g.esc,
  init(e){if(!HB.can())return;e.hs=1;e.op=0;e.sq=0;e.cd=1.1;e.pa=0;g.wl=[];g.ki=0;const f=HB.in[e.bi];f&&f(e)},
- say(k,t){if(SIM||!g)return;S.hq=S.hq||{};if(S.hq[k])return;S.hq=Object.assign({},S.hq,{[k]:1});coach(t)},
+ say(k,t){if(SIM||!g)return;if((S.tips||{})[k])return;S.tips=Object.assign({},S.tips,{[k]:1});coach(t)}, // 見せた教えの印は S.tips（12/26：S.hq は秘宝の古い鍵で、混ざると秘宝の枠がこわれた）
  // 赤い円を置く。t は秒、f は体力の割合
  zc(e,x,y,r,t,f,o){const z={src:e,own:1,mv:e.act&&e.act.k,x:clamp(x,30,WW-30),y:clamp(y,60,WH-30),r,t,m:t,d:0,f,c:B[e.bi].col,...o};g.zn.push(z);return z},
  // 赤い線（時間がきたら、線の上が当たる）
@@ -93,20 +94,44 @@ const HB={
   for(let i=g.en.filter(q=>q.gr&&!q.dead).length;i<2;i++){const q=spawnE(10,clamp(e.x+(i?130:-130),90,WW-90),clamp(e.y+70,150,WH-110));q.gr=1;q.sh=0;q.max=q.hp=eHP(g.lv)*7}},
  // 真の姿になった時
  p2(e){e.op=0;e.act=null;e.moe=0;e.sq=0;g.zn=g.zn.filter(z=>!z.own);g.wl=[];e.kmT=.35;if(e.bi===1)e.ic=HB.icN();if((e.bi===5||g.dg>=5)&&has('leap'))e.ar=1;if(e.bi===4){e.ar=1;HB.lamp(e)}for(const q of g.en)if(q.tk)q.dead=1},
- /* 当たる直前の攻撃を探す。踏みこむ向きが、相手の方なら「見切り」 */
- threat(ax,ay){const p=P(),W=MKW*(wl('dodge')?1.25:1)*(g.st.pw.dash2?1.3:1);let b=null;const hit=(e,t,z)=>{if(!b||t<b.t)b={e,t,z}};
+ /* ===== 見切りの受付 =====
+    青い輪を出す・弾いた時に決める・早い遅いを教える、の3つは、かならず下の同じ計算を使う（表示と判定がずれないように） */
+ mkW:()=>MKW*(wl('dodge')?1.25:1)*(g.st.pw.dash2?1.3:1),
+ // いま、見切りを受け付けるか（前の疾走からの間・動きの途中・見切った直後）。居合の構えからなら、間はいらない
+ mkRest:()=>{const p=P();return p.iai?0:Math.max(0,MKC-(g.t-(p.dt0==null?-9:p.dt0)))},
+ mkOk(){const p=P();return has('dodge')&&g.state==='play'&&!p.dash&&!p.leap&&!(p.mk>g.t)&&!(g.freeze>0)&&!kmUp()&&HB.mkRest()<=0},
+ // 青い輪が出る条件：受け付けていて、W 秒のうちにカイへ当たる攻撃がある
+ mkNow(){return HB.mkOk()?HB.mkT(HB.mkW()):null},
+ // その向きに弾けば見切れるか（相手の方へ、左右55度まで）
+ mkDir(b,ax,ay){const p=P(),dx=b.e.x-p.x,dy=b.e.y-p.y,D=Math.hypot(dx,dy);return D<=62||(dx*ax+dy*ay)/D>=.57},
+ threat(ax,ay){const b=HB.mkNow();return b&&HB.mkDir(b,ax,ay)?b:null},
+ // 見切れなかったわけ（弾いた瞬間におぼえ、当たった時だけ見せる）：hay 早い／ren 連打／muki 向き／oso 遅い
+ mkMiss(ax,ay){const p=P();if(!has('dodge')||!g.zn.length&&!(g.boss&&g.boss.act))return;const W=HB.mkW(),b=HB.mkT(W+.55);if(!b)return;const d=HB.mkDir(b,ax,ay);p.mt=d?{e:b.e,t:g.t,w:b.t>W?'hay':'ren'}:HB.mkNow()?{e:b.e,t:g.t,w:'muki'}:null},
+ mkHit(src){const p=P(),m=p.mt,E0=g.mkE=g.mkE||{hay:0,ren:0,muki:0,oso:0};if(!has('dodge'))return'';if(m&&m.e===src&&g.t-m.t<1){p.mt=null;E0[m.w]++;return MKX[m.w]}
+  if(g.mbE===src&&g.t-(g.mbT||-9)<.12)p.lt={e:src,t:g.t};return''},
+ // 当たったすぐあとに、相手へ弾いた＝遅かった
+ mkLate(ax,ay){const p=P(),l=p.lt;if(!l||g.t-l.t>.3||l.e.dead){p.lt=null;return}if(!HB.mkDir(l,ax,ay))return;p.lt=null;g.mkE.oso++;if(g.hs)g.hs.t1=MKX.oso;else if(!SIM)num(p.x,p.y+62,MKX.oso,'#fff',1)},
+ // カイに当たる攻撃のうち、W 秒のうちに来る、いちばん早いもの
+ mkT(W){const p=P();let b=null;const hit=(e,t,z)=>{if(e&&!e.dead&&(!b||t<b.t))b={e,t,z}};
   for(const z of g.zn){if(z.keep||z.nop||z.t<=0||z.t>W||z.bz)continue;if(z.line&&!z.hl)continue;if(HB.inz(z,p.x,p.y,16))hit(z.src,z.t,z)}
   for(const e of g.en){if(e.dead||e.born>0)continue;const D=dist(e,p),a=e.act;
    if(e.boss&&a&&(a.ph===1||a.ph===2)&&a.rx!=null){const t=(a.ph===1?a.w:0)+Math.max(0,D-e.r-14)/(a.sp||770),s=Math.abs(-(p.x-e.x)*a.ry+(p.y-e.y)*a.rx),f=(p.x-e.x)*a.rx+(p.y-e.y)*a.ry;if(t<=W&&f>0&&s<e.r+34)hit(e,t)}
    else if(!e.boss&&e.rx!=null&&(e.run>0||e.wind>0&&e.wind<.12&&e.d.ai==='charge')){const t=Math.max(0,D-e.r-14)/430,s=Math.abs(-(p.x-e.x)*e.ry+(p.y-e.y)*e.rx),f=(p.x-e.x)*e.rx+(p.y-e.y)*e.ry;if(t<=W&&f>0&&s<e.r+26)hit(e,t)}}
-  if(!b||!b.e||b.e.dead)return null;const dx=b.e.x-p.x,dy=b.e.y-p.y,D=Math.hypot(dx,dy);if(D>62&&(dx*ax+dy*ay)/D<.57)return null;return b},
+  return b},
  inz(z,x,y,m=6){if(z.line){const dx=z.x2-z.x,dy=z.y2-z.y,l=Math.hypot(dx,dy)||1,f=clamp(((x-z.x)*dx+(y-z.y)*dy)/l,0,l);return Math.hypot(x-z.x-dx/l*f,y-z.y-dy/l*f)<z.w+m}const d=Math.hypot(x-z.x,y-z.y);return z.dn?d<z.r+m&&d>z.dn-4:d<z.r+m},
  /* 見切り：攻撃が当たる直前に、相手へ踏みこむ */
- mikiri(b,d,ia){const p=P(),e=b.e,st=g.st;p.mk=g.t+.5;g.mkN=(g.mkN||0)+1;p.inv=Math.max(p.inv,.75);p.ult=Math.min(100,p.ult+14);p.hp=Math.min(st.HP,p.hp+st.HP*.04);g.zn=g.zn.filter(z=>z!==b.z&&!(z.src===e&&!z.keep));
-  const big=e.boss||!(g.mkS>g.t);if(big){g.mkS=g.t+1.6;g.cine={t:0,d:e.boss?.62:.34,k:.05,z:e.boss?1.4:1.2,c:'#0a2c7a',a:.62,mk:1};g.flash=.4;g.call=null;call(ia?'神速の見切り':'見切り','#bff4ff',1);sfx('slow')}else wLab('見切り');sfx('ice');sfx('forge');g.fx.push({k:'ring',x:p.x,y:p.y,t:0,d:.45,c:'#9ff0ff',z:190});for(let i=1;i<4;i++)g.later.push({rt:1,t:i*.05,f:()=>g.fx.push({k:'ring',x:p.x,y:p.y,t:0,d:.14,c:'#9ff0ff',z:60+i*60})});
+ mikiri(b,d,ia){const p=P(),e=b.e,st=g.st;p.mk=g.t+.5;g.mkN=(g.mkN||0)+1;p.inv=Math.max(p.inv,.75);p.ult=Math.min(100,p.ult+14);p.hp=Math.min(st.HP,p.hp+st.HP*.04);const mkz=g.zn.filter(z=>z===b.z||z.src===e&&!z.keep&&HB.inz(z,p.x,p.y,60)).slice(0,4);g.zn=g.zn.filter(z=>z!==b.z&&!(z.src===e&&!z.keep));
+  const big=e.boss||!(g.mkS>g.t);for(const z of mkz)HB.shat(z);g.stop=big?.075:.03;HB.vib(18);sfx('mk',big?1:0);d.tb2=e;/* 打ち合った一瞬だけ止めて、すぐ斬り抜ける。次の弾きは、いつでも受け付ける */if(big){g.mkS=g.t+1.6;g.cine={t:0,d:e.boss?.5:.32,k:.05,z:e.boss?1.36:1.2,c:'#0a2c7a',a:.62,mk:1};g.flash=.4;g.call=null;call(ia?'神速の見切り':'見切り','#bff4ff',.9)}else wLab('見切り');g.fx.push({k:'ring',x:p.x,y:p.y,t:0,d:.45,c:'#9ff0ff',z:190});for(let i=1;i<4;i++)g.later.push({rt:1,t:i*.05,f:()=>g.fx.push({k:'ring',x:p.x,y:p.y,t:0,d:.14,c:'#9ff0ff',z:60+i*60})});
   if(wl('dodge')>2)for(const q of g.en)if(!q.dead&&!q.boss&&dist(q,p)<330)q.frz=2.6;
   if(e.boss){e.act=null;e.z=0;if(e.hs){HB.ki(1);if(e.moe>0)HB.douse(e);else HB.open(e,(e.bi===5?1.9:1.6)+(ia?.7:0)+(st.pw.dash2?.7:0),'体勢がくずれた！')}addBreak(e,e.hs?30:16)}else e.run=e.wind=0;
   if(!S.mk1&&!SIM){S.mk1=1;save()}},
+ vib(v){if(!SIM&&navigator.vibrate)try{navigator.vibrate(v)}catch(e){}},
+ // 見切った攻撃が、くだけ散る
+ shat(z){if(SIM)return;const n=z.line?10:14;for(let i=0;i<n;i++){const a=i/n*TAU,x=z.line?z.x+(z.x2-z.x)*Math.min(.6,i/n):z.x+Math.cos(a)*Math.min(z.r,220),y=z.line?z.y+(z.y2-z.y)*Math.min(.6,i/n):z.y+Math.sin(a)*Math.min(z.r,220)*.82;parts(x,y,i%2?'#7fd8ff':'#ffffff',2,190,6)}},
+ // 斬り返しが相手に入った瞬間：大きな十字の太刀筋・よろける・金の光がはじける
+ mkEnd(d){const e=d.tb2,p=P();if(!e||e.dead)return;const a=Math.atan2(d.y2-d.y,d.x2-d.x),b=e.boss;g.stop=Math.max(g.stop,b?.1:.06);g.shake=Math.max(g.shake,b?20:12);sfx('mkc');HB.vib(b?[30,20,45]:25);
+  for(const [q,w,c] of [[0,b?2.2:1.4,'#ffffff'],[1.1,b?1.5:1,'#8fe8ff'],[-1.1,b?1.5:1,'#ffe45e']]){const l=b?230:120;g.fx.push({k:'slash',x:e.x-Math.cos(a+q)*l,y:e.y-20-Math.sin(a+q)*l,x2:e.x+Math.cos(a+q)*l,y2:e.y-20+Math.sin(a+q)*l,t:q?-.04:0,d:.34,c,z:w})}
+  if(b){e.stg=.55;e.stx=Math.cos(a);e.x=clamp(e.x+Math.cos(a)*26,60,WW-60);e.y=clamp(e.y+Math.sin(a)*26,120,WH-70);g.fx.push({k:'ring',x:e.x,y:e.y-20,t:0,d:.45,c:'#ffd85a',z:230});parts(e.x,e.y-20,'#ffd85a',22,420,8)}},
  // 見切りの反撃：身につけている神器の技が、いっしょに飛び出す
  counter(D,m){const st=g.st;let n=0;HB.cb('mk',D);for(const k of ['blast','shatter','chain','dragon','moon','star','soul','erupt','tide','gale','thorn','fist','warp','sun']){if(!st.pw[k]||n>=2)continue;n++;KF[k](D,k==='fist'?2:4,1.6*(st.ak?st.ak(k):1))}
   if(st.pw.guts||st.pw.mirror||st.pw.turret||st.pw.aura){n++;g.later.push({t:.05,f:()=>boom(P().x,P().y,190,3.2,'#ffd85a',st.elm)})}
@@ -197,7 +222,7 @@ const HB={
  // はじめのゴウラはやさしく、アマツは重い。同じ相手に負けるほど、くやしさで傷が浅くなる
  pow(){if(g.pw0==null){const o=rvO(g.area,g.dg);g.pw0=(g.first?.5:g.area===5?1.35:1)*[1,.88,.76,.66,.58][Math.min(4,o?o.n:0)]}return g.pw0},
  // 1コマごと：柱に体が当たる、残る床にふれる
- tick(dt){const p=P();if(g.hz&&g.hz.length&&!(g.ts>0)){for(const h of g.hz){h.t-=dt;if(h.t>0)HB.burn(h.z)}g.hz=g.hz.filter(h=>h.t>0)}for(const w of g.wl||[]){w.t+=dt;if(!p.dash&&!p.leap){const d=Math.hypot(p.x-w.x,p.y-w.y)||1,m=w.r+13;if(d<m){p.x=w.x+(p.x-w.x)/d*m;p.y=w.y+(p.y-w.y)/d*m}}}
+ tick(dt){const p=P(),mb=HB.mkNow();if(mb){if(g.mbE!==mb.e||g.t-(g.mbT||-9)>.1){g.mbS=g.t;g.mbN=(g.mbN||0)+1;sfx('mkr')}g.mbE=mb.e;g.mbT=g.t}if(g.boss&&g.boss.stg>0)g.boss.stg-=dt;if(g.hz&&g.hz.length&&!(g.ts>0)){for(const h of g.hz){h.t-=dt;if(h.t>0)HB.burn(h.z)}g.hz=g.hz.filter(h=>h.t>0)}for(const w of g.wl||[]){w.t+=dt;if(!p.dash&&!p.leap){const d=Math.hypot(p.x-w.x,p.y-w.y)||1,m=w.r+13;if(d<m){p.x=w.x+(p.x-w.x)/d*m;p.y=w.y+(p.y-w.y)/d*m}}}
   for(const z of g.zn){if(!z.keep&&z.keep!==0)continue;z.t=99;if(z.fol){if(z.fol.dead||!(z.fol.moe>0)){z.keep=0}else{z.x=z.fol.x;z.y=z.fol.y}}z.keep-=dt;if(z.keep<=0){z.t=0;z.line=1;z.nop=1;continue}z.m0-=dt;if(z.m0<=0&&!p.leap&&!p.dash&&!g.st.pw.aura&&Math.hypot(z.x-p.x,z.y-p.y)<z.r+2){g.lmv=z.fol?'moe':'lava';hurtP(0,z.x,z.y,z.fol?'moe':'zone',0,z.src,z.f)}}
   for(const l of g.en)if(l.lamp&&!l.dead&&g.boss){const b=g.boss;l.la=(l.la||0)+dt*.7;const x=b.x+Math.cos(l.la)*205,y=b.y+Math.sin(l.la)*205;l.x+=(clamp(x,70,WW-70)-l.x)*Math.min(1,dt*2.4);l.y+=(clamp(y,130,WH-90)-l.y)*Math.min(1,dt*2.4)}},
  /* 目に見えている正しい動き（自動で遊ばせて測る時だけ使う） */
@@ -223,7 +248,14 @@ HB.body=function(e){ // 主の体：氷の鎧・隙の輪・灯とのつなが�
  if(e.dead||e.born>0||e.km)return;const y=e.y-e.s*.18-(e.z||0);
  if(e.ic>0){cx.globalCompositeOperation='lighter';cx.globalAlpha=.5;const z=e.s*.72;cx.drawImage(glow('#7fd0ff'),e.x-z,y-z,z*2,z*2);cx.globalAlpha=.95;cx.globalCompositeOperation='source-over';const n=10,k=e.ic/HB.icN();for(let i=0;i<n;i++){if(i/n>=k)continue;const a=i/n*TAU+g.t*.25,x=e.x+Math.cos(a)*e.s*.5,Y=y+Math.sin(a)*e.s*.46;cx.save();cx.translate(x,Y);cx.rotate(a+1.57);cx.fillStyle='#dff6ff';cx.strokeStyle='#3a86b8';cx.lineWidth=2;cx.beginPath();cx.moveTo(-11,9);cx.lineTo(0,-20);cx.lineTo(11,9);cx.closePath();cx.fill();cx.stroke();cx.restore()}cx.globalAlpha=1}
  if(e.moe>0){cx.globalCompositeOperation='lighter';cx.globalAlpha=.7+.2*Math.sin(g.t*20);const z=e.s*.95;cx.drawImage(glow('#ff5a1a'),e.x-z,y-z,z*2,z*2);cx.globalAlpha=1;cx.globalCompositeOperation='source-over'}
- if(e.op>0||e.brk>0){const k=e.brk>0?clamp(e.brk/(e.brM||4.6),0,1):clamp(e.op/e.opM,0,1),z=e.r*1.5+Math.sin(g.t*16)*4;cx.globalCompositeOperation='lighter';cx.globalAlpha=.75;cx.drawImage(glow('#ffd85a'),e.x-z*1.7,y-z*1.7,z*3.4,z*3.4);cx.globalAlpha=1;cx.globalCompositeOperation='source-over';cx.lineCap='round';cx.strokeStyle='#5a3a00';cx.lineWidth=10;cx.beginPath();cx.arc(e.x,y,z*1.15,0,TAU);cx.stroke();cx.strokeStyle='#ffe45e';cx.lineWidth=7;cx.beginPath();cx.arc(e.x,y,z*1.15,-Math.PI/2,-Math.PI/2+TAU*k);cx.stroke();cx.lineCap='butt'}
+ if(e.op>0||e.brk>0){const k=e.brk>0?clamp(e.brk/(e.brM||4.6),0,1):clamp(e.op/e.opM,0,1),z=e.r*1.5+Math.sin(g.t*16)*4;cx.globalCompositeOperation='lighter';cx.globalAlpha=.75;cx.drawImage(glow('#ffd85a'),e.x-z*1.7,y-z*1.7,z*3.4,z*3.4);cx.globalAlpha=1;cx.globalCompositeOperation='source-over';cx.save();cx.translate(e.x,y);cx.rotate(g.t*1.4);cx.fillStyle='#ffe45e';cx.strokeStyle='#5a3a00';cx.lineWidth=2;for(let i=0;i<12;i++){cx.rotate(TAU/12);cx.beginPath();cx.moveTo(z*1.22,-7);cx.lineTo(z*(i%2?1.4:1.54),0);cx.lineTo(z*1.22,7);cx.closePath();cx.fill();cx.stroke()}cx.restore();cx.lineCap='round';cx.strokeStyle='#5a3a00';cx.lineWidth=10;cx.beginPath();cx.arc(e.x,y,z*1.15,0,TAU);cx.stroke();cx.strokeStyle='#ffe45e';cx.lineWidth=7;cx.beginPath();cx.arc(e.x,y,z*1.15,-Math.PI/2,-Math.PI/2+TAU*k);cx.stroke();cx.lineCap='butt'}
  for(const l of g.en)if(l.lamp&&!l.dead&&l.born<=0){cx.strokeStyle='#c08bff88';cx.lineWidth=4;cx.setLineDash([9,8]);cx.lineDashOffset=-g.t*50;cx.beginPath();cx.moveTo(l.x,l.y-14);cx.lineTo(e.x,y);cx.stroke();cx.setLineDash([])}};
+/* カイのまわりの、見切りの輪（どの主の、どの攻撃でも同じ場所・同じ形）
+   赤＝とぎれた輪が縮んでくる。まだ待つ　／　青＝つながった二重の輪と、相手への矢印。いま踏みこむ　／　金＝光のとげ（主のまわり。HB.body） */
+HB.mkDraw=function(now){if(g.state!=='play'||!has('dodge')||g.cine)return;const p=P(),x=p.x,y=p.y-10;
+ if(now){const e=now.e,k=clamp((g.t-(g.mbS||0))/.08,0,1),q=Math.sin(g.t*30)*2,a=Math.atan2(e.y-p.y,e.x-p.x);cx.save();cx.translate(x,y);cx.globalCompositeOperation='lighter';cx.globalAlpha=.85;cx.drawImage(glow('#2ab8ff'),-92,-92,184,184);cx.globalCompositeOperation='source-over';cx.globalAlpha=1;for(const [r,w,c] of [[46+q,11,'#06244a'],[46+q,7,'#38c4ff'],[46+q,2.5,'#fff'],[59+(1-k)*30,3.5,'#bff0ff']]){cx.lineWidth=w;cx.strokeStyle=c;cx.beginPath();cx.arc(0,0,r,0,TAU);cx.stroke()}
+  cx.rotate(a);const s=(g.t*150)%14;for(let i=0;i<3;i++){const X=68+i*17+s;cx.globalAlpha=1-i*.22;cx.beginPath();cx.moveTo(X,-17);cx.lineTo(X+15,0);cx.lineTo(X,17);cx.lineTo(X+7,0);cx.closePath();cx.fillStyle='#fff';cx.strokeStyle='#0a5aa8';cx.lineWidth=5;cx.lineJoin='round';cx.stroke();cx.fill()}cx.restore();cx.globalAlpha=1;return}
+ const W=HB.mkW(),b=HB.mkT(W+.62);if(!b||p.dash||p.leap)return;const d=Math.max(0,b.t-W),r=46+d*120;cx.save();cx.translate(x,y);cx.globalAlpha=clamp(1.15-d*1.1,.35,1);cx.rotate(-d*3);for(const [w,c] of [[9,'#3a0008'],[5,'#ff3a44']]){cx.lineWidth=w;cx.strokeStyle=c;cx.beginPath();for(let i=0;i<4;i++){const a=i*Math.PI/2;cx.moveTo(Math.cos(a)*r,Math.sin(a)*r);cx.arc(0,0,r,a,a+1.06)}cx.stroke()}
+ cx.fillStyle='#ff3a44';cx.strokeStyle='#3a0008';cx.lineWidth=2;for(let i=0;i<4;i++){cx.save();cx.rotate(i*Math.PI/2+1.31);cx.beginPath();cx.moveTo(r+9,-9);cx.lineTo(r-9,0);cx.lineTo(r+9,9);cx.closePath();cx.stroke();cx.fill();cx.restore()}cx.restore();cx.globalAlpha=1};
 // 気合の炎：主の体力の下に3つ
 HB.pips=function(){const e=g.boss;if(!e||!e.hs||e.dead||g.state==='dead')return;const n=g.ki||0;if(!HB.pyT||HB.pyT<g.t-3||HB.pyT>g.t){HB.pyT=g.t;const r=$('#bbr').getBoundingClientRect(),c=cx.canvas.getBoundingClientRect();if(r.height&&c.width)HB.py=(r.bottom-c.top)*VW/c.width+17}for(let i=0;i<3;i++){const x=VW-26-(2-i)*22,y=HB.py||116,on=i<n,p=on&&g.t-(g.kiT||-9)<.35&&i===n-1?1.7:1;cx.save();cx.translate(x,y);cx.scale(p,p);cx.beginPath();cx.moveTo(0,-11);cx.quadraticCurveTo(9,-1,6,6);cx.quadraticCurveTo(0,12,-6,6);cx.quadraticCurveTo(-9,0,-3,-4);cx.quadraticCurveTo(-1,-6,0,-11);cx.fillStyle=on?'#ff7a2a':'#0008';cx.fill();cx.strokeStyle=on?'#ffe45e':'#fff6';cx.lineWidth=2;cx.stroke();cx.restore()}};
