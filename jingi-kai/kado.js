@@ -31,7 +31,7 @@ const JNK=['一','二','三','四','五'];
 const KADO={
  // 危険度ごとに、何が変わるか（出陣の画面のひとこと）
  tw(a,d){if(a>5||d<2||d>5)return null;return d===2?{n:TWS[a][0][0],d:'新しい技をおぼえた'}:d===3?{n:MID[a][0],d:MID[a][1]}:d===4?{n:'真の姿',d:'早く、本気を出す'}:a===4?{n:'闇の珠が5つ',d:'足を止めるな'}:a===5?{n:'三連の一閃',d:'3度目まで、見切れ'}:{n:'赤い鎧',d:a===1?'鎧を、二重にまとう':'真の姿が、鎧をまとう'}},
- jo:()=>S.clear[5]?Math.min(5,Math.max(S.clear[5],S.mon||1)):0,
+ jo:()=>S.clear[5]?Math.min(5,Math.max(S.clear[5],S.jko||1)):0,
  // つぎの試練（2〜5）。第一章が終わっていない・もう門がひらいている時は 0
  nx:()=>{const n=KADO.jo();return n&&!ch2()?n+1:0},
  ti:i=>TRI[i-1],nm:i=>`第${JNK[i-1]}の錠`,
@@ -49,7 +49,7 @@ const KADO={
  pop(i){const t=TRI[i-1],o=pop(`<div class="ktp"><img src="art/b${t.a}.webp" alt=""><div><small>${KADO.nm(i)}　${KADO.locks(i-1)}</small><h2 class="ph">${t.n}</h2><p>${t.g}</p></div></div>${t.lx||t.bo?`<div class="ktl">${(t.lx||[]).map(j=>`<span><img src="${iicon({j})}" alt=""><b>${j==='mumei'?'無銘':sn(j)}</b><small>${j==='mumei'?'カイの刀':'門が貸す'}</small></span>`).join('<i>＋</i>')}${(t.bo||[]).map(k=>{const q=BOON.find(x=>x.k===k);return`<span class="bo" style="--c:${q.c}"><u>${q.g}</u><b>${q.n}</b><small>加護</small></span>`}).join('<i>＋</i>')}</div>`:''}<ul class="ktw">${t.w.map(x=>`<li>${x}</li>`).join('')}</ul><p class="lead">門の光が、力を貸す。いまのカイのままで、挑める。</p><div class="row"><button class="pri" id="kt1">挑む</button></div>`);$('#kt1').onclick=()=>{o.hidden=true;KADO.go(i)}},
  // 試練のあと
  end(r,win){const i=r.kd,t=TRI[i-1],b=B[t.a];if(win)gain(need(S.lv));KQ=null;g=null;mood='home';LOAN=null;for(const q of['#bossbar','#coach','#say'])$(q).hidden=true;$('#toasts').innerHTML='';
-  if(win){if(KADO.jo()<i){S.mon=i;S.jo=i;addGy(dgGy(i),KADO.nm(i))}delete S.kdl}else S.kdl=(S.kdl||0)+1;
+  if(win){if(KADO.jo()<i){S.jko=i;S.jo=i;addGy(dgGy(i),KADO.nm(i))}delete S.kdl}else S.kdl=(S.kdl||0)+1;
   if(win&&!r.mcT)S.bestCombo=Math.max(S.bestCombo||0,r.maxCombo);save();if(SIM){window.__res={win,t:r.t,kd:i,hp:r.p.hp/r.st.HP,lv:r.lv,boss:r.boss?r.boss.hp/r.boss.max:1};return}
   const LT=r.loot.sort((x,y)=>y.r-x.r),lt=LT.length?`<div class="loot">${LT.slice(0,5).map(x=>`<div class="op">${card(x)}</div>`).join('')}</div>`:'',lv=`<div class="rm"><div class="rlv"><span>レベル <b>${LV()}</b>${LV()>r.lv0?`<em>${LV()-r.lv0}つ上がった</em>`:''}${r.gy>0?`<em class="gyp">福玉 +${r.gy}</em>`:''}</span><div class="bar"><i style="width:${xpP()}%"></i></div></div></div>`;
   const page=()=>{const n=KADO.nx(),W=win?null:KR.why(r),lf=r.boss?Math.max(1,Math.ceil(r.boss.hp/r.boss.max*100)):100;
