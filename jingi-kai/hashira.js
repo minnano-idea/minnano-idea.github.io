@@ -52,9 +52,9 @@ const HB={
     強い神器を弱くせずに、見て・かわして・見切る場面を残すため。師匠の技で止められている間は、数えない（HB.did の w: ・見切り） */
  SG:[['charge',2],['buki'],['cross',3],['slam',2],['yami',4],['issen',2]],
  FR:[0,14,10,8,7,7],
- furi(e,dt){if(g.first||g.sho||g.kei||g.khH||e.born>0||e.km||HB.hold(e)||kmFl(e)){return}e.na=(e.na||0)+dt;const H=e.p2&&!e.fuH&&(e.nT||0)<3;if(e.p2)e.fuH=1;if(e.na<HB.FR[clamp(HB.md(),1,5)]&&!H||g.ts>0&&!H||e.act&&!(e.frz>0)&&e.act.lock)return;
+ furi(e,dt){if(g.first||g.sho||g.kei||g.khH||e.born>0||e.km||HB.hold(e)||kmFl(e)){return}e.na=(e.na||0)+dt;const H=e.p2?!e.fuH&&(e.nT||0)<3:HB.md()>2&&!e.fuG&&e.hp<e.max*.85&&!(e.nT>0);if(e.p2)e.fuH=1;else if(H)e.fuG=1;if(e.na<HB.FR[clamp(HB.md(),1,5)]&&!H||g.ts>0&&!H||e.act&&!(e.frz>0)&&e.act.lock)return;
   e.na=0;e.brk=e.op=e.frz=0;e.cz=e.tip=0;if(e.moe>0)return;const q=HB.SG[e.bi];g.zn=g.zn.filter(z=>!z.own||z.keep);e.act={k:q[0],N:q[1]||1,t:0,n:0,sup:1};(g.mvN=g.mvN||{})[q[0]]=(g.mvN[q[0]]||0)+1;g.fuN=(g.fuN||0)+1;if(SIM)return;sfx('warn');sfx('brk');g.shake=Math.max(g.shake,14);g.fx.push({k:'ring',x:e.x,y:e.y,t:0,d:.5,c:'#ff9a5a',z:230});if(H)return;g.call=null;call('振りほどいた！','#ff9a5a',1.1,'来るぞ')},
- open(e,t,why){if(e.dead||e.km||HB.tri(e)||HB.sup(e))return;if(g.khH&&!KADO.free()){/* 倒せない間は、金色に光らせない（斬っても減らない隙は、うそになる） */e.act=null;e.cd=Math.min(e.cd,.45);g.zn=g.zn.filter(z=>!z.own||z.keep&&!z.fol);return}if(!g.first)t*=HB.oq();e.act=null;e.op=t;e.opM=t;g.hz=[];g.zn=g.zn.filter(z=>!z.own||z.keep&&!z.fol);if(!SIM){sfx('lv');if(!g.call||g.call.d<.25)num(e.x,e.y-e.r-40,why||'隙！','#ffe45e',1.7)}HB.say('op','金色に光ったら、斬りこめ！')},
+ open(e,t,why){if(e.dead||e.km||HB.tri(e)||HB.sup(e))return;if(g.khH&&!KADO.free()||g.shH&&!SIS.free()){/* 倒せない間は、金色に光らせない（斬っても減らない隙は、うそになる） */e.act=null;e.cd=Math.min(e.cd,.45);g.zn=g.zn.filter(z=>!z.own||z.keep&&!z.fol);return}if(!g.first)t*=HB.oq();e.act=null;e.op=t;e.opM=t;g.hz=[];g.zn=g.zn.filter(z=>!z.own||z.keep&&!z.fol);if(!SIM){sfx('lv');if(!g.call||g.call.d<.25)num(e.x,e.y-e.r-40,why||'隙！','#ffe45e',1.7)}HB.say('op','金色に光ったら、斬りこめ！')},
  // 気合：うまい立ち回りでたまり、力くらべを優勢から始められる
  /* 炎の増減は、ぜんぶここを通る。w＝わけ。負けた画面（KR.why）は、この記録だけを見て話す
       ともる：mk 見切り／iai 隙に居合（隙1回につき1つ）／melt 火や合体技で氷を溶かす・砕く／douse 炎の構えを消す／arm 鎧を砕く／cut 糸を断つ／blk 不壊で受け止める／cb 合体技が主に入る（7秒に1つ）

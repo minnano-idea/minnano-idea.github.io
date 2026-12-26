@@ -60,11 +60,11 @@ const SIS={
  done(){const c=g.shc,t=SHT[g.area];SIS.see();return c.b>=t.q2[1]&&c.c>=t.q3[1]},
  /* 「見せ場が来る前に倒してしまって、星が取れない」をなくす：見せ場の機会が足りないうちは、主は残り体力 FL で踏みとどまり、その技だけを出す。機会が足りたら（または、もう決めていたら）、ふつうに倒せる */
  FL:.3,
- free(){if(!g.shF&&(SIS.done()||SHT[g.area].op(g.sho_)))g.shF=1;return !!g.shF},
+ free(){if(!g.shF&&(SIS.done()||SHT[g.area].op(g.sho_)||g.shH&&g.t-g.shT>10&&(g.area!==5||(g.sho_.tri||0)>0)))g.shF=1;return !!g.shF},
  cap(e){return Math.max(0,e.hp-e.max*SIS.FL)},
- stay(e){if(g.shH)return;g.shH=1;e.sq=0;if(e.act&&!HB.tri(e)&&!e.act.lock&&!SHT[g.area].fs.some(q=>q[0]===e.act.k)){e.act=null;g.shA=null}if(!SIM){sfx('warn');call('まだだ、カイ','#ffe9a8',2.2,SHT[g.area].h)}},
+ stay(e){if(g.shH)return;g.shH=1;g.shT=g.t;e.sq=0;if(e.act&&!HB.tri(e)&&!e.act.lock&&!SHT[g.area].fs.some(q=>q[0]===e.act.k)){e.act=null;g.shA=null}if(!SIM){sfx('warn');call('まだだ、カイ','#ffe9a8',2.2,SHT[g.area].h)}},
  // 機会を数える（技が終わった時に1回。燃える構え・太鼓・灯は、消えてから）
- tick(e,dt){const o=g.sho_,k=e.act&&e.act.k;if(g.shH&&SIS.free())g.shH=0;
+ tick(e,dt){const o=g.sho_,k=e.act&&e.act.k;if(g.shH&&SIS.free())g.shH=0;if(g.shH&&e.bi===1&&!(e.ic>0))e.icT=Math.min(e.icT||2,2);/* 氷ごしに見切る機会が来ないまま、止まりつづけないように */
   if(g.shA&&g.shA!==e.act&&!SIS.busy(e,g.shA.k)){const A=g.shA;o[A.k]=(o[A.k]||0)+(A.k==='charge'?Math.min(A.N,(A.c||0)+1):1);if(g.shI)o.icA=(o.icA||0)+1;g.shA=null}
   if(!g.shA&&k){g.shA=e.act;g.shI=e.bi===1&&e.ic>0}
   const u=e.bi===1?['ice',e.ic>0]:e.bi===4?['arm',!!e.ar]:null;if(u){if(u[1]){if(!(o.u>0))o.u=.001;else o.u+=dt;if(o.u>8&&!o.uc){o.uc=1;o[u[0]]=(o[u[0]]||0)+1}}else{if(o.u>0&&!o.uc)o[u[0]]=(o[u[0]]||0)+1;o.u=0;o.uc=0}}},
@@ -98,7 +98,7 @@ const RD={
  any:()=>RD.can(2),
  rec:i=>(S.tr||{})[i]||{},
  // その試練だけの決まりと、門が貸す物（絵で）
- RU:[0,0,'疾走4回ごとに、時が止まる','氷は、合体技でしか溶けない','ほかの主の技も、使ってくる','はじめから、本気でくる'],
+ RU:[0,0,'<u>疾走4回ごとに、</u><u>時が止まる</u>','<u>氷は、合体技でしか</u><u>溶けない</u>','<u>ほかの主の技も、</u><u>使ってくる</u>','はじめから、本気でくる'],
  rule:i=>{const t=TRI[i-1];return`<small class="tru">${(t.lx||[]).map(j=>`<img src="${iicon({j})}" alt="${sn(j)}">`).join('')}${(t.bo||[]).map(k=>{const q=BOON.find(x=>x.k===k);return`<i style="--c:${q.c}">${q.g}</i>`}).join('')}<span>${RD.RU[i]}</span></small>`},
  go(i){const T=BX.copy();delete T.kdl;BX.in(T);KADO.go(i,1,1)},
  end(r,win){const i=r.kd,t=TRI[i-1],Q=RDQ[i-1],W=win?null:KR.why(r),T=TG.html(r,win);KQ=null;g=null;mood='home';LOAN=null;for(const q of['#bossbar','#coach','#say'])$(q).hidden=true;$('#toasts').innerHTML='';BX.out();
