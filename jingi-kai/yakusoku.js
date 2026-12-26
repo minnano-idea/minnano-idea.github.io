@@ -28,7 +28,7 @@ const YK={
  // いま見せる約束（えらんだ物を先に）。{v,j,q:手に入る所}
  main(){const L=YK.all(),v=L.find(v=>v.j&&YK.L(v).includes(v.j))||L[0];if(!v)return null;const j=v.j&&YK.L(v).includes(v.j)?v.j:YK.L(v)[0];return{v,j,q:where(j),set:v.j===j}},
  // この地で受け取れる約束（えらんだ物が別の地なら、出さない）
- at(a){for(const v of YK.all().sort((x,y)=>!!y.j-!!x.j)){const L=YK.L(v),j=v.j&&L.includes(v.j)?where(v.j).a===a?v.j:null:L.find(x=>where(x).a===a);if(j)return{v,j,q:where(j)}}return null},
+ at(a){for(const v of YK.all().sort((x,y)=>!!y.j-!!x.j)){const L=YK.L(v),j=v.j&&L.includes(v.j)?where(v.j).a===a?v.j:null:L.includes(S.aim)&&where(S.aim).a===a?S.aim:L.find(x=>where(x).a===a);if(j)return{v,j,q:where(j)}}return null},
  // まだ越えていない相手
  wait:q=>{const o=(S.rvl||{})[YK.k(...q)];return !!o&&!o.w&&(S.clear[q[0]]||0)<q[1]},
  lose(r){const a=r.area,d=r.dg,k=YK.k(a,d),old=(S.clear[a]||0)>=d,same=q=>q[0]===a&&q[1]===d;

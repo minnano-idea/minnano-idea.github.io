@@ -1,0 +1,20 @@
+// 約束の検査：負けたあと、神器をえらばずに、画面が「必ず」と言う地へ行く → 本当に1回で手に入るか（78通り）。「必ず」と見せる所を足したら、これを走らせる。 node tools/yakusoku_test.js ポート
+const {chromium}=require('playwright');
+const L={};L.open=async(port,o={})=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:o.w||390,height:o.h||844},hasTouch:true,isMobile:true,deviceScaleFactor:o.dsf||1});const p=await c.newPage();p.setDefaultTimeout(o.to||20000);const er=[];p.on('pageerror',e=>er.push(e.message+' '+((e.stack||'').split('\n')[1]||'')));await p.addInitScript(()=>{window.NOTOUR=1});await p.addInitScript(require('./bot.js'));await p.goto(`http://localhost:${port}/jingi-kai/`);await p.waitForTimeout(500);return{b,c,p,er}};
+// 第一章のとちゅうの記録（ヒョウガに挑むところ）
+L.mk=`window.MK=(o={})=>{const J=__J;const s=J.fresh();S=s;Object.assign(s,{intro:true,tut:9,ttl:1,tq1:1,tq2:1,lv:o.lv||14,hi:o.lv||14,waza:{dash:1,dodge:1,spin:1},heard:{0:1,1:1,2:1,3:1,4:1,5:1},kei:{dodge:1,spin:1,iai:1,leap:1,back:1},tips:{}},o.s||{});for(let i=0;i<(o.c==null?1:o.c);i++)s.clear[i]=o.d||1;for(const [k,q] of [['w',{wt:'katana'}],['h'],['b'],['f'],['c'],['c']]){const it=J.makeItem(o.lv||14,o.r==null?2:o.r,Object.assign({k},q||{}));it.el=0;it.af=[];s.inv.push(it)}for(const j of o.js||[]){const it=J.makeItem(o.lv||14,4,{j});it.aw=o.aw||0;s.inv.push(it);s.jdex[j]=1}for(const w of J.owed())s.waza[w.k]=1;s.area=0;s.dg=1;J.ready(1);save();return s};
+window.LOSE=()=>{const G=g;G.p.inv=0;G.boss.born=0;G.boss.hp=G.boss.max*.4;G.p.hp=1;hurtP(0,G.p.x+30,G.p.y,'zone',0,G.boss,.3);finish(false)};
+window.TOBOSS=()=>{const G=g;G.q=[];G.en=[];G.wave=3;G.state='play';nextWave();G.boss.born=0};
+window.WIN=()=>{const G=g;G.state='play';G.boss.km=null;G.kmW=1;G.boss.gd=0;G.boss.hp=1;G.boss.p2=1;hurtE(G.boss,50,{cb:1});const n0=g;let c=0;while(g===n0&&c++<1500&&g){if(g.pull&&g.pull.t>.4)pullOut();g.later.forEach(l=>0);step(1/30)}};`;
+
+const PORT=process.argv[2]||8765;
+(async()=>{const {b,p,er}=await L.open(PORT,{w:390,h:844,to:55000});await p.evaluate(L.mk);
+const r=await p.evaluate(()=>{window.requestAnimationFrame=()=>0;const O=[];cutin=function(){if(g&&g.cq)g.cq=[]};whole=function(){};
+ for(let a=0;a<6;a++)for(const d of [1,3])for(const aim of [0,1]){BX.out();g=null;KQ=null;MK({lv:40+d*14,c:6,d,js:[]});S.clear=[0,1,2,3,4,5].reduce((o,i)=>(o[i]=d,o),{});S.clear[a]=d-1;if(a===5)S.jo=0;S.vw={};S.rvG={};S.rvl={};S.aim=null;
+  start(a,d);g.first=false;TOBOSS();LOSE();for(let k=0;k<300&&g&&g.state!=='x';k++)step(1/30);
+  const y0=YK.main();if(!y0){O.push(`負${a}-${d} 約束なし`);continue}
+  // 画面が「必ず」と言う地すべてを試す
+  const keep=JSON.stringify(S);for(let q=0;q<6;q++){for(const k of Object.keys(S))delete S[k];Object.assign(S,JSON.parse(keep));g=null;let y=YK.at(q);if(!y||!unlocked(q))continue;if(aim)S.aim='funka'!==y.j?'funka':'homura';y=YK.at(q);const had=KR.has(y.j);S.area=q;S.dg=Math.max(1,S.clear[q]||1);start(q,S.dg);g.first=false;const G=g;let T=0;const B=BOT(__J,'look',.3);while(g===G&&g.state!=='win'&&g.state!=='dead'&&T<200){if(g.state!=='play'){const cu=document.querySelector('#cut');if(cu&&!cu.hidden){cu.click();cu.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))}const o=[...document.querySelectorAll('.ov')].find(o=>!o.hidden);if(o){const x=o.querySelector('button');x?x.click():o.click()}T+=1/30;step(1/30);if(!g||g.state!=='play')continue}B.tick(g,1/30);G.p.hp=G.st.HP;if(g.boss)g.boss.hp=Math.min(g.boss.hp,g.boss.max*.02);step(1/30);T+=1/30;if(g&&g.pull&&g.pull.t>.4)pullOut()}
+   let n=0;while(g===G&&n++<300){if(g.pull&&g.pull.t>.4)pullOut();step(1/30)}
+   O.push(`負${a}-${d}${aim?'(別の狙い)':''} → 地${q} ${y.j}${y.q.boss?'主':'獣'} ${!had&&(S.inv||[]).some(i=>i.j===y.j)?'○':'×出ない'} ${G.over!=null&&G.boss&&G.boss.dead?'':'('+(g?g.state:'-')+' 波'+G.wave+' 主'+(G.boss?G.boss.hp|0:'なし')+' '+T.toFixed(0)+'秒)'}`)}}
+ return O}).catch(e=>['ERR '+e.message.slice(0,300)]);console.log('ポート',PORT,'○',r.filter(x=>x.includes('○')).length,'×',r.filter(x=>x.includes('×')).length);console.log(r.join('\n'));console.log(er.length,er[0]||'');await b.close()})();
