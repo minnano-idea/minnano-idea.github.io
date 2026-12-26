@@ -102,7 +102,7 @@ const KMF=(a,d)=>(KMA[a]||.2)*KMD[Math.min(5,d)]*(window.__KF||1);
 const KMA=[.3,.32,.45,.33,.8,.85],KMD=[1,1,.85,.75,.9,1.05];let KME=.72,KMG=1.25,KMU=400,KMB=1.3; /* KMB:戦いの中で、加護とレベルで伸びるぶん（出陣前の見込みに足す） */ // 要のかたさ（主の体力に対する割合）。地ごと・危険度ごと
 function kmStart(e){const p=P(),w=weakOf(g.area,g.dg),ki=e.hs?g.ki||0:0;e.act=null;e.op=0;e.z=0;e.moe=0;g.wl=[];g.kiU=ki;e.frz=0;e.belly=0;g.kmTm=g.t;g.zn=[];g.sh=[];g.kmN=(g.kmN||0)+1;g.tkn=tkL(w,S.eq);
   const X=clamp((e.x+p.x)/2,VW/2,WW-VW/2),Y=clamp((e.y+p.y)/2,VH/2-90,WH-VH/2+60);p.dash=p.leap=p.kb=null;p.z=0;
-  e.km={t:0,x:e.hs?.4+.13*ki:.5,ki,q:1,n:0,w,r:kmGuess(g.st,g.area,g.dg)*rvM(g.area,g.dg)*(1+.12*ki)*(e.hs&&g.st.pw.shura?1.15+.7*(1-p.hp/g.st.HP):1)*(e.hs&&g.st.pw.guts?1.3:1),f:Math.pow(KMZ,g.kmL||0),X,Y0:Y-120,Y1:Y+190,run:B[e.bi].run};
+  e.km={t:0,x:e.hs?.4+[0,.14,.29,.46][ki]:.5,ki,q:1,n:0,w,r:kmGuess(g.st,g.area,g.dg)*rvM(g.area,g.dg)*[1,1.15,1.45,2][ki]*(e.hs&&g.st.pw.shura?1.15+.7*(1-p.hp/g.st.HP):1)*(e.hs&&g.st.pw.guts?1.3:1),f:Math.pow(KMZ,g.kmL||0),X,Y0:Y-120,Y1:Y+190,run:B[e.bi].run};
   sfx('warn');sfx('brk');g.shake=Math.max(g.shake,12);g.ki=0;call(ki?'優勢！ 弾きまくれ！':'弾きまくれ！',ki?'#ffe45e':'#fff',1.4,'',.93);if(!SIM){$('#say').hidden=$('#coach').hidden=true;document.body.dataset.km=1}}
 function kmTick(dt){const e=g.boss;if(!kmHas()||e.born>0||g.state!=='play')return;
   if(!e.km){if(kmFl(e)){e.brk=0;e.op=0;e.kmT=Math.min(e.kmT===undefined?KMT0:e.kmT,Math.max(0,KMT2-(g.t-(g.kmLt||-9))))}e.kmT=(e.kmT===undefined?e.hs?38:KMT0:e.kmT)-dt*(e.brk>0?.5:1);if(e.kmT<=0&&!(e.brk>0)&&!(e.op>0))kmStart(e);return}
@@ -1008,7 +1008,9 @@ let shd0=null;const SHD=()=>{if(shd0)return shd0;const c=shd0=document.createEle
 function draw(){if(!g)return;const calm=window.KG&&KG.calm(),p=P(),q=g.shake*(calm?.25:1),ox=rnd(-q,q)*.6,oy=rnd(-q,q)*.6;cx.setTransform(DPR*SC,0,0,DPR*SC,0,0);cx.fillStyle='#0b0811';cx.fillRect(0,0,VW,VH);
   const cn=g.cine,cq=cn?Math.min(1,cn.t/.09)*clamp((cn.d-cn.t)/.14,0,1):0,cz=cn?1+(cn.z-1)*cq:1;
   cx.save();cx.translate(VW/2+ox,VH/2+oy);cx.scale(cz,cz);if(cn){cx.translate((g.cam.x-p.x)*cq*.5,(g.cam.y-p.y)*cq*.5)}cx.translate(-g.cam.x,-g.cam.y);
-  const bg=IM['g'+g.area];if(bg&&bg.ok){cx.drawImage(bg,0,-70,WW,WH+140)}else{cx.strokeStyle='#ffffff10';for(let i=0;i<=WW;i+=90){cx.beginPath();cx.moveTo(i,0);cx.lineTo(i,WH);cx.stroke()}for(let i=0;i<=WH;i+=90){cx.beginPath();cx.moveTo(0,i);cx.lineTo(WW,i);cx.stroke()}}
+  const bg=IM['g'+g.area];if(bg&&bg.ok){cx.drawImage(bg,0,-70,WW,WH+140); // 画面が寄った時やゆれた時に、地面の外が黒く見えないよう、はしは鏡のようにのばす
+    const mx=g.cam.x-(cn?(g.cam.x-p.x)*cq*.5:0),my=g.cam.y-(cn?(g.cam.y-p.y)*cq*.5:0),hx=VW/2/cz+20,hy=VH/2/cz+20,M=(sx,tx,sy,ty)=>{cx.save();cx.translate(tx,ty);cx.scale(sx,sy);cx.drawImage(bg,0,-70,WW,WH+140);cx.restore()};
+    if(my+hy>WH+70)M(1,0,-1,2*(WH+70));if(my-hy<-70)M(1,0,-1,-140);if(mx+hx>WW)M(-1,2*WW,1,0);if(mx-hx<0)M(-1,0,1,0)}else{cx.strokeStyle='#ffffff10';for(let i=0;i<=WW;i+=90){cx.beginPath();cx.moveTo(i,0);cx.lineTo(i,WH);cx.stroke()}for(let i=0;i<=WH;i+=90){cx.beginPath();cx.moveTo(0,i);cx.lineTo(WW,i);cx.stroke()}}
   
   // 予告
   HB.under();for(const z of g.zn){if(z.keep!=null||z.bz)continue;const ck=has('dodge')&&!z.nop&&z.t<MKW&&HB.inz(z,p.x,p.y,16),f=clamp(1-z.t/z.m,z.m<.01?1:0,1);cx.save();if(z.line){const a=Math.atan2(z.y2-z.y,z.x2-z.x),l=Math.hypot(z.x2-z.x,z.y2-z.y);cx.translate(z.e?z.e.x:z.x,z.e?z.e.y:z.y);cx.rotate(a);cx.fillStyle='rgba(255,24,44,.3)';cx.fillRect(0,-z.w,l,z.w*2);cx.fillStyle='rgba(255,24,44,.45)';cx.fillRect(0,-z.w,l*f,z.w*2);cx.strokeStyle=ck?'#7ff0ff':'#ff3a44';cx.lineWidth=ck?8:3;cx.strokeRect(0,-z.w,l,z.w*2)}
