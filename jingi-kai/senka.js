@@ -24,6 +24,10 @@ const SR={
  F:r=>r.frP&&r.frP.it?r.frP:null,
  seen(F){F.sh=1;if(S.pdN){S.pdN=S.pdN.filter(i=>i!==F.it);if(!S.pdN.length)delete S.pdN;save()}},
  frG:F=>({im:iicon({j:F.j}),dm:F.nw,s0:'　',s:'欠片が、そろった。',t:`${sn(F.j)}の欠片`,n:`＋${F.gain}`,m:`${FRAG}/${FRAG}`,bar:1,m0:Math.min(FRAG,F.n0),m1:FRAG,ful:2,au:1}),
+ // 手に入ったわけ（KR.plan の答えを、そのまま言葉にする）。欠片がそろう前に ふつうの抽選で出た時に「わけの分からない本体＋残った欠片」に見えないように
+ hw(r,it){const F=r.frq&&r.frq[it.id];return F&&!F.why&&F.gain?'欠片より先に、主が落とした':F&&F.why==='yak'?'約束の1本を、手に入れた':F&&F.why==='mi'?'見抜いた1本を、手に入れた':'神器を、手に入れた'},
+ // 直接手に入った神器の、欠片の行：減っていないことを書く
+ frK:(r,j)=>{const it=r.nj.find(i=>i.j===j),F=it&&r.frq&&r.frq[it.id];return F&&F.why!=='frag'&&F.left>0?{p:`欠片は使っていない。${F.left}個 残る`}:null},
  // 戦果の詳細に残す1行：いくつから、いくつ増えて、15個が神器になり、いくつ残ったか
  frD:F=>({im:iicon({j:F.j}),t:`${sn(F.j)}の欠片`,n:`＋${F.gain}`,m:`${F.n0} → ${F.n0+F.gain}`,p:`15個が、神器になった。のこり ${F.left}個`}),
  // この戦いで、いま そろった欠片（主の欠片か、狙っている神器の欠片）。無ければ null
@@ -36,7 +40,7 @@ const SR={
  rw(r,win,nx){const b=B[r.area],J0=SR.j0(r),LT=r.loot.slice().sort((x,y)=>y.r-x.r)[0],nm=i=>i.j?sn(i.j):iname(i);
   const F=win&&SR.F(r);if(F&&!F.sh)return SR.frG(F);
   const W=win&&SR.ff(r);if(W&&!SR.nf(r))return W; // 欠片が、いま そろった時は、何より先に（前にも取った神器が、いっしょに落ちた時も）。初入手と重なった時だけ、初入手が先（戦果の詳細に「欠片が、そろった」）
-  if(J0){const x=HU.cb(J0.j)[0],bo=x&&KR.worn(x.o)&&KR.worn(J0.j),ok=x&&hvJ(x.o)&&!bo,N1=!!win&&SR.nf(r)===J0;/* 両方もう着けている時は「組める」と言わない。初入手の勝ちでは「比べて装備」が先なので、「組む」は戦果の詳細に置く（SR.det） */return{im:iicon(J0),s:(S.jdex[J0.j]||0)>1&&!F?'神器 ふたたび':(r.rbj||[]).includes(J0.id)?F?'欠片がそろい、よみがえった':'神器が、よみがえった':'神器を、手に入れた',t:sn(J0.j),p:ok?`合体技「${x.c.n}」が、組める`:bo&&N1?`合体技「${x.c.n}」が、使える`:nx&&SR.good(J0.j,nx.a,nx.d)?`次の「${B[nx.a].n}」に、よく効く`:'',x:ok&&!N1?`<button data-hc="${x.c.k}">組む</button>`:'',big:1}}
+  if(J0){const x=HU.cb(J0.j)[0],bo=x&&KR.worn(x.o)&&KR.worn(J0.j),ok=x&&hvJ(x.o)&&!bo,N1=!!win&&SR.nf(r)===J0;/* 両方もう着けている時は「組める」と言わない。初入手の勝ちでは「比べて装備」が先なので、「組む」は戦果の詳細に置く（SR.det） */return{im:iicon(J0),s:(S.jdex[J0.j]||0)>1&&!F?'神器 ふたたび':(r.rbj||[]).includes(J0.id)?F?'欠片がそろい、よみがえった':'神器が、よみがえった':SR.hw(r,J0),t:sn(J0.j),p:ok?`合体技「${x.c.n}」が、組める`:bo&&N1?`合体技「${x.c.n}」が、使える`:nx&&SR.good(J0.j,nx.a,nx.d)?`次の「${B[nx.a].n}」に、よく効く`:'',x:ok&&!N1?`<button data-hc="${x.c.k}">組む</button>`:'',big:1}}
   if(r.hhG)return{im:`art/z${r.hhG.i}.webp`,s:r.hhG.n>=3?'秘宝が3つそろい、超になった':'主の秘宝を、手に入れた',t:HH[r.hhG.i].n,big:1};
   if(win&&r.miD)return{im:'art/i17.webp',s:'主の技を、見抜いた！',t:'神器を1つ、えらべる',p:'えらんだ神器は、1回の狩りで必ず出る',x:'<button data-mi>えらぶ</button>'};
   if(r.sqN&&S.sq){const k=KY.sea()&&KY.sea().k;if(k!=null)return{im:KY.pic(k),s:'催しの太刀筋を、手に入れた',t:KY.TS[k].n}}
@@ -77,7 +81,7 @@ const SR={
  // --- 戦果の詳細：のこり全部 ---
  dl(r){const L=[],F=(r.nj||[]).length&&SR.nf(r)&&SR.ff(r);if(F)L.push('<b>欠片が、そろった</b>');if(r.loot.length)L.push(`装備 ${r.loot.length}`);if(!F){/* 狭い画面で切れないように、欠片がそろった時は、装備の数まで */if(LV()>r.lv0)L.push(`レベル ${LV()}`);if(r.gy>0)L.push(`福玉 +${r.gy}`)}return`<button id="rdt" class="srd"><span>戦果の詳細</span><small>${L.join('・')}</small><i class="ar"></i></button>`},
  det(r,win,re,P){const b=B[r.area],s=r.tg||TG.snap(r),h=SR.hero(r,win),T=TG.pick(r,win,9).filter(x=>x.q!=='mi'&&x.b&&(!h||x.b!==h.b)),LT=r.loot.slice().sort((x,y)=>y.r-x.r),x=[],aim=HU.on(r)?r.aim0:null;
-  const fj=SR.fj(r),AF=SR.F(r),FR=[...new Set([...(win&&SR.fa(r)?[fj]:[]),...(aim&&!HU.got(r)?[aim]:[])])].map(j=>AF&&AF.j===j?SR.frD(AF):SR.fr(j,j===fj?SR.fa(r):Math.min(FRAG,S.frag[j]||0)-Math.min(FRAG,r.fr0||0)));
+  const fj=SR.fj(r),AF=SR.F(r),FR=[...new Set([...(win&&SR.fa(r)?[fj]:[]),...(aim&&!HU.got(r)?[aim]:[])])].map(j=>AF&&AF.j===j?SR.frD(AF):SR.fr(j,j===fj?SR.fa(r):Math.min(FRAG,S.frag[j]||0)-Math.min(FRAG,r.fr0||0),SR.frK(r,j)));
   if(r.sk)x.push('「探しもの」の極装備が見つかった');if(r.sold)x.push(`自動で売った装備 ${r.sold}個`);if(r.ev)x.push(`${EV.n}　${EV.tiers[r.evt].n}`);if(r.fs)x.push(`節 ${r.fs.id}　${win?'★'.repeat(r.fst||1)+'☆'.repeat(3-(r.fst||1)):'越えられなかった'}`);if(r.hhG&&hhRv())x.push(`秘宝が出る確率 ${pct(r.hhG.r)}`);
   const cb=aim&&HU.cb(aim)[0],n1=win&&!r.kd&&SR.nf(r),kc=n1&&HU.cb(n1.j)[0],up=P?{A:P.A.K,B:P.B.K}:gainReady(),o=pop(`<h2 class="ph">戦果の詳細</h2>${r.boss&&s.t>0?`<p class="sdt">${win?'討伐まで':'主との戦闘時間'} <b>${s.t.toFixed(1)}秒</b>　連斬 <b>${s.mc||0}</b>　受けた傷 <b>${s.h}回</b></p>`:`<p class="sdt">連斬 <b>${s.mc||0}</b></p>`}
   ${T.length?`<ul class="sdu">${T.map(q=>`<li>${q.b}${q.c?`<small>${q.c}</small>`:''}</li>`).join('')}</ul>`:''}

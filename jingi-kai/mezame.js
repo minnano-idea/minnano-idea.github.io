@@ -15,7 +15,7 @@ const MZ={
  AB:{homura:'疾走した道が、爆発する',setsu:'斬った敵が凍り、砕け散る',naru:'ひと振りごとに、雷が走る',ryu:'突くたびに、龍が飛ぶ',kuro:'倒した敵が、黒い月になる',hoshi:'札が9枚に増え、爆ぜる',senri:'踏みこみが、長く強くなる',tama:'倒した敵の魂が、次を燃やす',fukai:'倒れる一撃を、2回耐える',koori:'疾走の終わりに、凍らせる',kagami:'氷の鏡が回り、敵を斬る',kara:'背中から、矢を撃ちつづける',raishin:'会心のたび、雷が走る',hgoromo:'近づく敵を、焼きつづける',funka:'敵の足もとが、噴火する',kage:'影が、同じ道をもう一度斬る',shura:'傷を負うほど、強くなる',fukujin:'拾った小判が、敵へ飛ぶ',shio:'疾走の先へ、大波が走る',kaze:'疾走のたび、竜巻が生まれる',ibara:'近くの敵に、茨が咲く',gasha:'骨の拳が、空から叩き潰す',yata:'弱った敵から、5体を斬る',hi:'12体倒すごとに、太陽が落ちる',mumei:'集めた神器の技が、飛び出す',haya:'倒すほど、速く強くなる',tetsu1:'ひと振りごとに、雷が走る',tetsu2:'会心のたび、雷が走る'},
  ab:j=>MZ.AB[j]||J[j].d,
  // 得意な場面を、ひとことで（通常の神器24種。tools/kiki24.js の測定に合わせた）。比べる窓・入手の画面で使う
- BA:{homura:'群れを、走りぬける時',setsu:'固まった群れを、続けて倒す時',naru:'敵が近くに、集まっている時',ryu:'離れた所から、列を突く時',kuro:'弱い敵を、次々に倒す時',hoshi:'近づかずに、群れを焼く時',shio:'向こうの敵まで、押し流す時',kaze:'散った敵を、まとめたい時',hi:'数の多い群れを、斬りつづける時',tama:'弱い敵の多い群れ。護衛のいる主',kagami:'囲まれた時。弾を飛ばす主',raishin:'続けて、何体も斬る時',fukujin:'雑魚の多い狩り。良い物も出やすい',ibara:'固まった敵を、斬りぬける時',fukai:'大技を受けてしまう、主との戦い',funka:'足を止めずに、戦いつづける時',senri:'遠くの敵や、主の隙へ とびこむ時',koori:'群れのまん中で、止まる時',kage:'硬い敵や、主を斬る時',yata:'弱った敵を、しとめて回る時',kara:'斬れずに、間合いをはかる時',hgoromo:'敵や主に、はりついて戦う時',shura:'傷を負ってからの、逆転',gasha:'敵が、固まっている時'},
+ BA:{homura:'群れを、走りぬける時',setsu:'集まった群れを、続けて倒す時',naru:'敵が近くに、集まっている時',ryu:'離れた所から、列を突く時',kuro:'弱い敵を、次々に倒す時',hoshi:'近づかずに、群れを焼く時',shio:'向こうの敵まで、押し流す時',kaze:'散った敵を、まとめたい時',hi:'数の多い群れを、斬りつづける時',tama:'弱い敵の多い群れ。護衛のいる主',kagami:'囲まれた時。弾を飛ばす主',raishin:'続けて、何体も斬る時',fukujin:'雑魚の多い狩り。良い物も出やすい',ibara:'集まった敵を、斬りぬける時',fukai:'大技を受けてしまう、主との戦い',funka:'足を止めずに、戦いつづける時',senri:'遠くの敵や、主の隙へ とびこむ時',koori:'群れのまん中で、止まる時',kage:'硬い敵や、主を斬る時',yata:'弱った敵を、しとめて回る時',kara:'斬れずに、間合いをはかる時',hgoromo:'敵や主に、はりついて戦う時',shura:'傷を負ってからの、逆転',gasha:'敵が、集まっている時'},
  add(j){if(j&&J[j])S.mez=Object.assign({},S.mez,{[j]:1})},
  worn:j=>Object.values(S.eq).some(i=>{const t=S.inv.find(x=>x.id===i);return!!t&&t.j===j}),
  // 本編の、ほんとうの戦いの間か
@@ -25,7 +25,7 @@ const MZ={
  // 同じ一撃（0.35秒の間）で当たった敵を、ぜんぶ覚える
  more(e){const m=g.mz;if(!e||m.t>.35||m.L.includes(e))return;m.L.push(e)},
  // 一撃が当たった（hurtE から）
- hit(o,e){if(o.mz){MZ.pw(o.mz,e);return}const b=g.by||(k=>k?'j:'+k:'')(HB.BY[g.tg||o.k]),j=b[0]==='j'?b.slice(2):'',p=g.st.pw;if(J[j])MZ.pw(J[j].pw,e);if(o.mn&&p.dash2)MZ.pw('dash2',e);if(p.shura){const k=(g.boss&&g.boss.hs?2.4:1.5)*g.st.ak('shura')*(1-P().hp/g.st.HP);if(k>.2)MZ.pw('shura',e,`傷の力で、威力${(1+k).toFixed(1)}倍`)}},
+ hit(o,e){if(g.by==='j:mumei')return;/* 無銘の「まね」。着けている神器が出した一撃ではない（前は、無銘のまねた拳まで「骸の腕、目覚める。22体を倒した」に入っていた）。無銘自身は、時が止まった時に知らせる */if(o.mz){MZ.pw(o.mz,e);return}const b=g.by||(k=>k?'j:'+k:'')(HB.BY[g.tg||o.k]),j=b[0]==='j'?b.slice(2):'',p=g.st.pw;if(J[j])MZ.pw(J[j].pw,e);if(o.mn&&p.dash2)MZ.pw('dash2',e);if(p.shura){const k=(g.boss&&g.boss.hs?2.4:1.5)*g.st.ak('shura')*(1-P().hp/g.st.HP);if(k>.2)MZ.pw('shura',e,`傷の力で、威力${(1+k).toFixed(1)}倍`)}},
  // 帯の2行目：何が起きたか（倒した数は、いま倒れている数を数える）
  tx(m){if(m.s)return m.s;const n=m.L.filter(e=>e.dead).length,b=m.L.find(e=>e.boss);return n?`${n}体を、倒した`:b?'主に、届いた':m.L.length>1?`${m.L.length}体に、当たった`:'敵に、当たった'},
  // 着弾の輪と、当たった敵の印：地面のすぐ上、敵の予告よりも下
