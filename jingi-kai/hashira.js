@@ -103,7 +103,7 @@ const HB={
  /* 不壊＝大技を、雪鏡＝小さな攻撃を、受け止めてはね返す */
  block(f,w,x,y){const st=g.st,p=P(),e=g.boss;if(!e||!e.hs||w==='km')return false;const big=(f||0)*HB.pow()>=.14,q=st.pw.guts&&big&&!(g.gdT>g.t)?1:st.pw.mirror&&!big&&!(g.gmT>g.t)?2:0;if(!q)return false;
   if(q===1)g.gdT=g.t+10;else g.gmT=g.t+7;p.inv=.8;g.hz=[];g.blN=(g.blN||0)+1;const c=q===1?'#ffd85a':'#bff0ff';g.shake=14;g.stop=Math.max(g.stop,.1);sfx(q===1?'forge':'ice');sfx('cut');g.fx.push({k:'ring',x:p.x,y:p.y,t:0,d:.45,c,z:q===1?240:150});if(!SIM)num(p.x,p.y-60,q===1?'受け止めた！':'はね返した！',c,1.7);
-  MZ.pw(q===1?'guts':'mirror');if(q===1){HB.ki(1,'blk');addBreak(e,36);HB.open(e,2.4,'はね返した！')}else g.later.push({t:.05,f:()=>{if(!e.dead)hurtE(e,3.2*st.ak('mirror'),{el:2,nocrit:1})}});HB.cb('block',e);if(st.cx.shiro){g.gdT=Math.min(g.gdT||0,g.t+6);g.gmT=Math.min(g.gmT||0,g.t+4)}return true},
+  MZ.pw(q===1?'guts':'mirror',null,q===1?'大技を、受け止めた':'攻撃を、はね返した');if(q===1){HB.ki(1,'blk');addBreak(e,36);HB.open(e,2.4,'はね返した！')}else g.later.push({t:.05,f:()=>{if(!e.dead)hurtE(e,3.2*st.ak('mirror'),{el:2,nocrit:1})}});HB.cb('block',e);if(st.cx.shiro){g.gdT=Math.min(g.gdT||0,g.t+6);g.gmT=Math.min(g.gmT||0,g.t+4)}return true},
  /* 合体技の大技：師匠の技（燕返し・旋風・見切り・兜割り・居合・受け止め）が決まった時に出る。1つにつき2.5秒に1回 */
  cb(w,q){const st=g.st,T=g.cbT=g.cbT||{},p=P();for(const c of st.cb){if(c.w!==w||T[c.k]>g.t)continue;const b=g.boss&&!g.boss.dead&&g.boss.born<=0&&dist(g.boss,p)<620?g.boss:null,L=nl(p.x,p.y,420,12);if(!b&&!L.length)continue;T[c.k]=g.t+2.5;g.cbN=(g.cbN||0)+1;(g.cbC=g.cbC||{})[c.k]=(g.cbC[c.k]||0)+1;if(!g.dm&&!g.trial&&!g.rd&&!g.sho&&!(S.cbu||{})[c.k]){S.cbu=Object.assign({},S.cbu,{[c.k]:1});(g.cbF=g.cbF||[]).push(c.n);if(!SIM){g.stop=Math.max(g.stop,.09);g.slow=Math.max(g.slow,.4);g.flash=.4;sfx('jingi');call(c.n,'#ffd85a',1.5,'合体技　'+c.u)}}if(!SIM){wLab(c.n,'#ffd85a');g.fx.push({k:'ring',x:p.x,y:p.y,t:0,d:.4,c:'#ffd85a',z:170})}byRun('c:'+c.k,()=>HB.CF[c.k](b,L,q));/* 合体技が主に入ると、炎がひとつともる（神器が強くて主が動けないと、見切る機会が無く、力くらべで負けていた） */if(b&&!(g.cbK>g.t)){g.cbK=g.t+7;HB.ki(1,'cb')}}},
  hitB:(e,v,el)=>{if(e&&!e.dead)hurtE(e,v,{el,nocrit:1,ch:1,ch2:1,cb:1,noult:1})},
@@ -179,16 +179,20 @@ const HB={
   for(const n of g.num){if(hz&&!n.hu||n.lab&&n.hd)continue;const f=Math.max(0,n.t/.75),nm=n.sum!=null&&n.c!==CR&&!n.hu,wd=!n.hu&&(n.lab||(n.wd==null?n.wd=typeof n.v==='string'&&/[^0-9.,万億兆京+-]/.test(n.v):n.wd));let v=n.v,al=f>.6?(1-f)/.4:1;
    if(nm){al=f>.35?1-(f-.35)/.4:1;if(!n.bs){if(n.mg)continue;if(!n.mm){if(M&&M.t<.3&&Math.hypot(M.x-n.x,M.y-n.y)<78){(M.mm=M.mm||[]).push(n);n.mg=1;continue}M=n}if(n.mm)v=fe(n.mm.reduce((s,q)=>s+q.sum,n.sum))}if(al<=0)continue}
    let z=n.lab?Z.length?21:25:nm?(n.bs?21:n.mm?16:13)*(f<.12?.6+f*4:1.08-f*.15):(n.s>1?19:15)*(wd?Math.min(n.s,1.3):n.s)*(f<.12?.6+f*4:1.08-f*.15);if(mkb&&!n.hu&&!n.lab)al*=.3;
-   const set=()=>{cx.font=`900 ${z|0}px "Reggae One","Hiragino Sans",sans-serif`;return cx.measureText(v).width/2+8};let nw=set(),x=n.x+n.vx*f,y=n.y-38*f;const TP=T0+(g.boss&&HB.py?HB.py+30:64),BT=T0+VH-150;if(g.boss&&HB.py)y=Math.max(y,TP);
+   const set=()=>{cx.font=`900 ${z|0}px "Reggae One","Hiragino Sans",sans-serif`;return cx.measureText(v).width/2+8};let nw=set(),x=n.x+n.vx*f,y=n.y-38*f;const TP=T0+Math.max(g.boss&&HB.py?HB.py+30:64,HB.sy?HB.sy+24:0),BT=T0+VH-150;if(g.boss&&HB.py)y=Math.max(y,TP);
    if(!n.lab&&!n.hu&&(x<L0-10||x>L0+VW+10))continue;x=nw*2>VW?g.cam.x:clamp(x,L0+nw,L0+VW-nw);
-   if(g.call&&!n.hu){const cy=T0+Math.max(VH*(g.call.y||.27),g.boss&&HB.py?HB.py+22:0),b=cy+(g.call.sub?62:36);if(y>cy-52&&y<b)y=b}
+   if(g.call&&!n.hu){const cy=T0+HB.cy(g.call),b=cy+(g.call.sub?62:36);if(y>cy-52&&y<b)y=b}
    if(wd){const X=d=>clamp(x+d,L0+nw,L0+VW-nw),bad=(d,o)=>{const q=y+o,u=X(d);return q<TP||q>BT||kai(u,q,nw,z,38)||zn(u,q,nw,z)||pl(u,q,nw,z)};if(bad(n.ox||0,n.oy||0)){let O=null;for(const o of[-34,-62,46,-90,74,-118,102,-146,130])for(const d of[0,-90,90])if(!O&&!bad(d,o))O=[d,o];if(O){n.ox=O[0];n.oy=O[1]}else{n.ox=n.oy=0;z=17;nw=set();x=clamp(g.cam.x,L0+nw,L0+VW-nw);y=TP+16;while(pl(x,y,nw,z)&&y<TP+80)y+=19;al*=zn(x,y,nw,z)?.4:.85}}x=X(n.ox||0);y+=n.oy||0;PL.push([x,nw,y,z])}
    else if(nm){if(kai(x,y,nw,z,24)||zn(x,y,nw,z))al*=.3}
    else if(n.hu||n.s>1){/* 会心は大きいまま。ほかの字・カイ・予告の円の外へずらす（あいた所が無ければ、予告の上では少しうすく） */const X=d=>clamp(x+d,L0+nw,L0+VW-nw),at=(d,o,k)=>{const u=X(d),q=y+o;return q>=TP&&!pl(u,q,nw,z)&&(n.hu||!kai(u,q,nw,z,26)&&(k||!zn(u,q,nw,z)))},fd=k=>{for(const d of[0,-64,64])for(const o of[0,-28,-54,-80,30,58])if(at(d,o,k))return[d,o]};let O=n.oy!=null&&at(n.ox||0,n.oy,0)?[n.ox||0,n.oy]:fd(0);if(!O){O=fd(1);if(!O&&!n.hu)continue;if(!n.hu)al*=.75}O=O||[0,0];n.ox=O[0];n.oy=O[1];x=X(O[0]);y+=O[1];PL.push([x,nw,y,z])}
    else if(kai(x,y,nw,z,24)||zn(x,y,nw,z))al*=.4;
    cx.globalAlpha=clamp(al,0,1);cx.lineWidth=z<17?3:4;cx.strokeStyle='#1a0a16';cx.strokeText(v,x,y);cx.fillStyle=n.c;cx.fillText(v,x,y)}cx.globalAlpha=1},
  // まん中の大きな字：2回目からの技の名前（小さい字）が、赤い円の上に来た時だけ、うすくする
- cq(c){if((c.z||1)>=1)return 1;const y=Math.max(VH*(c.y||.27),g.boss&&HB.py?HB.py+22*c.z:0)-9,q=g.zn.some(z=>z.t>0&&z.r<=150&&Math.abs(z.x-g.cam.x)<z.r*.85+c.t.length*13&&Math.abs(z.y-g.cam.y+VH/2-y)<z.r*.85+12);c.q=(c.q==null?1:c.q)+((q?.35:1)-(c.q==null?1:c.q))*.3;return c.q},
+ /* 主のHPゲージの下・台詞の下の高さを、0.4秒ごとに測る（第9版。前は、第一章の主の時しか測っていなかった → 第二章の主では、「燕返し」がゲージと台詞に隠れた） */
+ uiB(){const n=performance.now();if(HB.pyG===g&&n-HB.pyN<400)return;HB.pyN=n;HB.pyG=g;const c=cx.canvas.getBoundingClientRect(),q=s=>{const e=$(s),r=e&&!e.hidden&&e.getBoundingClientRect();return r&&r.height&&c.width&&r.top<c.top+c.height*.35?(r.bottom-c.top)*VW/c.width:0},b=q('#bbr');if(b)HB.py=b+17;HB.sy=q('#say')},
+ // まん中の大きな字の高さ：ゲージ（と、出ている間の台詞）より上には、出さない
+ cy:c=>Math.max(VH*(c.y||.27),g.boss&&HB.py?HB.py+22*(c.z||1):0,HB.sy?HB.sy+(c.z||1)*38+4:0),
+ cq(c){const Z=c.z||1,y=HB.cy(c)-9;if(Z>=1){/* 大きい字：青い輪が出た時と、赤い円・カイの上に来た時は、うすくする */const w=Math.min(VW/2,c.t.length*21),p=P(),on=(x,Y,r)=>Math.abs(x-g.cam.x)<r+w&&Math.abs(Y-g.cam.y+VH/2-y)<r+22,q=(g.mbq||0)>.4||on(p.x,p.y-14,20)||g.zn.some(z=>z.t>0&&!z.line&&on(z.x,z.y,z.r*.7));c.q=(c.q==null?1:c.q)+((q?.4:1)-(c.q==null?1:c.q))*.25;return c.q}const q=g.zn.some(z=>z.t>0&&z.r<=150&&Math.abs(z.x-g.cam.x)<z.r*.85+c.t.length*13&&Math.abs(z.y-g.cam.y+VH/2-y)<z.r*.85+12);c.q=(c.q==null?1:c.q)+((q?.35:1)-(c.q==null?1:c.q))*.3;return c.q},
  mkOk(){const p=P();return has('dodge')&&g.state==='play'&&!p.dash&&!p.leap&&!(p.mk>g.t)&&!(g.freeze>0)&&!kmUp()&&HB.mkRest()<=0},
  // 青い輪が出る条件：受け付けていて、W 秒のうちにカイへ当たる攻撃がある
  mkNow(){return HB.mkOk()?HB.mkT(HB.mkW()):null},
@@ -264,7 +268,7 @@ const HB={
   for(const [q,w,c] of [[0,b?1.05:.8,'#bff0ff'],[1.1,b?.9:.7,'#8fe8ff'],[-1.1,b?.9:.7,'#ffe45e']]){const l=b?230:120;g.fx.push({k:'slash',x:e.x-Math.cos(a+q)*l,y:e.y-20-Math.sin(a+q)*l,x2:e.x+Math.cos(a+q)*l,y2:e.y-20+Math.sin(a+q)*l,t:q?-.04:0,d:.34,c,z:w})}
   if(b){e.stg=.55;e.stx=Math.cos(a);e.x=clamp(e.x+Math.cos(a)*26,60,WW-60);e.y=clamp(e.y+Math.sin(a)*26,120,WH-70);g.fx.push({k:'ring',x:e.x,y:e.y-20,t:0,d:.45,c:'#ffd85a',z:230});parts(e.x,e.y-20,'#ffd85a',22,420,8)}},
  // 見切りの反撃：身につけている神器の技が、いっしょに飛び出す
- counter(D,m){const st=g.st;let n=0;HB.cb('mk',D);for(const k of ['blast','shatter','chain','dragon','moon','star','soul','erupt','tide','gale','thorn','fist','warp','sun']){if(!st.pw[k]||n>=2)continue;n++;MZ.pw(k);KF[k](D,k==='fist'?2:4,1.6*(st.ak?st.ak(k):1))}
+ counter(D,m){const st=g.st;let n=0;HB.cb('mk',D);for(const k of ['blast','shatter','chain','dragon','moon','star','soul','erupt','tide','gale','thorn','fist','warp','sun']){if(!st.pw[k]||n>=2)continue;n++;KF[k](D,k==='fist'?2:4,1.6*(st.ak?st.ak(k):1))}
   if(st.pw.guts||st.pw.mirror||st.pw.turret||st.pw.aura){n++;g.later.push({t:.05,f:()=>boom(P().x,P().y,190,3.2,'#ffd85a',st.elm)})}
   if(st.pw.shura)g.later.push({t:.12,f:()=>slash(D.x,D.y,D.x2,D.y2,m*.5)})},
  /* 主の動き */
@@ -442,7 +446,6 @@ HB.edge=function(){const e=g.boss;if(!e||e.dead||e.born>0||g.state!=='play'||g.p
 // 気合の炎：主の体力の下に3つ。ともる＝カイから飛んできて入る／消える＝灰になって散る／力くらべ＝ぶつかる所へ飛んで、押す力になる
 HB.fl=function(x,y,s,on,a=1){cx.save();cx.translate(x,y);cx.scale(s,s);cx.globalAlpha=a;cx.beginPath();cx.moveTo(0,-11);cx.quadraticCurveTo(9,-1,6,6);cx.quadraticCurveTo(0,12,-6,6);cx.quadraticCurveTo(-9,0,-3,-4);cx.quadraticCurveTo(-1,-6,0,-11);cx.fillStyle=on===2?'#8b8496':on?'#ff7a2a':'#0008';cx.fill();cx.strokeStyle=on===2?'#d8d2e0':on?'#ffe45e':'#fff6';cx.lineWidth=2;cx.stroke();cx.restore()};
 HB.pips=function(){const e=g.boss;if(!e||!e.hs||e.dead||g.kei||g.state==='dead')return;const n=g.ki||0,F=g.kiF||[];if(!n&&!F.length&&!HB.kiCan())return;
- if(!HB.pyT||HB.pyT<g.t-3||HB.pyT>g.t){HB.pyT=g.t;const r=$('#bbr').getBoundingClientRect(),c=cx.canvas.getBoundingClientRect();if(r.height&&c.width)HB.py=(r.bottom-c.top)*VW/c.width+17}
  const Y=HB.py||116,X=i=>VW-26-(2-i)*22,sx=x=>x-g.cam.x+VW/2,sy=y=>y-g.cam.y+VH/2,glo=(x,y,z,c,a)=>{cx.save();cx.globalCompositeOperation='lighter';cx.globalAlpha=a;cx.drawImage(glow(c),x-z,y-z,z*2,z*2);cx.restore()};
  for(const f of F)f.t+=Math.min(.05,(g.kiFt?performance.now()-g.kiFt:16)/1000);g.kiFt=performance.now();g.kiF=F.filter(f=>f.t<f.d);
  const fly=i=>F.some(f=>!f.out&&!f.go&&f.i===i&&f.t<f.d*.8);

@@ -64,11 +64,23 @@ const HU={
 const kitP=(c,a=S.area,d=S.dg)=>{const get=j=>S.inv.filter(i=>i.j===j).sort((a,b)=>(b.aw||0)-(a.aw||0))[0],x=get(JP(c.a)),y=get(JP(c.b));if(!x||!y)return null;const e={...S.eq},put=(it,s)=>{for(const k in e)if(e[k]===it.id)delete e[k];e[s]=it.id};if(x.k==='c'&&y.k==='c'){put(x,'c1');put(y,'c2')}else{put(x,kSlot(x));put(y,y.k==='c'?(e.c1===x.id?'c2':kSlot(y)):y.k)}const P=MQ.mk(e,S.tal,a,d,{});P.mqB=[...new Set(P.mqB.concat(x.id,y.id))];return P};
 const kitAsk=(c,f)=>{const P=kitP(c);if(!P)return false;P.keep=1;if(!P.held.length&&!P.lost.length){MQ.go(P);f()}else MQ.sheet(P,f,'組む',`「${c.n}」を組む`);return true};
 let LX=null; // 借りている神器 {枠:品}
+/* 試し斬りの箱（第9版）：記録（S）を写しに差しかえてから始め、終わったら元の記録へもどす
+   → 拾った小判・倒した数・合体技の図鑑・着替えなど、試し斬りの中で起きた事は、何も残らない（保存も止める）
+   → 始める前に、いまの記録を1回書いておく。とちゅうで閉じても、読み込み直しても、元の装備と固定のまま、手に入れた神器は残っている
+   → 戦いのとちゅう（獣から手に入れた時）なら、その戦い（g）もそのまま取っておいて、続きから始める */
+const TB={o:null,H:['#bossbar','#coach','#say'],
+ in(){save();TB.o={S,N:NOSAVE,g,KQ,OMQ,OMK,GOQ,LOAN,LX,mood,scr,tab,h:TB.H.map(q=>$(q).hidden)};S=thaw(JSON.parse(JSON.stringify(S)));NOSAVE=true;KQ=OMQ=GOQ=LOAN=LX=null;OMK=0},
+ out(){const o=TB.o;TB.o=null;S=o.S;NOSAVE=o.N;g=o.g;KQ=o.KQ;OMQ=o.OMQ;OMK=o.OMK;GOQ=o.GOQ;LOAN=o.LOAN;LX=o.LX;mood=o.mood;tab=o.tab;for(const q of['#cbt','#cut','#bo','#ps'])$(q).hidden=true;$('#toasts').innerHTML='';inp.on=false;last=performance.now();show(o.scr);TB.H.forEach((q,i)=>$(q).hidden=o.h[i]);if(g){fit();hud(true)}else if(o.scr==='menu')render()}};
 const DM={
- go(js,c,back){const id=S.id,o={};let n=0;for(const j of js){const it=Object.assign(makeItem(Math.max(5,S.lv),4,{j}),{id:-10-n++});o[it.k==='c'?(o.c1?'c2':'c1'):it.k]=it}S.id=id;
-  const a=clamp(S.area,0,5),q=[S.area,S.dg,S.runs,JSON.stringify(S.cb||{})];start(a,1);[S.area,S.dg,S.runs]=q;S.cb=JSON.parse(q[3]);LX=o;g.first=false;g.q=[];g.en=[];g.tk=0;g.cq=[];g.ck=[];g.dm=back||(()=>home('eq'));g.dc=c;g.dw=1;$('#cbt').hidden=true;g.st=calc(S.eq);for(const x of g.st.cb)(g.cs=g.cs||{})[x.k]=1;g.p.hp=g.st.HP;trial();
-  const w=c&&WAZA.find(w=>w.k===({mk:'dodge'}[c.w]||c.w));g.call=null;call(c?c.n:sn(js[0]),'#ffd85a',1.8,'借りて、試し斬り　無敵');coach(c?c.w==='block'?c.u:(w?w.h+'。　':'')+c.u:EKI[js[0]]?J[js[0]].d:J[js[0]].d)},
+ // 試し斬りの戦いを始める（無敵・14秒）
+ st(a,d,back){start(a,d);g.first=false;g.q=[];g.en=[];g.tk=0;g.cq=[];g.ck=[];g.dm=back||(()=>home('eq'));$('#cbt').hidden=true;g.st=calc(S.eq);for(const x of g.st.cb)(g.cs=g.cs||{})[x.k]=1;g.p.hp=g.st.HP;trial();g.call=null},
+ // 借りた神器で（まだ持っていない神器・合体技）
+ go(js,c,back){TB.in();const o={};let n=0;for(const j of js){const it=Object.assign(makeItem(Math.max(5,S.lv),4,{j}),{id:-10-n++});o[it.k==='c'?(o.c1?'c2':'c1'):it.k]=it}
+  LX=o;DM.st(clamp(S.area,0,5),1,back);LX=o;g.dc=c;g.dw=1;g.st=calc(S.eq);for(const x of g.st.cb)(g.cs=g.cs||{})[x.k]=1;g.p.hp=g.st.HP;
+  const w=c&&WAZA.find(w=>w.k===({mk:'dodge'}[c.w]||c.w));call(c?c.n:sn(js[0]),'#ffd85a',1.8,'借りて、試し斬り　無敵');coach(c?c.w==='block'?c.u:(w?w.h+'。　':'')+c.u:EKI[js[0]]?J[js[0]].d:J[js[0]].d)},
+ // 持っている実物で：変更計画 P のとおりに着けた姿で、これから戦う地の敵を斬る。覚えた技だけが使える（本番と同じ）
+ own(it,P,back){TB.in();S.eq={...P.eqB};S.tal={...P.talB};const a=typeof P.a==='number'&&P.a<12&&unlocked(P.a)?P.a:clamp(S.area,0,5);S.area=a;S.dg=clamp(P.d||1,1,mxD(a));DM.st(a,S.dg,back);call(it.j?sn(it.j):iname(it),'#ffd85a',1.8,'着けた姿で、試し斬り　無敵');const h=it.j&&JIT.HOW[J[it.j].pw];if(h)coach(h[1].replace(/<br>/g,'　'))},
  tick(){const c=g.dc;if(!c)return;if(c.w==='block'&&!(g.dbT>g.t)){g.dbT=g.t+2.6;const e=near(P().x,P().y,260);if(e)HB.cb('block',e)}},
  kind:()=>g.dc&&g.dc.w==='mk'?2:null,
- end(){const b=g.dm;LX=null;g=null;mood='home';for(const q of['#bossbar','#coach','#cbt'])$(q).hidden=true;$('#toasts').innerHTML='';inp.on=false;save();b()},
+ end(){const b=g.dm;TB.out();b()},
 };

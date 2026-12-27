@@ -36,7 +36,12 @@ const KR={
  tok:j=>!!S.mt&&!!J[j]&&!J[j].ch&&KR.can(j,-1)&&!KR.has(j),
  need:j=>KR.grudge(j)||KR.tok(j)?1:Math.max(1,Math.ceil((FRAG-(S.frag[j]||0))/5)),
  sure:j=>!KR.has(j)&&(KR.grudge(j)||S.aim===j&&KR.tok(j)||S.aim===j&&(S.frag[j]||0)+5>=FRAG),
- took(j){if(YK.took(j));else if(KR.tok(j))delete S.mt;else S.frag[j]=Math.max(0,(S.frag[j]||0)+5-FRAG)},
+ /* 手に入れたわけと、欠片の出し入れ（第9版）。倒した時に、倒す前の数と今回の数から1回だけ決める。画面も保存も、この F をそのまま使う（足したあとの数で、もう一度きめない）
+      add＝この戦いで拾った欠片　o.no＝神器の出ない戦い　o.pr＝色の約束・はじめの救済で必ず　o.ten＝天井
+      why：yak 約束 → mi 見抜いた1本 → pr 色の約束・救済 → ten 天井 → frag 欠片が15そろった（狙っている時だけ）→ '' まだ（ふつうの抽選へ）
+      先の約束で直接手に入った時は、欠片を使わない（増えた分も、そのまま残る）。約束・見抜きで受け取った時は、欠片は増えない */
+ plan(j,add,o={}){const n0=S.frag[j]||0,own=KR.has(j),aim=S.aim===j&&!own,n=aim?Math.max(5,add):add,why=o.no||own?'':YK.of(j)?'yak':aim&&KR.tok(j)?'mi':o.pr?'pr':o.ten?'ten':aim&&n0+n>=FRAG?'frag':'',gain=why==='yak'||why==='mi'?0:n,use=why==='frag'?FRAG:0;return{j,n0,gain,why,use,left:n0+gain-use,nw:!S.jdex[j]}},
+ put(F){if(F.why==='yak')YK.took(F.j);else if(F.why==='mi')delete S.mt;if(F.gain||F.use)S.frag[F.j]=F.left},
  /* 狩りの危険度：いまの地なら、選んでいる危険度のまま。別の地なら、越えた所まで（lo＝負けた画面から。負けた危険度で、もう一度狩らせない） */
  dg:(a,lo)=>!lo&&a===S.area?goDg(a):clamp(Math.min(lo?fitDg(a):goDg(a),Math.max(1,S.clear[a]||1)),1,mxD(a)),
  // 狩りに行く：迷わず、その場で始まる。d は、ボタンに書いた危険度。装備は替えない（第7版。前は、始まる直前に自動で着替えていた）
@@ -55,8 +60,8 @@ const KR={
   return[...new Set([y&&y.j,S.aim])].filter(ok)},
  nuJ:()=>KR.nuL()[0]||null,
  nu(){if(g.nuD)return;const L=KR.nuL();if(!L.length)return;g.nuD=1;L.forEach((j,n)=>g.later.push({t:(SIM?.1:2.4)+n*3,f:()=>{if(g.state!=='play')return;const p=P(),q=R()*TAU,e=spawnE(E.findIndex(x=>x.j===j),clamp(p.x+Math.cos(q)*270,90,WW-90),clamp(p.y+Math.sin(q)*290,150,WH-110));e.nu=j;e.sh=0;e.ln=0;e.max=e.hp=e.max*16;e.s*=1.9;e.r*=1.7;e.born=.8;g.cam.look=0;if(!SIM){call('神器を背負った獣！','#ffd85a',1.8,'「'+sn(j)+'」'+(KR.sure(j)?'を取り返せ':'の欠片を、はぎ取れ'));sfx('warn');g.shake=14}}}))},
- nuDie(e){const j=e.nu;g.nuK=1;if(KR.sure(j)){KR.took(j);S.pity[e.t]=0;const it=makeItem(g.lv,4,{j});if(SIM||g.pull){getItem(it);return}PD.pull({x:clamp(e.x,90,WW-90),y:clamp(e.y,160,WH-190),it,t:0,bi:g.area,f:e.face,nu:1});save();mood='quiet'}
-  else{S.frag[j]=(S.frag[j]||0)+5;if(!SIM){num(e.x,e.y-60,'欠片 +5','#ffd85a',1.8);coach(`「${sn(j)}」　あと${KR.need(j)}回の狩りで、手に入る`)}}},
+ nuDie(e){const j=e.nu;g.nuK=1;const F=KR.plan(j,5);KR.put(F);if(F.why){S.pity[e.t]=0;const it=makeItem(g.lv,4,{j});(g.frq=g.frq||{})[it.id]=F;if(SIM||g.pull){getItem(it);return}PD.pull({x:clamp(e.x,90,WW-90),y:clamp(e.y,160,WH-190),it,t:0,bi:g.area,f:e.face,nu:1});save();mood='quiet'}
+  else if(!SIM){num(e.x,e.y-60,'欠片 +'+F.gain,'#ffd85a',1.8);coach(`「${sn(j)}」　あと${KR.need(j)}回の狩りで、手に入る`)}},
  nuDraw(e){const s=e.s,q=.5+.5*Math.sin(g.t*5);cx.globalCompositeOperation='lighter';cx.globalAlpha=.42+.18*q;cx.drawImage(glow('#ffd85a'),e.x-s*.8,e.y-s*.85,s*1.6,s*1.6);cx.globalAlpha=1;cx.globalCompositeOperation='source-over';const im=KR.im(e.nu);if(im&&im.width){const z=62;cx.save();cx.translate(e.x,e.y-s*.62+Math.sin(g.t*3)*5);cx.drawImage(glow('#ffffff'),-z*.7,-z*.7,z*1.4,z*1.4);cx.drawImage(im,-z/2,-z/2,z,z);cx.restore()}},
  im(j){const k='kr_'+j;if(!KR.ims)KR.ims={};if(!KR.ims[k]){const i=new Image();i.src=iicon({j});KR.ims[k]=i}return KR.ims[k]},
  /* --- 負けたわけ：戦いの中身から、いちばん効いた1つだけ --- */
@@ -101,5 +106,5 @@ const KR={
   return`<div class="eks"><small>${B[a].n.replace(/^(..)/,'$1<wbr>')}<br>に効く</small>${X.map(j=>`<button data-ek="${j}" class="${KR.worn(j)?'on':KR.has(j)?'own':'no'}" aria-label="${sn(j)}"><img src="${iicon({j})}" alt="">${KR.has(j)&&!KR.worn(j)?'<i>着ける</i>':''}</button>`).join('')}</div>`},
  // ホームの知らせ：見抜いた1本。もうえらんであれば、行き先を。まだなら、図鑑へ
  mtl(a){if(!S.mt||!KR.any())return'';const j=KR.tok(S.aim)?S.aim:null,q=j&&where(j),h=q&&q.a===a;return j?`<button class="ykl ${h?'here':''}" data-yk="${j}"><img src="${iicon({j})}" alt=""><span><small>見抜いた1本</small><b>「${sn(j)}」</b></span><em>${h?'':A[q.a].n+'の<br>'}${q.boss?'主':'獣'}を倒せば、<u>必ず</u></em></button>`:`<button class="ykl" data-mt><span><small>主の技を、見抜いた！</small><b>神器を1つ、えらべる</b></span><em>1回の狩りで<br><u>必ず</u></em></button>`},
- bind(el,a){el.querySelectorAll('[data-mt]').forEach(e=>e.onclick=()=>{sfx('ui');dxT='j';home('dex')});el.querySelectorAll('[data-ek]').forEach(e=>e.onclick=()=>{const j=e.dataset.ek;sfx('ui');if(!KR.has(j)||KR.worn(j))return jPop(j);const P=Object.assign(MQ.sgJ(a,S.dg,j),{keep:1}),f=()=>{render();note(`「${sn(j)}」　${EKI[j].t}`)};if(!P.held.length&&!P.lost.length&&MQ.go(P))f();else MQ.sheet(P,f)})},
+ bind(el,a){el.querySelectorAll('[data-mt]').forEach(e=>e.onclick=()=>{sfx('ui');dxT='j';home('dex')});el.querySelectorAll('[data-ek]').forEach(e=>e.onclick=()=>{const j=e.dataset.ek;sfx('ui');if(!KR.has(j)||KR.worn(j))return jPop(j);const P=Object.assign(MQ.sgJ(a,S.dg,j),{keep:1}),f=()=>{render();note(`「${sn(j)}」　${EKI[j].t}`)};if(!P.held.length&&!P.lost.length&&MQ.go(P))f();else MQ.cmp(KR.best(j),a,S.dg,f,null,{l:'替える物'})})},
 };
