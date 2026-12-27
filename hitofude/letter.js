@@ -300,6 +300,27 @@ const ownStroke=(()=>{const code=new URLSearchParams(location.search).get('strok
 const strokeLevels={};
 const chosenLevel=()=>document.querySelector('[name="strokeLevel"]:checked')?.value || 'easy';
 const strokeAt=level=>strokeLevels[level] ||= strokeForLevel(ownStroke,level);
+// Whether a harder version exists is found by making it, away from the page so typing stays smooth.
+// When it comes out as the very same board, the two choices become one.
+function findHarder() {
+  const done=code=>{ if(!strokeBoard(code))return; strokeLevels.hard ||= code; joinSameLevels(); };
+  const here=()=>setTimeout(()=>done(strokeAt('hard')),50);
+  try{
+    const code=[strokeBoard,strokeForLevel,worstTurn,adjacent,letterNeighbors,letterShuffle,letterRandom,wovenSolutionCount].map(String).join('\n')+'\nonmessage=e=>postMessage(strokeForLevel(e.data,"hard"))';
+    const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'})),worker=new Worker(url),end=()=>{worker.terminate();URL.revokeObjectURL(url);};
+    worker.onmessage=e=>{end();done(e.data);};
+    worker.onerror=e=>{e.preventDefault();end();here();};
+    worker.postMessage(ownStroke);
+  }catch{here();}
+}
+function joinSameLevels() {
+  if(strokeLevels.hard!==ownStroke)return;
+  const hard=document.querySelector('[name="strokeLevel"][value="hard"]');
+  if(hard.checked)document.querySelector('[name="strokeLevel"][value="same"]').checked=true;
+  hard.disabled=true;hard.closest('label').hidden=true;
+  $('sameLevelHelp').textContent=tr('あなたが解いた問題のまま。すでに最高難度の問題です。','Just as you solved it. It’s already as hard as it gets.');
+  updateForm();
+}
 function draftValue(){
   const text=packText($("message").value);
   if(ownStroke){
@@ -322,7 +343,7 @@ function updateForm() {
     $('linePhrase').setCustomValidity(long && phrase>limit?tr(`線にのせる言葉は、${limit}文字までにしてください。`,`Keep the words on the line to ${limit} characters.`):'');
     $('lineResult').textContent=long && $('message').value.trim()?lineCharacters({text:packText($('message').value),...(phrase && phrase<=limit?{line:$('linePhrase').value.trim()}:{})},strokeSquares).join(''):'';
     const drawn=strokeBoard(strokeAt(chosenLevel())),same=chosenLevel()!=='same' && strokeAt(chosenLevel())===ownStroke;
-    $('strokeLevelNote').textContent=(same?tr('この問題は、これ以上むずかしくできません。同じ問題で届きます。','This one can’t be made harder. It will be sent as it is. '):'')+
+    $('strokeLevelNote').textContent=(!same?'':chosenLevel()==='hard'?tr('この問題は、これ以上むずかしくできません。同じ問題で届きます。','This one can’t be made harder. It will be sent as it is. '):tr('この問題には、もう十分に数字があります。同じ問題で届きます。','This one already has plenty of numbers. It will be sent as it is. '))+
       tr(`${drawn.rows}×${drawn.cols}マス・数字は${drawn.clues.size}個。答えはひとつです。`,`${drawn.rows}×${drawn.cols} squares, ${drawn.clues.size} numbers. There is one answer.`);
   }else $('counter').textContent = tr(`${count}文字`, `${count} ${count === 1 ? 'character' : 'characters'}`);
   $('message').setCustomValidity(!$('message').value.trim() ? tr('届けたい言葉を書いてください。','Please write your message.') : '');
@@ -535,15 +556,27 @@ $('rewindNo').onclick=()=>{quietUntil=Date.now()+400;closeAsk();};
 $('skip').onclick=()=>reveal(true);
 $('backToEdit').onclick=showComposer;
 $('createOwn').onclick=()=>{
-  if (!previewing) { history.replaceState(null,'',location.pathname+location.search); $('message').value=''; $('sender').value=''; $('linePhrase').value=''; updateForm(); }
+  if (!previewing) { history.replaceState(null,'',location.pathname+location.search); $('message').value=''; $('sender').value=''; $('linePhrase').value=''; updateForm(); syncTemplates(); templateNote(''); }
   showComposer();
 };
 for(const input of [$('linePhrase'),...document.querySelectorAll('[name="strokeLevel"]')])input.addEventListener('input',updateForm);
 $('message').addEventListener('input',updateForm); $('sender').addEventListener('input',updateForm);
-for (const button of document.querySelectorAll('[data-example]')) button.onclick=()=>{
-  if ($('message').value.trim() && !confirm(tr('今の言葉を、この例文に置き換えますか？','Replace your message with this example?'))) return;
-  $('message').value=button.dataset.example.replaceAll('\\n','\n'); updateForm(); $('message').focus();
+// A template only ever fills an empty field or replaces an example nobody touched. Words being written stay.
+const examples=[...document.querySelectorAll('[data-example]')];
+const untouched=()=>{const text=$('message').value;return !text.trim() || examples.some(b=>b.dataset.example===text);};
+function syncTemplates() {
+  const text=$('message').value;
+  for(const b of examples)b.setAttribute('aria-pressed',String(b.dataset.example===text));
+  $('freeWriting').setAttribute('aria-pressed',String(!!text.trim() && !untouched()));
+}
+function templateNote(text) { $('templateNote').textContent=text || ''; $('templateNote').hidden=!text; }
+for (const button of examples) button.onclick=()=>{
+  if (!untouched()) { templateNote(tr('書いた言葉は、そのまま残しています。例文を使うときは、いちど欄を空にしてください。','Your words are kept as they are. To use an example, clear the field first.')); return; }
+  $('message').value=button.dataset.example; updateForm(); syncTemplates();
+  templateNote(tr('例文です。自由に書きかえてください。','This is an example. Change it any way you like.'));
 };
+$('freeWriting').onclick=()=>{ if(untouched())$('message').value=''; templateNote(''); updateForm(); syncTemplates(); $('message').focus(); };
+$('message').addEventListener('input',()=>{templateNote('');syncTemplates();});
 $('difficulty').addEventListener('change',updateForm);
 $('newPuzzle').onclick=()=>{const seed=new Uint32Array(1);crypto.getRandomValues(seed);draftSeed=seed[0];const value=draft();if(value)showLetter(value,true);};
 $('preview').onclick=()=>{const value=draft();if(value)showLetter(value,true);};
@@ -590,7 +623,7 @@ window.addEventListener('pageshow',()=>{pointer=null;previousPoint=null;});
 if(ownStroke){
   // The board is already decided, so the difficulty and "another puzzle" are not asked.
   for(const element of [document.querySelector('label[for="difficulty"]'),$('difficulty'),$('difficultyHelp'),$('newPuzzle'),$('messageHelp')])element.hidden=true;
-  $('ownStroke').hidden=false;$('strokeLevels').hidden=false;
+  $('ownStroke').hidden=false;$('strokeLevels').hidden=false;findHarder();
   const drawn=strokeBoard(ownStroke),line=$('ownStrokeLine');
   line.parentNode.setAttribute('viewBox',`0 0 ${drawn.cols*100} ${drawn.rows*100}`);
   line.setAttribute('points',drawn.path.map(i=>`${i%drawn.cols*100+50},${Math.floor(i/drawn.cols)*100+50}`).join(' '));

@@ -109,6 +109,13 @@ h1 span{color:var(--acc)}
 .btn:disabled{background:color-mix(in srgb,var(--fg) 7%,transparent);color:color-mix(in srgb,var(--fg) 35%,transparent);cursor:default}
 .btn.primary{background:var(--acc);color:var(--on-acc);font-weight:700}
 .btn.plain{background:transparent}
+/* 友だちからの5問 */
+.five{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.five button{width:100%;min-height:52px;display:flex;align-items:center;gap:12px;padding:8px 14px;border:0;border-radius:12px;background:var(--bg);color:var(--fg);font:inherit;text-align:left;cursor:pointer}
+.five .mark{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--muted);display:grid;place-items:center;font-weight:900;font-size:14px;line-height:1}
+.five .on .mark{border-color:var(--acc);color:var(--acc-ink)}.five .alone .mark{background:var(--acc);color:var(--on-acc)}
+.five b{flex:1;font-weight:700}.five small{color:var(--muted)}
+.weekline{font-weight:700}
 /* sheets & result (dialogs) */
 dialog{color:var(--fg);border:0;padding:0}
 dialog::backdrop{background:var(--shade)}
@@ -251,6 +258,30 @@ dialog.result[open]{animation:rise .3s cubic-bezier(.2,1.2,.4,1)}
     <p data-en="You get 3 hints per puzzle. Clearing doesn’t give them back.">ヒントは1問につき3回。やり直しても回数は戻りません。</p>
     <div class="menuacts"><button class="btn" id="practice" data-en="Play Practice">れんしゅうで遊ぶ</button></div>
     <p class="linkrow"><a href="privacy.html" data-en="Privacy Policy">プライバシーポリシー</a><a href="support.html" data-en="Support &amp; contact">サポート・お問い合わせ</a></p>
+  </div>
+</dialog>
+
+<dialog class="sheet" id="weekSheet" aria-labelledby="weekTitle">
+  <div class="sheethead"><h2 id="weekTitle" tabindex="-1" autofocus style="outline:none" data-en="Five from a friend">友だちからの5問</h2><button class="textbtn" data-close data-en="Close">閉じる</button></div>
+  <div class="sheetbody">
+    <h3 id="weekHead"></h3>
+    <p id="weekText"></p>
+    <p class="weekline" id="weekLine" hidden></p>
+    <ol class="five" id="weekList"></ol>
+    <div class="menuacts">
+      <button class="btn primary" id="weekGo"></button>
+      <button class="btn" id="weekShare" hidden data-en="Send your result back">きろくを送り返す</button>
+      <a class="btn plain" id="weekApp" data-en="Open in the app">アプリで開く</a>
+    </div>
+    <p class="note" data-en="You can play all five right here. Opening in the app needs the latest version.">5問とも、このまま遊べます。アプリで開くには、最新版が必要です。</p>
+  </div>
+</dialog>
+
+<dialog class="sheet" id="badLink" aria-labelledby="badLinkTitle">
+  <div class="sheethead"><h2 id="badLinkTitle" data-en="Couldn’t open this link">リンクを開けませんでした</h2><button class="textbtn" data-close data-en="Close">閉じる</button></div>
+  <div class="sheetbody">
+    <p data-en="This challenge link may be cut off, or be newer than this page. Ask your friend to send the whole link again.">挑戦リンクが途中で切れているか、このページより新しい形式です。友だちに、リンク全体をもう一度送ってもらってください。</p>
+    <div class="menuacts"><button class="btn primary" id="badLinkDaily" data-en="Play the Daily">きょうの1問で遊ぶ</button></div>
   </div>
 </dialog>
 
@@ -460,13 +491,75 @@ function haltClock(){clockAcc=elapsed();clockSeg=0;clearInterval(timerId);timerI
 function resetClock(){clockAcc=0;clockSeg=0;clockStarted=false;clearInterval(timerId);timerId=null;tickTimer()}
 function startTimer(){if(clockStarted)return;clockStarted=true;resumeClock()}
 function syncPause(){
-  const p=document.hidden||$('helpSheet').open||$('menuSheet').open;
+  const p=document.hidden||$('helpSheet').open||$('menuSheet').open||$('weekSheet').open||$('badLink').open;
   if(p===paused)return;paused=p;
   if(p){endGesture();haltClock()}else resumeClock();
 }
 
+// ---------- 友だちからの5問（#w-1-週-種×5）。問題は種から作り直す。答え・名前・記録はリンクに入らない ----------
+const WEEK_MODES=['easy','medium','medium','hard','oni'];
+let week=null;   // いま遊んでいる5問 {id,week,seeds,index}
+function readWeek(hash){
+  const v=hash.slice(3).split('-');
+  if(v.length!==7||v[0]!=='1'||!v.every(x=>/^\d{1,10}$/.test(x)))return null;
+  const n=v.slice(1).map(Number),seeds=n.slice(1);
+  if(n[0]>=5200||seeds.some(x=>x>4294967295)||seeds[1]===seeds[2])return null;
+  return {id:n.join('-'),week:n[0],seeds,index:null};
+}
+const weekLink=w=>`${SHARE_URL}#w-1-${w.id}`;
+const weekKey=w=>'five:'+w.id;
+const weekRecord=w=>{const v=store.get(weekKey(w));return Array.isArray(v)&&v.length===5?v:[null,null,null,null,null]};
+function weekLabel(w){
+  const day=o=>{const d=new Date(2026,0,5+w.week*7+o);return EN?`${MONTHS[d.getMonth()].slice(0,3)} ${d.getDate()}`:`${d.getMonth()+1}/${d.getDate()}`};
+  return day(0)+tr('〜',' – ')+day(6);
+}
+// 初めての結果は変えない。いちばんよい結果は下がらない
+function saveWeek(){
+  if(!week)return;
+  const v=weekRecord(week),old=v[week.index];
+  v[week.index]=old?{first:old.first,best:Math.min(old.best,hintsUsed)}:{first:hintsUsed,best:hintsUsed};
+  store.set(weekKey(week),v);
+}
+function weekLines(w){
+  const v=weekRecord(w),done=v.filter(Boolean).length,first=v.filter(x=>x&&x.first===0).length,again=v.filter(x=>x&&x.first>0&&x.best===0).length;
+  if(!done)return [];
+  const parts=[first?tr(`初見で自力 ${first}問`,`${first} at first sight`):'',again?tr(`解き直して自力 ${again}問`,`${again} on a second try`):''].filter(Boolean);
+  return [done===5?tr('全問クリア！','All five solved!'):tr(`クリア ${done}／5`,`Solved ${done}/5`),tr(`自力クリア ${first+again}／5`,`On your own ${first+again}/5`),parts.join(tr('・',' · ')),v[4]?tr('鬼クリア！','Oni solved!'):''].filter(Boolean);
+}
+function weekNext(w){const v=weekRecord(w);for(let i=0;i<5;i++){const k=((w.index??0)+i)%5;if(!v[k])return k}return null}
+function openWeek(w){
+  const v=weekRecord(w),lines=weekLines(w),next=weekNext(w),done=v.filter(Boolean).length;
+  week=week?.id===w.id?week:w;
+  $('weekHead').textContent=tr(`${weekLabel(w)}の5問`,`The five of ${weekLabel(w)}`);
+  $('weekText').textContent=done===5?tr('5問すべて、つながりました。','All five, connected.'):tr('友だちと同じ5問です。何問解ける？','The same five as your friend. How many can you solve?');
+  $('weekLine').hidden=!lines.length;$('weekLine').textContent=lines.join(tr('　',' · '));
+  $('weekList').replaceChildren(...WEEK_MODES.map((m,i)=>{
+    const li=document.createElement('li'),b=document.createElement('button'),x=v[i],text=!x?tr('まだ','Not yet'):x.first===0?tr('初見で自力','First sight'):x.best===0?tr('解き直して自力','On a second try'):tr('ヒントを使って','With hints');
+    b.type='button';b.className=!x?'':x.best===0?'on alone':'on';
+    const mark=document.createElement('span');mark.className='mark';mark.setAttribute('aria-hidden','true');mark.textContent=!x?'':x.first===0?'✓':x.best===0?'↻':'?';
+    const name=document.createElement('b');name.textContent=`${i+1}. ${LABEL[m]}`;
+    const state=document.createElement('small');state.textContent=text;
+    b.append(mark,name,state);b.onclick=()=>playWeek(w,i);li.appendChild(b);return li;
+  }));
+  const go=$('weekGo');go.hidden=next===null;
+  if(next!==null){go.textContent=done?tr(`${next+1}問目へ`,`Go to puzzle ${next+1}`):tr('1問目からはじめる','Start with puzzle 1');go.onclick=()=>playWeek(w,next)}
+  $('weekShare').hidden=!done;$('weekApp').href='hitofude://week#w-1-'+w.id;
+  openSheet('weekSheet');
+}
+function playWeek(w,index){closeSheet($('weekSheet'));closeDone();week={...w,index};newGame(WEEK_MODES[index],w.seeds[index],true)}
+function weekShareData(){
+  const text=[tr(`ヒトフデ ${weekLabel(week)}の5問`,`Hitofude: the five of ${weekLabel(week)}`),...weekLines(week),tr('あなたは何問解ける？ 同じ5問に挑戦する','How many can you solve? Try the same five')].join('\n');
+  return {title:tr('ヒトフデ 同じ5問に挑戦','Hitofude: try the same five'),text,url:weekLink(week)};
+}
+async function shareWeek(){
+  const data=weekShareData();
+  if(typeof navigator.share==='function'){try{await navigator.share(data);return}catch(e){if(e?.name==='AbortError')return}}
+  await copy(data.text+'\n'+data.url,tr('きろくをコピーしました','Result copied'));
+}
+
 let genToken=0;
-function newGame(m,forcedSeed){
+function newGame(m,forcedSeed,fromWeek){
+  if(!fromWeek)week=null;
   mode=m;const tok=++genToken;
   cancelGeneration();endGesture();closeDiff();
   seed=forcedSeed!==undefined?forcedSeed:(m==='daily'?todayKey():(Date.now()^Math.floor(Math.random()*1e9))>>>0);
@@ -474,7 +567,7 @@ function newGame(m,forcedSeed){
   puz=null;route=[];finished=false;finalMs=null;drawing=false;activePointer=null;lastPointer=null;mistakes=0;hintsLeft=HINTS;hintsUsed=0;
   msg=null;highlighted=null;correction=null;invalidateResetUndo(false);clearTimeout(doneTimer);
   if(!(forcedSeed!==undefined&&rival&&rival.seed===seed))rival=null;
-  $('challenge').hidden=!rival;if(rival)$('challenge').textContent=tr(`対戦中：相手 ${fmt(rival.ms)}`,`Challenge: their time is ${fmt(rival.ms)}`);
+  $('challenge').hidden=!rival&&!week;if(week)$('challenge').textContent=tr(`友だちからの5問・${week.index+1}問目`,`Five from a friend: puzzle ${week.index+1}`);if(rival)$('challenge').textContent=tr(`対戦中：相手 ${fmt(rival.ms)}`,`Challenge: their time is ${fmt(rival.ms)}`);
   closeDone();$('dock').classList.remove('fin');$('showResult').hidden=true;
   $('generationError').hidden=true;$('cells').replaceChildren();$('svg').replaceChildren();
   fitBoard();resetClock();syncHeader();
@@ -674,6 +767,7 @@ function finish(){
   let improved=false;
   if(mode!=='tutorial'){const best=store.get('best:'+mode);improved=best!==null&&ms<best;if(best===null||ms<best)store.set('best:'+mode,ms)}
   if(mode==='tutorial')store.set('tut',1);
+  saveWeek();
   if(mode==='daily')store.set('daily:'+seed,ms);
   highlighted=null;correction=null;msg=null;invalidateResetUndo(false);
   doneMessage=mode==='tutorial'?tr('数字は、そのマスを何番目に通るか。つぎは、きょうの1問へ！','Each number is the order you pass it. Now try the Daily!')
@@ -696,8 +790,10 @@ function openDone(){
   if(rival){v.textContent=verdictText(ms);const s=document.createElement('small');s.textContent=tr(`相手 ${fmt(rival.ms)} ／ あなた ${fmt(ms)}`,`Them ${fmt(rival.ms)} / You ${fmt(ms)}`);v.appendChild(s)}
   $('doneSummary').textContent=`${LABEL[mode]}  ${fmt(ms)}`+(hintsUsed?tr(`  ・ヒント ${hintsUsed}回`,`  · ${hintsUsed} ${plural(hintsUsed,'hint','hints')}`):'');
   const nm=nextMode();
-  $('next').textContent=mode==='tutorial'?tr('きょうの1問へ','Go to the Daily'):webPlayable(nm)?tr('もう一問','Next puzzle'):tr('もう一問はアプリで','More puzzles in the app');
-  $('retry').hidden=!rival;
+  if(week)$('next').textContent=weekNext(week)===null?tr('5問のきろくを見る','See all five'):tr('次の問題へ','Next of the five');
+  else $('next').textContent=mode==='tutorial'?tr('きょうの1問へ','Go to the Daily'):webPlayable(nm)?tr('もう一問','Next puzzle'):tr('もう一問はアプリで','More puzzles in the app');
+  $('retry').hidden=!rival&&!week;
+  if(week){const line=weekLines(week);v.hidden=false;v.textContent=line[0];const s=document.createElement('small');s.textContent=line.slice(1).join(tr('　',' · '));v.appendChild(s)}
   $('dare').hidden=mode==='tutorial';$('share').hidden=mode==='tutorial';
   $('share').textContent=rival?tr('対戦結果を返信','Reply with your result'):tr('結果を共有','Share result');
   // 完成した一筆そのものを絵にする
@@ -903,7 +999,7 @@ board.addEventListener('lostpointercapture',releasePointer);
 // ---------- Web版は1日1問（アプリ誘導） ----------
 // アプリ公開後は、この2つ（text と url）だけを書き換える。例：{text:'たくさん遊ぶならアプリで',url:'https://apps.apple.com/...'}
 // App Store の計測用の名前（ct）：?s=yt で来た人は web_yt、挑戦リンクは web_challenge、それ以外は web
-const APP_CT=(()=>{let s='';try{s=(new URLSearchParams(location.search).get('s')||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,20)}catch(e){}return s?'web_'+s:/^#c-/.test(location.hash)?'web_challenge':'web'})();
+const APP_CT=(()=>{let s='';try{s=(new URLSearchParams(location.search).get('s')||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,20)}catch(e){}return s?'web_'+s:/^#[cw]-/.test(location.hash)?'web_challenge':'web'})();
 // 国の部分は消さない（消すと配信していない米国のストアになり、ページが開かない）。日本語は jp、英語は au
 const APP_PROMO={text:tr('たくさん遊ぶならアプリで','Play more in the app'),url:'https://apps.apple.com/'+tr('jp','au')+'/app/id6831685266?pt=129688056&ct='+APP_CT+'&mt=8'};
 // ブラウザで開いたWeb版だけ制限する。遊べるのは「れんしゅう」と「きょうの1問」（対戦リンクは start() で別扱い）
@@ -919,7 +1015,7 @@ if(APP_PROMO.url){$('doneApp').href=APP_PROMO.url;$('doneApp').hidden=false}
 $('appLink').textContent=APP_PROMO.text;
 $('appLink').onclick=()=>{if(APP_PROMO.url)window.open(APP_PROMO.url,'_blank','noopener');else showAppPromo()};
 function playMode(m){if(webPlayable(m))newGame(m);else showAppPromo()}
-$('retryGeneration').onclick=()=>newGame(mode,seed);
+$('retryGeneration').onclick=()=>newGame(mode,seed,!!week);
 if(WEB_DAILY_ONLY)$('leaveGeneration').textContent=tr('きょうの1問で遊ぶ','Play the Daily');
 $('leaveGeneration').onclick=()=>playMode(WEB_DAILY_ONLY?'daily':'medium');
 $('undo').onclick=undoStep;
@@ -930,13 +1026,16 @@ $('more').onclick=openMenu;
 $('practice').onclick=$('practice2').onclick=()=>{closeSheet($('helpSheet'));closeSheet($('menuSheet'));newGame('tutorial')};
 $('another').onclick=()=>{const m=mode==='daily'||mode==='tutorial'?'medium':mode;if(webPlayable(m)){closeSheet($('menuSheet'));newGame(m)}else showAppPromo()};
 $('next').onclick=()=>{
+  if(week){const i=weekNext(week);closeDone();if(i===null)openWeek(week);else playWeek(week,i);return}
   const m=nextMode();
   if(webPlayable(m)){closeDone();newGame(m);return}
   if(APP_PROMO.url)window.open(APP_PROMO.url,'_blank','noopener');else showAppPromo();
 };
 $('stop').onclick=$('doneClose').onclick=closeDone;
 $('showResult').onclick=openDone;
-$('retry').onclick=()=>{closeDone();newGame(mode,seed)};
+$('retry').onclick=()=>{closeDone();newGame(mode,seed,!!week)};
+$('weekShare').onclick=shareWeek;
+$('badLinkDaily').onclick=()=>closeSheet($('badLink'));
 $('calOpen').onclick=()=>{closeDone();openMenu()};
 async function copy(txt,okMsg){
   try{
@@ -1025,10 +1124,16 @@ const SOURCE=readSource();
 function start(data){
   const m=/^#c-([emhdo])-(\d+)-(\d+)$/.exec(location.hash||'');
   if(m){const md={e:'easy',m:'medium',h:'hard',d:'daily',o:'oni'}[m[1]];rival={seed:+m[2],ms:+m[3]*1000};newGame(md,+m[2]);toast(tr('友だちからの挑戦です。同じ問題で挑もう','A challenge from a friend! Beat their time on the same puzzle'),3000);return}
+  if(/^#w-/.test(location.hash||'')){
+    const w=readWeek(location.hash);
+    if(w){newGame('easy',w.seeds[0],true);week={...w,index:0};$('challenge').hidden=false;$('challenge').textContent=tr('友だちからの5問・1問目','Five from a friend: puzzle 1');openWeek(week);return}
+    newGame('daily').then(()=>openSheet('badLink'));return;   // 読めないリンクは、そう伝える。黙って別の問題を始めない
+  }
   if(data&&data.seed&&data.mode){rival=data.rival||null;newGame(data.mode,data.seed).then(()=>{if(!puz)return;route=validRoute(data.route);if(route.length)startTimer();drawRoute()})}
   else if(SOURCE!==null)newGame('daily').then(()=>toast(tr('1から順に、全部のマスを一筆で。数字は"何番目に通るか"','Connect every square in one stroke, starting at 1. Each number shows when you pass it'),4000));
   else newGame(store.get('tut')?'daily':'tutorial');
 }
+window.addEventListener('hashchange',()=>{if(/^#[cw]-/.test(location.hash))start({})});
 window.claude?.hot?.snapshot?.(()=>({mode,seed,route,rival}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 </script>
