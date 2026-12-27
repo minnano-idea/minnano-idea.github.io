@@ -1013,6 +1013,7 @@ body .kgr button[aria-pressed=true]{background:var(--kin);color:#241606}
 .sheet .cpr small{font-size:13px;font-weight:700;color:var(--usu)}.sheet .cpr .b small{color:var(--kin)}
 .cpr img,.cpr .em{width:min(100%,104px);height:clamp(72px,13vh,104px);object-fit:contain;display:block;margin:4px 0}.cpr .em{border:1px dashed #f6ead240;border-radius:8px;box-sizing:border-box;width:76px}
 .cpr b{font:400 18px/1.3 "Reggae One",sans-serif;color:var(--kinari)}.cpr .b b{color:#ffdf9c}.cpr em{font-style:normal;font-size:13px;color:var(--usu)}
+.cpr em.cpk{color:var(--kin);font-weight:700;line-height:1.35;margin-top:2px}.sheet .jaw{margin:2px 0 0;font-size:14px;font-weight:700;color:var(--kin)}.sheet .jaw i{font-style:normal;color:var(--usu);display:inline-block;margin-left:8px}
 .cpa{margin-top:6px;font-size:14px;line-height:1.45;font-weight:700;color:var(--kinari);text-wrap:balance}.cpa q{quotes:none;display:inline-block}.cpa ul{list-style:none;margin:0;padding:0}
 .cpc{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:0 0 8px;border:1px solid #f6ead240;border-radius:5px;overflow:hidden}
 .sheet .cpc button{min-height:46px;padding:4px 6px;border:0;border-radius:0;background:none;box-shadow:none;color:var(--usu);font-size:14px;line-height:1.3;font-weight:700}.sheet .cpc .on{background:var(--kinari);color:#241a14}
@@ -1041,6 +1042,15 @@ body .kgr button[aria-pressed=true]{background:var(--kin);color:#241606}
 .sdf .srw.flw{flex-wrap:wrap;row-gap:8px;padding-bottom:12px}.sdf .srw.flw>button{flex:1 0 100%}
 .srd small b{font-weight:700;color:var(--kin)}
 /*V8E*/
+
+/*V11*/
+/* 日本語の折れる所（data.js の jw）：文節のかたまり・数字と単位は、はなさない */
+j-w{display:inline-block}j-n{white-space:nowrap}
+/* 加護：いくつも合体する時は、名前の途中で折らない（丸い印の i の決まりを消す） */
+#bo em i{all:unset;display:inline-block;white-space:nowrap}
+/* 合体の札：加護の側は、加護の丸い印 */
+.cbn .cg{position:absolute;top:36px;width:84px;height:84px;margin:0 22px;border-radius:50%;background:var(--c);color:#120e0f;font:400 48px/84px "Reggae One",sans-serif;box-shadow:0 0 16px var(--c)}#cut.q .cg{top:12px;width:46px;height:46px;margin:0 8px;font-size:26px;line-height:46px}
+/*V11E*/
 </style>
 <div id="menu" class="view"><div id="pg"></div><nav id="nav"></nav></div><div id="gate" hidden></div>
 <div id="dt" class="ov" hidden></div><div id="jg" class="ov" hidden></div><div id="vo" class="ov" hidden></div><div id="cut" hidden></div><div id="pro" class="ov" hidden></div><div id="gd" hidden></div>

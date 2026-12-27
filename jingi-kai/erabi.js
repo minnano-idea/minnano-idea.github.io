@@ -49,7 +49,7 @@ const MQ={
  kn:([x,y])=>MQ.KN[(y||x).k]||'装備',
  // 計画の中身を、短いことばで。例：武器「雪月花」→「焔喰」・固定「雪月花」が外れる・合体技「氷獄」が消える
  tx:P=>[...P.ch.map(c=>`${MQ.kn(c)} ${MQ.nm(c[0])} → <b>${MQ.nm(c[1])}</b>`),...P.held.length?[`<u>「${P.held.map(MQ.nm).join('」「')}」の固定が、外れる</u>`]:[],...P.lost.length?[`<u>合体技「${P.lost.map(c=>c.n).join('」「')}」が、消える</u>`]:[],...P.gain.length?[`合体技「${P.gain.map(c=>c.n).join('」「')}」が、組める`]:[]],
- nm:it=>it?it.j?sn(it.j):iname(it):'なし',
+ nm:it=>it?it.j?JI.nm(it):iname(it):'なし',
  cbT:P=>`${P.lost.length?`<p class="mql">合体技「${P.lost.map(c=>c.n).join('」「')}」が、消える</p>`:''}${P.gain.length?`<p class="mqg">合体技「${P.gain.map(c=>c.n).join('」「')}」が、組める</p>`:''}`,
  // 「いちばん強くする」：替わる所を全部見せて、聞いてから
  strong(cb){let P=MQ.plan(0);if(!MQ.ok(P))P=MQ.more()||P;MQ.sheet(P,()=>{cb?cb():render()})},
@@ -69,11 +69,11 @@ const MQ={
     ・護符の枠が2つともうまっている時は、どちらと替えるかを選べる
     a,d＝相手　end＝装備したあと　s0＝枠　o.no＝変えない時　o.l＝右の見出し */
  cmp(it,a,d,end,s0,o={}){if(!S.inv.includes(it))return(o.no||end)();const s=s0||(it.k==='c'?KR.slot1(it,a):it.k),C2=it.k==='c'&&s!=='x'&&!!eqItem('c1')&&!!eqItem('c2')&&!isEq(it),x=eqItem(s),P=Object.assign(MQ.one(it,s,a,d,o.at),{keep:1}),t0=performance.now(),j=it.j,
-   ab=y=>!y?'何も、着けていない':y.j?MZ.ab(y.j).replace(/[^、]+、?/g,q=>`<q>${q}</q>`):(y.af||[]).length?`<ul>${y.af.slice(0,2).map(afl).join('')}</ul>`:'神器の技は、無い',
-   cd=(y,l,c)=>`<div class="${c}"><small>${l}</small>${y?`<img src="${iicon(y)}" alt="">`:'<i class="em"></i>'}<b>${MQ.nm(y)}</b>${y&&!(y.j&&it.j)?`<em>レベル${ilv(y)}</em>`:''}<div class="cpa">${ab(y)}</div></div>`,q=L=>`「${L.join('」「')}」`,pl=j?MQ.pal(it,P):[],gd=j&&typeof a==='number'&&unlocked(a)&&SR.good(j,a,d),
+   ab=y=>!y?'何も、着けていない':y.j?jw(JI.ab(y)):(y.af||[]).length?`<ul>${y.af.slice(0,2).map(afl).join('')}</ul>`:'神器の技は、無い',
+   cd=(y,l,c)=>`<div class="${c}"><small>${l}</small>${y?`<img src="${iicon(y)}" alt="">`:'<i class="em"></i>'}<b>${MQ.nm(y)}</b>${y&&!(y.j&&it.j)?`<em>レベル${ilv(y)}</em>`:''}${y&&y.j&&JI.mk(y)?`<em class="cpk">${JI.mk(y).replace('　','<br>')}</em>`:''}<div class="cpa">${ab(y)}</div></div>`,q=L=>`「${L.join('」「')}」`,pl=j?MQ.pal(it,P):[],gd=j&&typeof a==='number'&&unlocked(a)&&SR.good(j,a,d),
    w=pop(`<h2 class="ph">${s==='x'?'超神器':MQ.KN[it.k]}を比べる</h2>${C2?`<div class="cpc">${['c1','c2'].map(k=>`<button data-c="${k}" class="${k===s?'on':''}" aria-pressed="${k===s}">「${MQ.nm(eqItem(k))}」と替える</button>`).join('')}</div>`:''}<div class="cpr">${cd(x,'いま','a')}<u>→</u>${cd(it,o.l||'手に入れた','b')}</div>
-   ${j&&MZ.BA[j]?`<p class="cpb"><i>得意</i><span>${MZ.BA[j]}${gd?`<small>「${B[a].n}」に、よく効く</small>`:''}</span></p>`:''}${MQ.num(P)}
-   <div class="cpl">${P.held.length?`<p class="mql">${q(P.held.map(MQ.nm))}の固定が、外れる</p>`:''}${MQ.cbT(P)}${pl.map(z=>`<p class="mqp">持っている「${sn(z.o)}」と組むと、「${z.c.n}」</p>`).join('')}</div>
+   ${j&&MZ.BA[j]?`<p class="cpb"><i>得意</i><span>${jw(MZ.BA[j])}${gd?`<small>「${B[a].n}」に、よく効く</small>`:''}</span></p>`:''}${MQ.num(P)}
+   <div class="cpl">${P.held.length?`<p class="mql">${q(P.held.map(MQ.nm))}の固定が、外れる</p>`:''}${MQ.cbT(P)}${pl.map(z=>`<p class="mqp">持っている「${JI.nm(JI.own(z.o))}」と組むと、「${z.c.n}」</p>`).join('')}</div>
    <div class="row cp3"><button id="mq0">変えない</button><button id="mqt">試し斬り</button><button class="pri" id="mq1">装備する</button></div>`);w.firstChild.classList.add('sdf','cpw');
   const ok=()=>performance.now()-t0>=350,/* 開いたのと同じ連打では、確定しない。待つのは、開いてから0.35秒きり */shut=()=>{w.hidden=true;w.onclick=null;if(typeof SR!=='undefined')SR.lkS()},/* 窓が消えた所に出るボタン（出陣画面へ、など）を、同じ連打で押さない。閉じてから0.45秒きり */no=()=>{shut();if(o.no)o.no()};
   w.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{sfx('ui');MQ.cmp(it,a,d,end,b.dataset.c,o)});$('#mq0').onclick=()=>{if(!ok())return;sfx('ui');no()};w.querySelector('.x').onclick=no;w.onclick=e=>{if(e.target===w&&ok())no()};

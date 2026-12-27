@@ -11,7 +11,7 @@ const TG={
  snap(r){const w=r.wz||{};return{t:r.t-(r.bt0||0),h:(r.hl||[]).length-(r.hl0||0),wz:{...w},mkv:{...r.mkv},did:(r.did||[]).slice(),fin:r.finBy||'',lo:r.lo==null?1:r.lo,mb:r.mkB||0,tri:r.triN||0,han:r.hanN||0,cutN:r.cutN||0,moN:r.moN||0,kmW:r.kmW||0,ki:r.kiW||0,bl:r.blN||0,cb:{...r.cbC},cbF:(r.cbF||[]).slice(),mc:r.maxCombo,tkn:(r.tkn||[]).slice()}},
  rec:(a,d)=>(S.rcd||{})[a+'-'+d]||{},
  /* 何でやったか。HB.who が「その場面を起こした一撃」に付けた札だけを、言葉にする。着けているだけの神器は、ここに来ない */
- by(b){const k=b.slice(2),W={dash:'斬撃',dodge:'見切り',spin:'旋風',iai:'居合',leap:'兜割り',back:'燕返し'};return b[0]==='j'?`「${sn(k)}」`:b[0]==='c'?`「${CB.find(c=>c.k===k).n}」`:b[0]==='e'?EL[+k].n+'の刃':W[k]||''},
+ by(b){const k=b.slice(2),W={dash:'斬撃',dodge:'見切り',spin:'旋風',iai:'居合',leap:'兜割り',back:'燕返し'};if(b[0]==='j'&&g&&g.st&&g.st.ji&&!g.st.ji[k]&&g.st.pw[(J[k]||{}).pw]){const q=BOON.find(q=>q.k===J[k].pw);if(q)return`「${q.n}」`}/* 加護で出た技は、加護の名前（着けていない神器の名前を言わない） */return b[0]==='j'?`「${JI.nm(JI.on(k))}」`:b[0]==='c'?`「${CB.find(c=>c.k===k).n}」`:b[0]==='e'?EL[+k].n+'の刃':W[k]||''},
  // その場面を、言葉にする
  say(k,by,a){const f=by==='e:1'||by[0]==='j'&&(J[by.slice(2)]||{}).el===1,ic=by==='e:2'||by[0]==='j'&&(J[by.slice(2)]||{}).el===2;return{ice:f?'氷の鎧を溶かした！':'氷の鎧を打ち砕いた！',chg:'突進を止めた！',moe:ic?'炎を消した！':by==='w:dodge'?'炎ごと、斬り返した！':'炎を斬りはらった！',cut:a===2?'太鼓の糸を断った！':'影狼の糸を断った！',line:'雷の道を断った！',arm:'主の鎧を砕いた！',seen:'影分身の本体を見破った！',frz:'主を凍らせて、止めた！',wave:ic?'大波を凍らせた！':'大波を割った！',yom:'三つの技を、無傷で破った！'}[k]},
  // リベンジの「決め手」：ほんとうに主をやぶった神器・合体技（着けているだけの物は言わない）
@@ -25,26 +25,26 @@ const TG={
   if(win&&!s.h&&!r.first&&!r.rd&&!r.te)add(100,'nh','<b>一度も攻撃を受けなかった！</b>','','無傷で、討った。');
   if(s.tri&&!r.rd)add(99,'tri','三連の一閃を、<b>すべて見切った！</b>','','三連を、見切った。');
   if(win&&s.lo<=.15&&s.h)add(98-s.lo*40,'lo',`残り体力 <b>${Math.max(1,Math.round(s.lo*100))}%</b> から、<b>逆転勝利！</b>`,'','逆転勝利。',`残り体力 ${Math.max(1,Math.round(s.lo*100))}%から`);
-  if(win&&r.rvm&&(r.mvN||{})[r.rvm]){const c=(r.hl||[]).filter(h=>h.mv===r.rvm).length;if(!c)add(96,'rv',`前に負けた「<b>${MVN[r.rvm][0]}</b>」を、受けずに勝った！`,'',`「${MVN[r.rvm][0]}」を、破った。`,'前に負けた技を、一度も受けずに勝った');else if(c<r.rvn)add(64,'rv',`「${MVN[r.rvm][0]}」の傷、${r.rvn}回から <b>${c}回</b> に！`,'',`「${MVN[r.rvm][0]}」の傷、${r.rvn}回から${c}回に。`)}
+  if(win&&r.rvm&&(r.mvN||{})[r.rvm]){const c=(r.hl||[]).filter(h=>h.mv===r.rvm).length;if(!c)add(96,'rv',`前に負けた「<b>${MVN[r.rvm][0]}</b>」を、受けずに勝った！`,'',`「${MVN[r.rvm][0]}」を、破った。`,'前に負けた技を、一度も受けずに勝った');else if(c<r.rvn)add(64,'rv',`「${MVN[r.rvm][0]}」の傷、${r.rvn}回から<b>${c}回</b>に！`,'',`「${MVN[r.rvm][0]}」の傷、${r.rvn}回から${c}回に。`)}
   if(real)for(const c of s.cbF.slice(0,1))add(97,'cb',`初めて「<b>${c}</b>」を決めた！`,'',`初めての「${c}」。`);
-  if(win&&o.t&&o.t-s.t>=1)add(92,'t',`前より、<b>${(o.t-s.t).toFixed(1)}秒</b> 速く討った！`,s.t.toFixed(1)+'秒',`前より、${(o.t-s.t).toFixed(1)}秒速い。`,`${s.t.toFixed(1)}秒で討伐　自己記録`);
+  if(win&&o.t&&o.t-s.t>=1)add(92,'t',`前より、<b>${(o.t-s.t).toFixed(1)}秒</b>速く討った！`,s.t.toFixed(1)+'秒',`前より、${(o.t-s.t).toFixed(1)}秒速い。`,`${s.t.toFixed(1)}秒で討伐　自己記録`);
   // 主の守りや技を、何でやぶったか
   {const G={};for(const d of s.did){if(d.k==='tri'||d.k==='yom')continue;const g0=G[d.k]=G[d.k]||{n:0,by:{}};g0.n++;g0.by[d.by]=(g0.by[d.by]||0)+1}
    for(const k in G){const x=G[k],by=Object.entries(x.by).sort((p,q)=>q[1]-p[1]||('cjewy'.indexOf(p[0][0]||'y')-'cjewy'.indexOf(q[0][0]||'y')))[0],b=by[0],t=b&&TG.by(b),f=real&&k!=='yom'&&b&&!(r.fd0||{})[k+' '+b]&&TG.nw(k,b)&&!r.first,top=b[0]==='c'?8:b[0]==='j'?5:0;
     if(k==='chg'&&b==='w:dodge')continue;add((f?86:TG.KV[k])+top+Math.min(6,by[1]*2),k,`${f||t?`<u>${f?'初めて、':''}${t?t+'で、':''}</u>`:''}<u><b>${TG.say(k,b,a)}</b></u>`,!f&&by[1]>1?by[1]+'回':'',TG.say(k,b,a).replace(/！$/,'。'),`${f?'初めて　':''}${t?t+'で':''}${!f&&by[1]>1?`　${by[1]}回`:''}`)}}
   // 狼のちがう技を3つ、傷を受けずにつづけて破った：何を破ったのかを、名前で言う
-  if(r.yoK&&s.did.some(d=>d.k==='yom'))add(84,'yom',`<u>${r.yoK.filter(k=>k==='cut'||MVN1[k]).map(k=>k==='cut'?'影狼':MVN1[k][0]).join('・')}を、</u><u><b>つづけて破った！</b></u>`,'','三つの技を、破った。',r.yoK.filter(k=>k==='cut'||MVN1[k]).map(k=>k==='cut'?'影狼':MVN1[k][0]).join('・'));
-  if(mk('charge'))add(64+Math.min(12,mk('charge')*4),'mk',`突進を、<b>${mk('charge')}回</b> 斬り返した！`,'',`突進返し、${mk('charge')}回。`);
-  if(a===5&&mk('issen')&&!s.tri)add(80,'mk',`一閃を、<b>${mk('issen')}回</b> 見切った！`,'',`一閃の見切り、${mk('issen')}回。`);
-  if(s.mb>2)add(62+Math.min(24,s.mb*4),'mk',`<b>${s.mb}回つづけて</b>、見切った！`,'',`${s.mb}回つづけて、見切り。`);
-  if(n('mk')>1)add(56+Math.min(16,n('mk')*2),'mk',`見切りを、<b>${n('mk')}回</b> 決めた！`,'',`見切り、${n('mk')}回。`);
-  if(a===5&&Object.keys(s.wz).length>=5)add(74,'wz','師匠の技を、<b>5つとも</b> 決めた！','','師匠の技、5つとも。');
+  if(r.yoK&&s.did.some(d=>d.k==='yom'))add(84,'yom',`<u>${r.yoK.filter(k=>k==='cut'||MVN1[k]).map(k=>k==='cut'?'影狼':MVN1[k][0]).join('・')}を、</u><u><b>続けて破った！</b></u>`,'','三つの技を、破った。',r.yoK.filter(k=>k==='cut'||MVN1[k]).map(k=>k==='cut'?'影狼':MVN1[k][0]).join('・'));
+  if(mk('charge'))add(64+Math.min(12,mk('charge')*4),'mk',`突進を<b>${mk('charge')}回</b>斬り返した！`,'',`突進返し、${mk('charge')}回。`);
+  if(a===5&&mk('issen')&&!s.tri)add(80,'mk',`一閃を<b>${mk('issen')}回</b>見切った！`,'',`一閃の見切り、${mk('issen')}回。`);
+  if(s.mb>2)add(62+Math.min(24,s.mb*4),'mk',`<b>${s.mb}回続けて</b>、見切った！`,'',`${s.mb}回続けて、見切り。`);
+  if(n('mk')>1)add(56+Math.min(16,n('mk')*2),'mk',`見切りを<b>${n('mk')}回</b>決めた！`,'',`見切り、${n('mk')}回。`);
+  if(a===5&&Object.keys(s.wz).length>=5)add(74,'wz','師匠の技を<b>5つとも</b>決めた！','','師匠の技、5つとも。');
   if(s.kmW&&s.ki>2)add(68,'km','炎を3つともして、<b>押し勝った！</b>','','力くらべ、押し勝ち。','炎を、3つともして');else if(s.kmW)add(46,'km','力くらべで、<b>押し勝った！</b>','','力くらべ、押し勝ち。');
-  if(s.bl)add(54+s.bl,'bl',`攻撃を、<b>${s.bl}回</b> はね返した！`,'',`はね返し、${s.bl}回。`);
-  {const c=Object.entries(s.cb).sort((x,y)=>y[1]-x[1])[0];if(c&&c[1]>1)add(60+Math.min(12,c[1]*2),'cb',`「<b>${CB.find(q=>q.k===c[0]).n}</b>」が、${c[1]}回 さくれつ！`,'',`「${CB.find(q=>q.k===c[0]).n}」、${c[1]}回。`)}
+  if(s.bl)add(54+s.bl,'bl',`攻撃を<b>${s.bl}回</b>はね返した！`,'',`はね返し、${s.bl}回。`);
+  {const c=Object.entries(s.cb).sort((x,y)=>y[1]-x[1])[0];if(c&&c[1]>1)add(60+Math.min(12,c[1]*2),'cb',`「<b>${CB.find(q=>q.k===c[0]).n}</b>」が${c[1]}回さくれつ！`,'',`「${CB.find(q=>q.k===c[0]).n}」、${c[1]}回。`)}
   if(win&&s.fin==='w:tri'&&s.han)add(98,'fin','最後の一撃は、<b>半歩の一太刀</b>！','','とどめは、半歩の一太刀。');else if(win&&s.fin&&TG.by(s.fin))add(s.fin==='w:dash'?20:s.fin[0]==='w'?52:63,'fin',`最後の一撃は、<b>${TG.by(s.fin)}</b>！`,'',`とどめは、${TG.by(s.fin).replace(/[「」]/g,'')}。`);
-  if(n('back')>4)add(40+Math.min(12,n('back')/2),'bk',`燕返しを、<b>${n('back')}回</b> 決めた！`,'',`燕返し、${n('back')}回。`);
-  if(n('iai')>2)add(44,'ia',`居合を、<b>${n('iai')}回</b> 決めた！`,'',`居合、${n('iai')}回。`);
+  if(n('back')>4)add(40+Math.min(12,n('back')/2),'bk',`燕返しを<b>${n('back')}回</b>決めた！`,'',`燕返し、${n('back')}回。`);
+  if(n('iai')>2)add(44,'ia',`居合を<b>${n('iai')}回</b>決めた！`,'',`居合、${n('iai')}回。`);
   if(!r.te&&s.mc>(r.bc0||0)&&s.mc>=40&&r.bc0)add(70,'mc',`<b>${s.mc}</b>連斬！　自己記録`,'',`${s.mc}連斬。`,'自己記録');else if(!r.te&&s.mc>=80)add(36,'mc',`<b>${s.mc}</b>連斬！`,'',`${s.mc}連斬。`);
   if(!win){const l0=o.left,l1=Math.ceil(B1.hp/B1.max*100);if(l0&&l0-l1>=3)add(90,'left',`前より、<b>${l0-l1}%</b> 追いつめた！`,'',`前より、${l0-l1}%追いつめた。`)}
   const Q={};return L.sort((x,y)=>y.v-x.v).filter(x=>Q[x.q]?0:Q[x.q]=1).slice(0,mx||(win?3:1))},
@@ -79,14 +79,14 @@ const DM={
   LX=o;DM.st(clamp(S.area,0,5),1,back);LX=o;g.dc=c;g.dw=1;g.st=calc(S.eq);for(const x of g.st.cb)(g.cs=g.cs||{})[x.k]=1;g.p.hp=g.st.HP;
   const w=c&&WAZA.find(w=>w.k===({mk:'dodge'}[c.w]||c.w));call(c?c.n:sn(js[0]),'#ffd85a',1.8,'借りて、試し斬り　倒れない');if(!c)DM.sn(js[0]);coach(c?c.w==='block'?c.u:(w?w.h+'。　':'')+c.u:DM.ht(js[0])||J[js[0]].d)},
  // 持っている実物で：変更計画 P のとおりに着けた姿で、これから戦う地の敵を斬る。覚えた技だけが使える（本番と同じ）
- own(it,P,back){TB.in();S.eq={...P.eqB};S.tal={...P.talB};if(P.at)autoTal();/* 比べる窓と同じ強さで（進む時に自動で覚える特性も） */const a=typeof P.a==='number'&&P.a<12&&unlocked(P.a)?P.a:clamp(S.area,0,5);S.area=a;S.dg=clamp(P.d||1,1,mxD(a));DM.st(a,S.dg,back);call(it.j?sn(it.j):iname(it),'#ffd85a',1.8,'着けた姿で、試し斬り　倒れない');if(it.j){DM.sn(it.j);const h=DM.ht(it.j)||(JIT.HOW[J[it.j].pw]||[])[1];if(h)coach(h.replace(/<br>/g,'　'))}},
+ own(it,P,back){TB.in();S.eq={...P.eqB};S.tal={...P.talB};if(P.at)autoTal();/* 比べる窓と同じ強さで（進む時に自動で覚える特性も） */const a=typeof P.a==='number'&&P.a<12&&unlocked(P.a)?P.a:clamp(S.area,0,5);S.area=a;S.dg=clamp(P.d||1,1,mxD(a));DM.st(a,S.dg,back);call(MQ.nm(it),'#ffd85a',1.8,'着けた姿で、試し斬り　倒れない');if(it.j){DM.sn(it.j);const h=DM.ht(it.j)||(JI.how(it)||[])[1];if(h)coach(h.replace(/([、。]?)<br>/g,(m,a)=>a||'。'))}},
  tick(){const c=g.dc;if(!c)return;if(c.w==='block'&&!(g.dbT>g.t)){g.dbT=g.t+2.6;const e=near(P().x,P().y,260);if(e)HB.cb('block',e)}},
  kind:()=>g.dc&&g.dc.w==='mk'?2:null,
  /* 神器ごとの見せ場（第10版）：14秒のうちに、その神器の強みが必ず起きるように、敵の置き方・残っている体力・模擬の傷だけを変える。
     技の判定・倍率は本編のまま（step・hurtE・hurtP をそのまま通す）。模擬の傷は、画面に「模擬」と書く。倒れない（guts は、耐える回数を残してから受ける）
     s＝敵を置く（iv 秒ごと、mx 体まで）　t＝毎コマ（u＝はじまってからの秒）　z＝終わりの字　h＝下の一言（無ければ JIT.HOW）
     ここに無い神器は、ふつうの群れだけで強みが出る（tools/tameshi_test.js で、24種を動かして数えている） */
- sn(j){const k=J[j].pw;g.sn=DM.SN[k]?k:DM.KT.includes(k)?'kt':0;g.spawnT=0},
+ sn(j){const k=J[j].pw;g.snj=j;g.sn=DM.SN[k]?k:DM.KT.includes(k)?'kt':0;g.spawnT=0},
  ht:j=>{const N=DM.SN[J[j].pw];return N&&(typeof N.h==='function'?N.h():N.h)},
  KT:['shatter','moon','soul','sun','haya'], // 倒した時に効く物：群れの7体のうち5体を、あと一太刀で倒れる体力に
  kn:f=>{const L=A[g.area].e.filter(t=>E[t].ai!=='flee'&&(!f||f(E[t])));return L.length?pick(L):f?1:pick(A[g.area].e)},
@@ -97,19 +97,22 @@ const DM={
  SN:{
   kt:{iv:.28,mx:40,s:()=>DM.cl(7,rnd(170,250),48,i=>i%7<5?1.2:0)},
   guts:{h:'赤い輪は、模擬の一撃。倒れる傷を、わざと受ける',iv:.5,mx:20,s:()=>{for(let i=0;i<4;i++)DM.rd(120,220,i<3?4:0)},
-   t(u){const p=P(),q=g.sq=g.sq||{i:0,n:0},T=[2.4,8.2][q.i];if(T==null)return;if(!q.z&&u>=T){zone(p.x,p.y,84,1.2,0,'#ff5a3a');q.z=g.zn[g.zn.length-1];call('模擬の一撃','#ff8a6a',1.4,'倒れる傷を、わざと受ける')}if(q.z){q.z.x=p.x;q.z.y=p.y;if(u>=T+1.5&&!p.leap){q.i++;q.z=0;const k0=g.kills,n=g.en.filter(e=>!e.dead&&dist(e,p)<260+e.r).length;p.guts=Math.max(1,p.guts);p.inv=0;hurtP(g.st.HP*1.5,p.x,p.y-60,'zone',1,null);q.n++;const k=g.kills-k0;call(q.n>1?'もう一度、耐えた！':'耐えて、反撃！','#ffd85a',1.6,k?'反撃で、'+k+'体撃破':'反撃が、'+n+'体に当たった')}}},
-   z:()=>['倒れる一撃を、'+(g.sq?g.sq.n:0)+'回 耐えた',g.kills-g.tk+'体を斬った']},
-  shura:{h:'とちゅうで、体力を残り30%にする（模擬）。同じ敵で、くらべよう',iv:.4,mx:6,s:()=>{const e=DM.rd(90,150);e.max=e.hp=g.st.ATK*1e4},
+   t(u){const p=P(),q=g.sq=g.sq||{i:0,n:0},T=[2.4,8.2][q.i];if(T==null)return;if(!q.z&&u>=T){zone(p.x,p.y,84,1.2,0,'#ff5a3a');q.z=g.zn[g.zn.length-1];call('模擬の一撃','#ff8a6a',1.4,'倒れる傷を、わざと受ける')}if(q.z){q.z.x=p.x;q.z.y=p.y;/* 強い装備だと、受ける前にまわりの敵がみんな倒れていて、反撃が空を切る。少し前に、近くへ4体までおぎなう */if(!q.e&&u>=T+1.1){q.e=1;for(let i=g.en.filter(e=>!e.dead&&dist(e,p)<240).length;i<4;i++)DM.rd(130,210,4)}if(u>=T+1.5&&!p.leap){q.i++;q.z=q.e=0;const k0=g.kills,n=g.en.filter(e=>!e.dead&&dist(e,p)<260+e.r).length;p.guts=Math.max(1,p.guts);p.inv=0;hurtP(g.st.HP*1.5,p.x,p.y-60,'zone',1,null);q.n++;const k=g.kills-k0;call(q.n>1?'もう一度、耐えた！':'耐えて、反撃！','#ffd85a',1.6,k?`反撃で${k}体撃破！`:n?`反撃が${n}体に当たった！`:'敵を引き寄せて受けると、反撃が当たる')}}},
+   z:n=>g.sq&&g.sq.n?[`倒れる一撃を${g.sq.n}回耐えた！`,g.p.guts>0?`あと${g.p.guts}回、耐えられる`:DM.kl(n)]:['赤い輪の一撃を、わざと受けよう','倒れずに、反撃する']},
+  shura:{h:'模擬で、体力を30%にする。同じ敵で、くらべよう',iv:.4,mx:6,s:()=>{const e=DM.rd(90,150);e.max=e.hp=g.st.ATK*1e4},
    k:()=>(1+shuK(g.st,.3))/(1+shuK(g.st,1)),
-   t(u){const p=P(),q=g.sq=g.sq||{};if(u<6.4){p.hp=g.st.HP;if(!q.a&&u>1.9){q.a=1;call('体力いっぱいで','#fff',1.5,'いまの威力を、おぼえておこう')}}else{if(!q.b){q.b=1;g.red=.25;g.shake=12;sfx('hurt');call('模擬の傷　残り30%','#ff8a6a',2,`修羅の力で、威力${DM.SN.shura.k().toFixed(1)}倍`)}p.hp=g.st.HP*.3}},
-   z:()=>['残り30%で、威力'+DM.SN.shura.k().toFixed(1)+'倍','体力いっぱいの時とくらべて']},
-  gold:{h:'倒すと小判が出る。拾うと、敵へ飛ぶ',iv:.45,mx:24,s:()=>{for(let i=0;i<3;i++)DM.rd(90,190,1);DM.rd(150,250)}},
-  warp:{h:'弱った敵が、散らばっている。弾くと、次々に仕留める',iv:.3,mx:18,s:()=>{for(let i=0;i<4;i++)if(g.en.filter(e=>e.wk1).length<14)DM.rd(120,340,.9).wk1=1;if(g.en.length<17)DM.rd(180,300)},z:()=>g.wpN?[KNJ(g.wpN)+'連・鏡渡り','いちばん続いた時。ぜんぶで'+(g.kills-g.tk)+'体']:0},
+   t(u){const p=P(),q=g.sq=g.sq||{};if(u<6.4){p.hp=g.st.HP;if(!q.a&&u>1.9){q.a=1;call('体力いっぱいで','#fff',1.5,'いまの威力を、おぼえておこう')}}else{if(!q.b){q.b=1;g.red=.25;g.shake=12;sfx('hurt');call('模擬の傷　残り30%','#ff8a6a',2,`${JI.nm(JI.on('shura'))}の力で、威力${DM.SN.shura.k().toFixed(1)}倍`)}p.hp=g.st.HP*.3}},
+   z:()=>[`残り30%で、威力${DM.SN.shura.k().toFixed(1)}倍！`,'体力いっぱいの時とくらべて']},
+  gold:{h:'倒すと小判が出る。拾うと、小判が敵へ飛ぶ',iv:.45,mx:24,s:()=>{for(let i=0;i<3;i++)DM.rd(90,190,1);DM.rd(150,250)}},
+  warp:{h:'弱った敵が、散らばっている。弾くと、次々に仕留める',iv:.3,mx:18,s:()=>{for(let i=0;i<4;i++)if(g.en.filter(e=>e.wk1).length<14)DM.rd(120,340,.9).wk1=1;if(g.en.length<17)DM.rd(180,300)},z:n=>g.wpN?[KNJ(g.wpN)+'連・'+JI.nm(JI.on('yata'))+'！',`いちばん長く続いた数。全部で${n}体撃破`]:['弱った敵の近くへ弾こう',n?DM.kl(n):'弱った敵から、次々に斬る']},
   fist:{h:()=>g.st.aw.fist>3?'敵が集まって来る。拳が3つずつ、群れへ落ちる':'敵が集まって来る。拳で転ばせて、起きる前に斬る',iv:1.5,mx:26,s:()=>{const n=g.en.length,q=g.st.aw.fist>3?3:1,m=q>1?6:8,a=R()*TAU;for(let i=0;i<q;i++)DM.cl(m,190,58,0,a+i*TAU/3);const H=g.st.ATK*(g.area>5?Math.max(.2,Math.sqrt(g.st.gm)):1)*(g.st.ak('fist')*4.6*(.9+m*.1)+4)*1.45;/* 弾きのひと太刀と、拳1つのあと、3割ほど残る体力（神格の足りない分も入れる）：転んで、起きる前の太刀で倒れる（覚醒4は拳が3つなので、群れも3つ） */for(const e of g.en.slice(n))e.max=e.hp=H}},
   mirror:{h:'飛んでくる弾を、回る鏡が消す。鏡が回るのは、弾いたあと2秒',iv:.5,mx:12,s:()=>{const f=d=>d.ai==='shoot';if(g.en.filter(e=>E[e.t].ai==='shoot').length<6)DM.rd(250,320,0,DM.kn(f));else DM.rd(120,200,4)},
    t(u,dt){const q=g.sq=g.sq||{t:1};if((q.t-=dt)<=0){q.t=.42;const L=g.en.filter(e=>!e.dead&&E[e.t].ai==='shoot'&&e.born<=0);if(L.length){const e=pick(L),p=P();lob(e,p.x,p.y,50,0,A[g.area].a)}}},
-   z:()=>['弾を、'+(g.mrN||0)+'つ 消した',g.kills-g.tk+'体を斬った']},
+   z:n=>g.mrN?[`弾を${g.mrN}発消した！`,DM.kl(n)]:['弾いた直後の2秒で、敵の弾を消そう',DM.kl(n)]},
  },
  scn(dt){const N=DM.SN[g.sn];if(N.t)N.t(14-g.trial,dt);if(g.spawnT<=0){g.spawnT=N.iv;if(g.en.length<N.mx)N.s()}},
+ /* 終わりの一言（第11版）：できた事を、短く。1つもできなかった時は、0と言わずに、どうすれば起きるかを言う（起きる条件は JIT.HOW のまま） */
+ kl:n=>n?`${n}体を倒した`:'',
+ fi(){const n=g.kills-g.tk,N=g.sn&&DM.SN[g.sn],o=N&&N.z&&N.z(n);if(o)return o;if(n)return[`${n}体を倒した！`];if(g.snh)return[`敵に${g.snh}回当てた！`,'まだ倒しきれない、硬い敵だ'];const h=g.snj&&(JI.how({j:g.snj})||[])[0];return['次は、敵の群れへ弾こう',h==='l'?'弾いたあと2秒が、神器の出番':h==='d'?'弾いた時に、神器の技が出る':'']},
  end(){const b=g.dm;TB.out();b()},
 };
