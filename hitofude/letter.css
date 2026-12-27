@@ -34,3 +34,10 @@ textarea#message{font:inherit;width:100%;min-height:96px;padding:12px;border:1px
 .route polyline.leaving{opacity:.7;stroke-dasharray:2 34}
 .rewindAsk{padding:14px;border-radius:12px;background:var(--soft);text-align:center}.rewindAsk p{margin:0 0 10px;font-size:.9rem}.rewindAsk>div{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tools .restore{border-color:var(--accent);color:var(--accent)}
+
+/* 用途を選ぶと、書きかえられる例文が入る（自由に書くこともできる） */
+.templatesLabel{margin:0 0 8px;font-weight:700}
+.templates{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chip{font:inherit;font-size:.95rem;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--fg);cursor:pointer}
+.chip[aria-pressed="true"]{border:2px solid var(--accent);padding:7px 13px;background:var(--soft);font-weight:700}
+#templateNote{display:block;margin:-6px 0 14px}

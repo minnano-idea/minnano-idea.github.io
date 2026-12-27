@@ -12,9 +12,9 @@
 <meta property="og:image" content="https://minnano-idea.github.io/hitofude/assets/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="apple-itunes-app" content="app-id=6831685266, affiliate-data=pt=129688056&amp;ct=web_banner">
-<link rel="stylesheet" href="letter.css?v=4">
+<link rel="stylesheet" href="letter.css?v=5">
 <script src="letter-links.js" defer></script>
-<script src="letter.js?v=4" defer></script>
+<script src="letter.js?v=5" defer></script>
 </head>
 <body>
 <header><a class="brand" href="./" data-en-html="Hito<span>fude</span>">ヒト<span>フデ</span></a><span class="eyebrow" data-en="ONE-STROKE LETTER">一筆の手紙</span></header>
@@ -28,15 +28,17 @@
 <div class="intro"><span class="eyebrow" data-en="A LITTLE EFFORT, A LOT OF HEART.">ひと手間に、気持ちを込めて。</span><h1 id="composeTitle" data-en-html="Wrap your words<br>in one stroke.">言葉を、<br>一筆に包んで。</h1><p data-en-html="Turn a simple “thank you” into something fun to open.<br>Your words arrive at the end of a short puzzle.">いつもの「ありがとう」に、開く楽しみを。<br>短いパズルの先で、あなたの言葉が届きます。</p></div>
 <form id="letterForm" class="paper">
 <div id="ownStroke" class="ownStroke" hidden><svg viewBox="0 0 400 400" aria-hidden="true"><polyline id="ownStrokeLine" points=""/></svg><p data-en-html="This letter opens with <strong>the line you just drew</strong>.<br>They solve the same puzzle, and your words appear.">あなたが描いた<strong>この一筆</strong>で届きます。<br>相手が同じパズルを解くと、あなたの言葉があらわれます。</p></div>
+<p id="templatesLabel" class="templatesLabel" data-en="What is it for?">どんな一通にしますか？</p>
+<div class="templates" role="group" aria-labelledby="templatesLabel"><button type="button" class="chip" aria-pressed="false" data-example="いつもありがとう。&#10;おかげで、今日も笑っていられます。" data-en-example="Thank you for everything.&#10;You make my days brighter." data-en="Thank you">ありがとう</button><button type="button" class="chip" aria-pressed="false" data-example="おめでとう！&#10;がんばってきたこと、ちゃんと知っているよ。" data-en-example="Congratulations!&#10;I know how hard you worked for this." data-en="Congratulations">おめでとう</button><button type="button" class="chip" aria-pressed="false" data-example="お誕生日おめでとう。&#10;いい一年になりますように。" data-en-example="Happy birthday!&#10;I hope it’s a wonderful year." data-en="Birthday">誕生日</button><button type="button" class="chip" aria-pressed="false" data-example="今日もおつかれさま。&#10;ゆっくり休んでね。" data-en-example="You did well today.&#10;Take it easy tonight." data-en="Well done today">おつかれさま</button><button type="button" class="chip" aria-pressed="false" data-example="応援しているよ。&#10;あなたのペースで大丈夫。" data-en-example="I’m cheering for you.&#10;Go at your own pace." data-en="Cheering you on">応援しているよ</button><button type="button" class="chip" id="freeWriting" aria-pressed="false" data-en="Write freely">自由に書く</button></div>
+<p id="templateNote" class="fieldHelp" role="status" hidden></p>
 <label for="message" data-en="Your message">届けたい言葉</label>
 <textarea id="message" rows="3" required placeholder="いつもありがとう" data-en-ph="Thanks for everything" aria-describedby="messageHelp counter" autocomplete="off"></textarea>
 <div class="fieldHelp"><span id="messageHelp" data-en="The board grows with the length of your message.">文字数に合わせて盤面が大きくなります。</span><output id="counter" for="message">0文字</output></div>
 <div id="longLetter" class="longLetter" hidden><p data-en="This letter is longer than the line. A few words appear along the line first, and then the whole letter opens. Nothing is lost.">線の長さより長い手紙です。まず短いひとことが線の上にあらわれて、そのあとに全文が開きます。文章は消えません。</p>
 <label for="linePhrase" data-en-html="Words on the line <span class=&quot;muted&quot;>(optional)</span>">線にのせるひとこと <span class="muted">（任意）</span></label><input id="linePhrase" autocomplete="off" placeholder="いつもありがとう" data-en-ph="Thanks for everything" aria-describedby="lineCounter"><div class="fieldHelp"><span><span data-en="On the line: ">線の上：</span><b id="lineResult"></b></span><output id="lineCounter" for="linePhrase"></output></div></div>
-<details class="ideas"><summary data-en="Need ideas?">言葉に迷ったら</summary><div class="examples"><button type="button" data-example="おつかれさま" data-en-example="Great job today" data-en="Great job">おつかれさま</button><button type="button" data-example="いつもありがとう" data-en-example="Thanks for everything" data-en="Thank you">ありがとう</button><button type="button" data-example="お誕生日おめでとう" data-en-example="Happy birthday!" data-en="Birthday">おめでとう</button></div></details>
 <fieldset id="strokeLevels" class="levels" hidden><legend data-en="How should it arrive?">どう届けますか？</legend>
 <label><input type="radio" name="strokeLevel" value="easy" checked><span><b data-en="Gently (recommended)">やさしく届ける（おすすめ）</b><small data-en="The same line, with more numbers.">同じ一筆のまま、数字を増やします。</small></span></label>
-<label><input type="radio" name="strokeLevel" value="same"><span><b data-en="As the same puzzle">同じ問題で届ける</b><small data-en="Just as you solved it.">あなたが解いた問題のまま。</small></span></label>
+<label><input type="radio" name="strokeLevel" value="same"><span><b data-en="As the same puzzle">同じ問題で届ける</b><small id="sameLevelHelp" data-en="Just as you solved it.">あなたが解いた問題のまま。</small></span></label>
 <label><input type="radio" name="strokeLevel" value="hard"><span><b data-en="As a tough one">難問として届ける</b><small data-en="For someone who loves puzzles.">パズル好きの相手に。数字を減らします。</small></span></label>
 <p id="strokeLevelNote" class="fieldHelp" role="status"></p></fieldset>
 <label for="difficulty" data-en="Puzzle difficulty">パズルの難易度</label>
