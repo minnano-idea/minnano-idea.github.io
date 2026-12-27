@@ -31,12 +31,13 @@ const MQ={
  // 装備・特性・印・出陣先を、いっさい変えずに f を試す
  box(a,d,f){MQ.L();const G0=g,L=LOAN,N=NOSAVE,q=[S.area,S.dg],e=S.eq,t=S.tal,m=S.mq;NOSAVE=true;g=null;LOAN=null;S.eq={...e};S.tal={...t};S.mq=m.slice();try{S.area=a;S.dg=d;return f()}finally{g=G0;LOAN=L;[S.area,S.dg]=q;S.eq=e;S.tal=t;S.mq=m;NOSAVE=N}},
  // eqB・talB へ替えた時の、変更計画
- mk(eqB,talB,a,d,o){const snap=()=>({eq:Object.values(S.eq),K:kpS(),v:kmNow(a,d),cb:calc().cb.slice()}),A=MQ.box(a,d,snap),B=MQ.box(a,d,()=>{S.eq={...eqB};S.tal={...talB};return snap()}),it=i=>S.inv.find(x=>x.id===i),out=A.eq.filter(i=>!B.eq.includes(i)).map(it).filter(Boolean),inn=B.eq.filter(i=>!A.eq.includes(i)).map(it).filter(Boolean),R=out.slice(),ch=inn.map(b=>{const i=R.findIndex(x=>x.k===b.k);return[i<0?null:R.splice(i,1)[0],b]}).concat(R.map(x=>[x,null]));
-  return Object.assign({a,d,A,B,ch,eqB:Object.fromEntries(Object.entries(eqB).filter(([,i])=>it(i)))/* もう持っていない品の番号は、書かない */,talB:{...talB},mqB:MQ.L().filter(i=>B.eq.includes(i)),k0:MQ.key(),held:out.filter(MQ.has),lost:A.cb.filter(c=>!B.cb.some(x=>x.k===c.k)),gain:B.cb.filter(c=>!A.cb.some(x=>x.k===c.k))},o)},
+ // o.at＝1：そのまま進むと、残りの特性を自動で覚える道（戦果の画面から）。覚えたあとの強さで、いま・候補の両方を計る（P.nt＝覚える数）。書くのは talB のまま（覚えるのは、進む時）
+ mk(eqB,talB,a,d,o){let nt=0;const snap=()=>{if(o&&o.at){const t=tp();autoTal();nt=t-tp()}return{eq:Object.values(S.eq),K:kpS(),v:kmNow(a,d),cb:calc().cb.slice()}},A=MQ.box(a,d,snap),B=MQ.box(a,d,()=>{S.eq={...eqB};S.tal={...talB};return snap()}),it=i=>S.inv.find(x=>x.id===i),out=A.eq.filter(i=>!B.eq.includes(i)).map(it).filter(Boolean),inn=B.eq.filter(i=>!A.eq.includes(i)).map(it).filter(Boolean),R=out.slice(),ch=inn.map(b=>{const i=R.findIndex(x=>x.k===b.k);return[i<0?null:R.splice(i,1)[0],b]}).concat(R.map(x=>[x,null]));
+  return Object.assign({a,d,A,B,ch,nt,eqB:Object.fromEntries(Object.entries(eqB).filter(([,i])=>it(i)))/* もう持っていない品の番号は、書かない */,talB:{...talB},mqB:MQ.L().filter(i=>B.eq.includes(i)),k0:MQ.key(),held:out.filter(MQ.has),lost:A.cb.filter(c=>!B.cb.some(x=>x.k===c.k)),gain:B.cb.filter(c=>!A.cb.some(x=>x.k===c.k))},o)},
  // いちばん強い組み合わせ。fr＝1なら、選んだ神器も替えてよい
  plan(fr,a=S.area,d=S.dg){const q=MQ.box(a,d,()=>{const f=()=>ready(1);fr?MQ.free(f):f();return[{...S.eq},{...S.tal}]});return MQ.mk(q[0],q[1],a,d,{fr})},
  // 1か所だけ替える。ほかの枠の装備と印は、そのまま。神器なら、替えた物に印を付ける（自分で着けたのと同じ）
- one(it,s,a=S.area,d=S.dg){const e={...S.eq};for(const k in e)if(e[k]===it.id)delete e[k];e[s]=it.id;const P=MQ.mk(e,S.tal,a,d,{j:it.j});if(it.j)P.mqB=[...new Set(P.mqB.concat(it.id))];return P},
+ one(it,s,a=S.area,d=S.dg,at){const e={...S.eq};for(const k in e)if(e[k]===it.id)delete e[k];e[s]=it.id;const P=MQ.mk(e,S.tal,a,d,{j:it.j,at});if(it.j)P.mqB=[...new Set(P.mqB.concat(it.id))];return P},
  // 選んだ神器のせいで、強い組み合わせに届いていない時だけ
  more(){if(!MQ.any())return null;const P=MQ.plan(1);return MQ.ok(P)&&P.held.length?P:null},
  // 見せた計画を、そのまま書く。見せたあとに装備が変わっていたら、書かずに false（作り直して、もう一度見せる）
@@ -53,9 +54,12 @@ const MQ={
  // 「いちばん強くする」：替わる所を全部見せて、聞いてから
  strong(cb){let P=MQ.plan(0);if(!MQ.ok(P))P=MQ.more()||P;MQ.sheet(P,()=>{cb?cb():render()})},
  /* 強さの変わり方を、言葉を分けて見せる（第9版）
-    ・最大HP＝戦いが始まる時の体力そのもの　・耐久力＝防御こみで、どれだけの攻撃に耐えられるか（最大HPより大きく動く事がある）。どちらも calc() の実際の値から */
- num(P){const A=P.A.K,B=P.B.K,h=Math.round((B.H/A.H-1)*100),t=Math.round((B.h/A.h-1)*100),r=(n,s,x,y,q)=>`<p><small>${n}${s?`<i>${s}</i>`:''}</small><b>${x}</b><span class="${q>0?'u':q<0?'d':''}">${y}</span></p>`,
-   L=[kp(A.v)!==kp(B.v)&&r('押す力','',`${kp(A.v)} → ${kp(B.v)}`,'',B.v-A.v),h&&r('最大HP','',`${fe(A.H)} → ${fe(B.H)}`,hpT(B.H/A.H),h),t&&r('耐久力','防御こみ','',hpT(B.h/A.h),t)].filter(Boolean);return L.length?`<div class="cpn">${L.join('')}</div>`:'<p class="lead">強さの数字は、ほとんど変わらない</p>'},
+    ・最大HP＝戦いが始まる時の体力そのもの　・耐久力＝防御こみで、どれだけの攻撃に耐えられるか（最大HPより大きく動く事がある）。どちらも calc() の実際の値から
+    ・画面の数字の単位は、敵のレベルで変わる（fe）。かならず、計った狩場 P.a・P.d の単位で書く（第10版。前は、出陣先の印のままの狩場の単位で書いて、試し斬り・実戦の数字と合わなかった）。どこの数字かは MQ.wh が1行で書く */
+ lv:P=>g&&g.area===P.a&&g.dg===P.d?g.lv:stLv(P.a,P.d),
+ wh(P){if(!A[P.a])return'';const h=g&&!g.dm?g.boon&&g.boon.x_heal:!omOn(P.a,P.d)&&(q=>q&&q.bo.includes('x_heal'))(RB.q(P.a,P.d));return`<p class="cpw0">「${A[P.a].n}」${omOn(P.a,P.d)?'の大物':`危険度${P.d}`}で、戦う時の強さ${P.nt?`<br>進む時に自動で覚える特性${P.nt}個も、入れてある`:''}${h?'<br>加護「命の泉」の分は、別に増える':''}</p>`},
+ num(P){const A=P.A.K,B=P.B.K,u=MQ.lv(P),h=Math.round((B.H/A.H-1)*100),t=Math.round((B.h/A.h-1)*100),r=(n,s,x,y,q)=>`<p><small>${n}${s?`<i>${s}</i>`:''}</small><b>${x}</b><span class="${q>0?'u':q<0?'d':''}">${y}</span></p>`,
+   L=[kp(A.v)!==kp(B.v)&&r('押す力','',`${kp(A.v)} → ${kp(B.v)}`,'',B.v-A.v),h&&r('最大HP','',`${fe(A.H,u)} → ${fe(B.H,u)}`,hpT(B.H/A.H),h),t&&r('耐久力','防御こみ','',hpT(B.h/A.h),t)].filter(Boolean);return L.length?`${MQ.wh(P)}<div class="cpn">${L.join('')}</div>`:'<p class="lead">強さの数字は、ほとんど変わらない</p>'},
  // その神器と組める、持っている相手（いま着けていない物だけ）
  pal:(it,P)=>HU.cb(it.j).filter(x=>hvJ(x.o)&&!KR.worn(x.o)&&!P.gain.some(c=>c.k===x.c.k)).slice(0,1),
  /* 手に入れた神器・持っている神器を、今の装備と比べる窓（第8版 → 第9版で、ぜんぶの道をここへ集めた）
@@ -64,17 +68,17 @@ const MQ={
     ・「装備する」を押した時だけ書く。「変えない」・閉じた時・試し斬りでは、何も変わらない。進む先（地・危険度）も変えない（keep）
     ・護符の枠が2つともうまっている時は、どちらと替えるかを選べる
     a,d＝相手　end＝装備したあと　s0＝枠　o.no＝変えない時　o.l＝右の見出し */
- cmp(it,a,d,end,s0,o={}){if(!S.inv.includes(it))return(o.no||end)();const s=s0||(it.k==='c'?KR.slot1(it,a):it.k),C2=it.k==='c'&&s!=='x'&&!!eqItem('c1')&&!!eqItem('c2')&&!isEq(it),x=eqItem(s),P=Object.assign(MQ.one(it,s,a,d),{keep:1}),t0=performance.now(),j=it.j,
+ cmp(it,a,d,end,s0,o={}){if(!S.inv.includes(it))return(o.no||end)();const s=s0||(it.k==='c'?KR.slot1(it,a):it.k),C2=it.k==='c'&&s!=='x'&&!!eqItem('c1')&&!!eqItem('c2')&&!isEq(it),x=eqItem(s),P=Object.assign(MQ.one(it,s,a,d,o.at),{keep:1}),t0=performance.now(),j=it.j,
    ab=y=>!y?'何も、着けていない':y.j?MZ.ab(y.j).replace(/[^、]+、?/g,q=>`<q>${q}</q>`):(y.af||[]).length?`<ul>${y.af.slice(0,2).map(afl).join('')}</ul>`:'神器の技は、無い',
    cd=(y,l,c)=>`<div class="${c}"><small>${l}</small>${y?`<img src="${iicon(y)}" alt="">`:'<i class="em"></i>'}<b>${MQ.nm(y)}</b>${y&&!(y.j&&it.j)?`<em>レベル${ilv(y)}</em>`:''}<div class="cpa">${ab(y)}</div></div>`,q=L=>`「${L.join('」「')}」`,pl=j?MQ.pal(it,P):[],gd=j&&typeof a==='number'&&unlocked(a)&&SR.good(j,a,d),
    w=pop(`<h2 class="ph">${s==='x'?'超神器':MQ.KN[it.k]}を比べる</h2>${C2?`<div class="cpc">${['c1','c2'].map(k=>`<button data-c="${k}" class="${k===s?'on':''}" aria-pressed="${k===s}">「${MQ.nm(eqItem(k))}」と替える</button>`).join('')}</div>`:''}<div class="cpr">${cd(x,'いま','a')}<u>→</u>${cd(it,o.l||'手に入れた','b')}</div>
    ${j&&MZ.BA[j]?`<p class="cpb"><i>得意</i><span>${MZ.BA[j]}${gd?`<small>「${B[a].n}」に、よく効く</small>`:''}</span></p>`:''}${MQ.num(P)}
    <div class="cpl">${P.held.length?`<p class="mql">${q(P.held.map(MQ.nm))}の固定が、外れる</p>`:''}${MQ.cbT(P)}${pl.map(z=>`<p class="mqp">持っている「${sn(z.o)}」と組むと、「${z.c.n}」</p>`).join('')}</div>
    <div class="row cp3"><button id="mq0">変えない</button><button id="mqt">試し斬り</button><button class="pri" id="mq1">装備する</button></div>`);w.firstChild.classList.add('sdf','cpw');
-  const ok=()=>performance.now()-t0>=350,/* 開いたのと同じ連打では、確定しない。待つのは、開いてから0.35秒きり */no=()=>{w.hidden=true;w.onclick=null;if(o.no)o.no()};
+  const ok=()=>performance.now()-t0>=350,/* 開いたのと同じ連打では、確定しない。待つのは、開いてから0.35秒きり */shut=()=>{w.hidden=true;w.onclick=null;if(typeof SR!=='undefined')SR.lkS()},/* 窓が消えた所に出るボタン（出陣画面へ、など）を、同じ連打で押さない。閉じてから0.45秒きり */no=()=>{shut();if(o.no)o.no()};
   w.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{sfx('ui');MQ.cmp(it,a,d,end,b.dataset.c,o)});$('#mq0').onclick=()=>{if(!ok())return;sfx('ui');no()};w.querySelector('.x').onclick=no;w.onclick=e=>{if(e.target===w&&ok())no()};
   $('#mqt').onclick=()=>{if(!ok())return;sfx('ui');w.hidden=true;DM.own(it,P,()=>MQ.cmp(it,a,d,end,s,o))};
-  $('#mq1').onclick=()=>{if(!ok())return;if(MQ.go(P)){w.hidden=true;w.onclick=null;end();return}if(S.inv.includes(it))return MQ.cmp(it,a,d,end,s0,o);w.hidden=true;end()}},
+  $('#mq1').onclick=()=>{if(!ok())return;if(MQ.go(P)){shut();end();return}if(S.inv.includes(it))return MQ.cmp(it,a,d,end,s0,o);w.hidden=true;end()}},
  // 着替えると何が変わるかを、見せて聞く
  sheet(P,end,bt='着替える',hd='こう着替える'){const L=P.ch.slice().sort((x,y)=>(y[0]&&MQ.has(y[0]))-(x[0]&&MQ.has(x[0]))||!!(y[1]&&y[1].j)-!!(x[1]&&x[1].j)),im=x=>x?`<img src="${iicon(x)}" alt="">`:'<i class="em"></i>',o=pop(`<h2 class="ph">${hd}</h2>${MQ.num(P)}${MQ.cbT(P)}<div class="mqs">${L.map(c=>`<div><small>${MQ.kn(c)}</small>${im(c[0])}<span>${MQ.nm(c[0])}${c[0]&&MQ.has(c[0])?'<em>固定が、外れる</em>':''}</span><u>→</u>${im(c[1])}<span>${MQ.nm(c[1])}</span></div>`).join('')}</div><p class="lead">ほかの装備は、そのまま</p><div class="row"><button id="mq0">変えない</button><button class="pri" id="mq1">${bt}</button></div>`);o.firstChild.classList.add('sdf');
   $('#mq1').onclick=()=>{if(MQ.go(P)){o.hidden=true;end();return}MQ.sheet(MQ.re(P),end,bt,MQ.old)};$('#mq0').onclick=()=>{sfx('ui');o.hidden=true}},
