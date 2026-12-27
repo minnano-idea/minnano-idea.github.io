@@ -52,6 +52,16 @@ const MQ={
  cbT:P=>`${P.lost.length?`<p class="mql">合体技「${P.lost.map(c=>c.n).join('」「')}」が、消える</p>`:''}${P.gain.length?`<p class="mqg">合体技「${P.gain.map(c=>c.n).join('」「')}」が、組める</p>`:''}`,
  // 「いちばん強くする」：替わる所を全部見せて、聞いてから
  strong(cb){let P=MQ.plan(0);if(!MQ.ok(P))P=MQ.more()||P;MQ.sheet(P,()=>{cb?cb():render()})},
+ /* 初めて手に入れた神器を、今の装備と比べる（第8版。戦果の画面の「○○を比べて装備」から）
+    左が今の装備、右が手に入れた実物。替えるのは、その1か所だけ（MQ.one）。強さの数字が下がる時も、そのまま見せる
+    「装備する」を押した時だけ書く。閉じた時・「変えない」では、何も変わらない。進む先（地・危険度）も変えない（keep）。護符の枠が2つともうまっている時は、どちらと替えるかを選べる */
+ cmp(it,a,d,end,s0){const C2=it.k==='c'&&!!eqItem('c1')&&!!eqItem('c2'),s=s0||(it.k==='c'?KR.slot1(it,a):it.k),x=eqItem(s),P=Object.assign(MQ.one(it,s,a,d),{keep:1}),t0=performance.now(),
+   ab=y=>!y?'何も、着けていない':y.j?MZ.ab(y.j).replace(/[^、]+、?/g,q=>`<q>${q}</q>`):(y.af||[]).length?`<ul>${y.af.slice(0,2).map(afl).join('')}</ul>`:'神器の技は、無い',
+   cd=(y,l,c)=>`<div class="${c}"><small>${l}</small>${y?`<img src="${iicon(y)}" alt="">`:'<i class="em"></i>'}<b>${MQ.nm(y)}</b>${y?`<em>レベル${ilv(y)}</em>`:''}<div class="cpa">${ab(y)}</div></div>`,
+   o=pop(`<h2 class="ph">${MQ.kn([x,it])}を比べる</h2>${C2?`<div class="cpc">${['c1','c2'].map(k=>`<button data-c="${k}" class="${k===s?'on':''}" aria-pressed="${k===s}">「${MQ.nm(eqItem(k))}」と替える</button>`).join('')}</div>`:''}<div class="cpr">${cd(x,'いま','a')}<u>→</u>${cd(it,'手に入れた','b')}</div>
+   <p class="pmr kpt">${kpT(P.A.K,P.B.K)||'強さの数字は、ほとんど変わらない'}</p>${P.held.length?`<p class="mql">「${P.held.map(MQ.nm).join('」「')}」の固定が、外れる</p>`:''}${MQ.cbT(P)}<div class="row"><button id="mq0">変えない</button><button class="pri" id="mq1">装備する</button></div>`);o.firstChild.classList.add('sdf','cpw');
+  o.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{sfx('ui');MQ.cmp(it,a,d,end,b.dataset.c)});$('#mq0').onclick=()=>{sfx('ui');o.hidden=true};
+  $('#mq1').onclick=()=>{if(performance.now()-t0<350)return;/* 開いたのと同じ連打では、確定しない */if(MQ.go(P)){o.hidden=true;end();return}if(S.inv.includes(it))return MQ.cmp(it,a,d,end);o.hidden=true;end()}},
  // 着替えると何が変わるかを、見せて聞く
  sheet(P,end,bt='着替える',hd='こう着替える'){const L=P.ch.slice().sort((x,y)=>(y[0]&&MQ.has(y[0]))-(x[0]&&MQ.has(x[0]))||!!(y[1]&&y[1].j)-!!(x[1]&&x[1].j)),im=x=>x?`<img src="${iicon(x)}" alt="">`:'<i class="em"></i>',o=pop(`<h2 class="ph">${hd}</h2><p class="pmr kpt">${kpT(P.A.K,P.B.K)||'強さは、ほとんど変わらない'}</p>${MQ.cbT(P)}<div class="mqs">${L.map(c=>`<div><small>${MQ.kn(c)}</small>${im(c[0])}<span>${MQ.nm(c[0])}${c[0]&&MQ.has(c[0])?'<em>固定が、外れる</em>':''}</span><u>→</u>${im(c[1])}<span>${MQ.nm(c[1])}</span></div>`).join('')}</div><p class="lead">ほかの装備は、そのまま</p><div class="row"><button id="mq0">変えない</button><button class="pri" id="mq1">${bt}</button></div>`);o.firstChild.classList.add('sdf');
   $('#mq1').onclick=()=>{if(MQ.go(P)){o.hidden=true;end();return}MQ.sheet(MQ.re(P),end,bt,MQ.old)};$('#mq0').onclick=()=>{sfx('ui');o.hidden=true}},

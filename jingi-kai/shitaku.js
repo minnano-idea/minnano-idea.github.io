@@ -22,7 +22,7 @@ const SD={
   const j=S.aim;if(j&&J[j]&&!J[j].ev&&!J[j].mo&&!hvJ(j)){const w=where(j);if(!w.any&&w.a===a)return{j,t:'狙っている神器',e:KR.need&&EKI[j]?KR.need(j)===1?'1回で必ず':`あと${KR.need(j)}回で必ず`:w.boss&&rvDrop(j,a)?'必ず出る':'',g:1}}
   const k=B[a].j;return{j:k,t:j===k?'狙っている神器':hvJ(k)?'この主の神器':'狙える神器',e:rvDrop(k,a)?'必ず出る':'',g:j===k?1:0}},
  // 欠片の進みぐあい。集め始めた主の神器だけ、同じ行の右はしに小さく（0の時と、もう持っていて狙っていない時は出さない）
- fg(j){const n=S.frag[j]||0;if(!n||!where(j).boss||hvJ(j)&&S.aim!==j)return'';return n>=FRAG?'<small class="fgr full">本物にできる</small>':`<small class="fgr"><u><s style="width:${n/FRAG*100}%"></s></u>欠片 ${n}/${FRAG}</small>`},
+ fg(j){const n=S.frag[j]||0;if(!n||!where(j).boss||hvJ(j)&&S.aim!==j)return'';return n>=FRAG?'<small class="fgr full">欠片が、そろった</small>':`<small class="fgr"><u><s style="width:${n/FRAG*100}%"></s></u>欠片 ${n}/${FRAG}</small>`},
  // --- 知らせの1行。0か1つ ---
  nt(st,kt){const a=S.area,n=KADO.nx();if(n){const t=KADO.ti(n);return{k:'kd',h:`<small>${KADO.nm(n)}</small><b>「${t.n}」</b>${KADO.locks(n-1)}`,f:()=>KADO.pop(n)}}
   if(!kt||kt[0]!=='強敵')return null;const gm=a>5?Math.round(Math.min(2,st.gm)*100):100;

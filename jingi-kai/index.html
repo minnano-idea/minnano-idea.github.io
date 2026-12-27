@@ -967,10 +967,64 @@ body .kgr button[aria-pressed=true]{background:var(--kin);color:#241606}
 .sheet .mtf{position:sticky;bottom:0;padding:6px 0 2px;background:#171213}.mtf .pmr{font-size:17px;line-height:1.5;text-wrap:balance;margin:2px 0}.sheet .omt+.rtd{margin:-4px 0 4px}.sheet:has(>.dh){position:relative}.sheet>.x:has(~.dh){position:absolute;right:16px;top:14px;z-index:1}.x~.dh>div{flex:1;min-width:0}.x~.dh>div>small,.x~.dh h2{padding-right:74px}.dh u{display:inline-block;text-decoration:none}.dh h2 u{margin-left:-.4em}.mtf .row{margin:6px 0 0}.mtf #mq1:disabled{background:#3a3032;color:#f6ead280;box-shadow:none}
 @media(max-height:700px){.srg.rwt .sgw{padding:5px 4px 6px}.srg.rwt .sgi{min-height:92px;margin:-4px 0}.srg.rwt .sgw p b{font-size:25px}.sen .cta.nb{min-height:76px}.cta.nb img{width:104px;height:92px;margin:-18px 0 0 -4px}.rtd+.cta.nb img:not(.nbgt){height:84px;margin-top:-10px}.cta.nb img.nbgt{height:76px;margin:0}.sen .cta.nb b{font-size:26px}.sen .cta.nb b.l{font-size:21px}.sgw p b{font-size:19px}.sen .sgw .bar{height:8px}}
 /*V7E*/
+/*V8*/
+/* 実演の窓の下の1行：発動のさせ方 */
+.sheet .jdh{margin:7px 2px 0!important;font-size:15px;line-height:1.5;font-weight:700;color:var(--kinari);text-align:center;text-wrap:balance}
+/* 神器の詳細：欠片（よみがえる）と、倒して手に入る道を、分けて1行ずつ */
+.fgi.un img:first-child{filter:var(--kage)!important;opacity:1}
+.fgi.un img+img{filter:brightness(0) invert(.76) sepia(.7) saturate(2.6) hue-rotate(-6deg)!important}
+.sheet .prs{display:flex;align-items:center;gap:10px;min-height:40px;margin:6px 0 0!important;padding:4px 12px;background:#1a1416;border-radius:12px;font-size:14.5px;font-weight:700;text-align:left;line-height:1.35}
+.prs span{flex:1;color:var(--kinari)}.prs em{font-style:normal;text-align:right;color:#7dffb0}.prs em b{font:400 17px/1.3 "Reggae One",sans-serif;white-space:nowrap}.prs em small{display:block;font-size:12.5px;color:#dff7ea}
+.sheet .dnx{margin:8px 0 0;border:0;border-top:1px solid #f6ead221;background:none;padding:0}
+.dnx summary{min-height:44px;display:flex;align-items:center;gap:10px;padding:0 4px;font-size:15px;color:var(--usu);cursor:pointer}.dnx summary small{font-size:13px;font-weight:500}
+.sheet .dnx p{font-size:14px;color:var(--usu);margin:4px 4px 6px!important;text-align:left}.dnx p b{color:var(--kinari)}
+/* 勝った画面：初めて手に入れた神器を、比べて装備する行（「装備を整える」と同じ場所） */
+.rtd.nwf{text-align:left;min-height:58px;padding:5px 8px 5px 4px;gap:10px;background:linear-gradient(90deg,#e2bf7638,#e2bf7612 70%,#e2bf7600);border-left:3px solid var(--kin)}
+.rtd.nwf img{width:46px;height:46px}.rtd.nwf span{flex:1;min-width:0;white-space:normal;font-size:inherit}
+.rtd.nwf b{display:block;font:400 19px/1.25 "Reggae One",sans-serif;color:#ffdf9c;white-space:nowrap}
+.rtd.nwf small{display:block;margin:2px 0 0;font-size:14px!important;line-height:1.3;color:var(--kinari);white-space:normal}
+.rtd.nwf .ar{border-color:var(--kin);width:11px;height:11px}.sen p.rtd.nwf{margin:0;cursor:default;text-align:left}
+.rtd.nwf.on{background:none;border-left-color:#7dffb0}.rtd.nwf.on b{color:#7dffb0}.rtd.nwf.on b::before{content:"";display:inline-block;width:7px;height:13px;margin:0 10px 2px 4px;border:solid #7dffb0;border-width:0 3px 3px 0;transform:rotate(42deg)}
+/* 最後の欠片：15こ そろった形（金のゲージ・影に光の亀裂・字・ボタン） */
+.sgc{position:absolute;inset:0;margin:auto;width:100%;height:100%;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-position:center;mask-position:center;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;display:grid;place-items:center;pointer-events:none}
+.sgc svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.sgc path{fill:none;stroke:#fff0c4;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:100;stroke-dashoffset:0;filter:drop-shadow(0 0 1.2px #ffc24a) drop-shadow(0 0 3px #ff9a2a)}
+.srg.ful .sgi::before{background:radial-gradient(#ffd98a77,#e2a64a33 42%,#0000 70%)}
+.srg.ful .bar u{background:linear-gradient(#fffbe6,#ffd45e 50%,#ff9f2e)}.srg.ful .sen .bar,.srg.ful .bar{box-shadow:0 0 12px 1px #ffc24a99}
+.srg.ful .sgw p span{color:#ffd45e}.srg.ful .fs{font:400 21px/1.35 "Reggae One",sans-serif!important;color:#ffe9b0}
+.srg.ful .sgw>button{min-height:50px;box-shadow:0 0 16px #ffc24a66}
+.srg.ful.pre .sgi::before{background:radial-gradient(#b884ff55,#8b5cf622 38%,#0000 68%)}
+.srg.ful.pre .bar u{background:linear-gradient(#ffe9b8,var(--kin) 55%,#b98a3c)}.srg.ful.pre .bar{box-shadow:none}.srg.ful.pre .sgw p span{color:var(--kinari)}
+.srg.ful.pre .sgc{visibility:hidden}.srg.ful.yet .sgw>button{visibility:hidden}.srg.ful.yet .fs{font:700 14px/1.35 "Zen Kaku Gothic New",sans-serif!important;line-height:28px!important;color:var(--usu)}
+.srg.crk .sgc path{animation:sgcr .5s ease-out both}@keyframes sgcr{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+.srg.crk .sgi img{animation:sgsh .5s linear}@keyframes sgsh{0%,100%{transform:none}20%{transform:translate(-3px,1px)}40%{transform:translate(3px,-2px)}60%{transform:translate(-2px,2px)}80%{transform:translate(2px,0)}}
+.srg.crk .bar::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(100deg,#fff0 30%,#fff 50%,#fff0 70%);animation:sgsw .6s both}@keyframes sgsw{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+/* よみがえった時：同じ画面のまま、影から本来の姿へ */
+.srg.rev .sgi img{animation:sgrv 1s cubic-bezier(.2,.9,.3,1) both}@keyframes sgrv{0%{opacity:0;transform:scale(.72)}30%{opacity:1;transform:scale(1.14)}100%{transform:none}}
+.srg.rev .sgw{animation:sgrw .7s .35s both}@keyframes sgrw{from{opacity:0;transform:translateY(8px)}}
+.srg.rev::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(circle at 50% 42%,#fffbe8,#ffd98acc 28%,#ffb84a00 64%);animation:sgfl .9s ease-out both}@keyframes sgfl{0%{opacity:1}100%{opacity:0}}
+.srg{position:relative}
+/* 比べる窓：左が今の装備、右が手に入れた物 */
+.cpr{display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);align-items:stretch;gap:4px;margin:4px 0 8px}
+.cpr>u{align-self:center;text-decoration:none;text-align:center;color:var(--kin);font-size:19px}
+.cpr>div{display:flex;flex-direction:column;align-items:center;padding:8px 6px 10px;border-radius:8px;background:#0c090a88;text-align:center;min-width:0}
+.cpr>.b{background:linear-gradient(#e2bf7630,#e2bf760d);box-shadow:inset 0 0 0 1px #e2bf7680}
+.sheet .cpr small{font-size:13px;font-weight:700;color:var(--usu)}.sheet .cpr .b small{color:var(--kin)}
+.cpr img,.cpr .em{width:min(100%,104px);height:clamp(72px,13vh,104px);object-fit:contain;display:block;margin:4px 0}.cpr .em{border:1px dashed #f6ead240;border-radius:8px;box-sizing:border-box;width:76px}
+.cpr b{font:400 18px/1.3 "Reggae One",sans-serif;color:var(--kinari)}.cpr .b b{color:#ffdf9c}.cpr em{font-style:normal;font-size:13px;color:var(--usu)}
+.cpa{margin-top:6px;font-size:14px;line-height:1.45;font-weight:700;color:var(--kinari);text-wrap:balance}.cpa q{quotes:none;display:inline-block}.cpa ul{list-style:none;margin:0;padding:0}
+.cpc{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:0 0 8px;border:1px solid #f6ead240;border-radius:5px;overflow:hidden}
+.sheet .cpc button{min-height:46px;padding:4px 6px;border:0;border-radius:0;background:none;box-shadow:none;color:var(--usu);font-size:14px;line-height:1.3;font-weight:700}.sheet .cpc .on{background:var(--kinari);color:#241a14}
+.cpw .pmr{font-size:17px;margin:4px 0}.cpw .row{margin-top:10px}
+@media(max-height:700px){.rtd.nwf{min-height:52px;padding:3px 8px 3px 4px}.rtd.nwf img{width:40px;height:40px}.rtd.nwf b{font-size:18px}.srg.ful .sgw>button{min-height:46px}.cpr img,.cpr .em{height:70px}.sheet .jdh{font-size:14px;margin-top:5px!important}}
+/* 戦果の詳細の「欠片が、そろった」：ボタンは下の段へ（横に並べると字が細くつぶれる） */
+.sdf .srw.flw{flex-wrap:wrap;row-gap:8px;padding-bottom:12px}.sdf .srw.flw>button{flex:1 0 100%}
+.srd small b{font-weight:700;color:var(--kin)}
+/*V8E*/
 </style>
 <div id="menu" class="view"><div id="pg"></div><nav id="nav"></nav></div><div id="gate" hidden></div>
 <div id="dt" class="ov" hidden></div><div id="jg" class="ov" hidden></div><div id="vo" class="ov" hidden></div><div id="cut" hidden></div><div id="pro" class="ov" hidden></div><div id="gd" hidden></div>
 </div>
 <script src="koyomi.js"></script><script src="data.js"></script><script src="hashira.js"></script><script src="kari.js"></script><script src="kado.js"></script><script src="keiko.js"></script><script src="yakusoku.js"></script>
-<script src="saisen.js"></script><script src="shisho.js"></script><script src="tegara.js"></script><script src="erabi.js"></script><script src="shitaku.js"></script><script src="senka.js"></script><script src="jitsuen.js"></script><script src="game.js"></script>
+<script src="saisen.js"></script><script src="shisho.js"></script><script src="tegara.js"></script><script src="erabi.js"></script><script src="shitaku.js"></script><script src="senka.js"></script><script src="jitsuen.js"></script><script src="mezame.js"></script><script src="game.js"></script>
 </body></html>
