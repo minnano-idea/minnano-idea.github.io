@@ -100,7 +100,7 @@ const KR={
   /* 傷の3つに1つより多くを占める技だけ、名前を言う。散らばっている時は、技の名を決めつけない */return top&&MVN[top[0]]&&top[1].f>S0*.34?KR.tw(top,mk,MVN):{t:'<b>攻撃を受けすぎた</b>',s:'赤い所が出たら、外へ弾こう',k:'zone'}},
  card(j,o={}){const q=where(j),n=KR.need(j);return`<button class="krc ${o.own?'own':''} ${o.top?'krt':''}" data-kr="${j}"><img src="${iicon({j})}" alt=""><span><b>${sn(j)}<i>${EKI[j].r}</i></b><small>${EKI[j].t}</small></span><em>${o.own?'着ける':`${A[q.a].n}<br>${dn(KR.dg(q.a,1))}<u>${n===1?'1回で必ず':'あと'+n+'回'}</u>`}</em></button>`},
  // 着ける枠。護符は、空き → 自分で選んでいない物 → この主に効かない物、の順にゆずってもらう
- slot1(it,a){if(it.k!=='c')return it.k;const C=['c1','c2'],nk=s=>{const o=eqItem(s);return !(o&&o.j&&KR.L(a).includes(o.j))};return C.find(s=>!eqItem(s))||C.find(s=>!MQ.hold(s)&&nk(s))||C.find(nk)||C.find(s=>!MQ.hold(s))||'c2'},
+ slot1(it,a){if(it.k!=='c')return it.k;const C=['c1','c2'],nk=s=>{const o=eqItem(s);return !(o&&o.j&&KR.L(a).includes(o.j))};return C.find(s=>!eqItem(s))||C.find(s=>!MQ.hold(s)&&!eqItem(s).j)/* 神器より先に、ふつうの護符を替える（第9版） */||C.find(s=>!MQ.hold(s)&&nk(s))||C.find(nk)||C.find(s=>!MQ.hold(s))||'c2'},
  // 出陣の画面：この主に効く神器の列（金の枠＝着けている、明るい＝持っている、影＝まだ）
  strip(a,d){if(!KR.on(a,d)||!S.clear[0])return'';const L=KR.L(a),w=L.filter(j=>KR.worn(j)),h=L.filter(j=>KR.has(j)&&!KR.worn(j)),n=KR.cand(a),rv=rvO(a,d),X=[...w,...h,...n].slice(0,Math.max(w.length+h.length?Math.min(4,w.length+h.length+1):0,rv?4:w.length+h.length?0:2));if(!X.length)return'';
   return`<div class="eks"><small>${B[a].n.replace(/^(..)/,'$1<wbr>')}<br>に効く</small>${X.map(j=>`<button data-ek="${j}" class="${KR.worn(j)?'on':KR.has(j)?'own':'no'}" aria-label="${sn(j)}"><img src="${iicon({j})}" alt="">${KR.has(j)&&!KR.worn(j)?'<i>着ける</i>':''}</button>`).join('')}</div>`},
