@@ -9,6 +9,12 @@ let im=()=>null;const ok=i=>i&&i.complete&&(i.naturalWidth||i.width),nW=i=>i.nat
 // W：振りかぶりの終わりの形　S：当たった瞬間の形　どちらも [前へ, 上へ, かたむき, 横のび, 縦のび]（大きさ1＝体1つぶん）
 // ho：当たりの形で止まる割合　tn：回る数　jt：ふるえ　gh：残像　al：消えて現れる
 const M={
+ // 木刀：足をふんばって、体ごと受け止めて押し返す　刀：一歩ふみこんで、すばやく　焔喰：火がふくらんでから、大きく　札：お札を高くかまえて、前へ　魂灯：灯りをためて、ふわっと
+ brace:{W:[-.12,0,-.2,1.12,.88],S:[.34,0,.2,1.24,.88],ho:.56},
+ step:{W:[-.36,0,-.46,.88,1.1],S:[.86,.05,.62,1.24,.88],ho:.3,gh:1},
+ blaze:{W:[-.14,-.02,-.5,1.06,.92],S:[.52,.12,.72,1.12,1.06],ho:.5,gh:1},
+ fuda:{W:[-.14,.12,-.34,.9,1.14],S:[.24,.02,.4,1.12,.92],ho:.5},
+ tomo:{W:[-.04,.04,-.1,1.08,.92],S:[.06,.2,.08,.94,1.12],ho:.62},
  cut:{W:[-.2,0,-.6,.96,1.05],S:[.46,.05,.8,1.1,.95],gh:1},
  smash:{W:[-.05,.85,-1,1.06,1.14],S:[.34,-.02,.6,1.32,.72],ho:.52},
  stab:{W:[-.38,0,-.12,.84,1.06],S:[.7,.03,.1,1.36,.86],ho:.34,gh:1},
@@ -41,7 +47,7 @@ function pose(mv,ph,now){const m=M[mv]||M.cut,W=m.W,S=m.S,P=[0,0,0,1,1],Z=[0,0,0
 // ===== 効き目の絵 =====
 // f：{e:種類, x,y:出す所, x2,y2:相手の所, fc:向き(1右,-1左), up:進む向き(-1奥,1手前), s:大きさ, c:色, im:絵, t, d}　t<0 のあいだは待つ
 // q：{X(x,y),Y(y),Z(y):その場所の体の大きさ, W,H, now}
-const spr=(c,k,x,y,h,o={})=>{const i=im(k);if(!ok(i))return;const w=h*nW(i)/nH(i);c.save();c.translate(x,y);if(o.r)c.rotate(o.r);if(o.fx)c.scale(o.fx,1);if(o.sx)c.scale(o.sx,o.sy||1);if(o.a!=null)c.globalAlpha=o.a;if(o.add)c.globalCompositeOperation='lighter';c.drawImage(i,-w/2,o.ft?-h:-h/2,w,h);c.restore()};
+const spr=(c,k,x,y,h,o={})=>{const cu=window.UG&&UG.on?UG.fxi(k):null,i=cu||im(k);if(!ok(i))return;const w=h*nW(i)/nH(i);c.save();c.translate(x,y);if(o.r)c.rotate(o.r);if(o.fx)c.scale(o.fx,1);if(o.sx)c.scale(o.sx,o.sy||1);if(o.a!=null)c.globalAlpha=o.a;if(o.add&&!cu)c.globalCompositeOperation='lighter';c.drawImage(i,-w/2,o.ft?-h:-h/2,w,h);c.restore()};
 const GLOW=k=>/^x[u]?\d/.test(k);
 const E={
  // 三日月の斬りあと
@@ -79,7 +85,7 @@ const E={
  // あたりが暗くなり、一本の線が走る
  drk(c,f,q,p){c.save();c.fillStyle='rgba(4,2,12,'+(.72*Math.sin(Math.PI*Math.min(1,p*1.05)))+')';c.fillRect(0,0,q.W,q.H);if(p>.35){const e=(p-.35)/.65,y=q.Y(f.y2,f.x2)-.4*q.Z(f.y2);c.globalAlpha=1-e*e;c.fillStyle='#fff';const h=q.Z(f.y2)*.16*(1-e);c.beginPath();c.moveTo(0,y+q.H*.05);c.lineTo(q.W,y-q.H*.05-h);c.lineTo(q.W,y-q.H*.05+h);c.closePath();c.fill()}c.restore()},
  // 擬音
- gio(c,f,q,p){const z=q.Z(f.y2),g=p<.14?1.7-.7*p/.14:1,s0=Math.max(17,z*.36)*Math.min(1,5/f.v.length+.25),s=s0*g;c.save();c.font='900 '+Math.round(s0)+'px sans-serif';const hw=c.measureText(f.v).width/2+s0*.3,x=hw*2>q.W?q.W/2:cl(q.X(f.x2,f.y2)+f.fc*z*.4,hw,q.W-hw),y=q.Y(f.y2,f.x2)-z*1.02;c.translate(x,y);c.rotate(-.16*f.fc+Math.sin(q.now*40)*(p<.4?.03:0));c.globalAlpha=p>.7?(1-p)/.3:1;c.font='900 '+Math.round(s)+'px sans-serif';c.textAlign='center';c.lineJoin='round';c.lineWidth=s*.42;c.strokeStyle='#1a0a14';c.strokeText(f.v,0,0);c.lineWidth=s*.2;c.strokeStyle='#fff';c.strokeText(f.v,0,0);c.fillStyle=f.c;c.fillText(f.v,0,0);c.restore()},
+ gio(c,f,q,p){/* 合戦（q.gy がある時）は、みんなの頭の上の帯に置く：顔・傷の数字・足もとの予告にかからない。左右のはしで切れない */const z=q.Z(f.y2),ff=q.ff||'sans-serif';let g=p<.14?(q.gy!=null?1.35-.35*p/.14:1.7-.7*p/.14):1,s0=Math.max(17,z*.36)*Math.min(1,5/f.v.length+.25);c.save();c.font='900 '+Math.round(s0)+'px '+ff;let tw=c.measureText(f.v).width;const mx=q.W-34;if(tw*1.18>mx){s0*=mx/(tw*1.18);tw=mx/1.18}if(q.gy!=null)g=Math.min(g,Math.max(1,mx/(tw*1.12)));const s=s0*g,hw=tw*.59*Math.max(1,g)+s0*.3,x=hw*2>q.W?q.W/2:cl(q.X(f.x2,f.y2)+f.fc*z*.4,hw+4,q.W-hw-4),y=q.gy!=null?Math.max(q.top+74+s0,q.gy-z*2):q.Y(f.y2,f.x2)-z*1.02;c.translate(x,y);c.rotate((q.gy!=null?-.07:-.16)*f.fc+Math.sin(q.now*40)*(p<.4?.03:0));c.globalAlpha=p>.7?(1-p)/.3:1;c.font='900 '+Math.round(s)+'px '+ff;c.textAlign='center';c.lineJoin='round';c.lineWidth=s*.42;c.strokeStyle=q.gy!=null?'#54302a':'#1a0a14';c.strokeText(f.v,0,0);c.lineWidth=s*.2;c.strokeStyle='#fff';c.strokeText(f.v,0,0);c.fillStyle=f.c;c.fillText(f.v,0,0);c.restore()},
  // とっておきの名前
  lab(c,f,q,p){const z=q.Z(f.y),s=Math.max(12,Math.min(16,z*.2)),t=f.v;c.save();c.font='900 '+s+'px sans-serif';const w=c.measureText(t).width+s*1.3,x=cl(q.X(f.x,f.y),w/2+3,q.W-w/2-3),y=Math.min(q.H-s*.8,q.Y(f.y,f.x)+z*.08+s*1.15+4*(1-out(p)));c.globalAlpha=p<.08?p/.08:p>.8?(1-p)/.2:1;c.fillStyle='rgba(24,10,30,.88)';c.beginPath();c.moveTo(x-w/2-5,y+s*.55);c.lineTo(x-w/2+4,y-s*1.05);c.lineTo(x+w/2+5,y-s*1.05);c.lineTo(x+w/2-4,y+s*.55);c.closePath();c.fill();c.strokeStyle=f.c;c.lineWidth=2;c.stroke();c.textAlign='center';c.fillStyle='#ffe9a8';c.fillText(t,x,y+s*.12);c.restore()}};
 const DUR={arc:.24,thr:.24,spk:.26,shk:.5,prj:.2,fal:.75,ris:.6,lan:.75,bal:.8,pil:.55,blt:.36,rng:.6,swp:.5,cnf:.7,clw:.45,dst:.5,drk:.7,gio:.75,lab:1.15},LEAD={prj:.2,fal:.26};
@@ -95,9 +101,9 @@ function drawFx(c,f,q){if(f.t<0||!E[f.e])return;c.globalAlpha=1;E[f.e](c,f,q,cl(
 // ===== 仲間ごとの技 =====
 // [ふだんの動き, ふだんの効き目, とっておきの名前, 擬音, とっておきの動き, とっておきの効き目]
 const W={
- bokuto:['cut','arc/.8/#e8c07a spk/.7/#ffe9b0','よっこら一本','グキッ','koshi','arc/1.5/#ffd98a spk/1.2/#ffe45e dst/1/#e8d8b8'],
- katana:['cut','arc/1/#ff9a4a spk/.8/#ffd85a','折れるまで斬る','ザザザッ','punch','arc/1.3/#ff9a4a/n4 spk/1.2/#ffd85a'],
- bfuda:['toss','prj/i5/.7/w1 spk/.8/#ff8a7a','三まい いっしょ貼り','ペタペタ…ボン！','toss','prj/i5/1/n3/w1 spk/1.5/#ff8a4a dst/1.1/#ffd0b0'],
+ bokuto:['brace','arc/.8/#e8c07a spk/.7/#ffe9b0','よっこら一本','グキッ','koshi','arc/1.5/#ffd98a spk/1.2/#ffe45e dst/1/#e8d8b8'],
+ katana:['step','arc/1/#ff9a4a spk/.8/#ffd85a','折れるまで斬る','ザザザッ','punch','arc/1.3/#ff9a4a/n4 spk/1.2/#ffd85a'],
+ bfuda:['fuda','prj/i5/.7/w1 spk/.8/#ff8a7a','三まい いっしょ貼り','ペタペタ…ボン！','toss','prj/i5/1/n3/w1 spk/1.5/#ff8a4a dst/1.1/#ffd0b0'],
  bhelm:['roll','spk/.9/#ffd85a','からっぽ頭突き','ゴロゴロ…ゴン！','roll','spk/1.6/#ffd85a shk/1/#ffe9b0'],
  bgreat:['smash','arc/1.2/#ffd060 shk/.8/#ffd98a','岩ごと大上段','ドガァッ','smash','arc/2/#ffd060 shk/1.7/#ffe08a cnf/1.2/#a89a88/n10/t'],
  bspear:['stab','thr/1/#ff8a9a spk/.7/#ffd0d8','のびのび突き','ビヨ〜ン','stab','thr/2/#ff6a7a spk/1.5/#ffd85a'],
@@ -111,9 +117,9 @@ const W={
  haya:['kick','spk/1/#ffe45e blt/.6/#8fd8ff','ビリビリ一番乗り','バリバリッ！','slide','blt/1.4/#ffe45e dst/1.2/#fff2b0 spk/1.6/#8fd8ff'],
  kage:['kick','spk/.9/#b070ff','影ふみ百足','ダダダダダッ','punch','ris/i25/.9/n5 spk/1.2/#b070ff'],
  setsu:['cut','arc/.9/#9fe8ff spk/.6/#e0f8ff','雪月花・みだれ咲き','キンキンッ','spin','arc/1.4/#9fe8ff/n6 cnf/1.2/#c8f2ff/n14/t'],
- homura:['cut','arc/1.1/#ff7a2a ris/xu4/.6','ばくばく大火','ガブッ','bite','ris/xu4/1.9 arc/1.6/#ff7a2a/n2'],
+ homura:['blaze','arc/1.1/#ff7a2a ris/xu4/.6','ばくばく大火','ガブッ','bite','ris/xu4/1.9 arc/1.6/#ff7a2a/n2'],
  hgoromo:['dance','ris/xu4/.6 rng/.6/#ff9a4a','ぼうぼう音頭','メラメラ〜','dance','ris/xu4/1/n4 rng/1.3/#ff8a3a'],
- tama:['cast','prj/e1/.6 spk/.6/#7ad0ff','たましい行列','ヒュ〜ドロロ','cast','prj/e1/.8/n5 spk/1.2/#7ad0ff'],
+ tama:['tomo','prj/e1/.6 spk/.6/#7ad0ff','たましい行列','ヒュ〜ドロロ','cast','prj/e1/.8/n5 spk/1.2/#7ad0ff'],
  kara:['toss','prj/#ffd070/.7/n2 spk/.5/#ffe9b0','全自動・矢の雨','ガガガガッ','shout','prj/#ffd070/.9/n8 spk/1/#ffe9b0'],
  hoshi:['cast','prj/i11/.6/w1 spk/.8/#ffe45e','流れ星、よそ見注意','ドーン！','cast','fal/xu7/1.2 shk/1.5/#ffe45e cnf/1.3/#ffe45e/n14/t'],
  raishin:['cast','blt/.6/#6aa8ff spk/.7/#cfe4ff','ビリビリ心電図','ビリビリッ','shout','blt/1/#6aa8ff/n4 rng/1/#8fc0ff'],

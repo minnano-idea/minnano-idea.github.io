@@ -108,7 +108,7 @@ const RD={
  RU:[0,0,'<u>疾走4回ごとに、</u><u>時が止まる</u>','<u>ふつうの刃では、</u><u>氷が割れない</u>','<u>ほかの主の技も、</u><u>使ってくる</u>','はじめから、本気でくる'],
  rule:i=>{const t=TRI[i-1];return`<small class="tru">${(t.lx||[]).map(j=>`<img src="${iicon({j})}" alt="${sn(j)}">`).join('')}${(t.bo||[]).map(k=>{const q=BOON.find(x=>x.k===k);return`<i style="--c:${q.c}">${q.g}</i>`}).join('')}<span>${RD.RU[i]}</span></small>`},
  go(i){const T=BX.copy();delete T.kdl;BX.in(T);KADO.go(i,1,1)},
- end(r,win){const i=r.kd,t=TRI[i-1],Q=RDQ[i-1],W=win?null:KR.why(r),AD=win&&!RD.rec(i).sp&&Q.f(r)<Q.n?RD.adv(r,i):'';KQ=null;g=null;mood='home';LOAN=null;for(const q of['#bossbar','#coach','#say'])$(q).hidden=true;$('#toasts').innerHTML='';BX.out();RB.back(r);
+ end(r,win){const i=r.kd,t=TRI[i-1],Q=RDQ[i-1],W=win?null:KR.why(r),AD=win&&!RD.rec(i).sp&&Q.f(r)<Q.n?RD.adv(r,i):'';KQ=null;g=null;SR.cur=null;mood='home';LOAN=null;for(const q of['#bossbar','#coach','#say'])$(q).hidden=true;$('#toasts').innerHTML='';BX.out();RB.back(r);
   if(SIM){window.__res={win,t:r.bt||r.t,rd:i,hp:r.p.hp/r.st.HP,boss:r.boss?r.boss.hp/r.boss.max:1};return}
   if(!win&&!(r.boss&&!r.boss.dead&&r.state!=='play')){home();return}
   const o0=RD.rec(i),o=Object.assign({},o0),tm=r.bt||r.t,t0=o.t,gv=Math.min(Q.n,Q.f(r)),nh=!(r.hl||[]).length,nw=[win&&(!t0||tm<t0),win&&nh&&!o.nh,win&&gv>=Q.n&&!o.sp];

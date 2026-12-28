@@ -81,7 +81,7 @@ const MQ={
   $('#mq1').onclick=()=>{if(!ok())return;if(MQ.go(P)){shut();end();return}if(S.inv.includes(it))return MQ.cmp(it,a,d,end,s0,o);w.hidden=true;end()}},
  // 着替えると何が変わるかを、見せて聞く
  sheet(P,end,bt='着替える',hd='こう着替える'){const L=P.ch.slice().sort((x,y)=>(y[0]&&MQ.has(y[0]))-(x[0]&&MQ.has(x[0]))||!!(y[1]&&y[1].j)-!!(x[1]&&x[1].j)),im=x=>x?`<img src="${iicon(x)}" alt="">`:'<i class="em"></i>',o=pop(`<h2 class="ph">${hd}</h2>${MQ.num(P)}${MQ.cbT(P)}<div class="mqs">${L.map(c=>`<div><small>${MQ.kn(c)}</small>${im(c[0])}<span>${MQ.nm(c[0])}${c[0]&&MQ.has(c[0])?'<em>固定が、外れる</em>':''}</span><u>→</u>${im(c[1])}<span>${MQ.nm(c[1])}</span></div>`).join('')}</div><p class="lead">ほかの装備は、そのまま</p><div class="row"><button id="mq0">変えない</button><button class="pri" id="mq1">${bt}</button></div>`);o.firstChild.classList.add('sdf');
-  $('#mq1').onclick=()=>{if(MQ.go(P)){o.hidden=true;end();return}MQ.sheet(MQ.re(P),end,bt,MQ.old)};$('#mq0').onclick=()=>{sfx('ui');o.hidden=true}},
+  $('#mq1').onclick=()=>{if(MQ.go(P)){o.hidden=true;end();return}MQ.sheet(MQ.re(P),end,bt,MQ.old)};$('#mq0').onclick=()=>{sfx('ui');o.hidden=true};return o},
  re1(P){const c=P.ch.find(x=>x[1]&&x[1].j===P.j)||P.ch[0],it=c&&c[1];return it&&S.inv.includes(it)?MQ.one(it,it.k==='c'?KR.slot1(it,P.a):it.k,P.a,P.d):MQ.plan(0,P.a,P.d)},
  /* すすめる：選んだ神器を替えると、この主に、いまよりはっきり強くなる時だけ（1割より上）。着替えさせはしない。
     まず「1か所だけ替える」案をさがす。それで足りない時だけ、いくつかまとめて替える案（押すと、全部見せて聞く） */

@@ -1,0 +1,12 @@
+// 合戦の「まばたき・痛い・うれしい・きりっ」を重ねる目の位置の表（ugoki.js の EYE）を作り直す、その1。絵を足した・描き直した時だけ使う。
+// node jingi-kai/tools/me_hyou.js 出す先のフォルダ → python3 -I jingi-kai/tools/me_hyou.py 出す先のフォルダ → できた eye.txt の中身を ugoki.js の EYE に入れる
+// 絵の道具を写しで動かして、目・道具・頭の位置を、切り抜いた絵の中の割合で読み取る
+const fs=require('fs');let t=fs.readFileSync(__dirname+'/yuru_art.js','utf8');
+const a=t.indexOf('const page=()=>{'),b=t.indexOf('// 描いた絵の一覧');let s=t.slice(a,b);
+const R=(p,q)=>{const n=s.split(p).length-1;if(n!==1)throw new Error(n+' '+p.slice(0,60));s=s.replace(p,()=>q)};
+R('const face=(cx,y,s,o={})=>{','let REC=[];const face=(cx,y,s,o={})=>{{const m=x.getTransform(),X=cx+10*s,d=(o.gap||40)*s,q=z=>{const p=m.transformPoint({x:X+z*d,y});return [p.x,p.y]};REC.push(["f",o.eye||"dot",...q(-1),...q(1),s*Math.hypot(m.a,m.b)])}');
+R('const ALL={},EVO','for(const[n,T0]of[["i",I],["h",H]])for(const k in T0){const f=T0[k];T0[k]=o=>{const m=x.getTransform();REC.push([n,k,m.e,m.f,Math.hypot(m.a,m.b),Math.atan2(m.b,m.a)*(m.a<0?1:1)]);f(o)}}\nconst ALL={},EVO');
+R('ALL[k]();\n','REC=[];ALL[k]();\n');
+R('return [o.toDataURL(','const u8=y.getImageData(0,0,o.width,o.height).data,px=(X,Y)=>{const i=(Math.round(Math.min(o.height-1,Math.max(0,Y)))*o.width+Math.round(Math.min(o.width-1,Math.max(0,X))))*4;return [u8[i],u8[i+1],u8[i+2],u8[i+3]]};window.INFO={w:o.width,h:o.height,R:REC.map(r=>{const cv=(X,Y)=>[(X-(a-3))*m,(Y-(t-3))*m];if(r[0]==="f"){const A=cv(r[2],r[3]),B=cv(r[4],r[5]),q=r[6]*m;return {k:"f",e:r[1],A,B,s:q,c:[A,B].map(P=>[px(P[0],P[1]-19*q),px(P[0],P[1]+18*q),px(P[0]-16*q,P[1]),px(P[0]+15*q,P[1])])}}const P=cv(r[2],r[3]);return {k:r[0],e:r[1],P,s:r[4]*m,r:r[5]}})};return [o.toDataURL(');
+const OUT=require('path').resolve(process.argv[2]||'.');fs.writeFileSync(OUT+'/page.js',s+'\nmodule.exports=page;');const page=require(OUT+'/page.js');
+(async()=>{const {chromium}=require('playwright');const br=await chromium.launch(),p=await br.newPage();p.on('pageerror',e=>console.log('ERR',e.message));await p.evaluate(page);const ks=(await p.evaluate(()=>keys)).filter(k=>!/^[gh]\d|^k\d/.test(k)),O={};for(const k of ks){O[k]=await p.evaluate(k=>{make(k,/^b\d/.test(k)?340:260);return INFO},k)}fs.writeFileSync(OUT+'/info.json',JSON.stringify(O));console.log(ks.length,Object.keys(O).filter(k=>!O[k].R.some(r=>r.k==='f')).join(','));for(const k of ['n_katana','n_bokuto','n_homura','n_tama','n_bfuda','e0'])console.log(k,JSON.stringify(O[k]).slice(0,700));await br.close()})()

@@ -8,6 +8,7 @@
    再戦では、装備を勝手に替えない。替えるのは「○○に替えて再戦」を押した時だけで、ボタンに書いた通りに替わる（MQ の変更計画） */
 const ko=n=>n>9?n+'個':n+'つ'; // 数えかた（23つ、とは言わない）
 const SR={
+ cur:null, // いま出ている戦果：{k 描いた時の装備と固定, f 描き直す関数}（下の SR.sync が使う）
  im:x=>`<img src="${x}" alt="">`,
  // --- 今回の見せ場 {b 大きく, s 小さく} ---
  hero(r,win,nt){const s=r.tg||TG.snap(r),L=TG.pick(r,win,9),h=L.find(x=>x.q!=='mi'&&x.b),f=win&&s.fin&&s.fin!=='w:dash'?TG.by(s.fin,s.finN).replace(/[「」]/g,''):'',tm=r.boss&&s.t>0?`${s.t.toFixed(1)}秒`:'';
@@ -119,12 +120,13 @@ const SR={
 
  /* 狩りの戦果（勝ち、または、記録に残らない退却） */
  page(r,win,RV,re){SR.end();const AF=win&&!SIM&&SR.F(r);if(AF&&!AF.sh&&(re||KG.calm()||matchMedia('(prefers-reduced-motion:reduce)').matches))SR.seen(AF);const sp=!!(r.ev||r.fs),b=B[r.area],un=win&&r.nw,nf=win&&!SIM?SR.nf(r):null,ful=win&&!nf&&(!!SR.ff(r)||!!SR.fa(r)&&(S.frag[SR.fj(r)]||0)>=FRAG),G2=win&&ch2()&&!S.c2&&r.area<6&&!sp,
-   R1=win&&!un&&!sp&&S.rv&&rvO(...S.rv)&&(KR.on(...S.rv)?KR.rdy():rvRdy())?S.rv:null,PV=win&&r.aim0&&S.aim!==r.aim0?YK.of(r.aim0):null,
+   YW=win&&!sp?(y=>y&&y.a===r.area&&!YM.got(y)?y:null)(YM.y()):null,/* 合戦のための狩りの途中で、まだ手に入れていない。ほかの相手（リベンジ・次の主）へは誘わず、もう一度狩るのを主役にする */
+   R1=win&&!YW&&!un&&!sp&&S.rv&&rvO(...S.rv)&&(KR.on(...S.rv)?KR.rdy():rvRdy())?S.rv:null,PV=win&&r.aim0&&S.aim!==r.aim0?YK.of(r.aim0):null,
    HN=win&&HU.on(r)&&!(PV&&!HU.got(r)&&(S.clear[PV.a]||0)>=PV.d),/* 約束の相手をもう倒していて、自分で狙ってもいないなら、もう一度狩らせない */
-   qn=HN&&!HU.got(r)?KR.need(r.aim0):0,/* MR＝「もう一度狩る」を主にする時の中身。つぎで必ずなら、何より先に。まだ2回いる時は、リベンジと、章の門の次 */MR=qn&&(qn===1||qn<3&&!R1&&!G2)?{b:r.area,s:`「${sn(r.aim0)}」${r.dg>1?'　'+dn(r.dg):''}`,t:'もう一度狩る',e:qn===1?'<u>次で必ず入手</u>':`あと${qn}回で、必ず入手`}:null,
+   qn=HN&&!HU.got(r)?KR.need(r.aim0):0,/* MR＝「もう一度狩る」を主にする時の中身。YW の間は、いつも。つぎで必ずなら、何より先に。まだ2回いる時は、リベンジと、章の門の次 */MR=YW?{b:r.area,s:`「${sn(YW.j)}」${r.dg>1?'　'+dn(r.dg):''}`,t:'もう一度狩る',e:S.aim===YW.j?(n=>n===1?'<u>次で必ず入手</u>':`あと${n}回で、必ず入手`)(KR.need(YW.j)):`${where(YW.j).n}が落とす`}:qn&&(qn===1||qn<3&&!R1&&!G2)?{b:r.area,s:`「${sn(r.aim0)}」${r.dg>1?'　'+dn(r.dg):''}`,t:'もう一度狩る',e:qn===1?'<u>次で必ず入手</u>':`あと${qn}回で、必ず入手`}:null,
    KT=win&&!R1&&!G2&&!sp&&r.area<6?KADO.nx():0,nx=R1?{a:R1[0],d:R1[1]}:nextStep(r.area),fw0=win&&!sp&&!!nx,fwd=fw0&&!G2&&!KT,
    go2=!win||SIM||sp?null:MR?{a:r.area,d:r.dg}:R1?{a:R1[0],d:R1[1]}:fwd?nx:KT||G2?null:{a:r.area,d:r.dg},P=go2?MQ.cand(go2.a,go2.d):null; // P＝「装備を整える」の候補（次に戦う相手で計算する）。無ければ出さない
-  const again=()=>SR.page(r,win,RV,1),ag=()=>{if(r.first&&!win&&r.boss){S.area=0;S.dg=1;GOQ={bf:1,bo:Object.keys(r.boon||{}),u:0};start(0,1);return}if(r.fs){fuGo(win&&FU[r.fi+1]?r.fi+1:r.fi);return}if(r.ev){evGo(r.evt);return}S.area=r.area;S.dg=r.dg;SR.tal();start(r.area,r.dg)},
+  const again=()=>SR.page(r,win,RV,1);SR.cur={k:MQ.key(),f:again};const ag=()=>{if(r.first&&!win&&r.boss){S.area=0;S.dg=1;GOQ={bf:1,bo:Object.keys(r.boon||{}),u:0};start(0,1);return}if(r.fs){fuGo(win&&FU[r.fi+1]?r.fi+1:r.fi);return}if(r.ev){evGo(r.evt);return}S.area=r.area;S.dg=r.dg;SR.tal();start(r.area,r.dg)},
    to=()=>{SR.tal();RB.go(nx.a,nx.d)}; // 装備には、さわらない
   if(win){if(!MR/* この地の神器を狙いつづける時は、出陣先もここのまま */&&!YM.at(r.area)/* 合戦のための狩りの間も。終わったら、もともとの狩場にもどす */){if(KT&&un){S.area=KADO.ti(KT).a;S.dg=1;save()}else if(fwd&&un){S.area=nx.a;S.dg=nx.d;save()}}
    // リベンジ：いまの装備で挑む／1か所だけ替えて挑む。どちらも、押す前に中身が分かる
@@ -133,19 +135,19 @@ const SR={
    const ti=fwd&&nx&&!R1?kmTag(nx.a,nx.d,kmNow(nx.a,nx.d)):null,tw=nx&&KADO.tw(nx.a,nx.d),AK=nf&&SR.ask(r),jn1=nf&&isEq(nf)?JI.nm(nf):'',ft=ti?{互角:'力は、互角',手ごわい:'手ごわい相手',格上:'格上の相手'}[ti[1]]||'':'',
     N1=G2?{b:'c3',s:'門が、ひらいた',t:'門の奥へ',e:'第二章「神の庭」'}:KT?{b:KADO.ti(KT).a,s:`次は、${KADO.nm(KT)}`,t:KADO.ti(KT).n}:R1?{b:R1[0],s:`リベンジ　${B[R1[0]].n}`,t:'今の装備で再戦',e:`${dn(R1[1])}　前は、あと ${rvO(...R1).best}%`}
      :fwd?{b:nx.a,s:`${un?'<u>ひらいた</u>　':'次の主　'}${B[nx.a].n}`,t:jn1?jn1+'で次の主へ':A[nx.a].n+'へ',e:(jn1?[A[nx.a].n+(nx.d>1?' '+dn(nx.d):''),ft]:[nx.d>1?dn(nx.d):'',tw?`「${tw.n}」`:'',ft]).filter(Boolean).join('　')}:MR?null:sp?{c:1,t:r.fs&&FU[r.fi+1]?'次の節へ':'もう一度',s:r.fs?`節 ${FU[r.fi+1]?FU[r.fi+1].id:r.fs.id}`:`${EV.n}・${EV.tiers[r.evt].n}`}:{b:r.area,s:b.n,t:(jn1?jn1+'で':'')+'もう一度',e:r.dg>1?dn(r.dg):''},
-    act=!N1?SR.go1('r1',MR,AK):MR?SR.go1('ra',MR,AK)+SR.go1('r1',N1,1):SR.go1('r1',N1,AK)+(R1?MQ.card(sg):'');
+    act=!N1?SR.go1('r1',MR,AK):MR?SR.go1('ra',MR,AK)+(YW?'':SR.go1('r1',N1,1)):SR.go1('r1',N1,AK)+(R1?MQ.card(sg):'');
    $('#rs').innerHTML=SR.win({g:r.area,b:r.area,h:RV?'リベンジ達成':'討伐',s:`${b.n}${r.dg>1?`<i>${dn(r.dg)}</i>`:''}${RV?`<i>${RV.n+1}度目の挑戦</i>`:''}`,hero:SR.hero(r,win),rw:SR.rw(r,win,!MR&&go2&&(R1||fwd)?go2:null),d:SR.dl(r),acts:YA?(nf?SR.nfB(r,1):'')+YM.acts(YH,1)+SR.row([['ra','もう一度'],['ymN','本編をつづける']]):(nf?SR.nfB(r):sg||ful?'':MQ.tdB(P))+act+(YH?YM.acts(YH,YM.got(YH)?1:0):YM.card(r,nf))+SR.row([!MR&&(KT||R1||fwd||G2)&&['ra',`もう一度${qn?`<small>あと${qn}回で、必ず入手</small>`:''}`],['r3','出陣画面へ']])});SR.nfOn(r,go2,again);
    MQ.bind($('#rs'),sg,()=>RB.go(...R1));if($('#rtd'))$('#rtd').onclick=()=>{sfx('ui');S.tq2=1;MQ.tidy(P,again)}}
   else{const W=KR.why(r),n=r.area>5&&calc().gm<1?nStep():null;$('#rs').innerHTML=SR.lz({g:r.area,b:r.area,s:'退却',h:r.boss?`あと <b>${Math.max(1,Math.ceil(r.boss.hp/r.boss.max*100))}%</b>`:'主まで、届かず',W,n:n?n.t:W.n||W.s,nb:n&&n.f?`<button id="nsb">${n.b}</button>`:'',d:SR.dl(r),acts:SR.cta('r1',r.first&&r.boss?'もう一度、主に挑む':'今の装備で再戦',r.first&&r.boss?'主の前から、すぐ始まる':r.fs?`節 ${r.fs.id}`:'')+(y=>y&&y.a===r.area?YM.acts(y,YM.got(y)?1:0):'')(YM.y())+SR.row([['r2','装備'],['r3','出陣画面へ']])});if($('#nsb'))$('#nsb').onclick=()=>n.f()}
   show('result');if(!re){if(r.sqN)sfx('jingi');if(win){sfx('lv');SR.play(AF&&!AF.sh?()=>SR.auto(r,again):0)}}
   // 主を倒したあとの、師匠の声と会得は、つぎのボタンを押してから。神器を初めて手に入れた時は、そのまま次の戦いへ（師匠の声は、出陣の画面にもどるまで待つ。S.vp に残る）
   if(win&&!SIM&&!sp&&r.area!==5&&r.area!==11&&stQ())$('#rs').addEventListener('click',e=>{const b=e.target.closest('.gos button');if(!b||b.id==='rtd'||b.id==='rcm'||/^(rym|ym.)$/.test(b.id)/* 合戦へ行く時は、師匠の声も会得も、支度にもどるまで待つ（S.vp・owed に残る） */||!stQ()||(b.id==='r1'||b.id==='ra')&&SR.nf(r)&&!owed().length)return;e.stopPropagation();e.preventDefault();sfx('ui');stGo(()=>{show('result');b.click()})},{capture:true,signal:stS()});
-  if(!re&&win&&!nf&&!TM2()&&!S.tq2&&gainReady())setTimeout(()=>{if(scr==='result'&&!S.tq2&&$('#dt').hidden&&$('#pro').hidden&&$('#vo').hidden){S.tq2=1;S.tq1=1;save();eqTip()}},2600); // はじめて勝った時に1回だけ、着替えを教える（師匠の声や会得の下にかくれる時は出さず、次に勝った時に）
+  if(!re&&win&&!nf&&!TM2()&&!S.tq2&&gainReady())setTimeout(()=>{if(scr==='result'&&!S.tq2&&$('#dt').hidden&&$('#pro').hidden&&$('#vo').hidden&&$('#cut').hidden){S.tq2=1;S.tq1=1;save();eqTip(again)}},2600); // はじめて勝った時に1回だけ、着替えを教える（師匠の声や会得の下にかくれる時は出さず、次に勝った時に）
   YM.bindA($('#rs'));if($('#rym'))YM.bind(nf);if($('#r1'))$('#r1').onclick=()=>{sfx('ui');G2?tale():KT?KADO.pop(KT):R1?(SR.tal(),RB.go(...R1)):fwd?to():ag()};if($('#ra'))$('#ra').onclick=()=>{sfx('ui');ag()};if($('#r2'))$('#r2').onclick=()=>home('eq');if($('#r3'))$('#r3').onclick=()=>home();
   $('#rdt').onclick=()=>{sfx('ui');SR.det(r,win,again,nf||ful?P:null)};SR.bind($('#rs'),again,r)},
 
  /* 今週の大物・今月の主の戦果。o＝{h,s,rh/rw 報酬, nx 次の段(-1なら無い), nt [大きく,小さく], go(t), t, pg もどる画面, pn その名前} */
- big(r,win,RV,o){SR.end();const again=()=>SR.big(r,win,RV,Object.assign(o,{re:1}));
+ big(r,win,RV,o){SR.end();const again=()=>SR.big(r,win,RV,Object.assign(o,{re:1}));SR.cur={k:MQ.key(),f:again};
   $('#rs').innerHTML=win?SR.win({g:r.area,b:bKey(r),h:RV?'リベンジ達成':o.h,s:o.s,hero:SR.hero(r,win),rh:r.rbj?'':o.rh,rw:r.rbj?SR.rw(r,win):o.rw||SR.rw(r,win),d:SR.dl(r),acts:SR.nfB(r)+SR.go1('r1',o.nx>=0?{b:bKey(r),s:o.nt[0],t:'次の段へ',e:o.nt[1]}:{c:1,t:o.pn+'へ'},SR.ask(r))+SR.row([['ra','もう一度'],['r3',o.nx>=0?o.pn+'へ':'出陣画面へ']])})
    :(W=>SR.lz({g:r.area,b:bKey(r),s:o.s,h:r.boss?`あと <b>${Math.max(1,Math.ceil(r.boss.hp/r.boss.max*100))}%</b>`:'主まで、届かず',W,n:W.n||W.s,d:SR.dl(r),acts:SR.cta('r1','今の装備で再戦')+SR.row([['r2','装備'],['r3',o.pn+'へ']])}))(SR.why(r,kmNow(r.area,r.dg)));
   show('result');if(win&&!o.re){sfx('lv');if(r.sqN||o.jg)sfx('jingi');SR.play()}tsBind($('#rs'));const pg=()=>{home();o.pg()};
@@ -168,13 +170,13 @@ const SR={
   if(gOn()&&(S.gy||0)>=GC1)H.push({o:8,im:'art/k0.webp',t:'福引で、新しい神器',s:`福玉 ${S.gy.toLocaleString()}`,f:()=>home('ga')});
   {const q=prevSt(a,d);if(q)H.push({o:7.5,im:`art/b${q.a}.webp`,t:`${A[q.a].n}で、装備を集める`,s:dn(q.d),f:()=>rvGo(q.a,q.d)})}
   return H.sort((x,y)=>x.o-y.o)},
- lose(r){const a=r.area,d=r.dg,om=r.om,o=(S.rvl||{})[rvK(a,d)]||{n:1,left:100},b=B[bKey(r)],boss=!!r.boss,K1=KR.on(a,d)&&d<6&&!om,bf=boss&&!om&&RB.ok(a,d),
-   go=()=>{SR.tal();om?om.mo?moGo(om.t,1):omGo(om.t,1):RB.go(a,d,K1?!bf:0)},back=()=>{if(om){home();(om.mo?moPop:omPop)();return}S.area=a;S.dg=d;home()};
-  const view=()=>{const v=kmNow(a,d),W=SR.why(r,v),own=K1?KR.L(a).filter(j=>KR.has(j)&&!KR.worn(j)):[],C=K1?KR.cand(a):[],worn=K1&&KR.L(a).some(j=>KR.worn(j)),H=K1?[]:SR.ways(r,v),far=boss&&Math.min(o.left,o.best||100)>30,near=boss&&(o.left<=35||K1&&KR.fx(a,d,v)>=1.04),keep=om?1:0,Q=SR.best(a,d,keep),
+ lose(r){const a=r.area,d=r.dg,om=r.om,o=(S.rvl||{})[rvK(a,d)]||{n:1,left:100},b=B[bKey(r)],boss=!!r.boss,K1=KR.on(a,d)&&d<6&&!om,bf=boss&&!om&&RB.ok(a,d),hj=om?null:SD.hj(a)/* 合戦のために、道中の敵を狩っている間。再戦も、道中から */,
+   go=()=>{SR.tal();om?om.mo?moGo(om.t,1):omGo(om.t,1):RB.go(a,d,hj?1:K1?!bf:0)},back=()=>{if(om){home();(om.mo?moPop:omPop)();return}S.area=a;S.dg=d;home()};
+  const view=()=>{SR.cur={k:MQ.key(),f:view};const v=kmNow(a,d),W=SR.why(r,v),own=K1?KR.L(a).filter(j=>KR.has(j)&&!KR.worn(j)):[],C=K1?KR.cand(a):[],worn=K1&&KR.L(a).some(j=>KR.worn(j)),H=K1?[]:SR.ways(r,v),far=boss&&Math.min(o.left,o.best||100)>30,near=boss&&(o.left<=35||K1&&KR.fx(a,d,v)>=1.04),keep=om?1:0,Q=SR.best(a,d,keep),
     ow=own[0]&&!worn?MQ.sgJ(a,d,own[0]):null,HN=K1&&!YM.at(a)/* 合戦のための狩りの間は、ほかの神器へ誘わない */&&!own.length&&C.length&&(o.n>=3&&far||!near&&!worn),sg=ow||HN?ow:MQ.sg(a,d),tip=(W.n||W.s).replace(/^つぎは　/,'');if(sg)sg.keep=keep;
    /* 次に試すこと（t）は、いつも「負けたわけ」への答え。装備・狩りの話は、ボタンの中だけで言う。
       E＝装備か狩りの手（1つだけ）。主役にするのは、わけが「押す力が足りない」の時（pw）か、よく効く神器がある・押す力が力くらべに届かない（KMTH）まま何度も負けた時。押す力が足りているのに弾き足りなかった時は、装備を主役にしない。兜や鎧の枠が空いたままで、押す力が1.5倍より伸びる時も主役（枠が空いているのは、だれが見ても分かるわけ）。それ以外は、今の装備で再戦が主役で、E はその下 */
-   const pw=W.k==='km'&&W.y==='gear',ra=q=>(q/Math.max(.01,v)).toFixed(1),t=tip,re={h:SR.cta('r1','今の装備で再戦',bf?'主の前から、すぐ始まる':''),s:`<button id="r0" class="rsg"><b>今の装備で再戦</b>${bf?'<small>主の前から、すぐ始まる</small>':''}</button>`,f:go},
+   const pw=W.k==='km'&&W.y==='gear',ra=q=>(q/Math.max(.01,v)).toFixed(1),t=tip,rs=hj?`${where(hj).n}がいる道中から`:bf?'主の前から、すぐ始まる':'',re={h:SR.cta('r1','今の装備で再戦',rs),s:`<button id="r0" class="rsg"><b>今の装備で再戦</b>${rs?`<small>${rs}</small>`:''}</button>`,f:go},
     ob=(b,s,e,f,big)=>({h:SR.cta('r1',b,s,e),s:`<button id="r0" class="rsg"><b>${b}</b><small>${[s,e].filter(Boolean).join('　')}</small></button>`,f,big});
    let E=null;if(sg)E={h:MQ.card(sg,{pri:1}),s:MQ.card(sg),big:!!ow&&!(W.y==='fast')||pw||v<KMTH&&(o.n>=3||sg.B.v>Math.max(.01,sg.v0||v)*1.5)};
    else if(HN){const j=C[0],q=KR.need(j),d1=KR.dg(where(j).a,1);E=ob(`「${sn(j)}」を狩りに行く`,`${A[where(j).a].n}　${dn(d1)}`,`この主によく効く　${q===1?'1回で、必ず出る':`あと${q}回で、必ず出る`}`,()=>KR.go(j,d1),1)}
@@ -183,7 +185,7 @@ const SR={
    const M=E&&E.big?E:Object.assign(re,{re:1}),N=E?E.big?re:E:null;
    const kei=M.re&&W.k==='mk'&&KEI.can('dodge');
    $('#rs').innerHTML=SR.lz({g:a,b:bKey(r),s:`${om?`<u>${omTt(om)}</u>　`:''}<u>${b.n}</u>　<u>${o.n}度目の負け</u>`,h:boss?`あと <b>${o.left}%</b>`:'主まで、届かず',p:SR.left(r,false)||(boss&&o.left<=35?'あと少しだった。':''),W,n:t,nb:kei?'<button id="rkk">見切りを、稽古する</button>':'',d:`<button id="rmo" class="srd"><span>ほかの手</span><small>${M.re?'神器・装備':'戦い方・神器'}</small><i class="ar"></i></button>${r.loot.length||LV()>r.lv0?SR.dl(r):''}`,
-    acts:M.h+(N?N.s:'')+(y=>y&&y.a===a&&!om?YM.acts(y,YM.got(y)?1:0):'')(YM.y())+SR.row([['r2','装備'],['r3',om?om.mo?'今月の主へ':'大物の画面へ':'出陣画面へ']])});
+    acts:M.h+(N?N.s:'')+(y=>y&&y.a===a&&!om?YM.acts(y,YM.got(y)?1:0):'')(YM.y())+SR.row([hj&&RB.ok(a,d)&&['rbs','主と再戦<small>道中を、飛ばす</small>'],['r2','装備'],['r3',om?om.mo?'今月の主へ':'大物の画面へ':'出陣画面へ']])});if($('#rbs'))$('#rbs').onclick=()=>{sfx('ui');SR.tal();RB.go(a,d,0)};
    YM.bindA($('#rs'));if(sg)MQ.bind($('#rs'),sg,go);if($('#r1'))$('#r1').onclick=()=>{sfx('ui');M.f()};if($('#r0'))$('#r0').onclick=()=>{sfx('ui');N.f()};if($('#rkk'))$('#rkk').onclick=()=>{sfx('ui');KEI.run('dodge',()=>{show('result')},1)};
    $('#r2').onclick=()=>{if(!om){S.area=a;S.dg=d}home('eq')};$('#r3').onclick=back;if($('#rdt'))$('#rdt').onclick=()=>{sfx('ui');SR.det(r,false,view)};$('#rmo').onclick=()=>{sfx('ui');SR.more(r,{W,own,C,H,Q,v,go,view,keep,sg})}};
   view()},
@@ -197,13 +199,17 @@ const SR={
   p.querySelectorAll('[data-h]').forEach(e=>e.onclick=cl(()=>o.H[+e.dataset.h].f(o.view)));p.querySelectorAll('[data-kr]').forEach(e=>e.onclick=cl(()=>{const j=e.dataset.kr;if(!KR.has(j))return KR.go(j,KR.dg(where(j).a,1));MQ.sheet(Object.assign(MQ.sgJ(a,d,j),{keep:o.keep}),o.go,'替えて再戦')}))},
 
  /* 門の錠（第一章のおわりの試練） */
- kd(r,win){SR.end();const i=r.kd,t=TRI[i-1],n=KADO.nx(),again=()=>SR.kd(r,win),AD=i===5&&win?(HB.triSay(r)||{}).t||'':'',tr=/tri/.test(KEI.rb(r)),go=()=>{SR.tal();KADO.go(i,!!r.boss)};
+ kd(r,win){SR.end();SR.cur={k:MQ.key(),f:()=>SR.kd(r,win)};const i=r.kd,t=TRI[i-1],n=KADO.nx(),again=()=>SR.kd(r,win),AD=i===5&&win?(HB.triSay(r)||{}).t||'':'',tr=/tri/.test(KEI.rb(r)),go=()=>{SR.tal();KADO.go(i,!!r.boss)};
   if(win){$('#rs').innerHTML=SR.win({g:t.a,b:t.a,h:`${KADO.nm(i)}が、外れた`,sm:1,s:`「${t.n}」`,hero:SR.hero(r,true),rh:`<div class="srw kd"><div><small>門の錠</small><p>${KADO.locks(KADO.jo())}</p></div>${r.gy>0?`<div><small>福玉</small><p><em>＋${r.gy}</em></p></div>`:''}</div>${AD?`<p class="srn"><b>三連</b>　${AD}</p>`:''}`,d:SR.dl(r),acts:SR.nfB(r)+SR.go1('r1',n?{b:KADO.ti(n).a,s:`次は、${KADO.nm(n)}`,t:KADO.ti(n).n}:{b:'c3',s:'門が、ひらいた',t:'門の奥へ',e:'第二章「神の庭」'},SR.ask(r))+SR.row([AD&&tr&&['r4','三連の稽古'],['r3','出陣画面へ']])});$('#r1').onclick=()=>{sfx('ui');n?KADO.pop(n):tale()};SR.nfOn(r,null,again)}
   else{const W=KR.why(r),v=kmNow(),Q=SR.best(S.area,S.dg,1),up=Q.v>v*1.1,pw=up&&W.k==='km'&&W.y==='gear',k=i===5&&tr?'tri':W.k==='mk'&&KEI.can('dodge')?'dodge':'';
    $('#rs').innerHTML=SR.lz({g:t.a,b:t.a,s:`${KADO.nm(i)}　「${t.n}」`,h:`あと <b>${r.boss?Math.max(1,Math.ceil(r.boss.hp/r.boss.max*100)):100}%</b>`,p:'<u>負けるほど、</u><u>門の光が強くなる</u>',W,n:(W.n||W.s).replace(/^つぎは　/,''),nb:!up&&k?`<button id="r4">${k==='tri'?'三連を':'見切りを'}、稽古する</button>`:'',d:SR.dl(r),acts:(pw?SR.cta('r1','装備を整えて再戦',Q.t,`押す力 ${(Q.v/Math.max(.01,v)).toFixed(1)}倍`)+`<button id="r0" class="rsg"><b>今の装備で再戦</b></button>`:SR.cta('r1','今の装備で再戦',r.boss?'主の前から、すぐ始まる':'')+(up?`<button id="r0" class="rsg"><b>装備を整えて再戦</b><small>押す力 ${(Q.v/Math.max(.01,v)).toFixed(1)}倍</small></button>`:''))+SR.row([up&&k&&['r4',k==='tri'?'三連の稽古':'見切りの稽古'],['r2','装備'],['r3','出陣画面へ']])});
    const eg=()=>SR.bestGo(Q,go,'整えて再戦');$('#r1').onclick=()=>{sfx('ui');pw?eg():go()};if($('#r0'))$('#r0').onclick=()=>{sfx('ui');pw?go():eg()};if($('#r4'))$('#r4').dataset.k=k}
   if(win&&$('#r4'))$('#r4').dataset.k='tri';show('result');sfx(win?'lv':'hurt');if($('#r2'))$('#r2').onclick=()=>home('eq');$('#r3').onclick=()=>home();$('#rdt').onclick=()=>{sfx('ui');SR.det(r,win,again)};KEI.rg(r,win?again:()=>KADO.go(i,1))},
 };
+/* 戦果と、いまの装備を合わせる（第13版）。戦果の上に開いた窓（着替えの手本・装備を整える・くわしい戦果・神器の詳細 など）が閉じた時、装備か固定が変わっていたら、いまの形で描き直す。
+   描き直しは、画面だけ（ほうび・師匠の声・主役の演出は、もう一度しない） */
+SR.sync=()=>{if(scr!=='result'||!SR.cur||LOAN||!$('#dt').hidden)return;if(SR.cur.k!==MQ.key())SR.cur.f()};
+new MutationObserver(SR.sync).observe(document.getElementById('dt'),{attributes:true,attributeFilter:['hidden']});
 // 負けた画面の主の絵：縦に積んで、絵が高さ150より大きく置ける時だけ、縦に積む（中身が変わった時と、画面の大きさが変わった時に測り直す）
 SR.tall=()=>{const e=document.querySelector('#rs .sen.los'),i=e&&e.querySelector('.srl img'),R=document.getElementById('result');if(!i||!R.clientHeight)return;e.classList.add('tl');if(i.clientHeight<150||R.scrollHeight>R.clientHeight+1)e.classList.remove('tl')};
 new MutationObserver(SR.tall).observe(document.getElementById('rs'),{childList:true});addEventListener('resize',SR.tall);

@@ -3,6 +3,7 @@
    本編が主役。合戦へは誘わない（赤い点・常設の帯・起動時の案内は、出さない）。入口は3か所で、名前と絵は同じ「神器合戦」：
      出陣の下段の「合戦」／メニュー（タイトルと出陣）／初めて手に入れた神器の戦果の、控えめな札
    ・はじめての人（YM.met() が偽）には、押した時だけ、短い紹介を1枚。準備に入った人には、もう出さない（印は合戦の記録の prs。紹介を見ただけでは付かない）
+     神器を持っている人＝その神器が仲間に変わる絵（intro）。まだ1つも持っていない人（はじめは欠片だけ）＝いま戦える子と、これから仲間になる子の絵（yet。第13版）
    ・遊んだ事のある人は、1回押せば準備の画面へ
    ・ここに置く言葉（NAKAMA）は、合戦の仲間（gassen.js の U・rolOf）と同じ役割にする。tools/yume_test.js で突き合わせる
    合戦から狩りに来た時の行き先は S.ym に1つだけ：{j 神器, s 節, t 編成の枠, a 狩場, d 危険度, o{a,d,aim} もともと選んでいた物, ts 決めた時}
@@ -19,25 +20,39 @@ const YM={
  go(q){if(YM.lk)return;YM.lk=1;setTimeout(()=>YM.lk=0,1500);save();location.href=YM.url(q)},
  // いっしょに準備へ行く子：いま着けている神器 → 持っている神器
  pick(){const L=S.inv.filter(i=>i.j&&NAKAMA[i.j]),w=['w','h','b','f','c'].map(k=>L.find(i=>i.id===S.eq[k])).find(Boolean)||L[0];return w?w.j:null},
- enter(j){sfx('ui');if(YM.y())return YM.sheet();YM.met()?YM.go(j?{j}:{}):YM.intro(j||YM.pick())},
+ enter(j){sfx('ui');if(YM.y())return YM.sheet();YM.met()?YM.go(j?{j}:{}):(k=>k?YM.intro(k):YM.yet())(j||YM.pick())},
  // はじめての紹介：刀の炎と、仲間の頭の炎が、同じ場所で光る。閉じれば、もとの画面のまま（何も書かない）
  intro(j){const n=j?sn(j):'狩った神器',c=j&&EL[JEL[j]]?EL[JEL[j]].c:'#ff8a3a',o=popK(`<div class="ymi ${j==='homura'?'hm':''}" style="--c:${c}">${j?`<img class="k1" src="${iicon(JI.own(j)||{j})}" alt="">`:''}<img class="k2" src="${j?YM.im(j):YM.face()}" alt=""><i></i></div>
   <small class="yms">カイの夢　${YM.N}</small><h2>${n}が、<u>仲間になって戦う</u></h2><p class="ymp"><u>仲間を呼んで、城を守ろう。</u><u>カイは、なぞって助太刀！</u></p>
   <ul class="ymk"><li>いつでも、この画面に戻れる</li><li>福玉は、本編と共通</li><li>準備では、気力を使わない</li></ul>
   <button class="cta" id="ymg"><b>${j?n+'と':''}出陣準備へ</b></button><button class="txt" id="ymc">閉じる</button>`);
   $('#ymg').onclick=()=>{sfx('ui');YM.go({j,fi:1})};$('#ymc').onclick=()=>{sfx('ui');o.hidden=true};return o},
+ /* まだ仲間になる神器を持っていない人の紹介（第13版）
+    ・FR＝だれでも、はじめから使える仲間（合戦の START のうち、いちばんはじめの節で出せる子。tools/yume_test.js で突き合わせる）
+    ・next()＝つぎに仲間になりそうな神器：狙っている物 → 欠片がいちばん多い物 → はじめの地の主の物。いま狩りに行ける地の物だけ */
+ FR:[['bokuto','木刀'],['katana','刀']],
+ next(){const ok=j=>NAKAMA[j]&&J[j]&&j!=='mumei'&&!J[j].ev&&!J[j].mo&&(!J[j].ch||ch2())&&!hvJ(j)&&(w=>!w.any&&unlocked(w.a))(where(j)),f=j=>S.frag[j]||0,L=Object.keys(NAKAMA).filter(ok);return S.aim&&ok(S.aim)?S.aim:L.sort((a,b)=>f(b)-f(a)||(b===B[0].j)-(a===B[0].j))[0]||null},
+ pips:n=>`<p class="ymf" aria-hidden="true">${Array.from({length:FRAG},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</p>`, // 欠片を、数えられる粒で
+ yet(){const j=YM.next(),n=j?sn(j):'',w=j&&where(j),fr=j?Math.min(FRAG,S.frag[j]||0):0,ful=j&&w.boss&&fr>=FRAG,c=j&&EL[JEL[j]]?EL[JEL[j]].c:'#ff8a3a',T=YM.FR.map(x=>x[1]).join('と'),
+   o=popK(`<small class="yms">カイの夢　${YM.N}</small><h2><u>${T}で、</u><u>もう戦える</u></h2>
+  <div class="ymy"><div class="ymt">${YM.FR.map(([k,t])=>`<figure><img src="${YM.im(k)}" alt=""><figcaption>${t}</figcaption></figure>`).join('')}</div>
+  ${j?`<div class="ymz" style="--c:${c}"><em>未加入</em><div><img class="z1" src="${iicon({j})}" alt=""><i>→</i><img class="z2" src="${YM.im(j)}" alt=""></div><b>${n}</b>${w.boss?`<small>${ful?'欠片が、そろっている！':`欠片　<strong>${fr}/${FRAG}</strong>`}</small>${YM.pips(fr)}<p>${ful?'<u>よみがえらせると、</u><u>この子も仲間に</u>':'<u>欠片がそろうと、</u><u>この子も仲間に</u>'}</p>`:`<p><u>${A[w.a].n}の${w.n}が落とす。</u><u>手に入れると、この子も仲間に</u></p>`}</div>`:''}</div>
+  ${ful?`<button class="cta" data-ex="${j}"><b>${n}を、よみがえらせる</b></button><button class="rsg" id="ymg"><b>${T}で出陣準備へ</b></button>`:`<button class="cta" id="ymg"><b>${T}で出陣準備へ</b></button>${j?`<button class="rsg" id="ymh"><b>${n}を狩りに行く</b><small>${A[w.a].n}　${w.n}</small></button>`:''}`}<button class="txt" id="ymc">閉じる</button>`);
+  o.firstChild.classList.add('ymn0');$('#ymg').onclick=()=>{sfx('ui');YM.go({j,fi:1})};$('#ymc').onclick=()=>{sfx('ui');o.hidden=true;if(scr==='menu')render()};
+  if($('#ymh'))$('#ymh').onclick=()=>{sfx('ui');o.hidden=true;if(YM.start(j,null,null))home()};
+  exB(o,()=>{o.hidden=true;if(scr==='menu')render();YM.intro(j)});return o}, // よみがえらせたら、そのまま「仲間に変わる」紹介へ
  // 戦果の、控えめな札：初めて手に入れた神器の、使い道を決めたあとだけ（重ね・覚醒・借り物・試し斬りでは出ない。SR.nf が実物だけを返す）
  card(r,it){if(!it||SR.ask(r)||!NAKAMA[it.j]||!YM.on()||YM.y())return'';const n=sn(it.j),had=(YM.gs().own||{})[it.j];
   return`<button id="rym" class="ymb"><img src="${YM.im(it.j)}" alt=""><span><b>合戦で${n}に会う</b><small>${had?`夢の中の${n}も、強くなった`:`夢の中では、${NAKAMA[it.j][1]}`}</small></span><i class="ar"></i></button>`},
  bind(it){const b=$('#rym');if(b)b.onclick=()=>YM.enter(it.j)},
  // ===== 合戦のための狩り =====
- y(){const y=S.ym;if(!y)return null;if(!J[y.j]||!(Date.now()-y.ts<1728e5)||y.ts>Date.now()+6e4){delete S.ym;save();return null}if(y.s&&!YM.sid(y.s))y.s=null;return y},
+ y(){const y=S.ym;if(!y)return null;if(!J[y.j]||!(Date.now()-y.ts<1728e5)||y.ts>Date.now()+6e4){YM.end();/* 2日たった狩りは、消す。自分で選び直していない狩場・危険度・狙いは、元にもどす */return null}if(y.s&&!YM.sid(y.s))y.s=null;return y},
  at:a=>(y=>!!y&&y.a===a)(YM.y()), // その地で、合戦のための狩りの途中か（ほかの地では、ふだんどおり進む）
  sid:s=>/^((真|奇|曜|催|お題)?\d{1,2}(-\d{1,2}(冠\d)?)?|はしご|大会)$/.test(s||'')?s:null, // 節の名前の形だけ通す（リンクから来た字を、そのまま画面に出さない）
  st:y=>/^[\d真]/.test(y.s||'')?'合戦'+y.s:'合戦',
  got:y=>!!hvJ(y.j)&&!y.h0,
  // 決めた時だけ、狙いと狩場を変える
- start(j,s,t){const w=where(j);if(!J[j]||w.any||!unlocked(w.a)||hvJ(j))return false;const p=YM.y(),k=p&&p.o&&S.area===p.a&&S.dg===p.d,/* 狩りの途中でもう一度来た時は、いちばんはじめに選んでいた物を引きつぐ */o={a:k?p.o.a:S.area,d:k?p.o.d:S.dg,aim:(p&&p.o&&S.aim===p.j?p.o.aim:S.aim)||null};goTo(w.a);S.aim=j;S.ym={j,s:s||null,t:t==null?null:+t,a:w.a,d:S.dg,o,ts:Date.now()};save();return true},
+ start(j,s,t){const w=where(j);if(!J[j]||w.any||!unlocked(w.a)||hvJ(j))return false;const p=YM.y(),k=p&&p.o&&S.area===p.a&&S.dg===p.d,/* 狩りの途中でもう一度来た時は、いちばんはじめに選んでいた物を引きつぐ */o={a:k?p.o.a:S.area,d:k?p.o.d:S.dg,aim:(p&&p.o&&S.aim===p.j?p.o.aim:S.aim)||null};goTo(w.a);S.aim=j;SD.wy=null;S.ym={j,s:s||null,t:t==null?null:+t,a:w.a,d:S.dg,o,ts:Date.now()};save();return true},
  end(){const y=S.ym;delete S.ym;if(y&&y.o){if(S.area===y.a&&S.dg===y.d&&unlocked(y.o.a)){S.area=y.o.a;S.dg=clamp(y.o.d,1,mxD(y.o.a))}if(S.aim===y.j){if(y.o.aim&&J[y.o.aim]&&!hvJ(y.o.aim))S.aim=y.o.aim;else delete S.aim}}save()},
  // add：連れて帰る（準備の画面で、編成に入れる）
  back(add){const y=YM.y();if(!y)return;const q={st:y.s,tm:y.t,j:y.j};if(add)q.add=1;YM.end();YM.go(q)},
@@ -56,7 +71,7 @@ const YM={
  boot(){if(S.hg){/* 第11版の印（節は分からない） */const j=S.hg;delete S.hg;if(J[j]&&!hvJ(j)&&!where(j).any)S.ym={j,s:null,t:null,a:where(j).a,d:S.dg,o:null,ts:Date.now()};save();if(scr==='menu')render()}
   if(!YM.qs)return;const h=YM.q('hunt');if(h||YM.to)try{history.replaceState(null,'',location.pathname)}catch(e){}
   if(!h||!Object.hasOwn(J,h)||!Object.hasOwn(EKI,h)||!S.clear[0]||hvJ(h))return;const w=where(h);if(w.any||!unlocked(w.a))return;const s=YM.sid(YM.q('st')),t=/^\d$/.test(YM.q('tm')||'')?YM.q('tm'):null;$('#gate').hidden=true;$('#dt').hidden=true;
-  if(YM.q('ok')==='1'&&YM.start(h,s,t))home();else{home();YM.ask(h,s,t)}},
+  if(YM.q('ok')==='1'&&YM.start(h,s,t)){home();if(w.boss&&(S.frag[h]||0)>=FRAG)jPop(h);/* 欠片がそろっている時は、狩りでなく、よみがえらせる所へ */}else{home();YM.ask(h,s,t)}},
 };
 // 中央に出す窓（紹介だけ）。ほかの窓と同じ #dt を使い、上の「閉じる」は出さない（下に1つ）
 function popK(h){const o=pop(h);o.querySelector('.x').hidden=true;o.firstChild.classList.add('ymsh');return o}

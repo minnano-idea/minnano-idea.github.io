@@ -35,8 +35,9 @@ async function open(o={}){const W=o.w||393,H=o.h||852,b=await chromium.launch(),
    if(o2.idle){await T.w(400);continue}
    if(s.w<(o2.w||4)&&!s.wc&&k%3===0){const r=await T.find('#gwal');if(r)await T.tapXY(r[0],r[1])}
    const u=await z.evaluate(()=>[...document.querySelectorAll('#gunits button')].filter(b=>!b.classList.contains('no')&&!b.disabled).map(b=>{const r=b.getBoundingClientRect(),d=GS.U[b.dataset.k];return[b.dataset.k,r.x+r.width/2,r.y+r.height/2,d.c,GS.rolOf(b.dataset.k)]}));
-   if(u.length&&s.nu<14){const q=u.sort((a,b)=>(s.nu<2?(a[4]==='wall'?-1:0)-(b[4]==='wall'?-1:0):0)||b[3]-a[3])[0];await T.tapXY(q[1],q[2])}
-   if(s.ne&&s.sl>=1&&Date.now()-ts>900&&s.ex>30&&s.ex<W-10){ts=Date.now();const x0=Math.max(14,s.ex-130),y=s.ey;await cd.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:x0,y}]});for(const f of [.3,.6,1])await cd.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x0+(Math.min(W-6,s.ex+70)-x0)*f,y}]});await cd.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})}
+   /* o2.pri＝先に呼びたい仲間（3体そろったら、その子の分をためる）／o2.sw＝なぞり方を自分で決める */const wt=o2.pri&&s.nu>=3&&await z.evaluate(k=>{const B=GS.B;return!B.u.some(u=>u.k===k&&!u.dead)&&!!document.querySelector('#gunits [data-k="'+k+'"]')&&GS.U[k].c<=GS.wCap(B.w)&&!u_(k);function u_(k){const b=document.querySelector('#gunits [data-k="'+k+'"]');return!b.classList.contains('no')&&!b.disabled}},o2.pri);
+   if(u.length&&s.nu<14&&!wt){const q=o2.pri&&s.nu>=2&&u.find(x=>x[0]===o2.pri)||u.sort((a,b)=>(s.nu<2?(a[4]==='wall'?-1:0)-(b[4]==='wall'?-1:0):0)||b[3]-a[3])[0];await T.tapXY(q[1],q[2])}
+   if(o2.sw){if(s.sl>=1&&s.ne)await o2.sw(s)}else if(s.ne&&s.sl>=1&&Date.now()-ts>900&&s.ex>30&&s.ex<W-10){ts=Date.now();const x0=Math.max(14,s.ex-130),y=s.ey;await cd.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:x0,y}]});for(const f of [.3,.6,1])await cd.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x0+(Math.min(W-6,s.ex+70)-x0)*f,y}]});await cd.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})}
    k++;await T.w(260)}return'時間切れ'};
  T.close=async()=>{T.say('エラー',er.length,er.slice(0,3).join(' / '));await b.close()};
  // 録画

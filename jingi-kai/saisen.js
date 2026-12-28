@@ -58,7 +58,7 @@ const RB={
   if(K==='tr'){const Q=RDQ[i-1];if(nh)q.nh=1;if(Q.f(r)>=Q.n)q.sp=1}else if(K==='sh'){const c=r.shc,t=SHT[a];q.m|=1|(c.b>=t.q2[1]?2:0)|(c.c>=t.q3[1]?4:0)}else q.m|=1|(GOKU[a][1](r)>=GOKU[a][2]?2:0)|(nh?4:0);
   S[K]=Object.assign({},S[K],{[k]:q});save()},
  back(r){if(r.k0){S[r.k0[0]]=r.k0[1];r.k0=null}},
- end(r,win){g=null;mood='home';LOAN=null;for(const q of['#bossbar','#coach','#say'])$(q).hidden=true;$('#toasts').innerHTML='';if(r.sho)return SIS.end(r,win);RB.back(r);if(SIM){window.__res={win,t:r.t,te:1};return}
+ end(r,win){SR.cur=null;g=null;mood='home';LOAN=null;for(const q of['#bossbar','#coach','#say'])$(q).hidden=true;$('#toasts').innerHTML='';if(r.sho)return SIS.end(r,win);RB.back(r);if(SIM){window.__res={win,t:r.t,te:1};return}
   const a=r.area,d=r.dg,b=B[a],o=Object.assign({m:0,v:5},RB.rec(a,d)),k=a+'-'+d,t=r.bt||r.t,nh=!(r.hl||[]).length,gv=Math.min(GOKU[a][2],GOKU[a][1](r)),L=[['勝つ',win],[GOKU[a][0],win&&gv>=GOKU[a][2],`${gv}/${GOKU[a][2]}`],['ひと傷も受けずに勝つ',win&&nh]],m0=o.m,t0=o.t;
   if(!win&&!(r.boss&&!r.boss.dead&&r.state!=='play')){save();home();return}
   o.n=(o.n||0)+1;if(win){o.w=(o.w||0)+1;L.forEach((x,i)=>{if(x[1])o.m|=1<<i});if(!t0||t<t0){o.t=+t.toFixed(1);o.e=TEA.gear()}}S.te=Object.assign({},S.te,{[k]:o});save();

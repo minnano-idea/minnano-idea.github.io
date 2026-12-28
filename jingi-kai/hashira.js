@@ -182,10 +182,12 @@ const HB={
    const rk=n=>n.hu?1:n.lab||n.wd||typeof n.v==='string'&&/[^0-9.,万億兆京+-]/.test(n.v)?0:n.s>1?2:3,Q=g.num.map((n,i)=>[rk(n),i,n]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
   /* 第11版：①同じ敵の古い数字は、新しい数字が出たら、すぐ消す ②会心も、同じ瞬間に近くの雑魚へ入った分は1つの数にまとめる（前は「100万」「101万」「101万」が縦にならんだ）③まん中の大きな字と同じ技の名前は、小さく出さない */
   const nw_={};for(const n of g.num)if(n.k!=null)nw_[n.k]=n;let C=null;const ct=g.call&&g.call.t||'';
-  for(const [,,n] of Q){if(hz&&!n.hu||n.lab&&(n.hd||!n.sn||ct&&ct.includes(n.v)))continue;if(n.k!=null&&nw_[n.k]!==n&&nw_[n.k].t>.05)continue;const f=Math.max(0,n.t/.75),nm=n.sum!=null&&n.c!==CR&&!n.hu,wd=!n.hu&&(n.lab||(n.wd==null?n.wd=typeof n.v==='string'&&/[^0-9.,万億兆京+-]/.test(n.v):n.wd));let v=n.v,al=f>.6?(1-f)/.4:1;
-   if(nm){al=f>.35?1-(f-.35)/.4:1;if(!n.bs){if(n.mg)continue;if(!n.mm){if(M&&M.t<.3&&Math.hypot(M.x-n.x,M.y-n.y)<78){(M.mm=M.mm||[]).push(n);n.mg=1;continue}M=n}if(n.mm)v=fe(n.mm.reduce((s,q)=>s+q.sum,n.sum))}if(al<=0)continue}
+  let TV=null;for(const n of g.num)if(n.tv&&n.sum==null&&n.t>=0&&n.t<.5&&(!TV||n.t<TV.t))TV=n;const kmO=kmUp();
+  for(const [,,n] of Q){if(n.up==null)n.up=n.hv||typeof n.v==='string'&&/^(レベル \d|特性 \+)/.test(n.v)?1:0;if(n.up||(kmO||g.state==='win'&&n.lab)&&!n.hu)continue;if(hz&&!n.hu||n.lab&&(n.hd||!n.sn||ct&&ct.includes(n.v)))continue;if(n.k!=null&&nw_[n.k]!==n&&nw_[n.k].t>.05)continue;const f=Math.max(0,n.t/.75),nm=n.sum!=null&&n.c!==CR&&!n.hu,wd=!n.hu&&(n.lab||(n.wd==null?n.wd=typeof n.v==='string'&&/[^0-9.,万億兆京+-]/.test(n.v):n.wd));let v=n.v,al=f>.6?(1-f)/.4:1;
+   if(n.tv&&n.sum==null){/* まとめて斬った合計：近くの雑魚の傷も、この1つへ足す（第13版）。すぐ消える */if(n.ad)v=fe(n.tv+n.ad);al=f>.4?1-(f-.4)/.35:1;if(al<=0)continue}
+   else if(nm){al=f>.35?1-(f-.35)/.4:1;if(!n.bs){if(n.mg)continue;if(TV&&!n.mm&&n.t<.2&&Math.hypot(TV.x-n.x,TV.y-n.y)<150){TV.ad=(TV.ad||0)+n.sum;n.mg=1;continue}if(!n.mm){if(M&&M.t<.3&&Math.hypot(M.x-n.x,M.y-n.y)<78){(M.mm=M.mm||[]).push(n);n.mg=1;continue}M=n}if(n.mm)v=fe(n.mm.reduce((s,q)=>s+q.sum,n.sum))}if(al<=0)continue}
    else if(n.sum!=null&&!n.bs&&!n.hu){if(n.cg)continue;if(!n.cm){if(C&&C.t<.3&&n.t<.3&&Math.hypot(C.x-n.x,C.y-n.y)<96){(C.cm=C.cm||[]).push(n);n.cg=1;continue}C=n}if(n.cm)v=fe(n.cm.reduce((s,q)=>s+q.sum,n.sum))}
-   let z=n.lab?Z.length?21:25:nm?(n.bs?21:n.mm?16:13)*(f<.12?.6+f*4:1.08-f*.15):(n.s>1?19:15)*(wd?Math.min(n.s,1.3):n.s)*(f<.12?.6+f*4:1.08-f*.15);if(mkb&&!n.hu&&!n.lab)al*=.3;
+   let z=n.lab?Z.length?21:25:nm?(n.bs?21:n.mm?16:13)*(f<.12?.6+f*4:1.08-f*.15):(n.tv&&n.sum==null?12+Math.min(2,n.s)*4.6:(n.s>1?19:15)*(wd?Math.min(n.s,1.3):n.s))*(f<.12?.6+f*4:1.08-f*.15);if(mkb&&!n.hu&&!n.lab)al*=.3;
    const set=()=>{cx.font=`900 ${z|0}px "Reggae One","Hiragino Sans",sans-serif`;return cx.measureText(v).width/2+8};let nw=set(),x=n.x+n.vx*f,y=n.y-38*f;const TP=T0+Math.max(g.boss&&HB.py?HB.py+30:g.mz?118:Math.max(64,(HB.wy||0)+22),HB.sy?HB.sy+24:0),BT=T0+VH-150;if(g.boss&&HB.py)y=Math.max(y,TP);
    if(!n.lab&&!n.hu&&(x<L0-10||x>L0+VW+10))continue;x=nw*2>VW?g.cam.x:clamp(x,L0+nw,L0+VW-nw);
    if(g.call&&!n.hu){const cy=T0+HB.cy(g.call),b=cy+(g.call.sub?62:36);if(y>cy-52&&y<b)y=b}
