@@ -41,7 +41,9 @@ const MQ={
  // 選んだ神器のせいで、強い組み合わせに届いていない時だけ
  more(){if(!MQ.any())return null;const P=MQ.plan(1);return MQ.ok(P)&&P.held.length?P:null},
  // 見せた計画を、そのまま書く。見せたあとに装備が変わっていたら、書かずに false（作り直して、もう一度見せる）
- go(P){if(MQ.key()!==P.k0||Object.values(P.eqB).some(i=>!S.inv.some(x=>x.id===i)))return false;if(!P.keep){S.area=P.a;S.dg=P.d}S.eq={...P.eqB};S.tal={...P.talB};S.mq=P.mqB.slice();save();sfx('forge');return true},
+ go(P){if(MQ.key()!==P.k0||Object.values(P.eqB).some(i=>!S.inv.some(x=>x.id===i)))return false;if(!P.keep){S.area=P.a;S.dg=P.d}S.eq={...P.eqB};S.tal={...P.talB};S.mq=P.mqB.slice();save();sfx('forge');MQ.kacha(P);return true},
+ /* 着けた瞬間の手応え（第14版）：替えた神器が、体へはまって、属性の光がはじける。0.9秒で消える。指はすりぬける（待たせない） */
+ kacha(P){if(SIM)return;const L=(P.ch||[]).map(c=>c[1]).filter(Boolean).sort((x,y)=>!!y.j-!!x.j).slice(0,3);if(!L.length)return;const o=document.querySelector('.kacha');if(o)o.remove();const e=document.createElement('div'),it=L[0],el=it.j?JEL[it.j]||0:it.el||0;e.className='kacha n'+L.length;e.dataset.el=el;e.setAttribute('aria-hidden','true');e.innerHTML=`<i></i>${L.map(x=>`<img src="${iicon(x)}" alt="">`).join('')}<b>${L.length>1?'着替えた':`「${MQ.nm(it)}」`}</b>`;document.body.append(e);MIY.sei(e,e.querySelector('img'),el,620);setTimeout(()=>{if(g&&!g.demo&&g.state==='play')e.classList.add('b')},0);setTimeout(()=>e.remove(),950)},
  now(){autoTal()}, // 見つもり用：いまの装備のまま、残りの特性だけ覚えた時
  fit(){const P=MQ.plan(0);if(MQ.ok(P)&&!P.lost.length&&!P.held.length){S.eq={...P.eqB};S.tal={...P.talB}}else autoTal()}, // 見つもり用（kmTry の中だけで使う）
  say:P=>(L=>L.length?`${L.slice(0,2).map(x=>MQ.nm(x[1])).join('、')}${L.length>2?` ほか${L.length-2}つ`:''}に、着替えた`:'')(P.ch.filter(x=>x[1])),
