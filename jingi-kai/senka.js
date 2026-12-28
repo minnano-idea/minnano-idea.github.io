@@ -10,7 +10,7 @@ const ko=n=>n>9?n+'個':n+'つ'; // 数えかた（23つ、とは言わない）
 const SR={
  im:x=>`<img src="${x}" alt="">`,
  // --- 今回の見せ場 {b 大きく, s 小さく} ---
- hero(r,win,nt){const s=r.tg||TG.snap(r),L=TG.pick(r,win,9),h=L.find(x=>x.q!=='mi'&&x.b),f=win&&s.fin&&s.fin!=='w:dash'?TG.by(s.fin).replace(/[「」]/g,''):'',tm=r.boss&&s.t>0?`${s.t.toFixed(1)}秒`:'';
+ hero(r,win,nt){const s=r.tg||TG.snap(r),L=TG.pick(r,win,9),h=L.find(x=>x.q!=='mi'&&x.b),f=win&&s.fin&&s.fin!=='w:dash'?TG.by(s.fin,s.finN).replace(/[「」]/g,''):'',tm=r.boss&&s.t>0?`${s.t.toFixed(1)}秒`:'';
   if(!h)return win&&tm&&!nt?{b:`主を、${tm}で討った。`,s:f?`とどめは、${f}`:''}:null;return{q:h.q,b:h.b,s:h.c||(f&&h.q!=='fin'?`とどめは、${f}`:win&&h.q!=='t'&&!nt?tm:'')}}, // nt＝秒は、すぐ下に大きく出る（試練・手合わせ）
  hs:h=>h?`<div class="srh"><b class="${(n=>n>15?'z4':n>12?'z3':n>9?'z2':'')(h.b.length)}">${SR.bk(h.b)}</b>${h.s?`<small>${h.s}</small>`:''}</div>`:'',
  bk:t=>/</.test(t)?t:(t.match(/[^、]+、?/g)||[t]).map(x=>`<u>${x}</u>`).join(''), // 「、」の所で折る（言葉の途中で折らない）
@@ -39,8 +39,8 @@ const SR={
     名前（#rcm 比べる・#r1 進む・#ra もう一度）は、大きくても小さくても同じ事をする。大きさが入れかわる時は、0.45秒 押せない（SR.lk） */
  ask(r){const it=SR.nf(r);return it&&!isEq(it)&&r.nfn!==it.id?it:null}, // r.nfn＝この画面の比べる窓で「変えない」にした神器（保存しない）
  lk(){SR.rt=performance.now();SR.ra=1},
- nfB(r){const it=SR.nf(r),F=SR.F(r);if(!it)return'';const im=`<img src="${iicon(it)}" alt="">`,tx=`<b>${JI.nm(it)}を比べて装備</b>`;
-  if(SR.ask(r)){const w=F&&!F.sh/* まだ、よみがえる前：見えないまま、場所だけ空けておく（あとで出ても、下のボタンが動かない） */,h=`${im}<span><small>手に入れた神器</small>${tx}<em>${jw(JI.ab(it))}</em></span>`;return w?`<div class="cta nb jb wai" aria-hidden="true">${h}</div>`:`<button id="rcm" class="cta nb jb">${h}</button>`}
+ nfB(r,sm/* 合戦のための狩りの時は、小さい形だけ */){const it=SR.nf(r),F=SR.F(r);if(!it)return'';const im=`<img src="${iicon(it)}" alt="">`,tx=`<b>${JI.nm(it)}を比べて装備</b>`;
+  if(SR.ask(r)&&!sm){const w=F&&!F.sh/* まだ、よみがえる前：見えないまま、場所だけ空けておく（あとで出ても、下のボタンが動かない） */,h=`${im}<span><small>手に入れた神器</small>${tx}<em>${jw(JI.ab(it))}</em></span>`;return w?`<div class="cta nb jb wai" aria-hidden="true">${h}</div>`:`<button id="rcm" class="cta nb jb">${h}</button>`}
   return isEq(it)?`<p class="rtd nwf on">${im}<span><b>${JI.nm(it)}を装備中</b><small>${jw(JI.ab(it))}</small></span></p>`:`<button id="rcm" class="rtd nwf">${im}<span>${tx}<small>${jw(JI.ab(it))}</small></span><i class="ar"></i></button>`},
  nfOn(r,x,re){const b=$('#rcm'),R=()=>{SR.lk();re()};if(b)b.onclick=()=>{const it=SR.nf(r);if(!it)return re();sfx('ui');MQ.cmp(it,x?x.a:r.area,x?x.d:r.dg,R,null,{at:1,no:()=>{r.nfn=it.id;R()}})}},
  // 進むボタン。N＝{b 絵, s 上の小さい字, t 大きい字, e 下の小さい字, c 絵なし}。sm＝控えめな形
@@ -105,7 +105,8 @@ const SR={
  win:o=>`<div class="sen" style="--g:url(art/g${o.g}.webp)"><img class="srb" src="art/b${o.b}.webp" alt=""><header><h1 class="${o.sm?'sm':o.h.length>6?'h8':o.h.length>3?'h6':''}">${o.h}</h1><p>${o.s}</p></header>${SR.hs(o.hero)}${o.rh||SR.rs(o.rw)}${o.d||''}<div class="gos sra">${o.acts}</div></div>`,
  lz:o=>`<div class="sen los" style="--g:url(art/g${o.g}.webp)"><header class="srl"><img src="art/b${o.b}.webp" alt=""><div><small>${o.s}</small><h1>${o.h}</h1>${o.p?`<p>${o.p}</p>`:''}</div></header>
   <section class="src"><small>負けたわけ</small><p>${o.W.t}</p>${o.W.x||''}</section><section class="src nxd"><small>次に試すこと</small><p>${o.n}</p>${o.nb||''}</section>${o.d||''}<div class="gos sra">${o.acts}</div></div>`,
- cta:(id,t,s,e)=>`<button id="${id}" class="cta"><b>${t}</b>${s?`<span>${s}</span>`:''}${e?`<em>${e}</em>`:''}</button>`,
+ // 長い見出しは、1行におさまる大きさにする（最後の1字だけが次の行に落ちない）
+ cta:(id,t,s,e)=>`<button id="${id}" class="cta"><b${(n=>n>10?` style="font-size:${Math.max(18,Math.min(27,Math.floor(300/n)))}px;letter-spacing:.02em;margin-right:0;white-space:nowrap"`:'')([...String(t).replace(/<[^>]*>/g,'')].reduce((a,c)=>a+(/[ -~]/.test(c)?.56:1),0))}>${t}</b>${s?`<span>${s}</span>`:''}${e?`<em>${e}</em>`:''}</button>`,
  // 次の主の絵の入った、朱色の進行ボタン。b＝主の絵の番号（'c3'＝天喰いの門）。s 上の小さい字、t 大きい字、e 下の小さい字
  nb:(id,b,s,t,e)=>`<button id="${id}" class="cta nb"><img src="art/${b==='c3'?'c3':'b'+b}.webp" class="${b==='c3'?'nbgt':''}" alt=""><span><small>${s}</small><b class="${t.replace(/<[^>]*>/g,'').length>7?'l':''}">${t}</b>${e?`<em>${e}</em>`:''}</span></button>`,
  row:L=>`<div class="row">${L.filter(Boolean).map(x=>typeof x==='string'?x:`<button id="${x[0]}" class="txt">${x[1]}</button>`).join('')}</div>`,
@@ -125,22 +126,23 @@ const SR={
    go2=!win||SIM||sp?null:MR?{a:r.area,d:r.dg}:R1?{a:R1[0],d:R1[1]}:fwd?nx:KT||G2?null:{a:r.area,d:r.dg},P=go2?MQ.cand(go2.a,go2.d):null; // P＝「装備を整える」の候補（次に戦う相手で計算する）。無ければ出さない
   const again=()=>SR.page(r,win,RV,1),ag=()=>{if(r.first&&!win&&r.boss){S.area=0;S.dg=1;GOQ={bf:1,bo:Object.keys(r.boon||{}),u:0};start(0,1);return}if(r.fs){fuGo(win&&FU[r.fi+1]?r.fi+1:r.fi);return}if(r.ev){evGo(r.evt);return}S.area=r.area;S.dg=r.dg;SR.tal();start(r.area,r.dg)},
    to=()=>{SR.tal();RB.go(nx.a,nx.d)}; // 装備には、さわらない
-  if(win){if(!MR/* この地の神器を狙いつづける時は、出陣先もここのまま */){if(KT&&un){S.area=KADO.ti(KT).a;S.dg=1;save()}else if(fwd&&un){S.area=nx.a;S.dg=nx.d;save()}}
+  if(win){if(!MR/* この地の神器を狙いつづける時は、出陣先もここのまま */&&!YM.at(r.area)/* 合戦のための狩りの間も。終わったら、もともとの狩場にもどす */){if(KT&&un){S.area=KADO.ti(KT).a;S.dg=1;save()}else if(fwd&&un){S.area=nx.a;S.dg=nx.d;save()}}
    // リベンジ：いまの装備で挑む／1か所だけ替えて挑む。どちらも、押す前に中身が分かる
-   let sg=null;if(R1){const own=KR.on(...R1)&&!KR.L(R1[0]).some(j=>KR.worn(j))&&KR.L(R1[0]).find(j=>KR.has(j)),nj=r.nj.map(i=>i.j).find(j=>KR.on(...R1)&&KR.L(R1[0]).includes(j)&&KR.has(j)&&!KR.worn(j));sg=nf||MR?null:nj||own?MQ.sgJ(...R1,nj||own):MQ.sg(...R1)||(q=>MQ.ok(q)&&q.A.v<1.5&&q.B.v>q.A.v*1.04?q:null)(MQ.plan(0,...R1))}
+   const YH=(y=>y&&(YM.got(y)||y.a===r.area)&&!sp?y:null)(YM.y()),YA=YH&&YM.got(YH)&&r.nj.some(i=>i.j===YH.j);/* 合戦のための狩り：手に入れたら、元の節へ戻るのが主役 */
+  let sg=null;if(R1){const own=KR.on(...R1)&&!KR.L(R1[0]).some(j=>KR.worn(j))&&KR.L(R1[0]).find(j=>KR.has(j)),nj=r.nj.map(i=>i.j).find(j=>KR.on(...R1)&&KR.L(R1[0]).includes(j)&&KR.has(j)&&!KR.worn(j));sg=nf||MR?null:nj||own?MQ.sgJ(...R1,nj||own):MQ.sg(...R1)||(q=>MQ.ok(q)&&q.A.v<1.5&&q.B.v>q.A.v*1.04?q:null)(MQ.plan(0,...R1))}
    const ti=fwd&&nx&&!R1?kmTag(nx.a,nx.d,kmNow(nx.a,nx.d)):null,tw=nx&&KADO.tw(nx.a,nx.d),AK=nf&&SR.ask(r),jn1=nf&&isEq(nf)?JI.nm(nf):'',ft=ti?{互角:'力は、互角',手ごわい:'手ごわい相手',格上:'格上の相手'}[ti[1]]||'':'',
     N1=G2?{b:'c3',s:'門が、ひらいた',t:'門の奥へ',e:'第二章「神の庭」'}:KT?{b:KADO.ti(KT).a,s:`次は、${KADO.nm(KT)}`,t:KADO.ti(KT).n}:R1?{b:R1[0],s:`リベンジ　${B[R1[0]].n}`,t:'今の装備で再戦',e:`${dn(R1[1])}　前は、あと ${rvO(...R1).best}%`}
      :fwd?{b:nx.a,s:`${un?'<u>ひらいた</u>　':'次の主　'}${B[nx.a].n}`,t:jn1?jn1+'で次の主へ':A[nx.a].n+'へ',e:(jn1?[A[nx.a].n+(nx.d>1?' '+dn(nx.d):''),ft]:[nx.d>1?dn(nx.d):'',tw?`「${tw.n}」`:'',ft]).filter(Boolean).join('　')}:MR?null:sp?{c:1,t:r.fs&&FU[r.fi+1]?'次の節へ':'もう一度',s:r.fs?`節 ${FU[r.fi+1]?FU[r.fi+1].id:r.fs.id}`:`${EV.n}・${EV.tiers[r.evt].n}`}:{b:r.area,s:b.n,t:(jn1?jn1+'で':'')+'もう一度',e:r.dg>1?dn(r.dg):''},
     act=!N1?SR.go1('r1',MR,AK):MR?SR.go1('ra',MR,AK)+SR.go1('r1',N1,1):SR.go1('r1',N1,AK)+(R1?MQ.card(sg):'');
-   $('#rs').innerHTML=SR.win({g:r.area,b:r.area,h:RV?'リベンジ達成':'討伐',s:`${b.n}${r.dg>1?`<i>${dn(r.dg)}</i>`:''}${RV?`<i>${RV.n+1}度目の挑戦</i>`:''}`,hero:SR.hero(r,win),rw:SR.rw(r,win,!MR&&go2&&(R1||fwd)?go2:null),d:SR.dl(r),acts:(nf?SR.nfB(r):sg||ful?'':MQ.tdB(P))+act+(S.hg&&hvJ(S.hg)&&J[S.hg]?`<button id="rhg" class="rsg"><b>神器合戦へもどる</b><small>「${sn(S.hg)}」を連れて</small></button>`:'')+SR.row([!MR&&(KT||R1||fwd||G2)&&['ra',`もう一度${qn?`<small>あと${qn}回で、必ず入手</small>`:''}`],['r3','出陣画面へ']])});SR.nfOn(r,go2,again);
+   $('#rs').innerHTML=SR.win({g:r.area,b:r.area,h:RV?'リベンジ達成':'討伐',s:`${b.n}${r.dg>1?`<i>${dn(r.dg)}</i>`:''}${RV?`<i>${RV.n+1}度目の挑戦</i>`:''}`,hero:SR.hero(r,win),rw:SR.rw(r,win,!MR&&go2&&(R1||fwd)?go2:null),d:SR.dl(r),acts:YA?(nf?SR.nfB(r,1):'')+YM.acts(YH,1)+SR.row([['ra','もう一度'],['ymN','本編をつづける']]):(nf?SR.nfB(r):sg||ful?'':MQ.tdB(P))+act+(YH?YM.acts(YH,YM.got(YH)?1:0):YM.card(r,nf))+SR.row([!MR&&(KT||R1||fwd||G2)&&['ra',`もう一度${qn?`<small>あと${qn}回で、必ず入手</small>`:''}`],['r3','出陣画面へ']])});SR.nfOn(r,go2,again);
    MQ.bind($('#rs'),sg,()=>RB.go(...R1));if($('#rtd'))$('#rtd').onclick=()=>{sfx('ui');S.tq2=1;MQ.tidy(P,again)}}
-  else{const W=KR.why(r),n=r.area>5&&calc().gm<1?nStep():null;$('#rs').innerHTML=SR.lz({g:r.area,b:r.area,s:'退却',h:r.boss?`あと <b>${Math.max(1,Math.ceil(r.boss.hp/r.boss.max*100))}%</b>`:'主まで、届かず',W,n:n?n.t:W.n||W.s,nb:n&&n.f?`<button id="nsb">${n.b}</button>`:'',d:SR.dl(r),acts:SR.cta('r1',r.first&&r.boss?'もう一度、主に挑む':'今の装備で再戦',r.first&&r.boss?'主の前から、すぐ始まる':r.fs?`節 ${r.fs.id}`:'')+SR.row([['r2','装備'],['r3','出陣画面へ']])});if($('#nsb'))$('#nsb').onclick=()=>n.f()}
+  else{const W=KR.why(r),n=r.area>5&&calc().gm<1?nStep():null;$('#rs').innerHTML=SR.lz({g:r.area,b:r.area,s:'退却',h:r.boss?`あと <b>${Math.max(1,Math.ceil(r.boss.hp/r.boss.max*100))}%</b>`:'主まで、届かず',W,n:n?n.t:W.n||W.s,nb:n&&n.f?`<button id="nsb">${n.b}</button>`:'',d:SR.dl(r),acts:SR.cta('r1',r.first&&r.boss?'もう一度、主に挑む':'今の装備で再戦',r.first&&r.boss?'主の前から、すぐ始まる':r.fs?`節 ${r.fs.id}`:'')+(y=>y&&y.a===r.area?YM.acts(y,YM.got(y)?1:0):'')(YM.y())+SR.row([['r2','装備'],['r3','出陣画面へ']])});if($('#nsb'))$('#nsb').onclick=()=>n.f()}
   show('result');if(!re){if(r.sqN)sfx('jingi');if(win){sfx('lv');SR.play(AF&&!AF.sh?()=>SR.auto(r,again):0)}}
   // 主を倒したあとの、師匠の声と会得は、つぎのボタンを押してから。神器を初めて手に入れた時は、そのまま次の戦いへ（師匠の声は、出陣の画面にもどるまで待つ。S.vp に残る）
-  if(win&&!SIM&&!sp&&r.area!==5&&r.area!==11&&stQ())$('#rs').addEventListener('click',e=>{const b=e.target.closest('.gos button');if(!b||b.id==='rtd'||b.id==='rcm'||!stQ()||(b.id==='r1'||b.id==='ra')&&SR.nf(r)&&!owed().length)return;e.stopPropagation();e.preventDefault();sfx('ui');stGo(()=>{show('result');b.click()})},{capture:true,signal:stS()});
+  if(win&&!SIM&&!sp&&r.area!==5&&r.area!==11&&stQ())$('#rs').addEventListener('click',e=>{const b=e.target.closest('.gos button');if(!b||b.id==='rtd'||b.id==='rcm'||/^(rym|ym.)$/.test(b.id)/* 合戦へ行く時は、師匠の声も会得も、支度にもどるまで待つ（S.vp・owed に残る） */||!stQ()||(b.id==='r1'||b.id==='ra')&&SR.nf(r)&&!owed().length)return;e.stopPropagation();e.preventDefault();sfx('ui');stGo(()=>{show('result');b.click()})},{capture:true,signal:stS()});
   if(!re&&win&&!nf&&!TM2()&&!S.tq2&&gainReady())setTimeout(()=>{if(scr==='result'&&!S.tq2&&$('#dt').hidden&&$('#pro').hidden&&$('#vo').hidden){S.tq2=1;S.tq1=1;save();eqTip()}},2600); // はじめて勝った時に1回だけ、着替えを教える（師匠の声や会得の下にかくれる時は出さず、次に勝った時に）
-  $('#r1').onclick=()=>{sfx('ui');G2?tale():KT?KADO.pop(KT):R1?(SR.tal(),RB.go(...R1)):fwd?to():ag()};if($('#ra'))$('#ra').onclick=()=>{sfx('ui');ag()};if($('#r2'))$('#r2').onclick=()=>home('eq');$('#r3').onclick=()=>home();
-  if($('#rhg'))$('#rhg').onclick=()=>{delete S.hg;save();location.href='gassen.html'+(TM?'?test':'')};$('#rdt').onclick=()=>{sfx('ui');SR.det(r,win,again,nf||ful?P:null)};SR.bind($('#rs'),again,r)},
+  YM.bindA($('#rs'));if($('#rym'))YM.bind(nf);if($('#r1'))$('#r1').onclick=()=>{sfx('ui');G2?tale():KT?KADO.pop(KT):R1?(SR.tal(),RB.go(...R1)):fwd?to():ag()};if($('#ra'))$('#ra').onclick=()=>{sfx('ui');ag()};if($('#r2'))$('#r2').onclick=()=>home('eq');if($('#r3'))$('#r3').onclick=()=>home();
+  $('#rdt').onclick=()=>{sfx('ui');SR.det(r,win,again,nf||ful?P:null)};SR.bind($('#rs'),again,r)},
 
  /* 今週の大物・今月の主の戦果。o＝{h,s,rh/rw 報酬, nx 次の段(-1なら無い), nt [大きく,小さく], go(t), t, pg もどる画面, pn その名前} */
  big(r,win,RV,o){SR.end();const again=()=>SR.big(r,win,RV,Object.assign(o,{re:1}));
@@ -169,7 +171,7 @@ const SR={
  lose(r){const a=r.area,d=r.dg,om=r.om,o=(S.rvl||{})[rvK(a,d)]||{n:1,left:100},b=B[bKey(r)],boss=!!r.boss,K1=KR.on(a,d)&&d<6&&!om,bf=boss&&!om&&RB.ok(a,d),
    go=()=>{SR.tal();om?om.mo?moGo(om.t,1):omGo(om.t,1):RB.go(a,d,K1?!bf:0)},back=()=>{if(om){home();(om.mo?moPop:omPop)();return}S.area=a;S.dg=d;home()};
   const view=()=>{const v=kmNow(a,d),W=SR.why(r,v),own=K1?KR.L(a).filter(j=>KR.has(j)&&!KR.worn(j)):[],C=K1?KR.cand(a):[],worn=K1&&KR.L(a).some(j=>KR.worn(j)),H=K1?[]:SR.ways(r,v),far=boss&&Math.min(o.left,o.best||100)>30,near=boss&&(o.left<=35||K1&&KR.fx(a,d,v)>=1.04),keep=om?1:0,Q=SR.best(a,d,keep),
-    ow=own[0]&&!worn?MQ.sgJ(a,d,own[0]):null,HN=K1&&!own.length&&C.length&&(o.n>=3&&far||!near&&!worn),sg=ow||HN?ow:MQ.sg(a,d),tip=(W.n||W.s).replace(/^つぎは　/,'');if(sg)sg.keep=keep;
+    ow=own[0]&&!worn?MQ.sgJ(a,d,own[0]):null,HN=K1&&!YM.at(a)/* 合戦のための狩りの間は、ほかの神器へ誘わない */&&!own.length&&C.length&&(o.n>=3&&far||!near&&!worn),sg=ow||HN?ow:MQ.sg(a,d),tip=(W.n||W.s).replace(/^つぎは　/,'');if(sg)sg.keep=keep;
    /* 次に試すこと（t）は、いつも「負けたわけ」への答え。装備・狩りの話は、ボタンの中だけで言う。
       E＝装備か狩りの手（1つだけ）。主役にするのは、わけが「押す力が足りない」の時（pw）か、よく効く神器がある・押す力が力くらべに届かない（KMTH）まま何度も負けた時。押す力が足りているのに弾き足りなかった時は、装備を主役にしない。兜や鎧の枠が空いたままで、押す力が1.5倍より伸びる時も主役（枠が空いているのは、だれが見ても分かるわけ）。それ以外は、今の装備で再戦が主役で、E はその下 */
    const pw=W.k==='km'&&W.y==='gear',ra=q=>(q/Math.max(.01,v)).toFixed(1),t=tip,re={h:SR.cta('r1','今の装備で再戦',bf?'主の前から、すぐ始まる':''),s:`<button id="r0" class="rsg"><b>今の装備で再戦</b>${bf?'<small>主の前から、すぐ始まる</small>':''}</button>`,f:go},
@@ -181,8 +183,8 @@ const SR={
    const M=E&&E.big?E:Object.assign(re,{re:1}),N=E?E.big?re:E:null;
    const kei=M.re&&W.k==='mk'&&KEI.can('dodge');
    $('#rs').innerHTML=SR.lz({g:a,b:bKey(r),s:`${om?`<u>${omTt(om)}</u>　`:''}<u>${b.n}</u>　<u>${o.n}度目の負け</u>`,h:boss?`あと <b>${o.left}%</b>`:'主まで、届かず',p:SR.left(r,false)||(boss&&o.left<=35?'あと少しだった。':''),W,n:t,nb:kei?'<button id="rkk">見切りを、稽古する</button>':'',d:`<button id="rmo" class="srd"><span>ほかの手</span><small>${M.re?'神器・装備':'戦い方・神器'}</small><i class="ar"></i></button>${r.loot.length||LV()>r.lv0?SR.dl(r):''}`,
-    acts:M.h+(N?N.s:'')+SR.row([['r2','装備'],['r3',om?om.mo?'今月の主へ':'大物の画面へ':'出陣画面へ']])});
-   if(sg)MQ.bind($('#rs'),sg,go);if($('#r1'))$('#r1').onclick=()=>{sfx('ui');M.f()};if($('#r0'))$('#r0').onclick=()=>{sfx('ui');N.f()};if($('#rkk'))$('#rkk').onclick=()=>{sfx('ui');KEI.run('dodge',()=>{show('result')},1)};
+    acts:M.h+(N?N.s:'')+(y=>y&&y.a===a&&!om?YM.acts(y,YM.got(y)?1:0):'')(YM.y())+SR.row([['r2','装備'],['r3',om?om.mo?'今月の主へ':'大物の画面へ':'出陣画面へ']])});
+   YM.bindA($('#rs'));if(sg)MQ.bind($('#rs'),sg,go);if($('#r1'))$('#r1').onclick=()=>{sfx('ui');M.f()};if($('#r0'))$('#r0').onclick=()=>{sfx('ui');N.f()};if($('#rkk'))$('#rkk').onclick=()=>{sfx('ui');KEI.run('dodge',()=>{show('result')},1)};
    $('#r2').onclick=()=>{if(!om){S.area=a;S.dg=d}home('eq')};$('#r3').onclick=back;if($('#rdt'))$('#rdt').onclick=()=>{sfx('ui');SR.det(r,false,view)};$('#rmo').onclick=()=>{sfx('ui');SR.more(r,{W,own,C,H,Q,v,go,view,keep,sg})}};
   view()},
  // ほかの手：戦い方・効く神器・強くなる手

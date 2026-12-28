@@ -10,7 +10,7 @@ const SD={
  // 主の絵の置き方 [横にずらす%, 上から%, 大きさ]。顔・武器が、カイと地の名にかくれない所
  PX:[[0,8,1],[-2,3,1],[-1,2,1],[3,0,.96],[1,1,1.02],[0,6,1],[1,3,1],[0,2,1],[0,2,1],[1,1,1],[0,2,1.02],[0,2,1.02]],
  IC:{map:'<path d="M3 6.5 10 4l8 3 7-2.6v17.2L18 24l-8-3-7 2.6z"/><path d="M10 4v17M18 7v17"/>',eq:'<path d="M23.5 4.5 11 17M4 24l4.2-4.2"/><path d="m7.6 15.4 5 5M23.5 4.5l-1.6 5.2-9.6 9.6-3.6-3.6 9.6-9.6z"/>',ke:'<path d="M3 6.4c7 1.9 15 1.9 22 0M5 11h18M8.6 7.6 7.4 24M19.4 7.6 20.6 24M14 7.8V11"/>',bk:'<path d="M17 5 8 14l9 9"/>',mn:'<path d="M4 7h20M4 14h20M4 21h20"/>'},
- ic:k=>`<svg viewBox="0 0 28 28" aria-hidden="true">${SD.IC[k]}</svg>`,
+ ic:k=>k==='gs'?`<img src="${YM.face()}" alt="">`:`<svg viewBox="0 0 28 28" aria-hidden="true">${SD.IC[k]}</svg>`,
  // --- 道中から行くか、主の前から行くか（主に負けた後だけ、えらべる）---
  // 約束の1本を背負った獣が道中にいる地では、はじめから「道中から」（主の前からだと、獣に会えない）
  wy:null,
@@ -24,7 +24,7 @@ const SD={
  // 欠片の進みぐあい。集め始めた主の神器だけ、同じ行の右はしに小さく（0の時と、もう持っていて狙っていない時は出さない）
  fg(j){const n=S.frag[j]||0;if(!n||!where(j).boss||hvJ(j)&&S.aim!==j)return'';return n>=FRAG?'<small class="fgr full">欠片が、そろった</small>':`<small class="fgr"><u><s style="width:${n/FRAG*100}%"></s></u>欠片 ${n}/${FRAG}</small>`},
  // --- 知らせの1行。0か1つ ---
- nt(st,kt){const a=S.area,n=KADO.nx();if(n){const t=KADO.ti(n);return{k:'kd',h:`<small>${KADO.nm(n)}</small><b>「${t.n}」</b>${KADO.locks(n-1)}`,f:()=>KADO.pop(n)}}
+ nt(st,kt){const ym=YM.nt();if(ym)return ym;const a=S.area,n=KADO.nx();if(n){const t=KADO.ti(n);return{k:'kd',h:`<small>${KADO.nm(n)}</small><b>「${t.n}」</b>${KADO.locks(n-1)}`,f:()=>KADO.pop(n)}}
   if(!kt||kt[0]!=='強敵')return null;const gm=a>5?Math.round(Math.min(2,st.gm)*100):100;
   if(gainReady())return{k:'wn',h:'<b>手ごわい相手</b><small>もっと強い装備がある</small>',f:()=>SD.tab('eq')};
   if(gm<100)return{k:'wn',h:`<b>神格が、足りない</b><small>神への傷 いま${gm}%</small>`,f:shinPop};
@@ -45,8 +45,8 @@ const SD={
   const s=$('#scn');let sx=null;s.onpointerdown=e=>sx=e.clientX;s.onpointerup=e=>{if(sx!==null&&Math.abs(e.clientX-sx)>60){const n=S.area+(e.clientX<sx?1:-1);if(n>=0&&n<12&&(n>5)===(S.area>5)&&unlocked(n))SD.at(n)}sx=null}},
  at(n){if(n===S.area)return;sfx('ui');goTo(n);save();render()},
  // ===== 下の帯：出陣の画面では3つ。ほかの画面では「もどる」と「メニュー」 =====
- nav(){const h=tab==='home',ke=[0,1,2,3,4,5].some(RB.can),L=h?[['map','狩場',SD.dotA(),SD.map],['eq','装備',SD.dotE(),()=>SD.tab('eq')],['ke','稽古',ke&&SD.dotK(),SD.keiko]]:[['bk','出陣の支度へ',0,()=>{if(tab==='eq')S.inv.forEach(i=>delete i.nw);SD.tab('home')}],['mn','メニュー',SD.dotM(),()=>menu()]];
-  const o=$('#nav');o.className=h?'n3':'n2';o.style.gridTemplateColumns='';o.innerHTML=L.map(([k,n,dt])=>`<button data-t="${k}">${SD.ic(k)}<span>${n}</span>${dt?'<i class="dot" aria-label="新しい知らせ"></i>':''}</button>`).join('');
+ nav(){const h=tab==='home',ke=[0,1,2,3,4,5].some(RB.can),L=h?[['map','狩場',SD.dotA(),SD.map],['eq','装備',SD.dotE(),()=>SD.tab('eq')],['ke','稽古',ke&&SD.dotK(),SD.keiko],...YM.on()?[['gs','合戦',0,()=>YM.enter()]]:[]]:[['bk','出陣の支度へ',0,()=>{if(tab==='eq')S.inv.forEach(i=>delete i.nw);SD.tab('home')}],['mn','メニュー',SD.dotM(),()=>menu()]];
+  const o=$('#nav');o.className=h?L.length>3?'n4':'n3':'n2';o.style.gridTemplateColumns='';o.innerHTML=L.map(([k,n,dt])=>`<button data-t="${k}">${SD.ic(k)}<span>${n}</span>${dt?'<i class="dot" aria-label="新しい知らせ"></i>':''}</button>`).join('');
   o.querySelectorAll('button').forEach((e,i)=>e.onclick=()=>{sfx('ui');L[i][3]()})},
  // 点を付ける時（いつも付いていると、だれも見なくなる。今ならできる事が新しくある時だけ。理由は、開いた先で見せる）
  big:q=>q.B.v>q.A.v*1.25||q.B.h>q.A.h*1.25, // 着替えると、押す力か体力が2割5分より上がる
@@ -72,15 +72,15 @@ const SD={
   o.querySelectorAll('[data-c]').forEach(e=>e.onclick=()=>{sfx('ui');SD.mapD(+e.dataset.c)});o.querySelectorAll('[data-d]').forEach(e=>e.onclick=()=>{sfx('ui');S.dg=DGP[S.area]=+e.dataset.d;re()});o.querySelectorAll('[data-y]').forEach(e=>e.onclick=()=>{sfx('ui');SD.wy=[SD.wk(),+e.dataset.y];re()});
   o.querySelectorAll('[data-a]').forEach(e=>e.onclick=()=>{const n=+e.dataset.a;$('#dt').hidden=true;if(n===S.area){sfx('ui');render()}else SD.at(n)})},
  // ===== 稽古：手合わせ・師匠の試練・門の試練・三連の稽古 =====
+ ato:()=>WAZA.filter(v=>S.waza[v.k]&&KEI.can(v.k)&&!(S.kei||{})[v.k]),
  keiko(){const te=[0,1,2,3,4,5].filter(RB.can),n=TEA.nw(),tr=S.te||{},w=Object.keys(tr).filter(k=>tr[k].m&1).length,L=[
+   // 会得した時に「あとで」にした技（第12版）。師匠が1手ずつ教える、はじめの稽古をここから始められる
+   ...SD.ato().map(v=>['w:'+v.k,true,'m2','「'+v.n+'」を試す','師匠が、1手ずつ教える','まだ','']),
    ['f',te.length>0,'b'+(te.length?te.includes(S.area)?S.area:te[te.length-1]:0),'自由手合わせ','いまの神器で挑む。負けても、減らない',te.length?`勝った相手 ${w}`:'','「宵の竹林」の主を討つと、ひらく'],
    ['s',te.length>0,'b0','師匠の試練','力も刀も同じ条件。うでだけの勝負',te.length?`星 ${SIS.sum()} / 18`:'','「宵の竹林」の主を討つと、ひらく'],
    ['r',RD.any(),'b5','門の試練','第一章のおわりの試練に、もう一度','','門の錠を外すと、ひらく'],
    ['t',KEI.met()&&!!KEI.T.tri,'h3','三連の稽古','三つ見切って、最後の一太刀','','狼の「三連の一閃」に出会うと、ひらく']];
   const o=pop(`<h2 class="ph">稽古</h2><div class="sda">${L.map(([k,ok,im,t,s,e,no])=>`<button class="sdr" data-k="${k}" ${ok?'':'disabled'}><img src="art/${im}.webp" class="${ok?'':'q'}" alt=""><span><b>${t}${ok&&n===k?'<i class="nw">新しい</i>':''}</b><small>${ok?s:no}</small></span>${ok&&e?`<em>${e}</em>`:''}${ok?'<i class="ar"></i>':''}</button>`).join('')}</div>`);o.firstChild.classList.add('sdf');
-  o.querySelectorAll('[data-k]').forEach(e=>e.onclick=()=>{sfx('ui');const k=e.dataset.k;if(k==='t'){o.hidden=true;return KEI.run('tri',()=>{home();SD.keiko()},1,{back:'もどる'})}TEA.pop(k,k==='r'?null:S.area<6?S.area:null)})},
- // ===== メニュー（tt＝タイトルから）=====
- // おまけ：神器合戦。記録は別のまま、前の続きから始まる
- omake(){const C=gsClr(),n=Object.keys(C).filter(k=>/^\d+-\d$/.test(k)).length,m=Object.keys(C).filter(k=>/^真/.test(k)).length,o=pop(`<h2 class="ph">おまけ</h2><div class="sdo ${YF()?'yf':''}"><img src="art/${YF()?'yuru/':''}n_bgreat.webp" alt=""><div><small>カイの夢</small><h3>神器合戦</h3><p>仲間を出して、城を守る。</p></div></div><p class="lead">${n?`第一章 <b>${n}</b> / 48${m?`　第二章 <b>${m}</b> / 48`:''}<br>前の続きから、遊べる。`:'<u>本編とは別の遊び。</u><u>遊ばなくても、</u><u>本編はぜんぶ進められる。</u>'}</p><div class="row"><button class="pri" id="omg">${n?'続きから遊ぶ':'遊んでみる'}</button></div>`);
-  o.firstChild.classList.add('sdf');$('#omg').onclick=()=>{sfx('ui');S.lm='gs';save();location.href='gassen.html'+(TM?'?test':'')}},
+  o.querySelectorAll('[data-k]').forEach(e=>e.onclick=()=>{sfx('ui');const k=e.dataset.k;if(k[1]===':'){o.hidden=true;return KEI.run(k.slice(2),()=>{home();SD.keiko()})}if(k==='t'){o.hidden=true;return KEI.run('tri',()=>{home();SD.keiko()},1,{back:'もどる'})}TEA.pop(k,k==='r'?null:S.area<6?S.area:null)})},
+
 };

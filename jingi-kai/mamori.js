@@ -17,9 +17,11 @@ const KG=window.KG={stale:0,nosave:0,back:null,lost:0,list,prog,
  get opt(){if(!KG._o){let o=null;try{o=JSON.parse(get('jingi.opt'))}catch(e){}if(!o){let mu=0;try{const t=rd(get(MK));mu=t&&(t.mute||t.gs&&t.gs.mute)}catch(e){}o={m:mu?0:2,s:mu?0:2,c:window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches?1:0}}KG._o=o}return KG._o},
  vol:k=>[0,.4,1][KG.opt[k]]??1,on:[],calm:()=>!!KG.opt.c,
  ver:()=>{const d=new Date(D.lastModified);return isNaN(d)?'':`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`},
- errs:()=>{try{return JSON.parse(get(ER))||[]}catch(e){return []}},home:()=>ui(homeHow),ask:(h,p,b)=>say(h,p,b)};
+ errs:()=>{try{return JSON.parse(get(ER))||[]}catch(e){return []}},home:()=>ui(homeHow),ask:(h,p,b)=>say(h,p,b),
+ // 戦いの中の押し所。強くなぞった直後の軽いタップは、ブラウザが click にしない事がある。その時だけ、指を離した知らせで動かす（click が来れば click で1回だけ）
+ tap(e,f){let d=0,t=0;e.onpointerdown=()=>{d=1};e.onpointercancel=e.onpointerleave=()=>{d=0};e.onpointerup=()=>{if(!d)return;d=0;clearTimeout(t);t=setTimeout(()=>{t=0;f()},90)};e.onclick=q=>{if(t){clearTimeout(t);t=0}else if(q&&q.detail)return;f()}}};
 const ui=f=>D.body?f():D.addEventListener('DOMContentLoaded',f);
-function say(h,p,bs,cls){const o=D.createElement('div');o.className='kgo '+(cls||'');o.setAttribute('role','dialog');o.innerHTML='<div><h2></h2><p></p><nav></nav></div>';o.querySelector('h2').textContent=h;const q=o.querySelector('p');p.split('\n').forEach((l,i)=>{if(i)q.append(D.createElement('br'));q.append(l)});
+function say(h,p,bs,cls){const o=D.createElement('div');o.className='kgo '+(cls||'');o.setAttribute('role','dialog');o.innerHTML='<div><h2></h2><p></p><nav></nav></div>';o.querySelector('h2').textContent=h;const q=o.querySelector('p');p.split('\n').forEach((l,i)=>{if(i)q.append(D.createElement('br'));if(l[0]==='*'){/* 頭の * は、太い字の1行（残高など） */const b=D.createElement('b');b.textContent=l.slice(1);q.append(b)}else q.append(l)});
  for(const [t,f] of bs){const b=D.createElement('button');b.textContent=t;b.onclick=()=>{o.remove();f&&f()};o.querySelector('nav').append(b)}D.body.append(o);return o}
 function homeHow(){say('記録を消えにくくする','iPhoneのSafariは、7日間開かなかったページの記録を消すことがあります。ホーム画面に置いて、そこから遊ぶと消えにくくなります。\n\n① 下の「共有」（四角から上向きの矢印）を押す\n② 「ホーム画面に追加」を押す\n③ これからは、ホーム画面のカイの絵から開く\n\nもう遊び始めている時は、先にメニューの「記録を別の端末へ移す」で文字を出しておき、ホーム画面から開いて貼りつけてください。',[['わかった']])}
 // 設定：本編のメニューと合戦の♪の、どちらからも同じものを開く

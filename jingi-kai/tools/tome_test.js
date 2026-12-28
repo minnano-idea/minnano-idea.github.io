@@ -1,0 +1,12 @@
+// とどめの名前：加護だけ／神器だけ／覚醒4／両方／遅れて当たる／戦いの状態が消えた後。node tome.js ポート
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:393,height:852}});const er=[];p.on('pageerror',e=>er.push(e.message));
+await p.goto(`http://localhost:${process.argv[2]}/jingi-kai/index.html`);await p.waitForFunction(()=>window.__J&&__J.S);
+const r=await p.evaluate(()=>{const J=__J,out=[],JD=Object.keys(J.JEL||{});const S=J.S;S.lv=S.hi=30;S.clear=[4,4,4,4,4,4];J.SIM=true;
+ const BOONS=J.openBoon?null:null;const slotOf=i=>i.k||i.s;
+ const run=(eqs,boon,by,late,aw)=>{S.inv=S.inv.filter(i=>!i._t);const eq={};for(const j of eqs){const it=J.makeItem(30,4,{j});it._t=1;if(aw)it.aw=aw;S.inv.push(it);eq[it.k||it.s]=it.id}S.eq=eq;J.start(0,1);const g=J.g;g.boon=boon;g.st=J.calc(S.eq,boon);g.en=[];g.wave=3;for(let i=0;i<900&&!g.boss;i++){g.p.inv=9;g.wave=3;g.en=[];J.step(1/60)}for(let i=0;i<120;i++){g.p.inv=9;J.step(1/60)}const e=g.boss;if(!e)return'主なし';e.hp=1;const hit=()=>{const o=g.by;g.by=by;try{J.HB.hitB(e,1e12,0);if(!e.dead){e.hp=0;J.HB.hitB(e,1e12,0)}}finally{g.by=o}};if(late){for(let q=0;q<30;q++)g.later.push({by,t:.2+q*.1,f:()=>{if(!e.dead){e.gd=0;g.kmW=1;e.p2=1;e.hp=1;J.HB.hitB(e,1e12,0)}}});g.p.inv=9;for(let i=0;i<240&&!e.dead;i++)J.step(1/60)}else hit();const s=J.TG.snap(g);const g0=g.finN;return{by:g.finBy,nm:g.finN,say:J.TG.by(s.fin,s.finN)}};
+ {const a=run([],{clone:1},'j:kage');const gs=J.g,s0=J.TG.snap(gs);run([],{},'w:dash');out.push(['加護・次の戦いに入った後',{by:s0.fin,say:J.TG.by(s0.fin,s0.finN)}])}const P=[['kage','clone'],['homura','blast']];
+ const pw=j=>{const it=J.makeItem(30,4,{j});return it.pw||(window.J_&&J_[j].pw)};
+ out.push(['加護だけ',run([],{clone:1},'j:kage')]);out.push(['加護だけ・遅れて',run([],{clone:1},'j:kage',1)]);out.push(['神器だけ',run(['kage'],{},'j:kage')]);out.push(['神器・覚醒4',run(['kage'],{},'j:kage',0,4)]);out.push(['両方',run(['kage'],{clone:1},'j:kage')]);out.push(['どちらも無い',run([],{},'j:kage')]);out.push(['焔喰・遅れて',run(['homura'],{},'j:homura',1)]);out.push(['合体技',run(['homura','kage'],{},'c:kageen')]);out.push(['ふつうの太刀',run([],{},'w:dash')]);out.push(['見切り',run(['homura'],{},'w:dodge')]);
+ // 加護ぜんぶ：同じ力の神器を持っていない時、神器の名前を言わない
+ const bad=[];const nmAll={};for(const j of JD)nmAll[j]=J.makeItem(30,4,{j}).n;return{out,JD:JD.length}});
+for(const [k,v] of r.out)console.log(k.padEnd(12,'　'),JSON.stringify(v));console.log('神器',r.JD,'エラー',er);await b.close()})();

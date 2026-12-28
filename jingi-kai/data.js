@@ -134,6 +134,8 @@ const A=[
   {n:'逆さ鏡の宮',kj:'鏡',e:[22,21,20],lv:172,weak:3,c:'#141430',a:'#d8c8ff',t:''},
   {n:'日輪の座',kj:'日',e:[23,22,16],lv:178,weak:2,c:'#4a1410',a:'#ffc04a',t:''}];
 const CHN=['獣の国','神の庭'];
+// 神器を落とす相手：主か、小さい敵か。un(i)＝その狩場が開いているか。本編の where と、合戦の「本編で仲間にできる」が、同じ物を見る
+const SHR=[.58,.24,.18],whereOn=(j,un)=>{const b=B.findIndex(x=>x.j===j);if(b>=0)return{boss:1,a:b,n:B[b].n0||B[b].n};const e=E.findIndex(x=>x.j===j);let a=-1,k=0;A.forEach((x,i)=>{const q=x.e.indexOf(e);if(q<0)return;const v=SHR[q]*(un(i)?1:.01);if(v>k){k=v;a=i}});return a<0?null:{a,n:E[e].n0||E[e].n,e}};
 /* 第二章と危険度6から先で落ちる「天」の装備 */
 const TN={katana:'天羽々斬',great:'布都御魂',twin:'天狭霧',spear:'天沼矛',scythe:'月読鎌',fuda:'天照札',h:'天帝の兜',b:'天衣の鎧',f:'雲踏み',c:'八尺瓊勾玉'};
 /* 戦いの途中で選ぶ「加護」 */
