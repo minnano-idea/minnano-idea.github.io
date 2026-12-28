@@ -6,7 +6,7 @@
      神器を持っている人＝その神器が仲間に変わる絵（intro）。まだ1つも持っていない人（はじめは欠片だけ）＝いま戦える子と、これから仲間になる子の絵（yet。第13版）
    ・遊んだ事のある人は、1回押せば準備の画面へ
    ・ここに置く言葉（NAKAMA）は、合戦の仲間（gassen.js の U・rolOf）と同じ役割にする。tools/yume_test.js で突き合わせる
-   合戦から狩りに来た時の行き先は S.ym に1つだけ：{j 神器, s 節, t 編成の枠, a 狩場, d 危険度, o{a,d,aim} もともと選んでいた物, ts 決めた時}
+   合戦から狩りに来た時の行き先は S.ym に1つだけ：{j 神器, s 節, t 編成の枠, k 出発した時に使えた仲間（合戦の記録がまだ無い人だけ）, a 狩場, d 危険度, o{a,d,aim} もともと選んでいた物, ts 決めた時}
      決めた時（YM.start）だけ書く。もどる・やめる・2日たつ、のどれかで消える。もともとの選択に戻すのは、その後で自分で選び直していない時だけ（YM.end） */
 const NAKAMA={homura:['atk','火をまとう斬り手'],setsu:['aid','凍らせて止める助っ人'],naru:['big','雷を落とす大物'],ryu:['big','一直線に貫く大物'],kuro:['big','月で刈りとる大物'],hoshi:['far','遠くから札を撃つ子'],senri:['atk','いちばん速い斬り手'],tama:['far','霊に強い、遠くの撃ち手'],fukai:['wall','倒れない壁'],koori:['aid','まわりを凍らせる助っ人'],kagami:['aid','霊に強い助っ人'],kara:['far','矢を撃ちつづける子'],raishin:['far','鉄も砕く撃ち手'],hgoromo:['wall','燃える壁'],funka:['big','地面を噴火させる大物'],kage:['atk','影と2体で出る斬り手'],shura:['big','追いこまれるほど強い大物'],fukujin:['aid','だんごをふやす助っ人'],shio:['far','大波を呼ぶ撃ち手'],kaze:['aid','竜巻で遅くする助っ人'],ibara:['aid','茨で返す助っ人'],gasha:['big','大きな拳の大物'],yata:['big','最前線へ跳ぶ大物'],hi:['big','太陽で焼く大物'],mumei:['big','どの敵にも強い大物'],tetsu1:['big','鉄を砕く大物'],tetsu2:['far','鉄に強い撃ち手'],haya:['atk','雷の速さの斬り手']};
 const YM={
@@ -34,10 +34,10 @@ const YM={
  next(){const ok=j=>NAKAMA[j]&&J[j]&&j!=='mumei'&&!J[j].ev&&!J[j].mo&&(!J[j].ch||ch2())&&!hvJ(j)&&(w=>!w.any&&unlocked(w.a))(where(j)),f=j=>S.frag[j]||0,L=Object.keys(NAKAMA).filter(ok);return S.aim&&ok(S.aim)?S.aim:L.sort((a,b)=>f(b)-f(a)||(b===B[0].j)-(a===B[0].j))[0]||null},
  pips:n=>`<p class="ymf" aria-hidden="true">${Array.from({length:FRAG},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</p>`, // 欠片を、数えられる粒で
  yet(){const j=YM.next(),n=j?sn(j):'',w=j&&where(j),fr=j?Math.min(FRAG,S.frag[j]||0):0,ful=j&&w.boss&&fr>=FRAG,c=j&&EL[JEL[j]]?EL[JEL[j]].c:'#ff8a3a',T=YM.FR.map(x=>x[1]).join('と'),
-   o=popK(`<small class="yms">カイの夢　${YM.N}</small><h2><u>${T}で、</u><u>もう戦える</u></h2>
+   o=popK(`<small class="yms">カイの夢　${YM.N}</small><h2><u>${T}で、</u><u>もう戦える</u></h2><p class="ymp"><u>仲間を呼んで、城を守ろう。</u><u>カイは、なぞって助太刀！</u></p>
   <div class="ymy"><div class="ymt">${YM.FR.map(([k,t])=>`<figure><img src="${YM.im(k)}" alt=""><figcaption>${t}</figcaption></figure>`).join('')}</div>
   ${j?`<div class="ymz" style="--c:${c}"><em>未加入</em><div><img class="z1" src="${iicon({j})}" alt=""><i>→</i><img class="z2" src="${YM.im(j)}" alt=""></div><b>${n}</b>${w.boss?`<small>${ful?'欠片が、そろっている！':`欠片　<strong>${fr}/${FRAG}</strong>`}</small>${YM.pips(fr)}<p>${ful?'<u>よみがえらせると、</u><u>この子も仲間に</u>':'<u>欠片がそろうと、</u><u>この子も仲間に</u>'}</p>`:`<p><u>${A[w.a].n}の${w.n}が落とす。</u><u>手に入れると、この子も仲間に</u></p>`}</div>`:''}</div>
-  ${ful?`<button class="cta" data-ex="${j}"><b>${n}を、よみがえらせる</b></button><button class="rsg" id="ymg"><b>${T}で出陣準備へ</b></button>`:`<button class="cta" id="ymg"><b>${T}で出陣準備へ</b></button>${j?`<button class="rsg" id="ymh"><b>${n}を狩りに行く</b><small>${A[w.a].n}　${w.n}</small></button>`:''}`}<button class="txt" id="ymc">閉じる</button>`);
+  ${ful?`<button class="cta" data-ex="${j}"><b>${n}を、よみがえらせる</b></button><button class="rsg" id="ymg"><b>${T}で出陣準備へ</b></button>`:`<button class="cta" id="ymg"><b>${T}で出陣準備へ</b></button>${j?`<button class="rsg" id="ymh"><b>${n}を狩りに行く</b><small>${A[w.a].n}　${w.n}</small></button>`:''}`}<p class="ymq"><u>準備だけなら、気力は使わない。</u><u>いつでも本編へ戻れる</u></p><button class="txt" id="ymc">閉じる</button>`);
   o.firstChild.classList.add('ymn0');$('#ymg').onclick=()=>{sfx('ui');YM.go({j,fi:1})};$('#ymc').onclick=()=>{sfx('ui');o.hidden=true;if(scr==='menu')render()};
   if($('#ymh'))$('#ymh').onclick=()=>{sfx('ui');o.hidden=true;if(YM.start(j,null,null))home()};
   exB(o,()=>{o.hidden=true;if(scr==='menu')render();YM.intro(j)});return o}, // よみがえらせたら、そのまま「仲間に変わる」紹介へ
@@ -52,16 +52,21 @@ const YM={
  st:y=>/^[\d真]/.test(y.s||'')?'合戦'+y.s:'合戦',
  got:y=>!!hvJ(y.j)&&!y.h0,
  // 決めた時だけ、狙いと狩場を変える
- start(j,s,t){const w=where(j);if(!J[j]||w.any||!unlocked(w.a)||hvJ(j))return false;const p=YM.y(),k=p&&p.o&&S.area===p.a&&S.dg===p.d,/* 狩りの途中でもう一度来た時は、いちばんはじめに選んでいた物を引きつぐ */o={a:k?p.o.a:S.area,d:k?p.o.d:S.dg,aim:(p&&p.o&&S.aim===p.j?p.o.aim:S.aim)||null};goTo(w.a);S.aim=j;SD.wy=null;S.ym={j,s:s||null,t:t==null?null:+t,a:w.a,d:S.dg,o,ts:Date.now()};save();return true},
+ start(j,s,t){const w=where(j);if(!J[j]||w.any||!unlocked(w.a)||hvJ(j))return false;const p=YM.y(),k=p&&p.o&&S.area===p.a&&S.dg===p.d,/* 狩りの途中でもう一度来た時は、いちばんはじめに選んでいた物を引きつぐ */o={a:k?p.o.a:S.area,d:k?p.o.d:S.dg,aim:(p&&p.o&&S.aim===p.j?p.o.aim:S.aim)||null};goTo(w.a);S.aim=j;SD.wy=null;const G=YM.gs(),nw=!G.team;S.ym={j,s:s||null,t:t==null?nw?null:G.ts||0:+t,k:nw?YM.now():null,a:w.a,d:S.dg,o,ts:Date.now()};save();return true},
+ // いま合戦で使える仲間（はじめの2体＋手に入れた事のある神器）。合戦を開いた事のない人は、これが最初の編成になる
+ now:()=>[...YM.FR.map(x=>x[0]),...Object.keys(NAKAMA).filter(j=>hvJ(j)||S.jdex[j])],
  end(){const y=S.ym;delete S.ym;if(y&&y.o){if(S.area===y.a&&S.dg===y.d&&unlocked(y.o.a)){S.area=y.o.a;S.dg=clamp(y.o.d,1,mxD(y.o.a))}if(S.aim===y.j){if(y.o.aim&&J[y.o.aim]&&!hvJ(y.o.aim))S.aim=y.o.aim;else delete S.aim}}save()},
  // add：連れて帰る（準備の画面で、編成に入れる）
- back(add){const y=YM.y();if(!y)return;const q={st:y.s,tm:y.t,j:y.j};if(add)q.add=1;YM.end();YM.go(q)},
- acts(y,big){const n=sn(y.j),to=/^[\d真]/.test(y.s||'')?y.s:'',T=/^(奇|お題)/.test(y.s||'')?null:YM.gs().team||[];return big?SR.cta('ymA',`${n}を加えて${to?to+'の':''}準備へ`,!T||!T.length?'編成は、準備の画面で決める':T.includes(YM.uk(y.j))?'もう、編成にいる':T.length>9?'いっぱい（10体）。入れ替える子をえらぶ':`いまの${T.length}体に、加わる`,'気力は、出陣するまで使わない')+`<button id="ymB" class="rsg"><b>編成を変えずに戻る</b></button>`:`<button id="ymB" class="rsg"><b>${YM.st(y)}にもどる</b><small>${n}は、まだ</small></button>`},
+ back(add){const y=YM.y();if(!y)return;const q={st:y.s,tm:y.t,j:y.j,tk:y.k&&y.k.length?y.k.join('.'):null};if(add)q.add=1;YM.end();YM.go(q)},
+ /* 狩りのあとの2つの道。どちらも、押したあとの編成を先に言う：加える＝いまの編成＋その子／変えない＝その子は控え */
+ tm(y){if(/^(奇|お題)/.test(y.s||''))return null;const G=YM.gs(),T=G.team?y.t!=null&&(G.teams||[])[y.t]&&G.teams[y.t].length?G.teams[y.t]:G.team:y.k;return T&&T.length?T:null},
+ nms(T){const f=k=>(YM.FR.find(x=>x[0]===k)||[])[1]||(NAKAMA[k]?sn(k):null);return T.length<4&&T.every(f)?`${T.map(f).join('・')}の${T.length}体`:`${T.length}体`},
+ acts(y,big){const n=sn(y.j),to=/^[\d真]/.test(y.s||'')?y.s:'',T=YM.tm(y),in_=T&&T.includes(YM.uk(y.j));return big?SR.cta('ymA',`${n}を加えて${to?to+'の':''}準備へ`,!T?'編成は、準備の画面で決める':in_?'もう、編成にいる':T.length>9?'いっぱい（10体）。入れ替える子をえらぶ':YM.nms([...T,YM.uk(y.j)])+'になる')+`<button id="ymB" class="rsg"><b>編成を変えずに戻る</b>${T&&!in_?`<small>${YM.nms(T)}のまま。${n}は控え</small>`:''}</button><p class="ymq">気力は、出陣するまで使わない</p>`:`<button id="ymB" class="rsg"><b>${YM.st(y)}にもどる</b><small>${n}は、まだ</small></button>`},
  uk:j=>j, // 仲間の番号は、神器の番号と同じ（tools/yume_test.js で確かめる）
  bindA(o,f){/* 隠れている戦果にも同じ名前のボタンが残るので、渡された窓の中だけで探す */for(const[i,g]of[['#ymA',()=>YM.back(1)],['#ymB',()=>YM.back(0)],['#ymN',()=>{YM.end();f?f():home()}]])(b=>{if(b)b.onclick=()=>{sfx('ui');g()}})(o.querySelector(i))},
  // 支度の画面の1行と、そこから開く窓
  nt(){const y=YM.y();if(!y)return null;const n=sn(y.j);return{k:'ymn',h:YM.got(y)?`<b>${YM.st(y)}に、戻れる</b><small>${n}を手に入れた</small>`:`<b>${n}を狩る</b><small>${YM.st(y)}に、戻れる</small>`,f:YM.sheet}},
- sheet(){const y=YM.y();if(!y)return;const g=YM.got(y),n=sn(y.j),o=pop(`<h2 class="ph">${g?`${n}を、手に入れた`:`${n}を、狩る途中`}</h2><p class="lead">${g?'合戦で、もう仲間になっている。':`${A[y.a].n}の、${where(y.j).n}が落とす。`}</p><div class="gos">${g?YM.acts(y,1):YM.acts(y,0)}<button id="ymN" class="txt">${g?'本編をつづける':'この狩りを、やめる'}</button></div>`);YM.bindA(o,()=>{o.hidden=true;home()});return o},
+ sheet(){const y=YM.y();if(!y)return;const g=YM.got(y),n=sn(y.j),o=pop(`<h2 class="ph">${g?`${n}を、手に入れた`:`${n}を、狩る途中`}</h2><p class="lead">${g?'合戦の仲間になった。編成に加えると、呼べる。':`${A[y.a].n}の、${where(y.j).n}が落とす。`}</p><div class="gos">${g?YM.acts(y,1):YM.acts(y,0)}<button id="ymN" class="txt">${g?'本編をつづける':'この狩りを、やめる'}</button></div>`);YM.bindA(o,()=>{o.hidden=true;home()});return o},
  // 古い道（?hunt= だけで来た時）：何も変えずに、行くかどうかを聞く
  ask(j,s,t){const w=where(j),n=sn(j),d=goDg(w.a),o=pop(`<div class="dh"><img src="${iicon({j})}" class="${S.jdex[j]?'':'dm'}" alt=""><div><small class="lead">${YM.N}のための狩り</small><h2 class="ph">${n}</h2></div></div><p class="ymw"><u>${A[w.a].n}の</u><u><b>${w.n}</b>が落とす。</u>${s?`<br><u>手に入れたら、</u><u>${YM.st({s})}に戻れる。</u>`:''}</p><div class="gos">${SR.cta('ymH','狩りに行く',`${A[w.a].n}　危険度 ${d}`)}<button id="ymX" class="txt">いまは、やめる</button></div>`);
   $('#ymH').onclick=()=>{sfx('ui');o.hidden=true;if(YM.start(j,s,t))home()};$('#ymX').onclick=()=>{sfx('ui');o.hidden=true}},
