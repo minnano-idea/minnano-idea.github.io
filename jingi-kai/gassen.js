@@ -364,11 +364,14 @@ function deploy(k){if(!canDep(k))return false;snd('dep');misAdd('dep',1);const L
 // 負けたとき、その戦いの「出し方」で足りなかったことを1つだけ言う（出し方だけで勝率が8割と4割に分かれるので、ここを教える）
 // 前に負けたときと比べて、良くなった所だけを言う
 function better(s){const o=G.ktb=G.ktb||{},p=o[s.id],now={k:B.kills,t:Math.round(B.t),e:Math.min(99,Math.round(100-B.eb.hp/B.eb.max*100))};const L=[];if(p){if(now.k>p.k)L.push('倒した敵が '+(now.k-p.k)+'体 ふえた');if(now.t>p.t+3)L.push((now.t-p.t)+'秒 長くもちこたえた');if(now.e>p.e)L.push('敵の陣を '+(now.e-p.e)+'% 多くけずった')}o[s.id]=p?{k:Math.max(p.k,now.k),t:Math.max(p.t,now.t),e:Math.max(p.e,now.e)}:now;gSave();return L.length?`<p class="gbet">前より良くなった！<br><b>${L.join('<br>')}</b></p>`:''}
-function playTip(){const r=B.s.rule||{},T=Math.max(1,B.t),wl=B.team.filter(k=>WALLS.includes(k)&&ruleOk(r,k));
+// 第14版：次に本当にできる事だけを言う（編成にいない役割・上限のかまど・使えない奥義・呼べなかった子は、すすめない）
+function playTip(){const r=B.s.rule||{},T=Math.max(1,B.t),wl=B.team.filter(k=>WALLS.includes(k)&&ruleOk(r,k)),okL=B.team.filter(k=>ruleOk(r,k)),nm=okL.length<4?okL.map(nmC).join('と'):'仲間';
+ if((B.wgo||0)>=2&&!B.wst)return '赤い輪の大技を、一度も止められなかった。消える前に、輪をなぞって斬ると止まる';
+ if((B.cdw||0)/T>.2)return (B.sli||0)/B.cdw>.4?`${nm}が、また呼べるまで待つ時間が長かった。その間は、カイが敵をなぞって斬ろう`:`${nm}を、いっぺんに呼ぶと、しばらくだれも呼べない。1体ずつ、間をあけて呼ぼう`;
  if(B.w<=2&&!(r.wmax<=2)&&B.t>15)return `かまどがLv${B.w}のままだった。敵が遠いうちに<span style="white-space:nowrap">2〜3回</span>上げると、仲間をどんどん出せる`;
  if(wl.length&&B.nw/T>.3)return `<i class="tkf"><img src="${iconOf(wl[0])}" alt=""></i>壁がいない間に、押しこまれた。壁を切らさずに出そう`;
- if(!wl.length&&!r.nowall&&!r.minc)return '編成に壁の仲間がいない。敵を止められるのは、青い「壁」の仲間だけ';
- {const L=B.team.filter(k=>rolOf(k)==='big'&&ruleOk(r,k)).sort((a,b)=>U[a].c-U[b].c),k=L.find(k=>!B.log.dep[k])&&!L.some(k=>B.log.dep[k])?L[0]:null;if(k&&B.t>45&&cst(k)<=wCap(Math.min(8,r.wmax||8)))return `<i class="tkf"><img src="${iconOf(k)}" alt=""></i>大物を一度も出せなかった。壁で止めて、だんごを${cst(k)}までためよう`}
+ if(!wl.length&&!r.nowall&&!r.minc)return `編成に「壁」がいない。${ruleOk(r,'bokuto')?'木刀':'「壁」の仲間'}を入れると、敵を止められる`;
+ {const L=B.team.filter(k=>rolOf(k)==='big'&&ruleOk(r,k)).sort((a,b)=>U[a].c-U[b].c),k=L.find(k=>!B.log.dep[k])&&!L.some(k=>B.log.dep[k])?L[0]:null;if(k&&B.t>45&&cst(k)<=wCap(Math.min(8,r.wmax||8)))return `<i class="tkf"><img src="${iconOf(k)}" alt=""></i>大物を一度も出せなかった。${cst(k)>wCap(B.w)?'かまどを上げて':wl.length?'壁で止めて':'敵が遠いうちに'}、だんごを${cst(k)}までためよう`}
  if(!r.nocn&&!B.log.cn&&B.t>B.cnMax+10)return '奥義を一度も使わなかった。光ったら、敵が集まったときに押そう';
  {/* かまどを、その合戦の上限まで上げても、ためられる量より高い子：敵を倒した分は、上限をこえてたまる */const cp=wTop(),k=B.team.filter(k=>ruleOk(r,k)&&cst(k)>cp&&cst(k)<=cp*1.5&&!B.log.dep[k]).sort((a,b)=>cst(a)-cst(b))[0];if(k&&wCap(B.w)>=cp)return `<i class="tkf"><img src="${iconOf(k)}" alt=""></i>${nmC(k)}は、だんご${cst(k)}。かまどでたまるのは${cp}まで。いっぱいの時に敵を倒すと、あと${cst(k)-cp}を、こえてためられる`}
  if(B.fz/T>.35)return wCap(B.w)<wTop()?'だんごがいっぱいのまま待つ時間が長かった。仲間を出すか、かまどを上げよう':'だんごがいっぱいのまま待つ時間が長かった。たまったら、すぐ仲間を出そう';
@@ -546,7 +549,7 @@ function lesson(){if(B.sim||B.auto||(G.tip||{}).les||!(G.tip||{}).dep||!(G.tip||
 // はじめての人への案内（それぞれ一度だけ）
 /* はじめの手ほどき：上の空いた所に、いつも1つだけ。できたら消えて、次へ。
    ① 壁で止める → ② だんごがたまったら、神器の仲間を呼ぶ → ③ 光った仲間から、敵へなぞる。仲間の名前は、いまの編成から決める */
-const jOK=k=>!!U[k].j&&!!KZT[k];
+const jOK=k=>!!U[k].j&&!!KZT[k],litP=()=>B.u.filter(u=>tgOk(u)&&u.y<USP-40).map(u=>[u,B.e.filter(e=>!e.dead&&!e.ball&&vY(e)<vY(u)&&vY(u)-vY(e)<230).sort((a,b)=>b.y-a.y)[0]]).filter(q=>q[1]).sort((a,b)=>a[0].y-b[0].y)[0];
 function guide(){if(B.sim||B.auto||B.al||B.state!=='play')return null;const T=G.tip=G.tip||{},ok=k=>ruleOk(B.s.rule||{},k),by=(a,b)=>cst(a)-cst(b),W1=k=>WALLS.includes(k);
  if(!T.dep){if(Object.keys(B.log.dep).length){T.dep=1;gSave()}else{const L=B.team.filter(canDep),k=L.find(W1)||L[0];return k?{t:W1(k)?`${nmC(k)}で、止めよう`:`${nmC(k)}を、呼ぼう`,k,b:k}:null}}
  /* かまど：前に仲間がいて、敵がまだ遠く、だんごが足りる時に、一度だけ。上げたら、もう言わない */
@@ -558,18 +561,48 @@ function guide(){if(B.sim||B.auto||B.al||B.state!=='play')return null;const T=G.
   else if(B.e.some(e=>!e.dead&&e.y>ESP+130)&&!B.u.some(u=>!u.dead&&W1(u.k))){const w=B.team.filter(k=>W1(k)&&canDep(k))[0];return w?{t:`${nmC(w)}で、止めよう`,k:w,b:w}:null}
   else if(cst(k2)>wCap(B.w))return B.money>=(wCost(B.w)||1e9)?{t:'かまどを、上げよう',b:'wal'}:null;
   else{/* ためている間に、なぞって斬る事も一度だけ試す */if(!T.sl&&B.t>16&&B.sl>=1){const e=B.e.filter(e=>!e.dead&&!windOf(e)&&vY(e)>BASE_Y-330).sort((a,b)=>b.y-a.y)[0];if(e)return{t:'敵を、なぞって斬ろう',tr:[null,e]}}
-   if(B.t-(B.dpT||0)>1.2)return{t:`だんごをためて、${nmC(k2)}を呼ぼう`,k:k2,w:1}}}
- if(!T.tg&&B.sl>=1&&!B.e.some(e=>!e.dead&&windOf(e))){const u=B.u.filter(u=>tgOk(u)&&u.y<USP-40).map(u=>[u,B.e.filter(e=>!e.dead&&!e.ball&&vY(e)<vY(u)&&vY(u)-vY(e)<230).sort((a,b)=>b.y-a.y)[0]]).filter(q=>q[1]).sort((a,b)=>a[0].y-b[0].y)[0];if(u)return{t:`光る${nmC(u[0].k)}から、敵へなぞろう`,k:u[0].k,tr:u};
+   /* 高い子をためている間も、先にできる事（壁・かまど・いま呼べる斬り手）があれば、そちらを言う */if(T.wu&&(cst(k2)-B.money)/wRate(B.w)>5){const q=hintC();if(q&&q.id!=='sl')return q}
+   if(B.t-(B.dpT||0)>1.2&&(T.wu||B.t>9))return{t:`だんごをためて、${nmC(k2)}を呼ぼう`,k:k2,w:1}}}
+ if(!T.tg&&B.sl>=1&&!B.e.some(e=>!e.dead&&windOf(e))){const u=litP();if(u)return{t:`光る${nmC(u[0].k)}から、敵へなぞろう`,k:u[0].k,tr:u};
   if(!T.sl&&!J.length&&T.c2){const e=B.e.filter(e=>!e.dead&&sx(0,vY(e))<W-40).sort((a,b)=>b.y-a.y)[0];if(e)return{t:'敵を、なぞって斬ろう',tr:[null,e]}}}
  return null}
-function coach(){B.lk=null;B.gd=guide();if(B.gd)return;lesson();
+/* その場の一言（第14版）：手ほどきのあと、手が止まっている人にだけ、「いま、本当にできる事」を1つだけ言う。
+   ものさし：この一言どおりにだけ動く人が、1-1 と 1-2 に勝てる事（yume_test「14 手本どおり」で、本当に押して確かめる）
+   言う順：止めそこねている敵の大技 → 集まった敵・城があぶない時に奥義 → 敵が近いのに壁がいない → 敵が遠いうちに、かまど → 斬り手をふやす → みんな再召喚待ちなら、カイ → 足りないなら、かまど
+   ・何もしないまま少したち、その間ずっとできた時だけ出る（自分で動いている人には、出ない）。言われた事をしたら、すぐ消える
+   ・勝った事のある節では、3回できた一言は卒業。物語を8節こえた人には、出さない（その節で負けた事がある時だけ、また出す）
+   ・かまどの上限・奥義なし・出せない仲間（決まり）は、はじめから外す */
+function hintC(){const r=B.s.rule||{},W1=k=>WALLS.includes(k),okL=B.team.filter(k=>ruleOk(r,k)),can=okL.filter(canDep),E=B.e.filter(e=>!e.dead&&!e.ball&&sx(0,vY(e))<W-24).sort((a,b)=>b.y-a.y),fe=frontY(1),far=fe==null||BASE_Y-fe>430,U1=B.u.filter(u=>!u.dead&&!u.shadow),wl=U1.filter(u=>W1(u.k)),at1=U1.filter(u=>!W1(u.k)),slashOK=B.sl>=1,c=wCost(B.w),up=c&&!(r.wmax<=B.w)&&B.money>=c,fu=frontY(0),near=fe!=null&&(fu==null?BASE_Y:fu)-fe<250,rich=B.money>=wCap(B.w)*.9,W0=can.find(W1),SL=(t,w8)=>{const p=litP();return{id:'sl',t:p?`光る${nmC(p[0].k)}から、敵へなぞろう`:t,k:p?p[0].k:null,tr:p||[null,E[0]],w8}};
+ const wd=E.find(e=>windOf(e));if(wd)return slashOK&&B.wgo&&!B.wst?{id:'sl',t:'赤い輪を、なぞって止めよう',tr:[null,wd],w8:0}:null;
+ if(!r.nocn&&B.cn>=B.cnMax){if(B.hbHit>0||B.hb.hp<B.hb.max*.6&&E.some(e=>BASE_Y-vY(e)<200))return{id:'cn',t:'城があぶない。奥義で押し返そう',b:'cn',w8:.4};if(E.length>=4||E.length>=3&&near)return{id:'cn',t:'敵が集まった。奥義で押し返そう',b:'cn'}}
+ if(W0&&!wl.length&&(!far||near))return{id:'dep',t:`${nmC(W0)}で、止めよう`,k:W0,b:W0,w8:.8};
+ if(E.length&&near&&B.sl>=SLM)return SL('カイも、なぞって助けよう',1);
+ if(up&&!near&&B.w<(rich?6:4))return{id:'wal',t:'敵が遠いうちに、かまどを上げよう',b:'wal',w8:1.2};
+ /* 斬り手：いま呼べる中でいちばん頼れる子。もっと頼れる子が、もう少しで呼べるなら、前に斬り手がいる間は待つ */
+ /* だれを呼ぶか：いま来ている敵のしるしに強い子 → 高い子。もっと頼れる子が、あと少しで呼べるなら、前に斬り手がいる間は待つ */
+ const PS=new Set(E.map(e=>e.pr).filter(Boolean)),gd=k=>(U[k].st||[]).find(p=>PS.has(p)),best=(a,b)=>(gd(b)?1:0)-(gd(a)?1:0)||cst(b)-cst(a),at=can.filter(k=>!W1(k)).sort(best)[0],bg=okL.filter(k=>!W1(k)&&B.cd[k]<=0&&cst(k)<=wCap(B.w)&&(cst(k)-B.money)/wRate(B.w)<4).sort(best)[0],hold=wl.find(u=>E.some(e=>Math.abs(vY(e)-vY(u))<120)),
+  AT=()=>at&&(at===bg||!at1.length)?{id:'dep',t:gd(at)?`「${PRN[gd(at)]}」に強い、${nmC(at)}を呼ぼう`:hold?`${nmC(hold.k)}が、止めている。${nmC(at)}を呼ぼう`:at1.some(u=>u.k===at)?`${nmC(at)}を、もう1体呼ぼう`:`${nmC(at)}を、呼ぼう`,k:at,b:at,w8:rich||!at1.length?.8:2}:null;
+ if(!at1.length&&AT())return AT();
+ if(W0&&near&&wl.length===1&&(rich||at1.length||B.w>3))return{id:'dep',t:`${nmC(W0)}を、もう1体。守りを固めよう`,k:W0,b:W0,w8:rich?.8:1.6};
+ if(AT())return AT();
+ if(E.length&&!can.length&&okL.length&&okL.every(k=>B.cd[k]>.6))return slashOK?SL('みんな準備中。カイが、なぞって斬ろう',1.2):null;
+ if(far&&up&&okL.some(k=>B.cd[k]<=0&&cst(k)>B.money&&cst(k)<=wTop()))return{id:'wal',t:'敵が遠いうちに、かまどを上げよう',b:'wal'};
+ if(E.length&&near&&B.sl>=2)return SL('カイも、なぞって助けよう',2);
+ return null}
+function hint(){const T=G.tip,l=B.log,lost=!!(G.ktb||{})[B.s.id];if(B.hnQ==null)B.hnQ=lost||Object.keys(G.clr).filter(k=>/^\d/.test(k)).length<=8;if(!B.hnQ)return null;
+ const n={dep:Object.values(l.dep).reduce((a,b)=>a+b,0),wal:l.wal||0,cn:l.cn||0,sl:l.sl||0},p=B.hnN||n;B.hnN=n;for(const q in n)if(n[q]>p[q]){if(B.hn&&B.hn.on&&B.hn.id===q){T['h_'+q]=(T['h_'+q]||0)+1;gSave()}B.hn=null;B.hnT=B.t}
+ const c=hintC();if(!c||(T['h_'+c.id]||0)>=3&&!lost&&G.clr[B.s.id]){B.hn=null;return null}const u=c.id+(c.k||'');if(!B.hn||B.hn.u!==u)B.hn={u,id:c.id,t0:B.t};if(B.hn.t)c.t=B.hn.t;
+ if(!B.hn.on&&(B.t-B.hn.t0<(c.w8??2.2)||B.t-(B.hnT??0)<Math.min(1.6,c.w8??2)||B.call))return null;B.hn.on=1;B.hn.t=c.t;return c}
+// 負けた時の一言のための、その戦いの記録（見せるためだけ）：cdw＝だんごはあるのに、みんな再召喚待ちだった秒。sli＝その間に、カイが斬れたのに斬らなかった秒
+function idleT(dt){const r=B.s.rule||{},L=B.team.filter(k=>ruleOk(r,k));if(L.length&&L.every(k=>B.cd[k]>.6)&&B.e.some(e=>!e.dead)&&L.some(k=>cst(k)<=B.money)){B.cdw=(B.cdw||0)+dt;if(B.sl>=1)B.sli=(B.sli||0)+dt}}
+function coach(){B.lk=null;B.gd=guide();if(B.gd)return;lesson();if(!B.lk)B.gd=hint();if(B.gd)return;
  if(B.sim||B.al||!(G.tip||{}).sl&&B.t>7&&B.t<40)return;G.tip=G.tip||{};const say=(k,t)=>{if(G.tip[k]||B.call)return;G.tip[k]=1;gSave();B.call={t,d:3.2}};
  if(B.t>8&&B.w<1&&B.money>=(wCost(B.w)||1e9))say('wal','下の「かまど」を押すと、だんごが速くたまる');
- if(B.cn>=B.cnMax&&!(B.s.rule&&B.s.rule.nocn))say('cn','奥義が撃てる！敵をまとめてふっとばす');
- if(B.e.some(e=>e.fly))say('fly',(k=>k?'浮いている敵には、遠くまで届く「'+nmS(k)+'」を出そう':'浮いている敵には、遠くまで届く仲間がいる')(B.team.find(k=>U[k].rng>=150)));
+ if(!B.hnQ&&B.cn>=B.cnMax&&!(B.s.rule&&B.s.rule.nocn))say('cn','奥義が撃てる！敵をまとめてふっとばす');
+ {const k=B.e.some(e=>e.fly)&&B.team.find(k=>U[k].rng>=150&&canDep(k));if(k)say('fly','浮いている敵には、遠くまで届く「'+nmS(k)+'」を出そう')}
  if(B.e.some(e=>e.pr))say('pr','敵の頭の字は「しるし」。同じ字に強い仲間を出そう');
 }
-function step(dt){if(!B||B.state!=='play')return;B.t+=dt;if(B.inv>0)B.inv-=dt;if(B.hbHit>0)B.hbHit-=dt;if(!B.sim)coach();
+function step(dt){if(!B||B.state!=='play')return;B.t+=dt;if(B.inv>0)B.inv-=dt;if(B.hbHit>0)B.hbHit-=dt;if(!B.sim){coach();idleT(dt)}
  {const f=frontY(1);if(f!=null&&(frontY(0)==null?BASE_Y:frontY(0))-f<250&&!B.u.some(u=>!u.dead&&WALLS.includes(u.k)))B.nw+=dt;if(B.money>=wCap(B.w)*.98)B.fz+=dt}
  B.money=B.money>=wCap(B.w)?B.money:Math.min(wCap(B.w),B.money+wRate(B.w)*(1+trB('money')+enB(B.team,'money'))*(B.sim?1:1+.05*bupLv('money'))*dt*(1+.35*B.u.filter(u=>!u.dead&&u.ab.gold).length));
  B.cn=Math.min(B.cnMax,B.cn+dt*(1+trB('cn')));if(B.buff>0)B.buff-=dt;for(const k in B.cd)B.cd[k]=Math.max(0,B.cd[k]-dt);
@@ -911,7 +944,7 @@ function moneyB(m){const e=$('#gmoney'),f=e.firstChild,cp=wCap(B.w);if(!f||!f.ch
 const nmS=k=>U[k].n.replace(/「.*$/,'');
 function hudB(){if(!B)return;const m=Math.floor(B.money);moneyB(m);const c=wCost(B.w);const wb=$('#gwal');const mxw=c==null||!!(B.s.rule&&B.s.rule.wmax&&B.w>=B.s.rule.wmax),wk=mxw?'x':B.w+'.'+c;if(wb._k!==wk){wb._k=wk;/* 何個使って、どれだけ速くなるか */wb.innerHTML=`<span>かまど</span>${mxw?'<small>最大</small>':`<small class="wc">${c}</small><em>速さ＋${Math.round((wRate(B.w+1)/wRate(B.w)-1)*100)}%</em>`}`}wb.disabled=mxw||B.money<c;
  const cn=$('#gcn');cn.style.setProperty('--p',(B.cn/B.cnMax*100).toFixed(0)+'%');const nocn=!!(B.s.rule&&B.s.rule.nocn);cn.disabled=nocn||B.cn<B.cnMax;cn.classList.toggle('ready',!nocn&&B.cn>=B.cnMax);{const t=nocn?'奥義なし':SHI&&SHI.cnName()||'奥義',v=t.replace(/ /g,'').length;if(cn.dataset.t!==t){cn.dataset.t=t;cn.innerHTML=`<img src="${ap('h4')}" alt=""><span>${t.replace(/ /g,'<br>')}</span>`;cn.classList.toggle('sm',v===4);cn.classList.toggle('xs',v>4);cn.classList.toggle('x3',t.split(' ').length>2)}}
- const eps=new Set(B.e.filter(e=>!e.dead&&e.pr).map(e=>e.pr)),tk=B.auto?null:B.gd?B.gd.b:B.lk,tp=tk&&tk!=='wal'?document.querySelector('#gunits [data-k="'+tk+'"]'):null;$('#gwal').classList.toggle('tap1',tk==='wal');document.querySelectorAll('#gunits [data-k]').forEach(b=>{const k=b.dataset.k,cd=B.cd[k];{const hp=B.kn&&(U[k].st||[]).find(p=>eps.has(p));let t=b.querySelector('.ghot');if(hp&&!t){t=document.createElement('i');t.className='ghot';b.appendChild(t)}if(t){t.hidden=!hp;if(hp){t.textContent='◎'+PRN[hp];t.style.background=PRC[hp]}}b.classList.toggle('hot',!!hp)}b.classList.toggle('tap1',b===tp);if(b._c!==cst(k)){b._c=cst(k);b.querySelector('b').lastChild.textContent=b._c;b.classList.toggle('chp',b._c<U[k].c)}b.style.setProperty('--cd',(cd/(U[k].cd)*100).toFixed(0)+'%');{const q=cd>.6?Math.ceil(cd)+'秒':'';if(b._q!==q){b._q=q;b.querySelector('.cdn').textContent=q}}b.style.setProperty('--m',cd>0?'0%':clamp(m/cst(k)*100,0,100).toFixed(0)+'%');{const ok=canDep(k);b.classList.toggle('no',!ok);b.classList.toggle('go',ok&&rolOf(k)==='big');b.classList.toggle('wl',ok&&B.t-(B.nkT||-9)<2.5&&rolOf(k)==='wall')}})}
+ const eps=new Set(B.e.filter(e=>!e.dead&&e.pr).map(e=>e.pr)),tk=B.auto?null:B.gd?B.gd.b:B.lk,tp=tk&&tk!=='wal'?document.querySelector('#gunits [data-k="'+tk+'"]'):null;$('#gwal').classList.toggle('tap1',tk==='wal');cn.classList.toggle('tap1',tk==='cn');document.querySelectorAll('#gunits [data-k]').forEach(b=>{const k=b.dataset.k,cd=B.cd[k];{const hp=B.kn&&(U[k].st||[]).find(p=>eps.has(p));let t=b.querySelector('.ghot');if(hp&&!t){t=document.createElement('i');t.className='ghot';b.appendChild(t)}if(t){t.hidden=!hp;if(hp){t.textContent='◎'+PRN[hp];t.style.background=PRC[hp]}}b.classList.toggle('hot',!!hp)}b.classList.toggle('tap1',b===tp);if(b._c!==cst(k)){b._c=cst(k);b.querySelector('b').lastChild.textContent=b._c;b.classList.toggle('chp',b._c<U[k].c)}b.style.setProperty('--cd',(cd/(U[k].cd)*100).toFixed(0)+'%');{const q=cd>.6?Math.ceil(cd)+'秒':'';if(b._q!==q){b._q=q;b.querySelector('.cdn').textContent=q}}b.style.setProperty('--m',cd>0?'0%':clamp(m/cst(k)*100,0,100).toFixed(0)+'%');{const ok=canDep(k);b.classList.toggle('no',!ok);b.classList.toggle('go',ok&&rolOf(k)==='big');b.classList.toggle('wl',ok&&B.t-(B.nkT||-9)<2.5&&rolOf(k)==='wall')}})}
 function loop(ts){raf=requestAnimationFrame(loop);if(BGM)bgmTick();const rd=Math.min(.05,(ts-(last||ts))/1000);last=ts;if(!B)return;if(!B.pause)viewTick(rd);
  if(B.state==='play'&&!B.pause){if(B.stopT>0)B.stopT-=rd;else{const dt=rd*slowK();if(B.auto)bot(dt*(G.x2?2:1));step(dt);if(G.x2&&B.state==='play'&&!B.pause)step(dt)}if(B.cnFlash>0)B.cnFlash-=rd}
  else if(B.state!=='play'){if(!B.end){B.end=1;for(const u of B.u){u.stun=0;u.frz=0;u.fl=0}ending()}fxTick(rd*(B.finT<.5?.4:1))}
@@ -1314,6 +1347,9 @@ function upPop(k,o={}){const bx=document.createElement('div');bx.className='gwzp
    +`<div class="gbar"><button data-c="1">${cap&&!up?'やめる':'とじる'}</button>${end?'':`<button data-u="${L0}" class="${cap2?'':'gbig'}" ${ok?'':'disabled'}>${!ok?'経験不足':up?cap2?'さらに育てる':'もっと強くする':cap2?'それでも育てる':'強くする'}${up?`<small>${cap2?'この節では、変わらない':`Lv${upV(k,L0,S,O).L} → ${upV(k,L0+1,S,O).L}`}　経験 ${f(c2)}</small>`:''}</button>`}</div></div>`;
   bx.querySelector('[data-c]').onclick=()=>bx.remove();const u=bx.querySelector('[data-u]');if(u)u.onclick=()=>{if(Date.now()<lk||lvOf(k)!==+u.dataset.u||!doUp(k))return;lk=Date.now()+600;log('grw',k);gSave();snd(cap2?'dep':'win');v(1);if(o.after)o.after(k,!cap2&&!no)}};
  document.body.appendChild(bx);v();bx.onclick=e=>{if(e.target===bx&&Date.now()>=lk)bx.remove()}}
+/* 節の仕かけに合わせた一言。すすめる仲間は、その時の編成にいる子だけ */
+const stTip=s=>{const T=B.team.filter(k=>ruleOk(s.rule,k)),ar=T.find(k=>U[k].ar&&rolOf(k)!=='big')||T.find(k=>U[k].ar),wl=T.some(k=>WALLS.includes(k));return s.w.some(w=>w[4]==='rush')?ar?`大群が来る。${wl?'壁を先に出して、':''}まとめて斬れる${nmC(ar)}で、むかえうとう`:`大群が来る。${wl?'壁を先に出して、':''}カイの一閃${(s.rule||{}).nocn?'':'と奥義'}で、まとめて斬ろう`:s.w.some(w=>w[4]==='amb')?`うしろから奇襲が来る。陣の近くにも、${wl?'壁':'仲間'}を残しておこう`:s.w.some(w=>EAB[w[1]]&&EAB[w[1]].warp)?`壁を飛びこえる敵がいる。陣の近くにも、${wl?'壁':'仲間'}を残しておこう`:s.rule&&s.rule.tl&&B.t>=s.rule.tl?'時間切れ。だんごをためておいて、いっぺんに押そう':''};
+const bsTip=s=>{const T=B.team.filter(k=>ruleOk(s.rule,k)),bg=T.filter(k=>rolOf(k)==='big'&&cst(k)<=wTop()).sort((a,b)=>cst(a)-cst(b))[0],at=T.filter(k=>rolOf(k)!=='big'&&!WALLS.includes(k)).sort((a,b)=>cst(b)-cst(a))[0],wl=T.find(k=>WALLS.includes(k)),h=wl?`${nmC(wl)}で止めているあいだに、`:'';return bg?`${cst(bg)>wCap(B.w)?'先に「かまど」を上げよう。':''}${h}だんごをためて、${nmC(bg)}を出そう`:at?`${h}${nmC(at)}を切らさずに呼ぼう。カイも、なぞって助けられる`:'カイが敵をなぞって、時間をかせごう'};
 function result(){$('#grev').hidden=true;const s=B.s,win=B.state==='win';const newMemo=s.gm&&SHI&&!(G.ktk||{})[s.mi]&&(win||B.t>15);if(newMemo){G.ktk=Object.assign({},G.ktk,{[s.mi]:1});gSave()}const memo=s.gm&&SHI&&(newMemo||!win)?`<p class="gmemo"><b>${newMemo?'わかったこと':'しかけ'}：${SHI.SK[s.gm.k].n}</b>${SHI.SK[s.gm.k].t}</p>`:'';log(win?'win':'lose',[s.id,Math.round(B.t),B.team.join('.'),+(B.eb.hp/B.eb.max).toFixed(2),B.auto?1:0]);let h='';const HK=(heroK()||{}).k||null;snd(win?'win':'lose');
  if(s.dojo){const dj=djNow(),sc=Math.round(B.score||0),nb=sc>dj.best;if(nb)dj.best=sc;const got=[];while(dj.got<DJT.length&&dj.best>=DJT[dj.got].s){const g=DJT[dj.got].g;if(g.gy)addFuku(g.gy,'腕比べ大会');if(g.st)G.st+=g.st;if(g.tk)G.tk=(G.tk||0)+g.tk;got.push(DJT[dj.got].t);dj.got++}const xp=Math.min(20000,Math.round(sc/20));G.xp+=xp;gSave();
   h=`<h2>${win?'それまで！':'陣が落ちた…'}</h2><p style="font-size:28px;color:#ffd85a"><b>${sc.toLocaleString()}</b> 点</p><p>${nb?'今週の最高点！':'今週の最高 '+dj.best.toLocaleString()+' 点'}　経験 +${xp}</p>${got.map(t=>`<p class="gnew">ごほうび：${t}</p>`).join('')}<p class="gsub">${dj.got<DJT.length?'次のごほうび：'+DJT[dj.got].s.toLocaleString()+'点で'+DJT[dj.got].t:'今週のごほうびは全部もらった'}</p>`}
@@ -1324,11 +1360,11 @@ function result(){$('#grev').hidden=true;const s=B.s,win=B.state==='win';const n
    +`<dl class="rw3 sq" style="--d:1.15s">${plain(s)?'':`<div><dt>時間</dt><dd>${tmTx(B.t)}秒</dd></div>`}<div><dt>経験</dt><dd>+${r.xp.toLocaleString()}</dd></div>${r.gy?`<div><dt>福玉<small>本編と共通</small></dt><dd>+${r.gy}</dd></div>`:''}${r.ob&&feat('evo')?`<div><dt>進化石</dt><dd>+${r.ob}</dd></div>`:''}</dl>`
    +(r.nf||[]).map(u=>`<p class="gnew" style="background:#1f3a4a">新しくできること：<b>${u.n}</b></p>`).join('')+(r.tkg?'<p class="gnew" style="background:#4a1f4a">主をはじめて倒した：<b>福引券1枚</b></p>':'')+(r.tq?`<p class="gnew">お宝「${TR[s.a].n}」の${r.tq===2?'金':'銅'}を手に入れた！</p>`:'')+r.mg.map(x=>`<p class="gsub">おつとめ達成：${x}</p>`).join('')
    +growD(s,HK)+recD(`<p>倒した敵 ${B.kills}体</p>${kaiDid()}${mvpV()}${memo}`)}
- else{const q=B.quit,hint=s.w.some(w=>w[4]==='rush')?'大群が来るステージ。まとめて斬る仲間と、壁を先に出しておこう':s.w.some(w=>w[4]==='amb')?'うしろから奇襲が来るステージ。陣の近くにも壁を残そう':s.w.some(w=>EAB[w[1]]&&EAB[w[1]].warp)?'壁を飛びこえる敵がいる。陣の近くの壁と、遠くから撃つ仲間で迎えうとう':s.rule&&s.rule.tl&&B.t>=s.rule.tl?'時間切れ。速い仲間と、強い一撃の仲間を増やそう':'';if(s.kt){G.ktl=Object.assign({},G.ktl,{[s.id]:((G.ktl||{})[s.id]||0)+1})}const bt=s.tower||s.dojo||q?'':better(s),wv=s.dojo||s.tower||!know(s)?'':wantView(s,B.team);
+ else{const q=B.quit,hint=stTip(s);if(s.kt){G.ktl=Object.assign({},G.ktl,{[s.id]:((G.ktl||{})[s.id]||0)+1})}const bt=s.tower||s.dojo||q?'':better(s),wv=s.dojo||s.tower||!know(s)?'':wantView(s,B.team);
   const e=Math.min(99,Math.round(100-B.eb.hp/B.eb.max*100)),w=Math.max(0,Math.min(100,Math.round((USP-(B.far||USP))/(USP-EBASE_Y-60)*100)));
   h=`<div class="phd rlz" style="background-image:linear-gradient(${SHD}.15),${SHD}.55) 75%,${YU?'#fff4e4':'#0b0811'}),url(${ap('g'+(s.a))})"><small>${/^[\d真]/.test(s.id)&&!s.kt?s.id+'　':''}${s.n}</small><h2>${q?'退却した':'負けた…'}</h2><img src="${ap(s.bs!=null?'b'+s.bs:'e'+s.w.slice().sort((a,b)=>EV()[b[1]].hp-EV()[a[1]].hp)[0][1])}" alt="">${e>0?`<p>敵の城を <b>${e}%</b> けずった</p>`:w>=5&&B.kills?`<p>${w>=90?'敵の城の、すぐ手前まで進んだ':`敵の城までの道を <b>${w}%</b> 進んだ`}</p>`:''}</div>${bt}`
    // 退却した時は、負けたわけを決めつけない（自分でやめただけかもしれない）
-   +(q?'':(t=>t?`<p class="gq">${t}</p>`:'')(playTip()||hint||(wv?'':B.w<5&&wCap(B.w)<wTop()?'はじめに「かまど」を上げて、壁で止めているあいだに、大物をためよう':'壁で止めているあいだに、大物をためて出そう')))
+   +(q?'':(t=>t?`<p class="gq">${t}</p>`:'')(playTip()||hint||(wv?'':bsTip(s))))
    +wv+growD(s,HK)+recD(`<p>倒した敵 ${B.kills}体　${Math.round(B.t)}秒</p>${kaiDid()}${mvpV()}${memo}${B.wgo&&!B.wst?'<p class="gmemo"><b>親玉のわざ</b>赤く光って輪が出たら、消える前になぞって斬ると止まる。奥義をうつ、凍らせる、ふっとばすでも止まる。止めると、しばらくよく効く</p>':''}`)}
  const sid0=B.sid,nxt=(()=>{if(s.od){for(let k=1;k<4;k++)if(!G.od.d[(s.k+k)%4])return ODS+(s.k+k)%4;return -1}if(s.kt){for(let k=1;k<=4;k++){const q=ktSid(s.mi,(s.k+k)%4,s.cr);if(!G.clr[ST[q].id]&&ktStOpen(s.mi,(s.k+k)%4,s.cr))return q}return -1}if(!plain(s))return -1;for(let i=sid0+1;i<ST.length;i++){const x=ST[i];if(!plain(x)||!!x.ch2!==!!s.ch2)return -1;if(!x.rule)return G.clr[x.id]!=null||true?i:-1}return -1})();
  const nm=i=>{const x=ST[i];return (/^[\d真]/.test(x.id)&&!x.kt?x.id+'　':'')+x.n},nx=win&&nxt>=0;
