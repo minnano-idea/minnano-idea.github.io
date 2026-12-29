@@ -568,31 +568,34 @@ function guide(){if(B.sim||B.auto||B.al||B.state!=='play')return null;const T=G.
  return null}
 /* その場の一言（第14版）：手ほどきのあと、手が止まっている人にだけ、「いま、本当にできる事」を1つだけ言う。
    ものさし：この一言どおりにだけ動く人が、1-1 と 1-2 に勝てる事（yume_test「14 手本どおり」で、本当に押して確かめる）
-   言う順：止めそこねている敵の大技 → 集まった敵・城があぶない時に奥義 → 敵が近いのに壁がいない → 敵が遠いうちに、かまど → 斬り手をふやす → みんな再召喚待ちなら、カイ → 足りないなら、かまど
+   言う順：ためている敵の大技（奥義か、一閃で止まる） → 集まった敵・城があぶない時に奥義 → 敵が近いのに壁がいない → 敵が遠いうちに、かまど → 斬り手をふやす → みんな再召喚待ちなら、カイ → 足りないなら、かまど
    ・何もしないまま少したち、その間ずっとできた時だけ出る（自分で動いている人には、出ない）。言われた事をしたら、すぐ消える
+   ・一度出したら、読んで押し終わるまで変えない（6秒まで。できなくなった時と、大技の時だけ変わる）
    ・勝った事のある節では、3回できた一言は卒業。物語を8節こえた人には、出さない（その節で負けた事がある時だけ、また出す）
    ・かまどの上限・奥義なし・出せない仲間（決まり）は、はじめから外す */
-function hintC(){const r=B.s.rule||{},W1=k=>WALLS.includes(k),okL=B.team.filter(k=>ruleOk(r,k)),can=okL.filter(canDep),E=B.e.filter(e=>!e.dead&&!e.ball&&sx(0,vY(e))<W-24).sort((a,b)=>b.y-a.y),fe=frontY(1),far=fe==null||BASE_Y-fe>430,U1=B.u.filter(u=>!u.dead&&!u.shadow),wl=U1.filter(u=>W1(u.k)),at1=U1.filter(u=>!W1(u.k)),slashOK=B.sl>=1,c=wCost(B.w),up=c&&!(r.wmax<=B.w)&&B.money>=c,fu=frontY(0),near=fe!=null&&(fu==null?BASE_Y:fu)-fe<250,rich=B.money>=wCap(B.w)*.9,W0=can.find(W1),SL=(t,w8)=>{const p=litP();return{id:'sl',t:p?`光る${nmC(p[0].k)}から、敵へなぞろう`:t,k:p?p[0].k:null,tr:p||[null,E[0]],w8}};
- const wd=E.find(e=>windOf(e));if(wd)return slashOK&&B.wgo&&!B.wst?{id:'sl',t:'赤い輪を、なぞって止めよう',tr:[null,wd],w8:0}:null;
- if(!r.nocn&&B.cn>=B.cnMax){if(B.hbHit>0||B.hb.hp<B.hb.max*.6&&E.some(e=>BASE_Y-vY(e)<200))return{id:'cn',t:'城があぶない。奥義で押し返そう',b:'cn',w8:.4};if(E.length>=4||E.length>=3&&near)return{id:'cn',t:'敵が集まった。奥義で押し返そう',b:'cn'}}
+function hintC(){const r=B.s.rule||{},W1=k=>WALLS.includes(k),okL=B.team.filter(k=>ruleOk(r,k)),can=okL.filter(canDep),E=B.e.filter(e=>!e.dead&&!e.ball&&sx(0,vY(e))<W-24).sort((a,b)=>b.y-a.y),fe=frontY(1),far=fe==null||BASE_Y-fe>430,U1=B.u.filter(u=>!u.dead&&!u.shadow),wl=U1.filter(u=>W1(u.k)),at1=U1.filter(u=>!W1(u.k)),slashOK=B.sl>=1,c=wCost(B.w),up=c&&!(r.wmax<=B.w)&&B.money>=c,fu=frontY(0),near=fe!=null&&(fu==null?BASE_Y:fu)-fe<250,rich=B.money>=wCap(B.w)*.9,W0=can.find(W1),upG=up&&(B.w<2||okL.some(k=>cst(k)>B.money*.6)||!can.length),SL=(t,w8)=>{const p=litP();return{id:'sl',t:p?`光る${nmC(p[0].k)}から、敵へなぞろう`:t,k:p?p[0].k:null,tr:p||[null,E[0]],w8}};
+ const wd=E.find(e=>windOf(e)),cnR=!r.nocn&&B.cn>=B.cnMax;if(wd&&cnR&&(E.length>=3||!slashOK))return{id:'cn',t:'大技が来る。奥義で、止めよう',b:'cn',w8:.2};if(wd&&slashOK)return{id:'sl',t:'赤い輪を、なぞって止めよう',tr:[null,wd],w8:B.wgo&&!B.wst?0:.4};
+ if(B.hbHit>0)B.hnH=B.t;if(!cnR)B.cnF=null;else if(B.cnF==null)B.cnF=B.t;if(cnR){if(E.some(e=>BASE_Y-vY(e)<240)&&(B.hnH!=null&&B.t-B.hnH<4||B.hb.hp<B.hb.max*.6))return{id:'cn',t:'城があぶない。奥義で押し返そう',b:'cn',w8:.4};if(E.length>=4||E.length>=3&&near)return{id:'cn',t:'敵が集まった。奥義で押し返そう',b:'cn',w8:E.length>=5||near?.6:1.4};if(E.length>=2&&B.t-B.cnF>12)return{id:'cn',t:'奥義が、たまっている。敵を押し返そう',b:'cn',w8:1}}
  if(W0&&!wl.length&&(!far||near))return{id:'dep',t:`${nmC(W0)}で、止めよう`,k:W0,b:W0,w8:.8};
  if(E.length&&near&&B.sl>=SLM)return SL('カイも、なぞって助けよう',1);
- if(up&&!near&&B.w<(rich?6:4))return{id:'wal',t:'敵が遠いうちに、かまどを上げよう',b:'wal',w8:1.2};
+ if(upG&&!near&&B.w<(rich?6:4))return{id:'wal',t:'敵が遠いうちに、かまどを上げよう',b:'wal',w8:1.2};
  /* 斬り手：いま呼べる中でいちばん頼れる子。もっと頼れる子が、もう少しで呼べるなら、前に斬り手がいる間は待つ */
  /* だれを呼ぶか：いま来ている敵のしるしに強い子 → 高い子。もっと頼れる子が、あと少しで呼べるなら、前に斬り手がいる間は待つ */
  const PS=new Set(E.map(e=>e.pr).filter(Boolean)),gd=k=>(U[k].st||[]).find(p=>PS.has(p)),best=(a,b)=>(gd(b)?1:0)-(gd(a)?1:0)||cst(b)-cst(a),at=can.filter(k=>!W1(k)).sort(best)[0],bg=okL.filter(k=>!W1(k)&&B.cd[k]<=0&&cst(k)<=wCap(B.w)&&(cst(k)-B.money)/wRate(B.w)<4).sort(best)[0],hold=wl.find(u=>E.some(e=>Math.abs(vY(e)-vY(u))<120)),
-  AT=()=>at&&(at===bg||!at1.length)?{id:'dep',t:gd(at)?`「${PRN[gd(at)]}」に強い、${nmC(at)}を呼ぼう`:hold?`${nmC(hold.k)}が、止めている。${nmC(at)}を呼ぼう`:at1.some(u=>u.k===at)?`${nmC(at)}を、もう1体呼ぼう`:`${nmC(at)}を、呼ぼう`,k:at,b:at,w8:rich||!at1.length?.8:2}:null;
+  AT=()=>at&&(at===bg||!at1.length||bg&&B.money-cst(at)>=cst(bg))?{id:'dep',t:gd(at)?`「${PRN[gd(at)]}」に強い、${nmC(at)}を呼ぼう`:hold?`${nmC(hold.k)}が、止めている。${nmC(at)}を呼ぼう`:at1.some(u=>u.k===at)?`${nmC(at)}を、もう1体呼ぼう`:`${nmC(at)}を、呼ぼう`,k:at,b:at,w8:rich||!at1.length?.8:2}:null;
  if(!at1.length&&AT())return AT();
  if(W0&&near&&wl.length===1&&(rich||at1.length||B.w>3))return{id:'dep',t:`${nmC(W0)}を、もう1体。守りを固めよう`,k:W0,b:W0,w8:rich?.8:1.6};
  if(AT())return AT();
  if(E.length&&!can.length&&okL.length&&okL.every(k=>B.cd[k]>.6))return slashOK?SL('みんな準備中。カイが、なぞって斬ろう',1.2):null;
  if(far&&up&&okL.some(k=>B.cd[k]<=0&&cst(k)>B.money&&cst(k)<=wTop()))return{id:'wal',t:'敵が遠いうちに、かまどを上げよう',b:'wal'};
- if(E.length&&near&&B.sl>=2)return SL('カイも、なぞって助けよう',2);
+ if(E.length&&(near&&B.sl>=2||B.sl>=SLM))return SL('カイも、なぞって助けよう',near?2:3.6);
+ if(rich&&W0&&wl.length<3)return{id:'dep',t:`だんごが余っている。${nmC(W0)}を、もう1体`,k:W0,b:W0,w8:1};
  return null}
+const hintOK=c=>c.id==='dep'?canDep(c.b):c.id==='wal'?B.money>=(wCost(B.w)||1e9):c.id==='cn'?B.cn>=B.cnMax&&B.e.some(e=>!e.dead):!!(c.tr&&c.tr[1]&&!c.tr[1].dead&&!windOf(c.tr[1])&&B.sl>=1&&(!c.tr[0]||tgOk(c.tr[0])&&vY(c.tr[1])<vY(c.tr[0])&&vY(c.tr[0])-vY(c.tr[1])<230)); // 出した一言が、まだできるか
 function hint(){const T=G.tip,l=B.log,lost=!!(G.ktb||{})[B.s.id];if(B.hnQ==null)B.hnQ=lost||Object.keys(G.clr).filter(k=>/^\d/.test(k)).length<=8;if(!B.hnQ)return null;
  const n={dep:Object.values(l.dep).reduce((a,b)=>a+b,0),wal:l.wal||0,cn:l.cn||0,sl:l.sl||0},p=B.hnN||n;B.hnN=n;for(const q in n)if(n[q]>p[q]){if(B.hn&&B.hn.on&&B.hn.id===q){T['h_'+q]=(T['h_'+q]||0)+1;gSave()}B.hn=null;B.hnT=B.t}
- const c=hintC();if(!c||(T['h_'+c.id]||0)>=3&&!lost&&G.clr[B.s.id]){B.hn=null;return null}const u=c.id+(c.k||'');if(!B.hn||B.hn.u!==u)B.hn={u,id:c.id,t0:B.t};if(B.hn.t)c.t=B.hn.t;
- if(!B.hn.on&&(B.t-B.hn.t0<(c.w8??2.2)||B.t-(B.hnT??0)<Math.min(1.6,c.w8??2)||B.call))return null;B.hn.on=1;B.hn.t=c.t;return c}
+ let c=hintC();{const q=B.hn;if(q&&q.on&&q.c&&B.t-q.on0<6&&hintOK(q.c)&&!(c&&(c.w8??2)<=.4))c=q.c}if(!c||(T['h_'+c.id]||0)>=3&&!lost&&G.clr[B.s.id]){B.hn=null;return null}const u=c.id+(c.k||'');if(!B.hn||B.hn.u!==u)B.hn={u,id:c.id,t0:B.t};if(B.hn.t)c.t=B.hn.t;
+ if(!B.hn.on&&(B.t-B.hn.t0<(c.w8??2.2)||B.t-(B.hnT??0)<Math.min(1.6,c.w8??2)||B.call))return null;if(!B.hn.on)B.hn.on0=B.t;B.hn.on=1;B.hn.t=c.t;B.hn.c=c;return c}
 // 負けた時の一言のための、その戦いの記録（見せるためだけ）：cdw＝だんごはあるのに、みんな再召喚待ちだった秒。sli＝その間に、カイが斬れたのに斬らなかった秒
 function idleT(dt){const r=B.s.rule||{},L=B.team.filter(k=>ruleOk(r,k));if(L.length&&L.every(k=>B.cd[k]>.6)&&B.e.some(e=>!e.dead)&&L.some(k=>cst(k)<=B.money)){B.cdw=(B.cdw||0)+dt;if(B.sl>=1)B.sli=(B.sli||0)+dt}}
 function coach(){B.lk=null;B.gd=guide();if(B.gd)return;lesson();if(!B.lk)B.gd=hint();if(B.gd)return;
@@ -1080,7 +1083,7 @@ let PKS=null;function prepK(s){PKS=s;const h=G.ki,m=KIMAX(),b=h-s.ki,t=(b>=0?`�
 function prepF(sid,s,FT,O,zz,mx){if(PF&&PF.sid===sid){const i=FT.includes(PF.k);if(!i)PF.msg=PF.n1=0;else if(PF.w&&!PF.msg){PF.msg=1;PF.n1=0}PF.w=!i&&O[PF.k]?1:0/* 控えと案内した子が、編成の画面で入った時も、同じ言葉で知らせる */}const e=$('#gprepF'),k=PF&&PF.sid===sid?PF.k:null,L=[];
  if(k&&U[k]){const im=`<img src="${iconOf(k)}" alt="">`,n=nmC(k);if(PF.msg&&FT.includes(k))L.push(`<div class="pfs ok">${im}<span><b>${n}が、編成に入った${PF.n1&&PF.n1===FT.length?`（${PF.n1-1}体→${PF.n1}体）`:`（いま${FT.length}体）`}</b><small>${ROL[rolOf(k)].n}・だんご${cst(k)}で呼べる</small></span></div>`);
   else if(!O[k]){if(!$('#gyet')||yetK(k)!==k)/* 影の札がある時は、そちらで分かる */L.push(`<div class="pfs no">${im}<span><b>${n}は、未加入</b><small>${huntOk(k)?`本編「${whJ(U[k].j).an}」で、手に入る`:'本編で、手に入れると仲間になる'}</small></span>${huntOk(k)?'<button id="gprepY">狩場を見る</button>':''}</div>`)}
-  else if(!FT.includes(k))L.push(`<div class="pfs">${im}<span><b>${n}は、控えにいる</b><small>${!ruleOk(s.rule,k)?'このステージでは出られない':zz[k]?'お休み中':FT.length<mx?`編成に加えると、だんご${cst(k)}で呼べる`:`いっぱい（${mx}体）。入れ替える子をえらべる`}</small></span>${ruleOk(s.rule,k)&&!zz[k]?`<button id="gprepA">${FT.length<mx?'編成に加える':'入れ替える…'}</button>`:''}</div>`)}
+  else if(!FT.includes(k))L.push(`<div class="pfs">${im}<span><b>${n}は、控えにいる</b><small>${!ruleOk(s.rule,k)?'このステージでは出られない':zz[k]?'お休み中':FT.length<mx?`加えると、だんご${cst(k)}で呼べる`:`いっぱい（${mx}体）。入れ替える子をえらべる`}</small></span>${ruleOk(s.rule,k)&&!zz[k]?`<button id="gprepA">${FT.length<mx?'編成に加える':'入れ替える…'}</button>`:''}</div>`)}
  if(DGT)L.push(`<p class="pfd">${DGT}</p>`);
  e.innerHTML=L.join('');e.hidden=!L.length;const b=$('#gprepA');if(b)b.onclick=()=>joinT(sid,k);const y=$('#gprepY');if(y)y.onclick=()=>goHunt(k,s)}
 // 控えの子を編成へ。空きがあれば1回で入る。いっぱいなら、入れ替える相手を選ぶ画面へ（やめれば、何も変わらない）
@@ -1402,6 +1405,6 @@ function init(){gLoad();document.querySelectorAll('#gtop [data-ic]').forEach(e=>
  if(YU){document.querySelectorAll('img[src^="art/"]').forEach(i=>{const m=/art\/(\w+)\.webp$/.exec(i.getAttribute('src')),q=m&&YU.path(m[1]);if(q)i.src=q});if(/[?&]pr=1/.test(location.search))G.yi=1;else if(!G.yi&&(!navigator.webdriver||/[?&]yi\b/.test(location.search)))YU.intro(()=>{G.yi=1;gSave()})}G.mtab=/[?&]ima\b/.test(location.search)?'ev':'';const QA=new URLSearchParams(location.search),dg=daily();if(dg)DGT=dailyLn(dg);if(QA.get('pr')==='1'){try{history.replaceState(null,'',location.pathname+'?pr=1'+(QA.get('st')?'&st='+encodeURIComponent(QA.get('st')):'')+(TST?'&test':''))}catch(e){}arrive(QA)}else homePg();misView();stampView(dg&&dg.st);if(dg){top();if(!$('#ghome').hidden){DGT='';toast(dailyTxt(dg),6000)}}setInterval(()=>{if(!B&&$('#ghome').hidden){top();if(PKS&&!$('#gprep').hidden)prepK(PKS)}if(!B&&!$('#ghome').hidden){const dg2=daily();if(dg2){stampView(dg2.st);homePg();toast(dailyTxt(dg2),6000)}top();if(!document.querySelector('#gtabi button'))tabiView()}},1000)}
 if(WZA)WZA.bind({im});
 if(SHI)SHI.bind({clone:(u,o)=>Object.assign(new Act(u),o),B:()=>B,EY:EBASE_Y,ESP,BY:()=>BASE_Y,USP:()=>USP,mkEnemy,die,knock,snd,front:frontY,cap:()=>wCap(B.w),wall:k=>WALLS.includes(k),U,PRN});
-window.GS={goHunt:k=>goHunt(k,ST[PF?PF.sid:0]),joinT,wY,upV,upPop,capS,eye:v=>{EYE=v},stOf,gainR,gainT,mkT:(k,L,tm)=>{/* 試験用：実戦と同じ作り方で1体 */const b=B;B={team:tm};try{return mkUnit(k,L)}finally{B=b}},weekNo,score,HV,fieldN,onLine,cst,hy,vY,botKai,TN,tune,U0,rolOf,ROL,wCap,wRate,mkEnemy,mkBoss,kzOf,kzHave,kzBest,imK,sgOf,WZA,inv,V,poseOf,homePg,meyasu0,slash,halt,windOf,SLM,sx,sy,zOf,coming,TST,SHI,tstFill,playTip,ODS,odSet,odOpen,prep,homePg,fieldTeam,ktRest,KSTART,KT,ktOpen,ktStOpen,ktN,needOf,fitOf,TRT,WALLS,plain,story,rankCheck,evoCost,tfCost,isTF,canEvo,homePgSafe:()=>rankCheck(),gain,wishCost,ktSid,ruleOk,wPr,wo,bigReveal,DOJO,dojoSet,djNow,DJT,stampGive,setHon,honOf,IC,ic,TOWER,towerSet,C2START,TR,trB,trPt,EVW,ESTART,evNow,canUp,doUp,tabiGift,TABI,winAward,misAdd,MIS,pullN,roll,drops,daily,DSTART,autoTeam,U,ST,battle,step,deploy,wallet,cannon,bot,simRun,owned,effL,get B(){return B},get G(){return G},set G(v){G=v},gLoad,gSave,mulL,upCost,lvOf};
+window.GS={viewTick,goHunt:k=>goHunt(k,ST[PF?PF.sid:0]),joinT,wY,upV,upPop,capS,eye:v=>{EYE=v},stOf,gainR,gainT,mkT:(k,L,tm)=>{/* 試験用：実戦と同じ作り方で1体 */const b=B;B={team:tm};try{return mkUnit(k,L)}finally{B=b}},weekNo,score,HV,fieldN,onLine,cst,hy,vY,botKai,TN,tune,U0,rolOf,ROL,wCap,wRate,mkEnemy,mkBoss,kzOf,kzHave,kzBest,imK,sgOf,WZA,inv,V,poseOf,homePg,meyasu0,slash,halt,windOf,SLM,sx,sy,zOf,coming,TST,SHI,tstFill,playTip,ODS,odSet,odOpen,prep,homePg,fieldTeam,ktRest,KSTART,KT,ktOpen,ktStOpen,ktN,needOf,fitOf,TRT,WALLS,plain,story,rankCheck,evoCost,tfCost,isTF,canEvo,homePgSafe:()=>rankCheck(),gain,wishCost,ktSid,ruleOk,wPr,wo,bigReveal,DOJO,dojoSet,djNow,DJT,stampGive,setHon,honOf,IC,ic,TOWER,towerSet,C2START,TR,trB,trPt,EVW,ESTART,evNow,canUp,doUp,tabiGift,TABI,winAward,misAdd,MIS,pullN,roll,drops,daily,DSTART,autoTeam,U,ST,battle,step,deploy,wallet,cannon,bot,simRun,owned,effL,get B(){return B},get G(){return G},set G(v){G=v},gLoad,gSave,mulL,upCost,lvOf};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
