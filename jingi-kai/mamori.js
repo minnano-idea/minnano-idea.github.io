@@ -19,7 +19,7 @@ const KG=window.KG={stale:0,nosave:0,back:null,lost:0,list,prog,
  ver:()=>{const d=new Date(D.lastModified);return isNaN(d)?'':`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`},
  errs:()=>{try{return JSON.parse(get(ER))||[]}catch(e){return []}},home:()=>ui(homeHow),ask:(h,p,b)=>say(h,p,b),
  // 戦いの中の押し所。強くなぞった直後の軽いタップは、ブラウザが click にしない事がある。その時だけ、指を離した知らせで動かす（click が来れば click で1回だけ）
- tap(e,f){let d=0,t=0;e.onpointerdown=()=>{d=1};e.onpointercancel=e.onpointerleave=()=>{d=0};e.onpointerup=()=>{if(!d)return;d=0;clearTimeout(t);t=setTimeout(()=>{t=0;f()},90)};e.onclick=q=>{if(t){clearTimeout(t);t=0}else if(q&&q.detail)return;f()}}};
+ tap(e,f){let d=0,t=0;e.onpointerdown=()=>{d=1};e.onpointercancel=e.onpointerleave=()=>{d=0};e.onpointerup=q=>{if(!d)return;d=0;/* 押したまま外へすべらせて離した時は、やめた事にする（指は、押し始めたボタンにつながったままなので、離した所を見る） */if(q&&q.isTrusted){const h=document.elementFromPoint(q.clientX,q.clientY);if(h!==e&&!e.contains(h))return}clearTimeout(t);t=setTimeout(()=>{t=0;f()},90)};e.onclick=q=>{if(t){clearTimeout(t);t=0}else if(q&&q.detail)return;f()}}};
 const ui=f=>D.body?f():D.addEventListener('DOMContentLoaded',f);
 function say(h,p,bs,cls){const o=D.createElement('div');o.className='kgo '+(cls||'');o.setAttribute('role','dialog');o.innerHTML='<div><h2></h2><p></p><nav></nav></div>';o.querySelector('h2').textContent=h;const q=o.querySelector('p');p.split('\n').forEach((l,i)=>{if(i)q.append(D.createElement('br'));if(l[0]==='*'){/* 頭の * は、太い字の1行（残高など） */const b=D.createElement('b');b.textContent=l.slice(1);q.append(b)}else q.append(l)});
  for(const [t,f] of bs){const b=D.createElement('button');b.textContent=t;b.onclick=()=>{o.remove();f&&f()};o.querySelector('nav').append(b)}D.body.append(o);return o}

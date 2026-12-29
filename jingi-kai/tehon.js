@@ -36,6 +36,10 @@ const TH={
  // はずした：向きがちがえば向きを、向きが合っていれば速さ（または、もう一度）を言う
  miss(t,a){const w=TH.ang(t),d=Math.abs(Math.atan2(Math.sin(a-w),Math.cos(a-w)));g.thm=(g.thm||0)+1;d>.42?TH.say(`もっと「${TH.dw(w)}」へ、はじく`):TH.say('その向き。もう一度、はじく')},
  slow(){const t=TH.to();if(!t||g.pro!==1&&g.pro!==5)return;g.thm=(g.thm||0)+1;TH.say('もっとすばやく、はらう')},
+ /* はじめて刀をふる時（抜刀のあとと、はじめの戦い）：敵がいちばん並んだ道と、抜ける先を見せる。3体以上をまとめて斬る事が2回できたら、もう出さない */
+ retsu(){if(SIM||g.state!=='play'||!(g.pro===4||g.first&&!g.pro)||(g.rtN||0)>1||g.boss||g.pull||!has('dash'))return;const p=P(),L=225*(WT[g.st.wt].dl||1);if(g.rtN==null){g.rtN=0;g.rtD=g.lastD}if(g.lastD!==g.rtD){g.rtD=g.lastD;g.rtS=null;if(g.lh>2)g.rtN++}if(p.dash||p.leap||g.t-(p.dt0||-9)<.35)return;
+  if(!g.rtS||g.t-g.rtS.t>.25){const n=a=>{const u=Math.cos(a),v=Math.sin(a);if(p.x+u*L<60||p.x+u*L>WW-60||p.y+v*L<100||p.y+v*L>WH-60||Math.abs(p.x+u*L-g.cam.x)>VW*.5-34)return 0;let k=0;for(const e of g.en){if(e.dead||e.born>.1)continue;const f=(e.x-p.x)*u+(e.y-p.y)*v;if(f>0&&f<L+10&&Math.abs((e.y-p.y)*u-(e.x-p.x)*v)<e.r+30)k+=Math.hypot(e.x-p.x-u*L,e.y-p.y-v*L)<46?.4:1/* 敵のまん中で止まる道より、抜けきる道を先に */}return k};let b=g.rtS?n(g.rtS.a)+.5:2.5,A=g.rtS&&b>2.5?g.rtS.a:null;if(b<2.5)b=2.5;for(let i=0;i<24;i++){const a=i*TAU/24,k=n(a);if(k>b){b=k;A=a}}g.rtS={t:g.t,a:A}}
+  if(g.rtS.a!=null)KEN.saki(p.x,p.y,p.x+Math.cos(g.rtS.a)*L,p.y+Math.sin(g.rtS.a)*L)},
  // 腹の場面の見張り（毎こま）
  step(){const p=P(),b=g.boss;if(p.dash){if(g.thd!==p.dash){g.thd=p.dash;g.tha=[Math.atan2(p.dash.y2-p.dash.y,p.dash.x2-p.dash.x),{x:b.x,y:b.y}];g.thl=g.pt}return}
   if(g.thd){g.thd=null;if(!g.resc)TH.miss(b,g.tha[0]);return}

@@ -63,8 +63,16 @@ const MIY=(()=>{
  let H={v:0,t:-9,g:null};
  const heal=v=>{if(H.g!==g||g.t-H.t>.9)H={v:0,g};H.v+=v;H.t=g.t;H.p=g.t};
  const healDraw=()=>{if(H.g!==g||g.state!=='play')return;const f=(g.t-H.t)/.9,p=P();if(f>=1||f<0)return;cx.save();cx.globalAlpha=f>.6?(1-f)/.4:1;cx.textAlign='left';cx.lineJoin='round';const z=f<.12?17:14;cx.font=`900 ${z}px "Zen Kaku Gothic New",sans-serif`;const s='+'+fe(H.v),w=cx.measureText(s).width,x=Math.min(p.x+37,g.cam.x+VW/2-w-6);cx.lineWidth=3.5;cx.strokeStyle='#06281a';cx.strokeText(s,x,p.y+30);cx.fillStyle='#7dffb0';cx.fillText(s,x,p.y+30);cx.restore()};
+ /* 居合の溜め（第16版）：金の光が刀に集まり、満ちた瞬間に、刃と切っ先が光る。q は戦いの溜め（p.hl ÷ iaT()）、光るのは p.iai（居合が出る時）だけ。乱数は使わない */
+ const tame=p=>{const lit=!!p.iai,q=lit?1:Math.min(1,(p.hl||0)/iaT());if(!lit&&(p.hl||0)<.09||p.dash||p.leap||SIM)return;const W=g.st.w,z=W?({great:92,twin:60,fuda:44,spear:96,scythe:86})[W.wt]||74:74,f=p.face<0?-1:1,hx=p.x-4*f,hy=p.y-14-(p.z||0),tx=hx-f*z*.14,ty=hy-z*1.2,cy=p.y-26,calm=still(),n=lit?0:10;cx.save();cx.lineCap='round';
+  if(!lit){/* 集まる光：まわりから、刀の根もとへ */for(let i=0;i<n;i++){const a=i/n*T+.3,u=calm?.55:(g.t*1.9+i*.37)%1,r0=84-u*58,r1=Math.max(16,r0-20*(1-u*.5)),mx=hx+(tx-hx)*.3,my=hy+(ty-hy)*.3,c=Math.cos(a),s=Math.sin(a);cx.globalAlpha=Math.min(1,u*2.4)*(1-u*.35)*(.45+q*.55);for(const[w,k]of[[5.5,'#3a2400'],[2.8,'#ffd85a']]){cx.lineWidth=w;cx.strokeStyle=k;cx.beginPath();cx.moveTo(mx+c*r0,my+s*r0);cx.lineTo(mx+c*r1,my+s*r1);cx.stroke()}}}
+  /* 溜めの輪：ぐるりと閉じたら、成立 */cx.globalAlpha=lit?.95:.9;for(const[w,k]of[[8,'#2a1a00'],[4,lit?'#fff2b0':'#ffcf4a']]){cx.lineWidth=w;cx.strokeStyle=k;cx.beginPath();cx.arc(p.x,cy,49,-Math.PI/2,-Math.PI/2+T*q);cx.stroke()}
+  if(p.sw<=0){/* 刃：溜まった所まで光がのぼる */const e=lit?1:q*.85,X=hx+(tx-hx)*e,Y=hy+(ty-hy)*e;cx.globalAlpha=lit?1:.75;for(const[w,k]of lit?[[11,'#ffb42e88'],[6,'#ffe27a'],[2.6,'#ffffff']]:[[6,'#ffb42e77'],[2.6,'#ffe27a']]){cx.lineWidth=w;cx.strokeStyle=k;cx.beginPath();cx.moveTo(hx,hy);cx.lineTo(X,Y);cx.stroke()}
+   if(lit){/* 切っ先の光：四つの角 */const b=calm?1:1+Math.sin(g.t*13)*.14;cx.translate(tx,ty);for(const[r,k]of[[25*b,'#2a1a00'],[21*b,'#ffd85a'],[12*b,'#ffffff']]){cx.fillStyle=k;cx.beginPath();for(let i=0;i<8;i++){const a=i/8*T,R=i%2?r*.24:r;cx.lineTo(Math.cos(a)*R,Math.sin(a)*R)}cx.closePath();cx.fill()}}}
+  cx.restore()};
+ const still=()=>window.KG&&KG.calm()||matchMedia('(prefers-reduced-motion:reduce)').matches;
  // レベルと特性：左上のレベルの欄がはね、その横（経験の棒の上）に「特性 +1」。続けて上がった分は足す
  let L={n:0,t:0};
  const lv=(gy)=>{if(SIM)return;const e=$('#lup');if(!e)return;const n=performance.now();if(n-L.t>1700){L.n=0;L.gy=0}L.n++;L.gy=(L.gy||0)+(gy||0);L.t=n;e.innerHTML=`<b>レベルアップ</b>特性 +${L.n}${L.gy?`　福玉 +${L.gy}`:''}`;e.hidden=false;const o=e.closest('.top');o.classList.remove('lvu');void o.offsetWidth;o.classList.add('lvu');clearTimeout(L.h);L.h=setTimeout(()=>{e.hidden=true;o.classList.remove('lvu')},1800)};
  const lvOff=()=>{const e=$('#lup');if(e&&!e.hidden){clearTimeout(L.h);e.hidden=true;e.closest('.top').classList.remove('lvu')}};
- return{soul,bolt,waz,yaP,sei,rim,heal,healDraw,lv,lvOff}})();
+ return{tame,still,soul,bolt,waz,yaP,sei,rim,heal,healDraw,lv,lvOff}})();
