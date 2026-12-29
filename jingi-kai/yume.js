@@ -23,7 +23,7 @@ const YM={
  enter(j){sfx('ui');if(YM.y())return YM.sheet();YM.met()?YM.go(j?{j}:{}):(k=>k?YM.intro(k):YM.yet())(j||YM.pick())},
  // はじめての紹介：刀の炎と、仲間の頭の炎が、同じ場所で光る。閉じれば、もとの画面のまま（何も書かない）
  intro(j){const n=j?sn(j):'狩った神器',c=j&&EL[JEL[j]]?EL[JEL[j]].c:'#ff8a3a',o=popK(`<div class="ymi ${j==='homura'?'hm':''}" style="--c:${c}">${j?`<img class="k1" src="${iicon(JI.own(j)||{j})}" alt="">`:''}<img class="k2" src="${j?YM.im(j):YM.face()}" alt=""><i></i></div>
-  <small class="yms">カイの夢　${YM.N}</small><h2>${n}が、<u>仲間になって戦う</u></h2><p class="ymp"><u>仲間を呼んで、城を守ろう。</u><u>カイは、なぞって助太刀！</u></p>
+  <small class="yms">カイの夢　${YM.N}</small><h2>${n}が、<u>仲間になって戦う</u></h2><p class="ymp"><u>仲間を呼んで、敵の城をこわそう。</u><u>カイは、なぞって助太刀！</u></p>
   <ul class="ymk"><li>いつでも、この画面に戻れる</li><li>福玉は、本編と共通</li><li>準備では、気力を使わない</li></ul>
   <button class="cta" id="ymg"><b>${j?n+'と':''}出陣準備へ</b></button><button class="txt" id="ymc">閉じる</button>`);
   $('#ymg').onclick=()=>{sfx('ui');YM.go({j,fi:1})};$('#ymc').onclick=()=>{sfx('ui');o.hidden=true};return o},
@@ -34,7 +34,7 @@ const YM={
  next(){const ok=j=>NAKAMA[j]&&J[j]&&j!=='mumei'&&!J[j].ev&&!J[j].mo&&(!J[j].ch||ch2())&&!hvJ(j)&&(w=>!w.any&&unlocked(w.a))(where(j)),f=j=>S.frag[j]||0,L=Object.keys(NAKAMA).filter(ok);return S.aim&&ok(S.aim)?S.aim:L.sort((a,b)=>f(b)-f(a)||(b===B[0].j)-(a===B[0].j))[0]||null},
  pips:n=>`<p class="ymf" aria-hidden="true">${Array.from({length:FRAG},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</p>`, // 欠片を、数えられる粒で
  yet(){const j=YM.next(),n=j?sn(j):'',w=j&&where(j),fr=j?Math.min(FRAG,S.frag[j]||0):0,ful=j&&w.boss&&fr>=FRAG,c=j&&EL[JEL[j]]?EL[JEL[j]].c:'#ff8a3a',T=YM.FR.map(x=>x[1]).join('と'),
-   o=popK(`<small class="yms">カイの夢　${YM.N}</small><h2><u>${T}で、</u><u>もう戦える</u></h2><p class="ymp"><u>仲間を呼んで、城を守ろう。</u><u>カイは、なぞって助太刀！</u></p>
+   o=popK(`<small class="yms">カイの夢　${YM.N}</small><h2><u>${T}で、</u><u>もう戦える</u></h2><p class="ymp"><u>仲間を呼んで、敵の城をこわそう。</u><u>カイは、なぞって助太刀！</u></p>
   <div class="ymy"><div class="ymt">${YM.FR.map(([k,t])=>`<figure><img src="${YM.im(k)}" alt=""><figcaption>${t}</figcaption></figure>`).join('')}</div>
   ${j?`<div class="ymz" style="--c:${c}"><em>未加入</em><div><img class="z1" src="${iicon({j})}" alt=""><i>→</i><img class="z2" src="${YM.im(j)}" alt=""></div><b>${n}</b>${w.boss?`<small>${ful?'欠片が、そろっている！':`欠片　<strong>${fr}/${FRAG}</strong>`}</small>${YM.pips(fr)}<p>${ful?'<u>よみがえらせると、</u><u>この子も仲間に</u>':'<u>欠片がそろうと、</u><u>この子も仲間に</u>'}</p>`:`<p><u>${A[w.a].n}の${w.n}が落とす。</u><u>手に入れると、この子も仲間に</u></p>`}</div>`:''}</div>
   ${ful?`<button class="cta" data-ex="${j}"><b>${n}を、よみがえらせる</b></button><button class="rsg" id="ymg"><b>${T}で出陣準備へ</b></button>`:`<button class="cta" id="ymg"><b>${T}で出陣準備へ</b></button>${j?`<button class="rsg" id="ymh"><b>${n}を狩りに行く</b><small>${A[w.a].n}　${w.n}</small></button>`:''}`}<p class="ymq"><u>準備だけなら、気力は使わない。</u><u>いつでも本編へ戻れる</u></p><button class="txt" id="ymc">閉じる</button>`);

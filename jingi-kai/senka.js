@@ -72,9 +72,11 @@ const SR={
  end(){const f=SR.fx;SR.fx=null;if(f)f()},
  /* 欠片をよみがえらせる（戦果の画面の中で）。へらす・増やす・保存は frJ の1回。そのあと、同じ画面のまま、手に入れた神器の画面になる
     演出を飛ばした、その同じタップでは進まない（SR.gd）。ボタンが出てから0.35秒も待つ（連打で、見ないまま進まないように） */
- rev(r,j,re){if(SR.gd||performance.now()-SR.hd<350)return;const q=frJ(j);if(!q){re();return}r.nj.push(q.it);(r.rbj=r.rbj||[]).push(q.it.id);if(q.nw)(r.nwj=r.nwj||[]).push(q.it.id);SR.lk();sfx('jingi');if(scr!=='result')show('result');re();const s=$('#rs .srg.rwt');if(s&&!KG.calm()){s.classList.add('rev');setTimeout(()=>s.classList.remove('rev'),1300)}},
+ rev(r,j,re){if(SR.gd||performance.now()-SR.hd<350)return;const q=frJ(j);if(!q){re();return}r.nj.push(q.it);(r.rbj=r.rbj||[]).push(q.it.id);if(q.nw)(r.nwj=r.nwj||[]).push(q.it.id);SR.lk();sfx('jingi');if(scr!=='result')show('result');re();const s=$('#rs .srg.rwt');if(s&&!KG.calm()){SR.stay();s.classList.add('rev');setTimeout(()=>s.classList.remove('rev'),1300)}},
+ // 描き直しで、もう見せた見出しが出直さないようにする（目は、神器だけを追えばよい）
+ stay(){document.querySelectorAll('#rs .srh b').forEach(e=>e.style.animation='none')},
  // 欠片がそろって、よみがえる（飛ばした時も、ここを1回だけ通る）
- auto(r,re){const F=SR.F(r);SR.pr=0;if(!F||F.sh||scr!=='result')return;SR.seen(F);SR.rt=performance.now();SR.ra=1;sfx('jingi');re();const s=$('#rs .srg.rwt');if(s){s.classList.add('rev');setTimeout(()=>s.classList.remove('rev'),1300)}},
+ auto(r,re){const F=SR.F(r);SR.pr=0;if(!F||F.sh||scr!=='result')return;SR.seen(F);SR.rt=performance.now();SR.ra=1;sfx('jingi');re();const s=$('#rs .srg.rwt');if(s){SR.stay();s.classList.add('rev');setTimeout(()=>s.classList.remove('rev'),1300)}},
  // 光は主の胸から神器へ。約1.8秒。どこかを押すと、すぐ終わりの形になる（ボタンは、動いている間も効く）
  play(au){SR.end();SR.au=au?1:0;const s=$('#rs .srg'),bo=$('#rs .srb');if(!s||!bo||SIM||KG.calm()||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   const im=s.querySelector('.sgi img'),bar=s.querySelector('.bar'),big=s.classList.contains('rwt'),m=s.querySelector('p span'),up='up' in s.dataset,fs=s.querySelector('.fs'),T=[],P=[];s.classList.add('fx');if(big){/* 手に入れた神器は、もうその場で祝っている。ここでは静かに出すだけ */const t=setTimeout(()=>SR.end(),380);SR.fx=()=>{clearTimeout(t);s.classList.remove('fx')};return}

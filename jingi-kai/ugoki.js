@@ -103,7 +103,7 @@ function build(a,W,H,V,dp){const[A,B,g1,g2,ty,fc]=G0[a]||G0[0],D=DKC[ty],r=R0(a+
 // 画面と同じ細かさの絵を作り置きして、点のずれなく写す（毎コマ引きのばして描くと、重い端末でおそくなる）。x,y：CSSの長さ
 const bl=(c,i,x,y,R,h)=>{const m=c.getTransform();c.save();c.setTransform(1,0,0,1,0,0);const Y=Math.round(m.f+y*R),hh=Math.min(i.height,h==null?i.height:Math.ceil(h*R));c.drawImage(i,0,0,i.width,hh,Math.round(m.e+x*R),Y,i.width,hh);c.restore()};
 const cp=(o,w,h)=>{w=Math.ceil(w);h=Math.ceil(h);if(!o){const c=document.createElement('canvas');o=[c,c.getContext('2d',{alpha:false})]}if(o[0].width!==w)o[0].width=w;if(o[0].height!==h)o[0].height=h;return o};
-const til=(c,i,x,y,w,h,W)=>{for(let X=((x%w)+w)%w-w;X<W;X+=w)c.drawImage(i,X-.5,y,w+1,h)};
+const til=(c,i,x,y,w,h,W)=>{for(let X=((x%w)+w)%w-w;X<W;X+=w)c.drawImage(i,X-1,y,w+2,h)}/* つなぎ目は2px重ねる（重なりが1px未満だと、縦の細い線が見える） */;
 // 奥の景色と地面。q：{a,W,H,V,sx,cam0,now,calm,dp}
 let FT=.016,FL=0;// FT：1コマの長さの平均。重い端末では、景色のゆれと雲を止めて、仲間の動きを優先する
 // 画面がゆれた時に、空のはしから黒い地が見えないように、ひとつ前の空を、ゆらさずに先に描いておく
@@ -118,7 +118,7 @@ function back(c,q){const{W,H,V,now}=q,dt=now-FL;FL=now;if(dt>0&&dt<.2)FT+=(dt-FT
  if(ag||S.bt<0||!calm&&now-S.bt>1/10){S.bo=of;S.bt=now;const k=S.bg[1];k.drawImage(S.b0[0],0,0);k.save();if(!calm){const m=.012*Math.sin(now*.8);k.transform(1,0,-m,1,m*(y+S.FH),0)}til(k,S.mid,of*.36+BM,y,S.TW,S.FH,W+BM*2);k.restore();const R=q.dp,D=S.bd=cp(S.bd,(W+BM*2)*R,S.bh*R);D[1].drawImage(S.bg[0],0,0,S.bg[0].width*R,S.bg[0].height*R)}
  const hn=Math.min(S.bg[0].height,Math.ceil(V.gy-S.gt*V.cz+4));bl(c,S.bd[0],-BM+(of-S.bo)*.36,0,q.dp,hn);
  // 地面
- const w=S.gw*V.cz,h=(S.gt+S.gb)*V.cz,KP=V.ku*V.cz,gT=V.gy-S.gt*V.cz,gr=(k,a,b,y)=>{let n=Math.ceil((V.cam+(W/2-a)/KP)/S.LW);for(let X=W/2+(V.cam-n*S.LW)*KP;X<b;X+=w)k.drawImage(S.gnd,X-.5-a,y,w+1,h)};
+ const w=S.gw*V.cz,h=(S.gt+S.gb)*V.cz,KP=V.ku*V.cz,gT=V.gy-S.gt*V.cz,gr=(k,a,b,y)=>{let n=Math.ceil((V.cam+(W/2-a)/KP)/S.LW);for(let X=W/2+(V.cam-n*S.LW)*KP;X<b;X+=w)k.drawImage(S.gnd,X-1-a,y,w+2,h)};
  // カメラの引きが変わっている間は、そのまま描く。止まったら1枚に作り置きして、横にずらすだけ
  if(S.gz!==V.cz||S.gy!==V.gy){S.gz=V.cz;S.gy=V.gy;S.gc=null;gr(c,0,W,gT)}
  else{let s=S.gc==null?1e9:(V.cam-S.gc)*KP;if(Math.abs(s)>BM-1){const R=q.dp,D=S.gd=cp(S.gd,(W+BM*2)*R,(H-gT+16)*R);D[1].setTransform(R,0,0,R,0,0);gr(D[1],-BM,W+BM,0);S.gc=V.cam;s=0}bl(c,S.gd[0],-BM+s,gT,q.dp)}

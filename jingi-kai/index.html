@@ -457,7 +457,7 @@ body[data-tm] .sheet details{display:none}
 .rvl{margin-top:10px;display:grid;gap:6px}.rvl h3{font-size:14px;color:var(--gold);margin:0}.rvl button{display:flex;align-items:center;gap:10px;min-height:58px;padding:6px 10px;background:#221b1c;border:1.5px solid #6f6357;border-radius:12px;text-align:left;color:#fff;box-shadow:none}.rvl button>img{width:42px;height:42px;object-fit:contain;flex:none}.rvl button>i{width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center;font:400 21px/1 "Reggae One",sans-serif;color:var(--c);box-shadow:inset 0 0 0 2px var(--c);background:#0e0a0b}.rvl button span{flex:1;min-width:0;line-height:1.3}.rvl button span b{display:block;font-size:14.5px;font-weight:900}.rvl button small{font-size:12.5px;color:var(--sub);display:block}.rvl button small b{display:inline!important;font-size:13.5px!important;color:#7dffb0}.rvl button small em{font-style:normal;color:#ffd85a;font-weight:900}.rvl button>em{font-style:normal;font-size:12.5px;font-weight:900;color:#221b1c;background:var(--gold);border-radius:8px;padding:6px 8px;white-space:nowrap}
 
 
-.hint.nt{z-index:40;bottom:auto;top:calc(66px + env(safe-area-inset-top));left:45%;right:auto;transform:translateX(-50%);white-space:nowrap;font-size:14px;padding:8px 16px;border-radius:99px;background:#1fb866;color:#fff;box-shadow:0 3px 12px #0009;animation:none}
+.hint.wak{bottom:auto;transform:translateY(-50%);left:92px;right:92px;font-size:14px;padding:9px 2px;white-space:nowrap}.hint.nt{z-index:40;bottom:auto;top:calc(66px + env(safe-area-inset-top));left:45%;right:auto;transform:translateX(-50%);white-space:nowrap;font-size:14px;padding:8px 16px;border-radius:99px;background:#1fb866;color:#fff;box-shadow:0 3px 12px #0009;animation:none}
 
 @keyframes rdg{to{box-shadow:0 0 26px #ff6a3a,0 4px 0 #8a1512}}.rh p small{display:block;color:#ffd85a;font-size:14px;font-weight:700}
 
@@ -1044,7 +1044,7 @@ body .kgr button[aria-pressed=true]{background:var(--kin);color:#241606}
 /* よみがえった時：同じ画面のまま、影から本来の姿へ */
 .srg.rev .sgi img{animation:sgrv 1s cubic-bezier(.2,.9,.3,1) both}@keyframes sgrv{0%{opacity:0;transform:scale(.72)}30%{opacity:1;transform:scale(1.14)}100%{transform:none}}
 .srg.rev .sgw{animation:sgrw .7s .35s both}@keyframes sgrw{from{opacity:0;transform:translateY(8px)}}
-.srg.rev::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(circle at 50% 42%,#fffbe8,#ffd98acc 28%,#ffb84a00 64%);animation:sgfl .9s ease-out both}@keyframes sgfl{0%{opacity:1}100%{opacity:0}}
+.srg.rev::before{content:"";position:absolute;inset:-100px 0 -40px;z-index:3;pointer-events:none;background:radial-gradient(circle closest-side at 50% 52%,#fffbe8,#ffd98acc 36%,#ffb84a00);animation:sgfl .9s ease-out both}@keyframes sgfl{0%{opacity:1}100%{opacity:0}}
 .srg{position:relative}
 /* 比べる窓：左が今の装備、右が手に入れた物 */
 .cpr{display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);align-items:stretch;gap:4px;margin:4px 0 8px}

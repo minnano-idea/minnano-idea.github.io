@@ -117,7 +117,7 @@ SK.hokori={kj:'埃',c:'#d8c8a8',n:'くっつくほこり',t:'小さな敵どう�
  avoid:()=>false,rush:()=>true};
 
 // 10 どろぼう：陣まで走ってお金を盗み、走って逃げる。逃げきる前に倒せば、おまけ付きでもどる
-SK.doro={kj:'盗',c:'#ffcf5a',n:'どろぼう',t:'どろぼう狸が陣まで来ると、お金を盗んで逃げる。逃げきる前に倒せば、おまけ付きでもどる。お金をためこまないのも手',
+SK.doro={kj:'盗',c:'#ffcf5a',n:'どろぼう',t:'どろぼう狸が城まで来ると、お金を盗んで逃げる。逃げきる前に倒せば、おまけ付きでもどる。お金をためこまないのも手',
  init(g){g.per=g.per||14;g.wn=3;g.t=g.per-6;g.lost=0},
  make(g){const e=spawn(11,{m:.42,n:'どろぼう狸'});e.thief=1;e.sp=g.sp||125;e.atk=0;e.gx=1;e.nokb=1;return e},
  tick(g,dt){if(every(g,dt)){SK.doro.make(g);say('どろぼう狸だ！',1.2)}g.n=E().filter(e=>e.thief&&e.loot).length},
@@ -128,7 +128,7 @@ SK.doro={kj:'盗',c:'#ffcf5a',n:'どろぼう',t:'どろぼう狸が陣まで来
  avoid:()=>false};
 
 // 11 転がる雪玉：転がるほど大きくなる。小さいうちに割れ
-SK.yuki={kj:'雪',c:'#eaf6ff',n:'転がる雪玉',t:'敵の陣から雪玉が転がってくる。転がるほど大きくなって、仲間をはねとばす。小さいうちに、前で割ろう',
+SK.yuki={kj:'雪',c:'#eaf6ff',n:'転がる雪玉',t:'敵の城から雪玉が転がってくる。転がるほど大きくなって、仲間をはねとばす。小さいうちに、前で割ろう',
  init(g){g.per=g.per||13;g.wn=2.5;g.t=g.per-7},
  make(g,y){const e=spawn(4,{m:.5,pr:'',n:'雪玉'});e.ball=1;e.nokb=1;e.kb=0;e.fly=false;e.y=y||X.ESP+20;e.x=(R()-.5)*160;e.r=1;e.h0=e.max;e.hs=new Set();return e},
  tick(g,dt){if(every(g,dt)){for(let i=0;i<(g.n||1);i++)SK.yuki.make(g,X.ESP+20-i*60);say('雪玉が来る！',1)}},
@@ -191,7 +191,7 @@ WZ.shoba={n:'しょば代',t:'お金をほとんど取っていき、手下を3�
 WZ.hasami={n:'大ばさみ',t:'前にいる仲間を3体まとめて、はさんで投げる',go(a){for(const u of U().sort((x,y)=>x.y-y.y).slice(0,3))if(u.y-a.y<320){hurt(u,.9);if(!u.dead){u.y=Math.min(X.USP()+10,u.y+320);u.stun=1.2}say('ちょっきん！',1.2)}}};
 WZ.warau={n:'大笑い',t:'仲間がみんなつられて笑い、動けなくなる',go(a){for(const u of U()){u.stun=Math.max(u.stun,5);num(u.x,u.y-60,'わはは','#ffb0f0')}say('わーっはっはっは！',1.6)}};
 WZ.suikomi={n:'すいこみ',t:'まわりのほこりを吸いこんで、傷を治す',go(a){let n=0;for(const e of E())if(small(e)&&!e.mirr&&Math.abs(e.y-a.y)<330){n+=e.ml||1;e.dead=1;fx({k:'pop',x:e.x,y:e.y,t:0,d:.4,c:'#d8c8a8'})}if(!n){a.stun=2.2;a.vul=3;say('「げほっ、げほっ」',1.6);return}a.hp=Math.min(a.max,a.hp+a.max*Math.min(.45,.05*n));a.atk*=1+.02*n;say('ほこりを'+n+'こ吸いこんだ！',1.6)}};
-WZ.doron={n:'どろん',t:'けむりになって陣の前にあらわれ、お金を盗んで走って逃げる',go(a){a.thief=1;a.back=0;a.y=X.USP()-190;fx({k:'pop',x:a.x,y:a.y,t:0,d:.5,c:'#fff'});say('どろん！ うしろだ！',1.4)}};
+WZ.doron={n:'どろん',t:'けむりになって城の前にあらわれ、お金を盗んで走って逃げる',go(a){a.thief=1;a.back=0;a.y=X.USP()-190;fx({k:'pop',x:a.x,y:a.y,t:0,d:.5,c:'#fff'});say('どろん！ うしろだ！',1.4)}};
 WZ.yukidama={n:'大雪玉',t:'大きな雪玉を3つ転がす',go(a){for(let i=0;i<3;i++){const e=SK.yuki.make({},a.y+20-i*50);e.x=(i-1)*95;e.r=1.9;e.hp=e.max=e.max*1.7}say('そーれっ！',1.2)}};
 WZ.kabau={n:'相棒！',t:'生きている相棒の傷を治す',go(a){const o=E().find(e=>e.oni&&e!==a);if(o){o.hp=Math.min(o.max,o.hp+o.max*.25);fx({k:'heal',x:o.x,y:o.y,t:0,d:.8});say('「だいじょうぶか、相棒！」',1.6)}}};
 WZ.sannin={n:'三位一体',t:'三人そろって打ちこみ、前の仲間をまとめてふっとばす。ひとりになると、から振りする',go(a){const M=E().filter(e=>e.mid);if(M.length<2){a.stun=2.6;a.vul=3;say('「あれ、みんなは…？」',1.8);return}for(const m of M){fx({k:'pop',x:m.x,y:m.y,t:0,d:.4,c:'#ff9a7a'});for(const u of U().sort((x,y)=>x.y-y.y).slice(0,4))if(u.y-m.y<300){hurt(u,.35);if(!u.dead&&!u.nokb)u.y=Math.min(X.USP()+10,u.y+130)}}say('めん！ どう！ こてーっ！',1.4)}};
@@ -221,7 +221,7 @@ const WT=3;
 function stopW(a,cn,why){a.wp=0;a.wt=a.wper;a.vul=6;if(cn)B().cnb=.8;a.stun=Math.max(a.stun,1.2);B().wst=(B().wst||0)+1;if(!a.cap||!B().ob1){if(a.cap)B().ob1=1;say((why||'')+'「'+WZ[a.wz].n+'」を止めた！ '+(why?'':'いまなら、よく効く！'),1.8)}num(a.x,a.y-120,'とめた！','#9fffb0')}
 // 仲間をねらうわざは、カイの陣もゆらす
 const QUAKE=['naki','uchiwa','warau','hasami','yukidama','sannin'];
-function quake(a){const b=B(),h=b.hb,d=h.max*.07;h.hp=Math.max(1,h.hp-d);b.hbHit=1.2;b.quake=.6;num(0,X.USP()-30,'陣がゆれた！ −'+Math.round(d),'#ff8a8a');X.snd('base')}
+function quake(a){const b=B(),h=b.hb,d=h.max*.07;h.hp=Math.max(1,h.hp-d);b.hbHit=1.2;b.quake=.6;num(0,X.USP()-30,'城がゆれた！ −'+Math.round(d),'#ff8a8a');X.snd('base')}
 function wazaTick(a,dt){// 親玉のわざ：予告のあいだに止められる
  if(a.vul>0)a.vul-=dt;const w=WZ[a.wz];if(!w||a.dead)return;
  if(a.wp>0){if(a.frz>0||a.stun>0){stopW(a,0,a.frz>0?'こおらせて':B().gm&&B().gm.k==='warai'?'自分が先に笑って、':'ひるませて');return}a.wp-=dt;if(a.wp<=0){a.wp=0;a.wt=a.wper;B().wgo=(B().wgo||0)+1;w.go(a);if(!(a.vul>0)&&!w.soft){a.atk*=1.35;a.hp=Math.min(a.max,a.hp+a.max*.1);a.bigz*=1.03;num(a.x,a.y-130,'いきおいづいた！','#ff8a8a');if(QUAKE.includes(a.wz))quake(a)}}return}

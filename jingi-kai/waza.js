@@ -199,7 +199,7 @@ const sndOf=s=>/blt/.test(s)?'zap':/lan\/xu0/.test(s)?'splash':/shk|fal/.test(s)
 // ===== カイの神器：仲間として集めた神器を、カイも持てる。一閃の効き目が変わる =====
 // m：威力の倍率　st：3倍ではなく2倍効くしるし　ほかは gassen.js の slash が読む
 const KZ={
- fukai:{n:'まもりの一閃',t:'斬ると、カイの陣が少し直る',c:'#ffd85a',m:.9,fix:.02,f:'spk/1/#ffd85a'},
+ fukai:{n:'まもりの一閃',t:'斬ると、自分の城が少し直る',c:'#ffd85a',m:.9,fix:.02,f:'spk/1/#ffd85a'},
  senri:{n:'千里の一閃',t:'とても長く斬れる。炎のもどりも速い',c:'#ff8a5a',m:.85,len:1.6,ret:.25,f:'dst/.7/#ffd0a0'},
  haya:{n:'早駆の一閃',t:'長く斬れて、となりの敵へ雷が飛ぶ。鉄に2倍きく',c:'#ffe45e',m:.8,len:1.3,chain:1,st:['tetsu'],f:'blt/.6/#ffe45e'},
  kage:{n:'影の一閃',t:'少しあとに、影がもう一度斬る',c:'#b070ff',m:.75,echo:.8,f:'arc/.8/#b070ff'},
@@ -218,7 +218,7 @@ const KZ={
  koori:{n:'氷の一閃',t:'斬った敵を2.4秒こおらせる。傷は小さい',c:'#bff0ff',m:.45,frz:2.4,f:'ris/i19/.5'},
  kagami:{n:'鏡の一閃',t:'奥がわにも、もう1本 斬る',c:'#bfe8ff',m:.8,mir:1,f:'pil/.4/#bfe8ff'},
  funka:{n:'噴火の一閃',t:'斬った所がばくはつして、まわりにも当たる',c:'#ff7a2a',m:.75,boom:.6,st:['ko'],f:'shk/.9/#ff7a2a'},
- shura:{n:'修羅の一閃',t:'陣がけずれているほど強い（いちばんで2.5倍）',c:'#ff5a4a',m:.9,rage:1.5,st:['ko'],f:'arc/1/#ff5a4a'},
+ shura:{n:'修羅の一閃',t:'城がけずれているほど強い（いちばんで2.5倍）',c:'#ff5a4a',m:.9,rage:1.5,st:['ko'],f:'arc/1/#ff5a4a'},
  fukujin:{n:'福の一閃',t:'斬るたびに、お金がふえる',c:'#ffd85a',m:.8,gold:22,f:'cnf/.8/#ffd85a/n8/o'},
  shio:{n:'波の一閃',t:'斬った敵を大きくおし流す。空に2倍きく',c:'#6ac0ff',m:.8,push:150,st:['hi'],f:'lan/xu0/.7/L140'},
  kaze:{n:'風の一閃',t:'長く斬れて、斬った敵がおそくなる',c:'#a8ffd8',m:.85,len:1.4,slow:3,st:['hi'],f:'arc/.8/#a8ffd8/n2'},
