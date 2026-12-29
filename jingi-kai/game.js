@@ -611,7 +611,7 @@ function bossDie(e){g.tg=TG.snap(g);if(g.te||g.rd)return RB.win(e);const b=B[e.b
   if(g.first)L.splice(2);if(!SIM)PD.put(L);
   if(g.pull)g.pull.L=L;else L.forEach((it,i)=>g.later.push({t:.5+i*.16,f:()=>dropItem(e.x,e.y,it)}));
   for(let i=0;i<18;i++)g.later.push({t:.3+i*.03,f:()=>g.dr.push({g:Math.ceil(2+g.lv*.4),x:e.x,y:e.y,vx:rnd(-260,260),vy:rnd(-260,260),t:0})});
-  if((S.clear[g.area]||0)<g.dg&&g.dg<mxD(g.area))g.nd=g.dg+1;if((S.clear[g.area]||0)<g.dg){g.nw=1;addGy(dgGy(g.dg),'主をはじめて討伐')}S.hi=Math.max(S.hi||0,g.lv);S.clear[g.area]=Math.max(S.clear[g.area]||0,g.dg);{const m=S.inv.find(i=>i.j==='mumei');if(m&&g.area>5){const a0=m.aw||0;muUp();if((m.aw||0)>a0&&!SIM)g.later.push({t:2.8,f:()=>call('無銘が目を覚ます','#9ff6ff',2.4,'覚醒 '+'◆'.repeat(m.aw)+'◇'.repeat(4-m.aw))})}}g.fin?call('届いた','#dfe6ff',2.4):call('討伐','#ffd85a',2.2,g.bn||b.n);rvGot(g);if(g.kd&&!SIM)KADO.got(g);save()}
+  if((S.clear[g.area]||0)<g.dg&&g.dg<mxD(g.area))g.nd=g.dg+1;if((S.clear[g.area]||0)<g.dg){g.nw=1;addGy(dgGy(g.dg),'主をはじめて討伐')}S.hi=Math.max(S.hi||0,g.lv);S.clear[g.area]=Math.max(S.clear[g.area]||0,g.dg);{const m=S.inv.find(i=>i.j==='mumei');if(m&&g.area>5){const a0=m.aw||0;muUp();if((m.aw||0)>a0&&!SIM)g.later.push({t:2.8,f:()=>call('無銘が目を覚ます','#9ff6ff',2.4,'覚醒 '+'◆'.repeat(m.aw)+'◇'.repeat(4-m.aw))})}}g.fin?call('届いた','#dfe6ff',2.4):call('討伐','#ffd85a',2.2,g.bn||b.n);if(g.call)g.call.wn=1;rvGot(g);if(g.kd&&!SIM)KADO.got(g);save()}
 function gain(x){g.xp+=x;S.xp+=x;while(S.lv<MAXLV&&S.xp>=need(S.lv)){S.xp-=need(S.lv);S.lv++;const f=P().hp/g.st.HP;g.st=calc(S.eq,g.boon);P().hp=Math.min(g.st.HP,(f+.35)*g.st.HP);sfx('lv');g.fx.push({k:'ring',x:P().x,y:P().y,t:0,d:.6,c:'#ffd85a',z:190});num(P().x,P().y-70,'レベル '+S.lv,'#ffd85a',1.5);num(P().x,P().y-44,'特性 +1','#9ff0d0',1.1);MIY.lv()}if(S.lv>=MAXLV)while(S.xp>=kNeed()){S.xp-=kNeed();S.kw=(S.kw||0)+1;if(LV()%10===0)addGy(30,'レベル10ごと');const f=P().hp/g.st.HP;g.st=calc(S.eq,g.boon);P().hp=Math.min(g.st.HP,(f+.35)*g.st.HP);sfx('lv');g.fx.push({k:'ring',x:P().x,y:P().y,t:0,d:.6,c:'#b8ffe0',z:200});num(P().x,P().y-70,'レベル '+LV(),'#ffd85a',1.6);num(P().x,P().y-44,LV()%10===0?'特性 +1　福玉 +30':'特性 +1','#7dffb0',1.1);MIY.lv(LV()%10===0?30:0)}}
 const near=(x,y,r,not)=>{let b=null,m=r*r;for(const e of g.en){if(e.dead||e===not||e.born>.2)continue;const d=(e.x-x)**2+(e.y-y)**2;if(d<m){m=d;b=e}}return b};
 /* 天焔の「道に残る炎」だけ：同じ主に、何本もの道が重なっている間は、1本目はそのまま、2本目から半分ずつ軽くなる（第10版）。雑魚・初爆・終点の爆発・ほかの神器・六柱（HB.mul が見る）には、かからない。
@@ -1263,7 +1263,7 @@ function evWin(e){const st=evSt(),T=EV.tiers[g.evt];st.w++;st.best=Math.max(st.b
   if(it){if(SIM)L.push(it);else{PD.pull({x:clamp(e.x,90,WW-90),y:clamp(e.y,160,WH-190),it,t:0,bi:e.bi,f:e.face});mood='quiet'}}if(!SIM)PD.put(L);
   if(g.pull)g.pull.L=L;else L.forEach((x,i)=>g.later.push({t:.5+i*.16,f:()=>dropItem(e.x,e.y,x)}));
   for(let i=0;i<18;i++)g.later.push({t:.3+i*.03,f:()=>g.dr.push({g:Math.ceil(2+g.lv*.4),x:e.x,y:e.y,vx:rnd(-260,260),vy:rnd(-260,260),t:0})});
-  g.evJ=!!it;call('討伐','#c9d3dd',2.2,g.bn);save()}
+  g.evJ=!!it;call('討伐','#c9d3dd',2.2,g.bn);if(g.call)g.call.wn=1;save()}
 function evPop(){const st=evSt(),c=calc(),o=pop(`<h2 class="ph">期間限定　${EV.n}</h2><p class="lead">${EV.to.slice(5).replace('-','/')}まで（あと${evDays()}日）<br><b>${EV.t}</b></p>
   <div class="evj">${EV.jk.map(j=>`<button data-j="${j}"><img src="${iicon({j})}" alt=""><span><b>${J[j].n}</b>${S.jdex[j]?'持っている':'まだない'}</span></button>`).join('')}</div>
   <p class="lead">鉄に効く神器を着けていると、鉄の敵に${EV.tokX}倍。着けていないと${Math.round(1/EV.noX)}分の1しか効かない。いま：<b>${c.tok?'着けている':'着けていない'}</b></p>
