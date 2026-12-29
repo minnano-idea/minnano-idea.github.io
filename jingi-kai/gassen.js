@@ -604,23 +604,23 @@ function hintC(){const r=B.s.rule||{},W1=k=>WALLS.includes(k),okL=B.team.filter(
  return null}
 const hintOK=c=>c.wd&&(c.wd.dead||!windOf(c.wd))||c.hd&&c.hd.dead?false:c.id==='dep'?canDep(c.b):c.id==='wal'?B.money>=(wCost(B.w)||1e9)&&calmC():c.id==='cn'?B.cn>=B.cnMax&&B.e.some(e=>!e.dead):!!(c.tr&&c.tr[1]&&!c.tr[1].dead&&!windOf(c.tr[1])&&B.sl>=1&&(!c.tr[0]||tgOk(c.tr[0])&&vY(c.tr[1])<vY(c.tr[0])&&vY(c.tr[0])-vY(c.tr[1])<230)); // 出した一言が、まだできるか
 function hint(){const T=G.tip,l=B.log,lost=!!(G.ktb||{})[B.s.id];if(B.hnQ==null)B.hnQ=lost||Object.keys(G.clr).filter(k=>/^\d/.test(k)).length<=8;if(!B.hnQ)return null;
- const n={dep:Object.values(l.dep).reduce((a,b)=>a+b,0),wal:l.wal||0,cn:l.cn||0,sl:l.sl||0},p=B.hnN||n;B.hnN=n;for(const q in n)if(n[q]>p[q]){/* 出した一言は、ほかの事をしても、まだできる間は残す（読めないうちに消えたり、行ったり来たりしない） */if(B.hn&&B.hn.on&&B.hn.id!==q&&B.hn.c&&hintOK(B.hn.c))continue;if(B.hn&&B.hn.on&&B.hn.id===q){if(q==='cn'&&B.hn.c&&B.hn.c.lm&&B.hnC)B.hnC[B.hn.c.lm]--;T['h_'+q]=(T['h_'+q]||0)+1;gSave()}{const c=q==='dep'&&B.hn&&B.hn.on&&B.hn.c,k=c&&c.b2?[c.b,c.b2].find(canDep):null;B.hn=null;B.hnT=B.t;if(k){const t=`${nmC(k)}も、呼ぼう`;B.hn={u:'dep'+k,id:'dep',t0:B.t,on:1,on0:B.t,t,c:{id:'dep',t,k,b:k}}}}}
+ const n={dep:Object.values(l.dep).reduce((a,b)=>a+b,0),wal:l.wal||0,cn:l.cn||0,sl:l.sl||0},p=B.hnN||n;B.hnN=n;for(const q in n)if(n[q]>p[q]){/* 言われる前に、自分で動いた人には、しばらく言わない（4秒〜。自分で動くほど長く、7秒まで。大技だけは言う） */if(!(B.hn&&B.hn.on)&&B.t-(B.gdT??-9)>.5)B.hnS=B.t+3+Math.min(4,B.hnSN=(B.hnSN||0)+1);/* 出した一言は、ほかの事をしても、まだできるなら3秒は残す（読めないうちに消えない）。そのあとは、自分で動いている人のじゃまをしない */if(B.hn&&B.hn.on&&B.hn.id!==q&&B.hn.c&&B.t-B.hn.on0<3&&hintOK(B.hn.c))continue;if(B.hn&&B.hn.on&&B.hn.id===q){if(q==='cn'&&B.hn.c&&B.hn.c.lm&&B.hnC)B.hnC[B.hn.c.lm]--;T['h_'+q]=(T['h_'+q]||0)+1;gSave()}{const c=q==='dep'&&B.hn&&B.hn.on&&B.hn.c,k=c&&c.b2?[c.b,c.b2].find(canDep):null;B.hn=null;B.hnT=B.t;if(k){const t=`${nmC(k)}も、呼ぼう`;B.hn={u:'dep'+k,id:'dep',t0:B.t,on:1,on0:B.t,t,c:{id:'dep',t,k,b:k}}}}}
  let c=hintC();{const q=B.hn;/* 変えてよいのは：大技・城があぶない時はすぐ、急ぐ事は5秒たってから、ほかは6秒たってから */if(q&&q.on&&q.c){const T1=B.t-q.on0,w=c?c.w8??2:9;if(T1<6&&hintOK(q.c)&&!(w<=.4)&&!(T1>=5&&w<=.8))c=q.c;/* 10秒出しても、しない人には、12秒ひっこめて、ほかの事を言う */else if(T1>10&&c&&q.u===c.id+(c.k||'')+(c.hd?'h':'')){(B.hnM=B.hnM||{})[c.id]=B.t+12;B.hn=null;B.hnT=B.t;c=hintC()}}if(c&&!c.wd&&B.t<((B.hnM||{})[c.id]||0))c=null}if(!c||(T['h_'+c.id]||0)>=3&&!lost&&G.clr[B.s.id]){B.hn=null;return null}const u=c.id+(c.k||'')+(c.hd?'h':'')+(c.wd?'w':/あぶない/.test(c.t)?'a':'');/* 大技と、城のききは、別の一言として、すぐ出し直す */if(!B.hn||B.hn.u!==u){const q=B.hn,p=B.hnP;B.hnP=q&&q.on&&c.wd&&!q.c.wd?q:c.wd?p:null;if(p&&!c.wd&&p.u===u&&B.t-p.on0<16){B.hn=p;p.on0=B.t-1}else B.hn={u,id:c.id,t0:B.t}}if(B.hn.t)c.t=B.hn.t;
- if(!B.hn.on&&(B.t-B.hn.t0<(c.w8??2.2)||B.t-(B.hnT??0)<Math.min(1.6,c.w8??2)||B.call))return null;if(!B.hn.on){B.hn.on0=B.t;if(c.lm){const N=B.hnC=B.hnC||{};N[c.lm]=(N[c.lm]||0)+1}}B.hn.on=1;B.hn.t=c.t;B.hn.c=c;return c}
+ if(!B.hn.on&&(B.t<(B.hnS||0)&&(c.w8??2)>.4||B.t-B.hn.t0<(c.w8??2.2)||B.t-(B.hnT??0)<Math.min(1.6,c.w8??2)||B.call))return null;if(!B.hn.on){B.hn.on0=B.t;if(c.lm){const N=B.hnC=B.hnC||{};N[c.lm]=(N[c.lm]||0)+1}}B.hn.on=1;B.hn.t=c.t;B.hn.c=c;return c}
 // 負けた時の一言のための、その戦いの記録（見せるためだけ）：cdw＝だんごはあるのに、みんな再召喚待ちだった秒。sli＝その間に、カイが斬れたのに斬らなかった秒
 function idleT(dt){const r=B.s.rule||{},L=B.team.filter(k=>ruleOk(r,k));if(L.length&&L.every(k=>B.cd[k]>.6)&&B.e.some(e=>!e.dead)&&L.some(k=>cst(k)<=B.money)){B.cdw=(B.cdw||0)+dt;if(B.sl>=1)B.sli=(B.sli||0)+dt}}
 function coach(){B.lk=null;
  /* はじめての「斬って止めろ」の手本の間は、光る所をその1つだけにする（▼や一言で、ほかの事を言わない） */
- if(haltNow()){B.gd=null;B.hn=null;return}
+ if(haltNow()){B.gd=null;B.hn=null;B.gdT=B.t;return}
  if(B.al&&B.al.win){B.gd=null;B.hn=null;return}/* 主を倒した帯の間は、ほかの事を言わない */
  B.gd=guide();
  /* 同じ手ほどきは、1つの戦いで合わせて10秒まで。聞かずに遊んでいる人に、いつまでも言わない */
  if(B.gd&&(B.gd.b==='wal'||B.gd.tr)){const k=B.gd.b||'tr',N=B.gN=B.gN||{};if(N[k]>10)B.gd=null;else N[k]=(N[k]||0)+clamp(B.t-(B.gNt||0),0,.1)}B.gNt=B.t;
- if(B.gd)return;
+ if(B.gd){B.gdT=B.t;return}
  /* はじめて奥義がたまった時に、一度だけ知らせる。押すのは、敵が集まってから */
  {const T=G.tip=G.tip||{};if(!T.cn&&T.dep&&!B.auto&&!B.al&&!B.call&&B.cn>=B.cnMax&&!(B.s.rule&&B.s.rule.nocn)){T.cn=1;gSave();B.hn=null;B.cnT=B.t+3.4;B.call={t:'奥義が、たまった！ 敵が集まったら、押そう',d:3.4}}}
  if(B.t<(B.cnT||0)){if(B.cn>=B.cnMax){B.lk='cn';return}B.cnT=0}
- lesson();if(!B.lk)B.gd=hint();if(B.gd)return;
+ lesson();if(!B.lk)B.gd=hint();if(B.gd||B.lk){B.gdT=B.t;/* 最後に案内が出ていた時（B.hnS に使う） */if(B.gd)return}
  if(B.sim||B.al||!(G.tip||{}).sl&&B.t>7&&B.t<40)return;G.tip=G.tip||{};const say=(k,t)=>{if(G.tip[k]||B.call)return;G.tip[k]=1;gSave();B.call={t,d:3.2}};
  if(B.t>8&&B.w<1&&B.money>=(wCost(B.w)||1e9))say('wal','下の「かまど」を押すと、だんごが速くたまる');
  {const k=B.e.some(e=>e.fly)&&B.team.find(k=>U[k].rng>=150&&canDep(k));if(k)say('fly','浮いている敵には、遠くまで届く「'+nmS(k)+'」を出そう')}
