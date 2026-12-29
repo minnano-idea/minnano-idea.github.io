@@ -181,7 +181,7 @@ const HB={
    pl=(x,y,w,z)=>PL.some(q=>Math.abs(q[0]-x)<q[1]+w-10&&Math.abs(q[2]-q[3]*.36-y+z*.36)<(q[3]+z)*.4);let M=null;if(g.mz&&g.mzB)PL.push([L0+g.mzB[0]/2,g.mzB[0]/2,T0+MZ.y()+g.mzB[1],g.mzB[1]*1.36]);/* 初めての目覚めの帯の上には、大きな数字を重ねない（第9版） */if(HB.wvR&&!g.boss){const[a,b,c,d]=HB.wvR,h=(d-b)*1.1;PL.push([L0+(a+c)/2,(c-a)/2+4,T0+(b+d)/2+h*.36,h])}/* 「一の陣 残り◯」の場所（第11版） */if(HB.cbR&&g.combo>2){const[a,b,c,d]=HB.cbR,h=(d-b)*1.1;PL.push([L0+(a+c)/2,(c-a)/2+6,T0+(b+d)/2+h*.36,h])}/* 右上の「◯連斬」の場所（第10版） */
    /* 第10版：まん中の大きな字・着弾した所の神器の名前・画面の端の矢じりの場所も、先に取っておく。言葉 → 受けた傷 → 会心 → ふつうの傷 の順に場所を決める（ふつうの傷の数字が、大事な字をよける） */
    for(const b of [g.call&&g.call.bx,...(g.mzL||[]).map(m=>m.bx),g.egB])if(b&&g.t-b[4]<.1)PL.push([L0+b[0],b[1],T0+b[2],b[3]]);
-   const rk=n=>n.hu?1:n.lab||n.wd||typeof n.v==='string'&&/[^0-9.,万億兆京+-]/.test(n.v)?0:n.s>1?2:3,Q=g.num.map((n,i)=>[rk(n),i,n]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+   if(g.hs&&g.hs.bx&&g.hs.w!=='km'&&g.state==='play')PL.push([g.hs.bx[0],g.hs.bx[1],g.hs.bx[2]+14,38]);/* 失敗の直し方の赤い札には、数字を重ねない */const rk=n=>n.hu?1:n.lab||n.wd||typeof n.v==='string'&&/[^0-9.,万億兆京+-]/.test(n.v)?0:n.s>1?2:3,Q=g.num.map((n,i)=>[rk(n),i,n]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
   /* 第11版：①同じ敵の古い数字は、新しい数字が出たら、すぐ消す ②会心も、同じ瞬間に近くの雑魚へ入った分は1つの数にまとめる（前は「100万」「101万」「101万」が縦にならんだ）③まん中の大きな字と同じ技の名前は、小さく出さない */
   const nw_={};for(const n of g.num)if(n.k!=null)nw_[n.k]=n;let C=null;const ct=g.call&&g.call.t||'';
   let TV=null;for(const n of g.num)if(n.tv&&n.sum==null&&n.t>=0&&n.t<.5&&(!TV||n.t<TV.t))TV=n;const kmO=kmUp();
@@ -221,7 +221,7 @@ const HB={
  triWhy(a,i){if(a.got[i])return{k:'ok'};const L=(a.in||[])[i]||[],x=L.filter(q=>q.t<=q.W+.55).pop(),o=L[L.length-1];/* 青の近くで弾いた分が、いちばん先。つぎに、当たったすぐあと。それも無ければ、赤い線が出てすぐに弾いた分（早すぎた） */if(!x&&a.lt&&a.lt[i]!=null)return{k:'oso',s:a.lt[i]};if(!(a.sw&&a.sw[i]))return null;const hit=!!(a.hh&&a.hh[i]);
   if(!x)return hit&&o?{k:'hay',s:o.t-o.W}:{k:hit?'no':'yoke'};if(!x.d)return{k:hit?'muki':'yoke'};if(x.t>x.W)return{k:'hay',s:x.t-x.W};if(!x.r)return{k:'ren'};return{k:hit?'no':'yoke'}},
  triWhys:a=>[0,1,2].map(i=>HB.triWhy(a,i)),
- TW:{ok:()=>'見切った',hay:s=>s<.2?'少し早かった':'早すぎた',oso:()=>'少し遅かった',muki:()=>'向きが違った',ren:()=>'間が短かった',no:()=>'弾かなかった',yoke:()=>'よけた'},
+ TW:{ok:()=>'見切った',hay:s=>s<.2?'少し早かった':'早すぎた',oso:()=>'少し遅かった',muki:()=>'向きが違った',ren:()=>'間が短かった',no:()=>'はじかなかった',yoke:()=>'よけた'},
  tw:w=>w?HB.TW[w.k](w.s):'',
  // 戦いのあとの一言：いちばんよく見切れた三連について、何撃目がどうだったか。見る物がなければ ''
  triSay(r){const L=(r.trR||[]).filter(q=>q.a.sw||q.n);if(!L.length)return null;const b=L.reduce((x,y)=>y.n>=x.n?y:x),W=HB.triWhys(b.a),N=['一撃目','二撃目','三撃目'],G=[];if(b.n>2)return{n:3,W,t:''};W.forEach((w,i)=>{if(!w)return;const t=w.k==='ok'?'成功':HB.tw(w),q=G.find(x=>x.t===t);q?q.i.push(N[i]):G.push({t,i:[N[i]]})});G.sort((x,y)=>(y.t==='成功')-(x.t==='成功'));return{n:b.n,W,t:G.map(x=>x.i.join('と')+'は、'+x.t+'。').join('')}},

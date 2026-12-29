@@ -21,7 +21,7 @@ await T(()=>{jPop('gasha')});await p.waitForTimeout(4200);r=await T(()=>({m:S.me
 r=await T(async()=>{const how='DM';DM.go(['gasha'],null,()=>home());const G=g;let c=0,on=0;while(g&&g===G&&c++<420){if(!$('#cut').hidden)$('#cut').hidden=true;if(!$('#bo').hidden){$('#bo').classList.remove('lk');const q=$('#bo').querySelector('button');if(q)q.click()}if(g.state==='pause')g.state='play';if(c%36===0){const e=near(P().x,P().y,900);if(e)dash(e.x-P().x,e.y-P().y)}step(1/60);if(g&&g.mz)on=1}return{how,c,on,m:S.mez||null,G:!!G}});C('　試し斬りでは、出ない・消えない',r.G&&!r.on&&r.m&&r.m.gasha===1,r);await quit();
 r=await T(()=>S.mez||null);C('　試し斬りからもどっても、印は残る',r&&r.gasha===1,r);
 // 3. 弾かなければ、拳は落ちない＝出ない。そのまま負けても、次へ持ち越す
-r=await run(5,0);C('弾かずに立っているだけでは、出ない（拳が落ちないので）',r.seen===0&&r.mez&&r.mez.gasha===1,r);
+r=await run(5,0);C('はじかずに立っているだけでは、出ない（拳が落ちないので）',r.seen===0&&r.mez&&r.mez.gasha===1,r);
 await T(()=>{const G=g;TOBOSS();G.st.pw=Object.assign({},G.st.pw,{fist:0});LOSE();let k=0;while(scr!=='result'&&k++<900&&g)step(1/60)});r=await T(()=>[scr,S.mez||null,JSON.parse(localStorage['jingi.v1']).mez||null]);C('効く前に負けたら、次の戦いへ持ち越す',r[0]==='result'&&r[1]&&r[1].gasha===1&&r[2]&&r[2].gasha===1,r);
 await p.reload();await p.waitForTimeout(500);await p.evaluate(L.mk);r=await T(()=>S.mez||null);C('　開き直しても、残っている',r&&r.gasha===1,r);
 // 4. 次の戦い（別の地）で、弾いて拳が落ちた時に、1回だけ

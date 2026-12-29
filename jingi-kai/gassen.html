@@ -212,7 +212,7 @@ body.bt #gtop{display:none}body.bt #gcv{-webkit-user-select:none;user-select:non
 #gwal{height:54px;border-radius:12px;justify-content:center;align-items:center;font-size:15px;padding:0;gap:3px}#gwal small{font-size:15px;font-weight:900}
 #gcn{width:auto;height:54px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:2px;font-size:17px!important;padding:0 4px;overflow:hidden}#gcn img{width:44px;height:44px;object-fit:contain;flex:none}#gcn.sm span,#gcn.xs span,#gcn.x3 span{font-size:12.5px;line-height:1.15}
 #gmini{position:absolute;top:61px;right:52px;display:flex;gap:5px;z-index:4}body.kt #gmini{top:88px}#gmini button{height:30px;border-radius:15px;padding:0 10px!important;font-size:13px!important;font-weight:900;background:rgba(16,10,28,.6);color:#fff}
-#gunits{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}#gunits.six{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#gunits{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}#gunits.six{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}/* 4体・5体は1段にして、戦場を広く見せる */#gunits.six[data-n='4']{grid-template-columns:repeat(4,1fr)}#gunits.six[data-n='5']{grid-template-columns:repeat(5,1fr);gap:5px}
 #gbt #gunits button{height:82px;border-radius:12px;box-shadow:none}#gbt #gunits button u{font-size:13px!important;line-height:18px}#gbt #gunits button img{width:48px;height:42px;margin-top:1px}#gbt #gunits button b{font-size:16px;line-height:18px;margin-bottom:2px}
 /* だんごがたまった分だけ、下から色が上がる。いっぱいになったら出せる */
 #gunits button::before{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--m,0%);background:var(--r);opacity:.32}#gunits button u,#gunits button img,#gunits button b{position:relative;z-index:1}#gunits button::after{z-index:2}

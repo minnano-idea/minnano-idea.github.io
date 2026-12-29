@@ -65,7 +65,7 @@ const LN=[[-40,-140,104,-130,84,-10,-34,96,-134,70,-120,0],[-46,54,108,-110,6,-7
 /* 立つ所の選び方：壁は まん中→奥、斬り手は 手前→奥。遠くから撃つ子は、別の列（6〜11。少し後ろ） */const SL={e:[0,1,2,3,4,5],wall:[0,1,3,4,5,2],atk:[2,3,4,5,1,0],big:[1,3,2,4,5,0],aid:[3,4,2,5,1,0],far:[6,7,8,9,10,11]};
 const ORD={wall:0,big:1,atk:2,aid:3,far:4};
 function rows(L,side,near,dt,rl,sz){const P=[],q=L.filter(u=>!u.dead&&!u.ball).map((u,i)=>({u,i,o:side?u.boss?-2:u.mid?-1:0:ORD[rl(u)]||0})).sort((a,b)=>a.o-b.o||(sz&&!a.o&&!b.o&&Math.round((sz(a.u)-sz(b.u))*8))/* 壁は、背の高い子が奥 */||a.i-b.i);
- for(const {u}of q){if(u.boss||side&&(u.mid||u.bigz>1.25)){u.rwx=u.boss?-64:-96;u.vqt=0;ease(u,dt);continue}const used=new Set();for(const p of P)if(Math.abs(p.y-u.y)<near)used.add(p.rk);
+ for(const {u}of q){if(u.boss||side&&(u.mid||u.bigz>1.25)){u.rwx=u.boss?-140/* 主は、いちばん奥。手前の味方の頭の上に、顔が見える */:-96;u.vqt=0;ease(u,dt);continue}const used=new Set();for(const p of P)if(Math.abs(p.y-u.y)<near)used.add(p.rk);
   const R=side?'e':rl(u),T0=R!=='far'&&!side&&!used.has(0)?SL.e:SL[R]||SL.atk;let r=u.rk;if(r==null||used.has(r)||T0.indexOf(r)<0||T0.indexOf(r)>used.size)r=T0.find(k=>!used.has(k))??T0[5];u.rk=r;P.push(u);u.rwx=LN[side][r];if(side)u.vqt=SF[1][r];ease(u,dt)}
  /* どれだけ後ろに見せるか：いちばん前の子から。もう離れている分は引く。遠くの子は、前に味方がいる時だけ下がる */if(!side)for(const u of P){let f=u.y,m=9;for(const x of P)if(Math.abs(u.y-x.y)<near*2.6&&x.y<=u.y){if(x.y<f)f=x.y;m=Math.min(m,SF[0][x.rk])}const d=(u.y-f)*.62/near;u.vqt=u.rk>5?SF[0][u.rk]-(f<u.y-near?0:m):Math.max(0,SF[0][u.rk]-m-d)}}
 const ease=(u,dt)=>{if(u.rwy==null){u.rwy=1;u.x=u.rwx}else u.x+=(u.rwx-u.x)*Math.min(1,dt*5)};

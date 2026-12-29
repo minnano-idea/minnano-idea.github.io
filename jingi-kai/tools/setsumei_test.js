@@ -29,7 +29,7 @@ const R=await p.evaluate(()=>{window.requestAnimationFrame=()=>0;document.queryS
  const co=coach,CT={};try{for(const j of['gasha','homura','raishin','fukujin','kage']){IT(j);for(const k in S.eq){const i=S.inv.find(x=>x.id===S.eq[k]);if(i&&i.j&&i.j!==j)delete S.eq[k]}S.twk=0;S.tut=9;save();start(9,1);const T=[];coach=t=>T.push(t);for(let i=0;i<60;i++){g.p.inv=9;step(D)}CT[j]=T.filter(t=>/神器/.test(t)).join('/')+(S.twk?'':'（まだ）');coach=co;g=null}}finally{coach=co}
  return{out,fist,er0,mi,CT,mn:calcMn()};function calcMn(){IT('kagami');const s=calc(S.eq);return s.mn}});
 let ng=0,n=0;const chk=(t,ok,x='')=>{n++;if(!ok)ng++;console.log((ok?'○ ':'× ')+t,x)};
-for(const x of R.out){const r=x.r,q=v=>v==null?'出ない':v+'秒',Y=v=>v!=null,w=x.pw==='dash2'||x.ty==='d'?Y(r.dash)&&!Y(r.spin)&&!Y(r.leap)&&!Y(r.idle):x.ty==='l'?Y(r.dash)&&Y(r.spin)&&Y(r.leap)&&!Y(r.idle):Y(r.dash)&&(x.pw==='gold'||Y(r.idle));chk(x.j.padEnd(8)+({d:'弾いた時だけ',l:'弾きや技のあと',a:'いつも'})[x.ty],!!w,`弾く ${q(r.dash)}・旋風 ${q(r.spin)}・兜割り ${q(r.leap)}・無操作 ${q(r.idle)}「${x.tx}」`)}
+for(const x of R.out){const r=x.r,q=v=>v==null?'出ない':v+'秒',Y=v=>v!=null,w=x.pw==='dash2'||x.ty==='d'?Y(r.dash)&&!Y(r.spin)&&!Y(r.leap)&&!Y(r.idle):x.ty==='l'?Y(r.dash)&&Y(r.spin)&&Y(r.leap)&&!Y(r.idle):Y(r.dash)&&(x.pw==='gold'||Y(r.idle));chk(x.j.padEnd(8)+({d:'はじいた時だけ',l:'はじきや技のあと',a:'いつも'})[x.ty],!!w,`はじく ${q(r.dash)}・旋風 ${q(r.spin)}・兜割り ${q(r.leap)}・無操作 ${q(r.idle)}「${x.tx}」`)}
 const mm=a=>[Math.min(...a),Math.max(...a)];
 chk('骨の拳の間隔は2.4秒',R.fist.length>3&&mm(R.fist)[0]>=2.35&&mm(R.fist)[1]<=2.75,R.fist.join(' '));
 chk('噴火の間隔は5秒',R.er0.length>1&&mm(R.er0)[0]>=4.9&&mm(R.er0)[1]<=5.6,R.er0.join(' '));
@@ -38,7 +38,7 @@ chk('拳が空振りしても、目覚めは残る',R.mi.miss&&R.mi.dr>=1);
 chk('とどく敵がいない間、拳は使わずに待つ',R.mi.wait);
 chk('空振りのあと、初めて当たった時に目覚める（着弾の所に）',R.mi.hit&&R.mi.near,R.mi.tx);
 chk('目覚めた事は、保存されている',R.mi.sv);
-chk('はじめのひとこと：骸の腕・雷心は「弾きや技で目を覚ます」、焔喰は「弾くと出る」、福神・影踏みはうそを言わない',/弾きや技で目を覚ます/.test(R.CT.gasha)&&/弾きや技/.test(R.CT.raishin)&&/弾くと出る/.test(R.CT.homura)&&!/弾/.test(R.CT.fukujin),JSON.stringify(R.CT));
+chk('はじめのひとこと：骸の腕・雷心は「はじきや技で目を覚ます」、焔喰は「はじくと出る」、福神・影踏みはうそを言わない',/はじきや技で目を覚ます/.test(R.CT.gasha)&&/はじきや技/.test(R.CT.raishin)&&/はじくと出る/.test(R.CT.homura)&&!/弾/.test(R.CT.fukujin),JSON.stringify(R.CT));
 chk('出る前に負けたら、つぎの戦いへ持ちこす（着け直しても残る）',R.mi.lose&&R.mi.re);
 // 実演の敵の硬さ（攻撃力の何倍か）と、実戦の雑魚の硬さ
 const hp=R.out.map(x=>x.hp).filter(Boolean).sort((a,b)=>a-b);console.log('実戦の雑魚の硬さ（攻撃力の何倍・まん中）',hp[0].toFixed(1),'〜',hp[hp.length-1].toFixed(1));console.log('実演の敵の硬さ',R.out.map(x=>x.j+' '+(x.D.reduce((a,b)=>a+b,0)/x.D.length).toFixed(1)+'/'+(x.hp||0).toFixed(1)).join('  '));

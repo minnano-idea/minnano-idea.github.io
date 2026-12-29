@@ -10,13 +10,13 @@
 const KEI={
  // m＝師匠の言葉／h＝する事／ng＝うまくいかなかった時
  T:{
-  dodge:{at:0,a:['急ぐな、カイ。','赤い輪のうちは、弾かずに待つ'],b:['敵が動く、その一瞬を見ろ。','輪が青くなるまで、待つ'],c:['今だ。踏み込め！','敵へ、弾け'],d:['隙だ。斬れ！','金色の敵へ、もう一度 弾け'],
-   ng:{hay:['まだ早い。','輪が青くなってから、敵へ弾く'],muki:['逃げるな。','敵の方へ、弾く'],ren:['あわてるな。','指を止めて、青くなるのを待つ'],oso:['おしい。少し遅い。','輪が青くなったら、すぐ弾く'],no:['いま、青かった。','青くなったら、敵へ弾く'],away:['離れるな。','よけずに、敵へ踏みこむ']}},
+  dodge:{at:0,a:['急ぐな、カイ。','赤い輪のうちは、はじかずに待つ'],b:['敵が動く、その一瞬を見ろ。','輪が青くなるまで、待つ'],c:['今だ。踏み込め！','敵へ、はじけ'],d:['隙だ。斬れ！','金色の敵へ、もう一度 はじけ'],
+   ng:{hay:['まだ早い。','輪が青くなってから、敵へはじく'],muki:['逃げるな。','敵の方へ、はじく'],ren:['あわてるな。','指を止めて、青くなるのを待つ'],oso:['おしい。少し遅い。','輪が青くなったら、すぐはじく'],no:['いま、青かった。','青くなったら、敵へはじく'],away:['離れるな。','よけずに、敵へ踏みこむ']}},
   spin:{at:1,a:['糸で、つながっている。','指で、くるっと円をかく'],ng:['斬っても、切れぬ。','円をかくと、糸が切れる']},
-  iai:{at:2,a:['指を止めて、待て。','指を置いたまま、じっとする'],b:['刃が光った。いまだ！','敵へ、弾け'],ng:['待ちが足りぬ。','指を置いて、刃が光ってから弾く']},
-  leap:{at:3,a:['棘は、上から割れ。','画面を、ぽんと1回押す'],ng:['棘に、刃は通らぬ。','弾かずに、ぽんと押す']},
-  tri:{at:5,a:['三つの太刀が、来る。','青くなるたび、狼へ弾く'],x:1},
-  back:{at:4,a:['突き抜けて、すぐ戻れ。','敵へ弾いて、すぐ逆へ弾く'],b:['いまだ、戻れ！','逆へ、弾け'],ng:['戻りが遅い。','突き抜けたら、すぐ逆へ弾く']}},
+  iai:{at:2,a:['指を止めて、待て。','指を置いたまま、じっとする'],b:['刃が光った。いまだ！','敵へ、はじけ'],ng:['待ちが足りぬ。','指を置いて、刃が光ってからはじく']},
+  leap:{at:3,a:['棘は、上から割れ。','画面を、ぽんと1回押す'],ng:['棘に、刃は通らぬ。','はじかずに、ぽんと押す']},
+  tri:{at:5,a:['三つの太刀が、来る。','青くなるたび、狼へはじく'],x:1},
+  back:{at:4,a:['突き抜けて、すぐ戻れ。','敵へはじいて、すぐ逆へはじく'],b:['いまだ、戻れ！','逆へ、はじけ'],ng:['戻りが遅い。','突き抜けたら、すぐ逆へはじく']}},
  can:k=>!!KEI.T[k]&&!SIM&&!window.NOTOUR&&(k!=='tri'||KEI.met()),
  /* 結果の画面から行く稽古：狼の三連を受けそこねていれば、三連の稽古。ほかは、見切りの稽古（早い・遅いなどの失敗が2回から）。終わると、もとの挑戦へもどる */
  rb(r){const T=HB.triSay(r);if(T&&T.n<3&&KEI.can('tri'))return'<button id="r4" class="txt k3t" data-k="tri">三連の稽古</button>';return KEI.can('dodge')&&r.mkE&&(r.mkE.hay+r.mkE.oso+r.mkE.muki+r.mkE.ren)>1?'<button id="r4" class="txt" data-k="dodge">見切りの稽古</button>':''},
@@ -92,10 +92,10 @@ const KEI={
    ai(c,e,dt){const p=P();if(c.st==='t'&&e.act===c.a&&c.a){const r=HB.mv.tri(e,c.a,dt,p);if(r)e.act=null}else if(Math.abs(p.x-e.x)>10)e.face=p.x<e.x?-1:1},
    han(c){if(c.st!=='h')return;c.hd=1;/* 最後の一太刀まで、決めた */g.call=null;call('三つとも、見切った！','#ffd85a',1.8,'……見事だ、カイ。');sfx('jingi');KEI.set('r')},
    // 師匠の一言：1つめの失敗について（3つとも同じ失敗なら、まとめて）
-   say(c){const W=c.w,L=W.map((w,i)=>[w,i]).filter(x=>x[0]&&x[0].k!=='ok');if(!L.length&&!c.hd)return['三つは見切れた。','今度は最後に狼へ弾け'];if(!L.length)return c.slow?['……見事だ。','つぎは「本番」の速さで']:['……見事だ、カイ。',c.row>1?`続けて ${c.row}回`:'もう一度、できるか'];const k=L[0][0].k,same=L.length>1&&L.every(x=>x[0].k===k),n=same?(L.length>2?'三つとも、':'二つ、'):['一つ目だ。','二つ目だ。','三つ目だ。'][L[0][1]];
-    return[n+{hay:same?'早い。':'もう、ひと呼吸待て。',oso:same?'遅い。':'青を見たら、すぐ出ろ。',muki:same?'向きが違う。':'狼の方へ、出ろ。',ren:same?'あわてるな。':'あわてるな。',no:same?'見送ったな。':'見送ったな。',yoke:same?'よけたな。':'よけるな。'}[k],{hay:'輪が青くなってから、弾く',oso:'青くなったら、すぐ弾く',muki:'狼のいる方へ、弾く',ren:'1回弾いたら、つぎの青まで指を休める',no:'青くなったら、狼へ弾く',yoke:'よけずに、狼へ踏みこむ'}[k]]},
-   draw(c){const o=$('#kei'),T=KEI.T.tri,q=c.st==='r'?KEI.X.tri.say(c):c.st==='h'?['三つとも、受けた！','いまだ。狼へ、弾け']:T.a,M=w=>!w?['・','']:w.k==='ok'?['○','ok']:w.k==='no'?['×','ng']:['△','nr'];o.className='k3p '+(c.st==='r'&&c.ok&&c.hd||c.st==='h'?'gold':'')+(c.st==='h'||c.st==='r'&&c.ok?' k3k':'');
-    o.innerHTML=`<div class="k3h"><span>${[1,0].map(v=>`<button data-sp="${v}" class="${(c.slow?1:0)===v?'on':''}">${v?'ゆっくり':'本番'}</button>`).join('')}</span><small>${c.row?`続けて <b>${c.row}</b> 回`:'三連の稽古'}</small><button id="ksk">${c.back||'おわる'}</button></div><p><b>${KEI.wr(q[0])}</b><span>${KEI.wr(q[1])}</span></p><div class="k3r">${['一','二','三'].map((n,i)=>{const w=c.w[i],m=M(w);return`<i class="${m[1]}"><u>${n}</u><b>${m[0]}</b><em>${w?HB.tw(w):''}</em></i>`}).join('')}${c.st==='h'||c.st==='r'&&c.ok?`<i class="${c.st==='h'?'':c.hd?'ok':'nr'}"><u>返</u><b>${c.st==='h'?'・':c.hd?'○':'－'}</b><em>${c.st==='h'?'狼へ':c.hd?'一閃':'弾かず'}</em></i>`:''}</div>`;
+   say(c){const W=c.w,L=W.map((w,i)=>[w,i]).filter(x=>x[0]&&x[0].k!=='ok');if(!L.length&&!c.hd)return['三つは見切れた。','今度は最後に狼へはじけ'];if(!L.length)return c.slow?['……見事だ。','つぎは「本番」の速さで']:['……見事だ、カイ。',c.row>1?`続けて ${c.row}回`:'もう一度、できるか'];const k=L[0][0].k,same=L.length>1&&L.every(x=>x[0].k===k),n=same?(L.length>2?'三つとも、':'二つ、'):['一つ目だ。','二つ目だ。','三つ目だ。'][L[0][1]];
+    return[n+{hay:same?'早い。':'もう、ひと呼吸待て。',oso:same?'遅い。':'青を見たら、すぐ出ろ。',muki:same?'向きが違う。':'狼の方へ、出ろ。',ren:same?'あわてるな。':'あわてるな。',no:same?'見送ったな。':'見送ったな。',yoke:same?'よけたな。':'よけるな。'}[k],{hay:'輪が青くなってから、はじく',oso:'青くなったら、すぐはじく',muki:'狼のいる方へ、はじく',ren:'1回はじいたら、つぎの青まで指を休める',no:'青くなったら、狼へはじく',yoke:'よけずに、狼へ踏みこむ'}[k]]},
+   draw(c){const o=$('#kei'),T=KEI.T.tri,q=c.st==='r'?KEI.X.tri.say(c):c.st==='h'?['三つとも、受けた！','いまだ。狼へ、はじけ']:T.a,M=w=>!w?['・','']:w.k==='ok'?['○','ok']:w.k==='no'?['×','ng']:['△','nr'];o.className='k3p '+(c.st==='r'&&c.ok&&c.hd||c.st==='h'?'gold':'')+(c.st==='h'||c.st==='r'&&c.ok?' k3k':'');
+    o.innerHTML=`<div class="k3h"><span>${[1,0].map(v=>`<button data-sp="${v}" class="${(c.slow?1:0)===v?'on':''}">${v?'ゆっくり':'本番'}</button>`).join('')}</span><small>${c.row?`続けて <b>${c.row}</b> 回`:'三連の稽古'}</small><button id="ksk">${c.back||'おわる'}</button></div><p><b>${KEI.wr(q[0])}</b><span>${KEI.wr(q[1])}</span></p><div class="k3r">${['一','二','三'].map((n,i)=>{const w=c.w[i],m=M(w);return`<i class="${m[1]}"><u>${n}</u><b>${m[0]}</b><em>${w?HB.tw(w):''}</em></i>`}).join('')}${c.st==='h'||c.st==='r'&&c.ok?`<i class="${c.st==='h'?'':c.hd?'ok':'nr'}"><u>返</u><b>${c.st==='h'?'・':c.hd?'○':'－'}</b><em>${c.st==='h'?'狼へ':c.hd?'一閃':'はじかず'}</em></i>`:''}</div>`;
     $('#ksk').onclick=e=>{e.stopPropagation();sfx('ui');KEI.end()};o.querySelectorAll('[data-sp]').forEach(b=>b.onclick=e=>{e.stopPropagation();sfx('ui');const v=+b.dataset.sp;if(v===(c.slow?1:0))return;c.slow=v;c.row=0;S.k3s=v;save();if(c.a&&!c.a.end){c.a.end='cut';g.triA=null}KEI.set('a')})},
   }},
  end(){const c=g&&g.kei;if(!c)return;const R=c.R;delete document.body.dataset.kei;const o=$('#kei');o.hidden=true;for(const q of['#bossbar','#coach','#say','#ps','#cbt'])$(q).hidden=true;inp.on=false;inp.kx=inp.ky=0;g=R.g;OMQ=R.OMQ;LOAN=R.LOAN;mood=R.mood;last=performance.now();if(R.scr!=='battle')show(R.scr);save();c.cb&&c.cb()},

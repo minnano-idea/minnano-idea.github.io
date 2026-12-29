@@ -109,7 +109,7 @@ const SR={
  // --- 画面 ---
  win:o=>`<div class="sen" style="--g:url(art/g${o.g}.webp)"><img class="srb" src="art/b${o.b}.webp" alt=""><header><h1 class="${o.sm?'sm':o.h.length>6?'h8':o.h.length>3?'h6':''}">${o.h}</h1><p>${o.s}</p></header>${SR.hs(o.hero)}${o.rh||SR.rs(o.rw)}${o.d||''}<div class="gos sra">${o.acts}</div></div>`,
  lz:o=>`<div class="sen los" style="--g:url(art/g${o.g}.webp)"><header class="srl"><img src="art/b${o.b}.webp" alt=""><div><small>${o.s}</small><h1>${o.h}</h1>${o.p?`<p>${o.p}</p>`:''}</div></header>
-  <section class="src"><small>負けたわけ</small><p>${o.W.t}</p>${o.W.x||''}</section><section class="src nxd"><small>次に試すこと</small><p>${o.n}</p>${o.nb||''}</section>${o.d||''}<div class="gos sra">${o.acts}</div></div>`,
+  <section class="src"><small>負けたわけ</small><p>${o.W.t}</p>${o.W.x||''}</section><section class="src nxd"><small>次に試すこと</small><p>${o.n}</p>${o.ux?'<p class="ulx"><i>奥義</i>赤く光ったら、押そう</p>':''}${o.nb||''}</section>${o.d||''}<div class="gos sra">${o.acts}</div></div>`,
  // 長い見出しは、1行におさまる大きさにする（最後の1字だけが次の行に落ちない）
  cta:(id,t,s,e)=>`<button id="${id}" class="cta"><b${(n=>n>10?` style="font-size:${Math.max(18,Math.min(27,Math.floor(300/n)))}px;letter-spacing:.02em;margin-right:0;white-space:nowrap"`:'')([...String(t).replace(/<[^>]*>/g,'')].reduce((a,c)=>a+(/[ -~]/.test(c)?.56:1),0))}>${t}</b>${s?`<span>${s}</span>`:''}${e?`<em>${e}</em>`:''}</button>`,
  // 次の主の絵の入った、朱色の進行ボタン。b＝主の絵の番号（'c3'＝天喰いの門）。s 上の小さい字、t 大きい字、e 下の小さい字
@@ -163,7 +163,7 @@ const SR={
  // 負けたわけ。第二章・大物・危険度6から先の力くらべは、押した力の数で言う（画面のほかの所と、かならず同じ勝ち方を言う）
  why(r,v){const W=KR.why(r);if(KR.on(r.area,r.dg)&&r.dg<6&&!r.om||W.k!=='km')return W;const k=Math.floor((r.kmB||0)*100),fk=(r.kmF||{}).fk,n=(r.kmI||{}).km&&v<KMTH&&kmPn(v)>r.kmI.pn?kmPn(v):0;
   const fa=!n&&kmWin(r.kmB||0,(r.kmF||{}).f)&&(r.kmR||0)<2.3;
-  return{k:'km',y:n?'pn':fa?'fast':'gear',t:'<u>力くらべで、</u><u><b>押し負けた</b></u>',x:fa&&k>=100&&fk!=null?`<div class="kmp"><span>弾いた</span><b>${fk}<small>回</small></b><span>押す力は、足りている</span></div>`:`<div class="kmp"><span>カイ</span><b>${k}</b><span>${k<100?'＜':'…'}　主</span><b>100</b></div>`,s:n?`<u>大技のあと、主の腹が光る。</u><u><b>${n}回</b>貫けば、押し返せる</u>`:fa?fk<2?'<u>ぶつかったら、</u><u><b>すばやく、</b></u><u><b>何度も</b>弾こう</u>':'<u>もっと<b>速く、</b></u><u><b>何度も</b>弾こう</u>':kmLack(r.area,r.dg)}},
+  return{k:'km',y:n?'pn':fa?'fast':'gear',t:'<u>力くらべで、</u><u><b>押し負けた</b></u>',x:fa&&k>=100&&fk!=null?`<div class="kmp"><span>はじいた</span><b>${fk}<small>回</small></b><span>押す力は、足りている</span></div>`:`<div class="kmp"><span>カイ</span><b>${k}</b><span>${k<100?'＜':'…'}　主</span><b>100</b></div>`,s:n?`<u>大技のあと、主の腹が光る。</u><u><b>${n}回</b>貫けば、押し返せる</u>`:fa?fk<2?'<u>ぶつかったら、</u><u><b>すばやく、</b></u><u><b>何度も</b>はじこう</u>':'<u>もっと<b>速く、</b></u><u><b>何度も</b>はじこう</u>':kmLack(r.area,r.dg)}},
  // 第二章・大物の「強くなる手」（上から、効く順）
  ways(r,v){const a=r.area,d=r.dg,H=[],w=weakOf(a,d),ns=a>5&&calc().gm<1?nStep():null,hu=rvHunt(a,d),ar=x=>{const q=x/Math.max(.01,v);return q<1.095?q.toFixed(2):q<10?q.toFixed(1):Math.round(q)};
   const hv=hu?kmWith(a,d,hu.j):0,mk=hu&&hu.q.boss&&hu.fr>=FRAG;
@@ -188,7 +188,7 @@ const SR={
    else if(Q.v>v*1.1){const em=Q.P?MQ.emp(Q.P):[];E=ob('装備を整えて再戦',em.length?`${em.join('・')}が、空いている`:Q.t.replace(/<br>/g,'　'),`押す力 ${ra(Q.v)}倍`,()=>SR.bestGo(Q,go,'整えて再戦'),pw||v<KMTH&&o.n>=3||em.length&&Q.v>v*1.5)}
    const M=E&&E.big?E:Object.assign(re,{re:1}),N=E?E.big?re:E:null;
    const kei=M.re&&W.k==='mk'&&KEI.can('dodge');
-   $('#rs').innerHTML=SR.lz({g:a,b:bKey(r),s:`${om?`<u>${omTt(om)}</u>　`:''}<u>${b.n}</u>　<u>${o.n}度目の負け</u>`,h:boss?`あと <b>${o.left}%</b>`:'主まで、届かず',p:SR.left(r,false)||(boss&&o.left<=35?'あと少しだった。':''),W,n:t,nb:kei?'<button id="rkk">見切りを、稽古する</button>':'',d:`<button id="rmo" class="srd"><span>ほかの手</span><small>${M.re?'神器・装備':'戦い方・神器'}</small><i class="ar"></i></button>${r.loot.length||LV()>r.lv0?SR.dl(r):''}`,
+   $('#rs').innerHTML=SR.lz({g:a,b:bKey(r),s:`${om?`<u>${omTt(om)}</u>　`:''}<u>${b.n}</u>　<u>${o.n}度目の負け</u>`,h:boss?`あと <b>${o.left}%</b>`:'主まで、届かず',p:SR.left(r,false)||(boss&&o.left<=35?'あと少しだった。':''),W,n:t,ux:!r.ulN&&(r.ulF||0)>8/* たまったまま、一度も使わずに負けた */,nb:kei?'<button id="rkk">見切りを、稽古する</button>':'',d:`<button id="rmo" class="srd"><span>ほかの手</span><small>${M.re?'神器・装備':'戦い方・神器'}</small><i class="ar"></i></button>${r.loot.length||LV()>r.lv0?SR.dl(r):''}`,
     acts:M.h+(N?N.s:'')+(y=>y&&y.a===a&&!om?YM.acts(y,YM.got(y)?1:0):'')(YM.y())+SR.row([hj&&RB.ok(a,d)&&['rbs','主と再戦<small>道中を、飛ばす</small>'],['r2','装備'],['r3',om?om.mo?'今月の主へ':'大物の画面へ':'出陣画面へ']])});if($('#rbs'))$('#rbs').onclick=()=>{sfx('ui');SR.tal();RB.go(a,d,0)};
    YM.bindA($('#rs'));if(sg)MQ.bind($('#rs'),sg,go);if($('#r1'))$('#r1').onclick=()=>{sfx('ui');M.f()};if($('#r0'))$('#r0').onclick=()=>{sfx('ui');N.f()};if($('#rkk'))$('#rkk').onclick=()=>{sfx('ui');KEI.run('dodge',()=>{show('result')},1)};
    $('#r2').onclick=()=>{if(!om){S.area=a;S.dg=d}home('eq')};$('#r3').onclick=back;if($('#rdt'))$('#rdt').onclick=()=>{sfx('ui');SR.det(r,false,view)};$('#rmo').onclick=()=>{sfx('ui');SR.more(r,{W,own,C,H,Q,v,go,view,keep,sg})}};

@@ -20,4 +20,4 @@ const r=await p.evaluate(()=>{const J=__J,HB=J.HB,out={};let sd=7;const rng=()=>
  return out});
 console.log('1) 当たる0.12秒前、前の疾走からの間を変える（青い輪 / 見切り）');for(const o of r.iv)console.log(`   ${o.v.toFixed(2)}秒  青 ${o.bl?'出る':'出ない'}  見切り ${o.ok?'成功':'失敗'}  ${o.bl===o.ok?'一致':'★ずれ'}`);
 console.log('2) 六柱の戦いの中で、1コマごとにくらべる');for(const k in r.rnd){const o=r.rnd[k];console.log(`   ${k}: ${o.n}コマ（青 ${o.bf}）  青なのに失敗 ${o.bad1}  青でないのに成功 ${o.bad2}  逆向きで成功 ${o.wok}/${o.wd}  真横で成功 ${o.sideOk}/${o.side}`)}
-console.log('3) 主へ向けて連打した時の見切り（6主 各40秒）');console.log('   '+r.mash.map(o=>`${o.iv}秒ごと ${o.k}回/${o.n}弾き`).join('　'));await b.close()})();
+console.log('3) 主へ向けて連打した時の見切り（6主 各40秒）');console.log('   '+r.mash.map(o=>`${o.iv}秒ごと ${o.k}回/${o.n}はじき`).join('　'));await b.close()})();
