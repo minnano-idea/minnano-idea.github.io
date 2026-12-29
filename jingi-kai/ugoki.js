@@ -61,7 +61,7 @@ function bars(c,S,big,dt,im){const F=S.map(faceR),G=big.map(faceR),done=[];
 const RM={};function rim(k,i,col='#ffd23a'){const id=k+col;if(RM[id])return RM[id];const w0=i.naturalWidth||i.width,h0=i.naturalHeight||i.height;if(!w0)return null;const p=Math.round(h0*.05)+2,c=document.createElement('canvas');c.width=w0+p*2;c.height=h0+p*2;const x=c.getContext('2d');for(let q=0;q<16;q++)x.drawImage(i,p+Math.cos(q/16*T)*p*.86,p+Math.sin(q/16*T)*p*.86);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,c.width,c.height);c.pd=p;return RM[id]=c}
 // ---- 並び：重なった仲間・敵を、奥と手前の列に分ける（絵だけ。横のずれは vqt、上下の列は x）
 // 味方：3つの列（奥 −・中・手前 ＋）に、ジグザグに立つ。SF は「いちばん前の子から、体いくつ分うしろに見せるか」。もう離れている分は引くので、遠くの子が画面の外へ押し出されない
-const LN=[[-40,-140,104,-130,84,-10,-34,96,-134,70,-120,0],[-46,54,108,-110,6,-78]]/* 味方のほうが、少し手前：道具が敵の体に隠れない */,SF=[[0,.6,.4,1.45,1.1,1.62,.2,.35,.8,1.2,1.7,2],[0,.2,.32,.42,.48,.52]];
+const LN=[[-34,-146,138,-134,112,2,-28,128,-140,98,-124,8],[-46,62,136,-118,14,-84]]/* 味方のほうが、少し手前：道具が敵の体に隠れない */,SF=[[0,.6,.4,1.45,1.1,1.62,.2,.35,.8,1.2,1.7,2],[0,.2,.32,.42,.48,.52]];
 /* 立つ所の選び方：壁は まん中→奥、斬り手は 手前→奥。遠くから撃つ子は、別の列（6〜11。少し後ろ） */const SL={e:[0,1,2,3,4,5],wall:[0,1,3,4,5,2],atk:[2,3,4,5,1,0],big:[1,3,2,4,5,0],aid:[3,4,2,5,1,0],far:[6,7,8,9,10,11]};
 const ORD={wall:0,big:1,atk:2,aid:3,far:4};
 function rows(L,side,near,dt,rl,sz){const P=[],q=L.filter(u=>!u.dead&&!u.ball).map((u,i)=>({u,i,o:side?u.boss?-2:u.mid?-1:0:ORD[rl(u)]||0})).sort((a,b)=>a.o-b.o||(sz&&!a.o&&!b.o&&Math.round((sz(a.u)-sz(b.u))*8))/* 壁は、背の高い子が奥 */||a.i-b.i);

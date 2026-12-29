@@ -31,14 +31,14 @@ const KEI={
   Object.assign(g,{wave:9,esc:1,first:false,q:[],en:[],fx:[],num:[],cq:[],ck:[],call:null,hy:0,kei:{k,free:free?1:0,R,cb,n:0,bad:0,row:0,st:'',t:0,...o}});if(k==='tri')KEI.X.tri.in(g.kei);
   mood='quiet';const p=P();p.x=WW/2;p.y=WH*.5+90;p.face=1;p.inv=0;p.dt0=-9;g.cam.x=p.x;g.cam.y=p.y-60;
   document.body.dataset.kei=k;let q=$('#kei');if(!q){q=document.createElement('div');q.id='kei';$('#battle').append(q)}q.hidden=false;KEI.set('a')},
- say(q,c){if(!q||!g.kei)return;const o=$('#kei'),f=g.kei.free;o.className=c||'';o.innerHTML=`<div class="kg">${g.kei.k==='dodge'&&(c==='blue'||g.kei.st==='a'||g.kei.st==='b')?KEI.mih(c==='blue'):ges(g.kei.k)}</div><p><small>${f?`稽古　続けて <b>${g.kei.row}</b> 回${KEI.best()>1?`（最高 ${KEI.best()}）`:''}`:'師匠の教え'}</small><b>${KEI.wr(q[0])}</b><span>${KEI.wr(q[1])}</span></p><button id="ksk">${f?'おわる':'とばす'}</button>`;$('#ksk').onclick=e=>{e.stopPropagation();sfx('ui');KEI.end()}},
+ say(q,c){if(!q||!g.kei)return;const o=$('#kei'),f=g.kei.free;o.className=c||'';o.innerHTML=`<div class="kg">${g.kei.k==='dodge'&&(c==='blue'||g.kei.st==='a'||g.kei.st==='b')?KEI.mih(c==='blue'):ges(g.kei.k)}</div><p><small>${f?`稽古　続けて <b>${g.kei.row}</b> 回${KEI.best()>1?`（最高 ${KEI.best()}）`:''}`:g.kei.solo?'ひとりで、やってみる':'師匠の教え'}</small><b>${KEI.wr(q[0])}</b><span>${KEI.wr(q[1])}</span></p><button id="ksk">${f?'おわる':'とばす'}</button>`;$('#ksk').onclick=e=>{e.stopPropagation();sfx('ui');KEI.end()}},
  /* 見切りの見本。色は、足もとの本物の輪と同じ：赤の間は、待つだけ（動かない）。青くなったら、相手へはじく */
  mih:b=>`<svg viewBox="0 0 120 76" class="ges"><path d="M32 50 L92 24" fill="none" stroke="#fff5" stroke-width="8" stroke-linecap="round"/><circle cx="96" cy="22" r="9" fill="#ff5a4a"/><circle cx="32" cy="50" r="${b?17:23}" fill="none" stroke-width="5" stroke="${b?'#4ad4ff':'#ff4a3a'}"/><circle ${b?'':'cx="32" cy="50" '}r="9" fill="#fff">${b?'<animateMotion dur=".8s" repeatCount="indefinite" path="M32 50 L92 24" calcMode="linear" keyTimes="0;.25;.7;1" keyPoints="0;0;1;1"/>':''}</circle></svg>`,
  wr:t=>t.replace(/[^、。！　]+[、。！　]?/g,x=>`<u>${x}</u>`),
  best:()=>(S.keb||{})[g.kei.k]||0,
  set(s){const c=g.kei,T=KEI.T[c.k];c.st=s;c.t=0;c.bt=0;if(T.x)return KEI.X[c.k].set(c,s);
   if(s==='a'){inp.fk=0;KEI.lay();KEI.say(T.a);if(c.k!=='dodge')c.st='b'}
-  else if(s==='b'){const p=P(),e=g.boss,W=HB.mkW();e.op=0;KEI.say(T.b);c.z=HB.zc(e,p.x,p.y,120,W+(c.free?rnd(.55,1.25):c.bad?1.25:1.7),0,{});c.hit=0;c.sb=0;g.mkE=null;p.mt=p.lt=null;sfx('warn')}},
+  else if(s==='b'){const p=P(),e=g.boss,W=HB.mkW();e.op=0;KEI.say(T.b);c.z=HB.zc(e,p.x,p.y,120,W+(c.free?rnd(.55,1.25):c.bad||c.solo?1.25:1.7),0,{});c.hit=0;c.sb=0;g.mkE=null;p.mt=p.lt=null;sfx('warn')}},
  // 相手をならべる
  lay(){const c=g.kei,p=P(),a=A[g.area];g.en=[];g.zn=[];g.boss=null;p.cs=p.cl=0;
   if(c.k==='dodge'||c.k==='iai'||c.k==='tri'){const k=$('#say').innerHTML;spawnBoss();$('#say').innerHTML=k;$('#say').hidden=true;$('#bossbar').hidden=true;mood='quiet';const e=g.boss;clearTimeout(g.sy);g.call=null;g.cam.look=0;g.shake=0;e.x=clamp(p.x,200,WW-200);e.y=clamp(p.y-190,220,WH-330);if(Math.abs(e.y-p.y)<150)e.y=p.y+190;e.born=.25;e.ic=e.ar=e.moe=0;e.hp=e.max=1e12;e.hs=1;if(c.k==='tri')e.act=null;else if(c.k==='iai'){e.op=9;e.opM=9}}
@@ -49,12 +49,12 @@ const KEI={
  ai(e,dt){e.kx=e.ky=0;if(g.kei.k==='tri'&&e.boss)return KEI.X.tri.ai(g.kei,e,dt);const p=P(),dx=p.x-e.x;if(Math.abs(dx)>10)e.face=dx<0?-1:1;if(e.stg>0)return;
   if(e.boss){const D=Math.hypot(dx,p.y-e.y);if(D>250){e.x+=dx/D*160*.016;e.y+=(p.y-e.y)/D*160*.016}}},
  // 青の間だけ、時間がゆっくりになる（はじめの稽古だけ。まちがえるほど、長く待ってくれる）
- sp(){const c=g.kei;if(c.k==='tri')return c.slow?.5:1;return!c.free&&c.k==='dodge'&&c.st==='b'&&HB.mkNow()?c.bad>1?.12:c.bad?.28:.4:1},
+ sp(){const c=g.kei;if(c.k==='tri')return c.slow?.5:1;return!c.free&&!(c.solo&&c.bad<2)&&c.k==='dodge'&&c.st==='b'&&HB.mkNow()?c.bad>1?.12:c.bad?.28:.4:1},
  tick(dt){const c=g.kei,p=P(),e=g.boss,T=KEI.T[c.k];c.t+=dt;p.ult=0;p.hp=g.st.HP;p.cs=0;if(c.k!=='leap'||!p.leap)p.cl=0;g.combo=0;p.lvK=0;if(T.x)return KEI.X[c.k].tick(c,dt);
-  if(c.st==='ok'){if(c.t>(c.free?.75:1.9)){if(c.free){KEI.set('a');if(c.k==='dodge')KEI.set('b')}else KEI.end(1)}return}
+  if(c.st==='ok'){if(c.t>(c.free?.75:1.9)){if(c.free){KEI.set('a');if(c.k==='dodge')KEI.set('b')}else if(!c.solo){/* 手本の次は、ひとりで1回。青の間も、本当の速さ */c.solo=1;c.bad=0;KEI.set('a')}else KEI.end(1)}return}
   if(c.st==='ng'){if(c.t>(c.free?.9:1.5))KEI.set(c.k==='dodge'?'b':'a');return}
   if(c.k==='dodge'){
-   if(c.st==='a'){if(c.t>(c.free?.4:1.7)&&e.born<=0)KEI.set('b');return}
+   if(c.st==='a'){if(c.t>(c.free?.4:c.solo?.9:1.7)&&e.born<=0)KEI.set('b');return}
    if(c.st==='d'){if(c.free&&c.t>1.3){e.op=0;KEI.done()}return}
    if((g.mkN||0)>(c.m0||0)){c.m0=g.mkN;c.st='d';c.t=0;e.op=e.opM=9;KEI.say(T.d,'gold');return}
    const z=c.z,W=HB.mkW();if(z.t>W+.05){const f=Math.min(1,dt*10);z.x+=(p.x-z.x)*f;z.y+=(p.y-z.y)*f}
@@ -79,7 +79,7 @@ const KEI={
   else if(c.k==='back'&&d&&d.bk)KEI.done(e)},
  done(e){const c=g.kei,f=c.free;if(c.st==='ok')return;c.st='ok';c.t=0;c.n++;c.row++;S.kei=Object.assign({},S.kei,{[c.k]:1});if(f&&c.row>KEI.best())S.keb=Object.assign({},S.keb,{[c.k]:c.row});save();
   if(!f||c.k!=='dodge')for(const q of g.en)if(!q.dead){q.dead=1;parts(q.x,q.y,'#ffd85a',q.boss?46:12,460,10);g.fx.push({k:'ring',x:q.x,y:q.y,t:0,d:.5,c:'#ffd85a',z:q.boss?260:120})}
-  g.shake=16;g.flash=.35;sfx('brk');if(!f){g.later.push({t:.35,f:()=>{if(g.kei!==c)return;sfx('jingi');KEI.say(['よし。','今度は、お前の番だ'],'gold')}})}else{sfx('lv');KEI.say([c.row>4&&c.row%5===0?c.row+'回、続けて！':'見事だ。','その調子'],'gold')}},
+  g.shake=16;g.flash=.35;sfx('brk');if(!f){g.later.push({t:.35,f:()=>{if(g.kei!==c)return;sfx('jingi');KEI.say(c.solo?['見事だ。','戦いでも、そのとおりに']:['よし。','今度は、お前の番だ'],'gold')}})}else{sfx('lv');KEI.say([c.row>4&&c.row%5===0?c.row+'回、続けて！':'見事だ。','その調子'],'gold')}},
  /* 主ごとの稽古：1くり返しの動き */
  X:{
   tri:{

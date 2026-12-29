@@ -184,7 +184,7 @@ textarea{width:100%;background:#0f0b0c;color:var(--ink);border:1px solid #fff3;b
 .gl{background:#1f7a4d!important;animation:pl2 1s infinite alternate}@keyframes pl2{to{box-shadow:0 0 16px #4dff9a88}}
 .ph{font-size:25px}.ph small{font-size:15px;color:var(--sub)}.pk{display:flex;gap:6px;margin-top:8px}.pk button{flex:1;padding:6px 3px;min-height:50px}.pk small{display:block;font-size:13px;font-weight:500}.pk .on{background:var(--gold);color:#221b1c}.now{margin-top:12px!important;font-size:18px;font-weight:700}.now em{float:right;color:var(--gold)}.mn{display:grid;gap:8px;margin:12px 0}
 /* 装備 */
-#pg .doll{grid-template-columns:62px 1fr 62px;padding:8px 10px;gap:6px}.col{gap:6px}.slot{border-radius:9px}.slot small{font-size:13px}.mid{background:none;padding:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}.mid img{max-height:142px}.mid b{font-size:26px;margin-left:6px}
+#pg .doll{grid-template-columns:62px 1fr 62px;padding:8px 10px;gap:6px}#pg .doll .slot:has(img) small{left:50%;right:auto;top:2px;transform:translateX(-50%);padding:0 6px;border-radius:7px;background:#120a10d9;color:#fff;font-size:12px;line-height:16px;white-space:nowrap;text-shadow:none}.col{gap:6px}.slot{border-radius:9px}.slot small{font-size:13px}.mid{background:none;padding:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}.mid img{max-height:142px}.mid b{font-size:26px;margin-left:6px}
 .chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}.chips button{font-size:13px;font-weight:500;color:var(--sub);min-height:46px;padding:4px 8px;line-height:1.2;border:2px solid #0000;background:var(--pl)}.chips b{display:block;font-size:15px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pg.eq .chips button{position:relative}#pg.eq .chips button::before{content:"";position:absolute;inset:-4px 0}.chips .on{border-color:var(--gold)}.chips .on b{color:var(--gold)}
 .ttl{font-size:13px;color:var(--sub);line-height:1.3}.ttl b{color:var(--ink);font-size:16px;margin-right:8px}
 #pg>.inv{flex:1 1 0;min-height:60px;overflow-y:auto;grid-template-columns:repeat(6,1fr);align-content:start;gap:6px;scrollbar-width:none;padding:2px}.inv .it{padding:3px;min-height:0;aspect-ratio:auto;height:56px}#bst{flex:1.7}
@@ -671,6 +671,7 @@ body[data-tm][data-s=menu]:has(#pg.sd) #tmc{display:block}
 #nav.n4{grid-template-columns:repeat(4,1fr)}#nav.n4 button{min-width:44px}#nav.n4 img{width:30px;height:27px;object-fit:contain;filter:none;transform:none}
 #nav button{position:relative;flex-direction:column;gap:2px;font:400 16px/1.1 "Reggae One",sans-serif;color:var(--kinari)}
 #nav.n2 button{flex-direction:row;gap:8px}
+.yo::before{content:attr(data-y);display:block;font:700 10px/1 "Zen Kaku Gothic New",sans-serif;letter-spacing:.5px;color:var(--sub);text-shadow:none;margin-bottom:1px}#go{padding-top:3px}#go .yo::before{color:#ffe9d8;letter-spacing:3px;margin:0 0 1px -4px}#nav.n4 svg{width:23px;height:23px}#nav.n4 img{height:25px}#nav button{gap:1px}
 #nav svg{width:25px;height:25px;fill:none;stroke:var(--kin);stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
 #nav .dot{position:absolute;right:auto!important;left:calc(50% + 15px);top:7px;margin:0!important;min-width:0;width:9px;height:9px}
 #nav.n2 .dot{left:auto;right:14px!important}
