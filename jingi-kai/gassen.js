@@ -1109,7 +1109,7 @@ function prep(sid){if(sid===DOJO)dojoSet();if(ST[sid].od)odSet();const s=ST[sid]
  skImg();
  {const L=kzHave(),e=$('#gkz');e.hidden=!L.length;if(L.length){const k=kzOf(s),z=KZT[k],au=!L.includes(G.kz);e.innerHTML=`<img src="${kzIm(k)}" alt=""><span><small>カイの神器　${au?'おすすめ':'自分で選んだ'}　<s>編成とは別</s></small><b style="color:${rdc(z.c)}">${U[k].n}　${z.n}</b><em>${z.t}</em></span><i>変える</i>`;e.onclick=()=>kzPg(s,()=>prep(sid))}}
  $('#gprepEn').innerHTML=enView(FT);{const L=CNK.filter(cnOpen);$('#gcnk').innerHTML=L.length>1&&!(s.rule&&s.rule.nocn)?`<h3>奥義</h3><div class="gcnk">${L.map(c=>`<button data-c="${c.k}" class="${cnNow().k===c.k?'on':''}"><b>${c.n}</b><small>${c.t}</small></button>`).join('')}</div>`:'';document.querySelectorAll('#gcnk [data-c]').forEach(b=>b.onclick=()=>{G.cnk=b.dataset.c;gSave();prep(sid)})}
- $('#ggo').innerHTML=FT.length?`出陣！<small>気力を${s.ki}使う</small>`:'編成しよう';$('#ggo').onclick=()=>FT.length?go(sid):teamPg(()=>prep(sid),s);$('#gedit').onclick=()=>teamPg(()=>prep(sid),s);$('#gprepB').onclick=homePg}
+ $('#ggo').innerHTML=FT.length?`<span class="yo" data-yo="しゅつじん">出陣！</span><small>気力を${s.ki}使う</small>`:'編成しよう';$('#ggo').onclick=()=>FT.length?go(sid):teamPg(()=>prep(sid),s);$('#gedit').onclick=()=>teamPg(()=>prep(sid),s);$('#gprepB').onclick=homePg}
 // 目当ての子：編成にいれば札が光るだけ。控えにいれば「加える」、いっぱいなら「入れ替える子をえらぶ」。勝手には変えない
 let PF=null,DGT='';
 // 気力の前と後。待っている間も、増えたら書きかえる
