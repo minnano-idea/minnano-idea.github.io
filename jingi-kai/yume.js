@@ -65,7 +65,7 @@ const YM={
  uk:j=>j, // 仲間の番号は、神器の番号と同じ（tools/yume_test.js で確かめる）
  bindA(o,f){/* 隠れている戦果にも同じ名前のボタンが残るので、渡された窓の中だけで探す */for(const[i,g]of[['#ymA',()=>YM.back(1)],['#ymB',()=>YM.back(0)],['#ymN',()=>{YM.end();f?f():home()}]])(b=>{if(b)b.onclick=()=>{sfx('ui');g()}})(o.querySelector(i))},
  // 支度の画面の1行と、そこから開く窓
- nt(){const y=YM.y();if(!y)return null;const n=sn(y.j);return{k:'ymn',h:YM.got(y)?`<b>${YM.st(y)}に、戻れる</b><small>${n}を手に入れた</small>`:`<b>${n}を狩る</b><small>${YM.st(y)}に、戻れる</small>`,f:YM.sheet}},
+ nt(){const y=YM.y();if(!y)return null;const n=sn(y.j);return{k:'ymn',h:`<b>${YM.st(y)}にもどる</b><small>${n}を${YM.got(y)?'、手に入れた':'、狩る途中'}</small>`,f:YM.sheet}},
  sheet(){const y=YM.y();if(!y)return;const g=YM.got(y),n=sn(y.j),o=pop(`<h2 class="ph">${g?`${n}を、手に入れた`:`${n}を、狩る途中`}</h2><p class="lead">${g?'合戦の仲間になった。編成に加えると、呼べる。':`${A[y.a].n}の、${where(y.j).n}が落とす。`}</p><div class="gos">${g?YM.acts(y,1):YM.acts(y,0)}<button id="ymN" class="txt">${g?'本編をつづける':'この狩りを、やめる'}</button></div>`);YM.bindA(o,()=>{o.hidden=true;home()});return o},
  // 古い道（?hunt= だけで来た時）：何も変えずに、行くかどうかを聞く
  ask(j,s,t){const w=where(j),n=sn(j),d=goDg(w.a),o=pop(`<div class="dh"><img src="${iicon({j})}" class="${S.jdex[j]?'':'dm'}" alt=""><div><small class="lead">${YM.N}のための狩り</small><h2 class="ph">${n}</h2></div></div><p class="ymw"><u>${A[w.a].n}の</u><u><b>${w.n}</b>が落とす。</u>${s?`<br><u>手に入れたら、</u><u>${YM.st({s})}に戻れる。</u>`:''}</p><div class="gos">${SR.cta('ymH','狩りに行く',`${A[w.a].n}　危険度 ${d}`)}<button id="ymX" class="txt">いまは、やめる</button></div>`);

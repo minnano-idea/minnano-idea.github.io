@@ -366,8 +366,8 @@ function deploy(k){if(!canDep(k))return false;snd('dep');misAdd('dep',1);const L
 function better(s){const o=G.ktb=G.ktb||{},p=o[s.id],now={k:B.kills,t:Math.round(B.t),e:Math.min(99,Math.round(100-B.eb.hp/B.eb.max*100))};const L=[];if(p){if(now.k>p.k)L.push('倒した敵が '+(now.k-p.k)+'体 ふえた');if(now.t>p.t+3)L.push((now.t-p.t)+'秒 長くもちこたえた');if(now.e>p.e)L.push('敵の城を '+(now.e-p.e)+'% 多くけずった')}o[s.id]=p?{k:Math.max(p.k,now.k),t:Math.max(p.t,now.t),e:Math.max(p.e,now.e)}:now;gSave();return L.length?`<p class="gbet">前より良くなった！<br><b>${L.join('<br>')}</b></p>`:''}
 // 第14版：次に本当にできる事だけを言う（編成にいない役割・上限のかまど・使えない奥義・呼べなかった子は、すすめない）
 function playTip(){const r=B.s.rule||{},T=Math.max(1,B.t),wl=B.team.filter(k=>WALLS.includes(k)&&ruleOk(r,k)),okL=B.team.filter(k=>ruleOk(r,k)),nm=okL.length<4?okL.map(nmC).join('と'):'仲間';
- const dn=Object.values(B.log.dep).reduce((a,b)=>a+b,0),nx=okL[0];if(!dn&&nx)return `<i class="tkf"><img src="${iconOf(nx)}" alt=""></i>仲間を、1体も呼ばなかった。下の札を押すと、仲間が出て戦う`;
- if(dn*12<T&&B.fz/T>.35&&B.t>20)return `<i class="tkf"><img src="${iconOf(nx)}" alt=""></i>呼んだ仲間は${dn}体だけ。だんごは、余っていた。札が明るい時は、すぐ押そう`;
+ const dn=Object.values(B.log.dep).reduce((a,b)=>a+b,0),nx=okL[0];if(!dn&&nx)return `<i class="tkf"><img src="${iconOf(nx)}" alt=""></i>仲間を、1体も呼ばなかった。合戦が始まったら、画面の下の<span style="white-space:nowrap">仲間の絵</span>を押そう`;
+ if(dn*12<T&&B.fz/T>.35&&B.t>20)return `<i class="tkf"><img src="${iconOf(nx)}" alt=""></i>呼んだ仲間は${dn}体だけ。だんごは、余っていた。仲間の絵が明るい時は、すぐ押そう`;
  if((B.wgo||0)>=2&&!B.wst)return '赤い輪の大技を、一度も止められなかった。消える前に、輪をなぞって斬ると止まる';
  if((B.cdw||0)/T>.2)return (B.sli||0)/B.cdw>.4||okL.length<4/* 仲間が3体までの時は、手本も「続けて呼ぼう」。間をあけろとは言わない */?`${nm}が、また呼べるまで待つ時間が長かった。その間は、カイが敵をなぞって斬ろう`:`${nm}を、いっぺんに呼ぶと、しばらくだれも呼べない。1体ずつ、間をあけて呼ぼう`;
  if(B.w<=2&&!(r.wmax<=2)&&B.t>15)return `かまどがLv${B.w}のままだった。敵が遠いうちに<span style="white-space:nowrap">2〜3回</span>上げると、仲間をどんどん出せる`;
@@ -577,9 +577,13 @@ function guide(){if(B.sim||B.auto||B.al||B.state!=='play')return null;const T=G.
    ・かまどの上限・奥義なし・出せない仲間（決まり）は、はじめから外す */
 /* 味方が、敵の城まで来て、もう押しきれる所まで減らしている */
 const sieg=()=>{const f=frontY(0);return f!=null&&f-ESP<190&&B.eb.hp<B.eb.max*.6};
-function hintC(){const r=B.s.rule||{},W1=k=>WALLS.includes(k),okL=B.team.filter(k=>ruleOk(r,k)),can=okL.filter(canDep),E=B.e.filter(e=>!e.dead&&!e.ball&&sx(0,vY(e))<W-24).sort((a,b)=>b.y-a.y),fe=frontY(1),far=fe==null||BASE_Y-fe>430,U1=B.u.filter(u=>!u.dead&&!u.shadow),wl=U1.filter(u=>W1(u.k)),at1=U1.filter(u=>!W1(u.k)),slashOK=B.sl>=1,c=wCost(B.w),up=c&&!(r.wmax<=B.w)&&B.money>=c,fu=frontY(0),near=fe!=null&&(fu==null?BASE_Y:fu)-fe<250,rich=B.money>=wCap(B.w)*.9,W0=can.find(W1),upG=up&&(B.w<2||okL.some(k=>cst(k)>B.money*.6)||!can.length),SL=(t,w8)=>{const p=litP();return{id:'sl',t:p?`光る${nmC(p[0].k)}から、敵へなぞろう`:t,k:p?p[0].k:null,tr:p||[null,E[0]],w8}};
+/* かまどの一言：言う時は、いつ言っても本当の言葉にする（「敵が遠いうちに」は、敵が目の前にいる時にも出ていた）。出す回数をへらすと、手本どおりに遊ぶ人が 1-3 で負ける。城をたたかれている間だけ、言わない */
+const WALT='かまどを上げよう。だんごが早くたまる',calmC=()=>!sieg()&&!(B.hnH!=null&&B.t-B.hnH<3);
+function hintC(){const r=B.s.rule||{},W1=k=>WALLS.includes(k),okL=B.team.filter(k=>ruleOk(r,k)),can=okL.filter(canDep),E=B.e.filter(e=>!e.dead&&!e.ball&&sx(0,vY(e))<W-24).sort((a,b)=>b.y-a.y),fe=frontY(1),far=fe==null||BASE_Y-fe>430,U1=B.u.filter(u=>!u.dead&&!u.shadow),wl=U1.filter(u=>W1(u.k)),at1=U1.filter(u=>!W1(u.k)),slashOK=B.sl>=1,c=wCost(B.w),up=c&&!(r.wmax<=B.w)&&B.money>=c,fu=frontY(0),near=fe!=null&&(fu==null?BASE_Y:fu)-fe<250,rich=B.money>=wCap(B.w)*.9,W0=can.find(W1),upG=up&&(B.w<2||okL.some(k=>cst(k)>B.money*.6)||!can.length),/* なぞった直後の3秒と、同じ言葉が3回出た後は、言わない */SL=(t,w8)=>{if(B.slT!=null&&B.t-B.slT<3||((B.hnC||{})[t]||0)>=3)return null;const p=litP();return{id:'sl',lm:t,t:p?`光る${nmC(p[0].k)}から、敵へなぞろう`:t,k:p?p[0].k:null,tr:p||[null,E[0]],w8}};
  const wd=E.find(e=>windOf(e)),cnR=!r.nocn&&B.cn>=B.cnMax;if(wd&&cnR&&(E.length>=3||!slashOK))return{id:'cn',t:'大技が来る。奥義で、止めよう',b:'cn',w8:.2,wd};if(wd&&slashOK)return{id:'sl',t:'赤い輪を、なぞって止めよう',tr:[null,wd],w8:B.wgo&&!B.wst?0:.4};
  if(B.hbHit>0)B.hnH=B.t;if(!cnR)B.cnF=null;else if(B.cnF==null)B.cnF=B.t;if(cnR){if(E.some(e=>BASE_Y-vY(e)<240)&&(B.hnH!=null&&B.t-B.hnH<4||B.hb.hp<B.hb.max*.6))return{id:'cn',t:'城があぶない。奥義で押し返そう',b:'cn',w8:.4};if(E.length>=4||E.length>=3&&near)return{id:'cn',t:'敵が集まった。奥義で押し返そう',b:'cn',w8:E.length>=5||near?.6:1.4};if(E.length&&B.t-B.cnF>(E.length>1?12:18))return{id:'cn',t:'奥義が、たまっている。敵を押し返そう',b:'cn',w8:1}}
+ /* 城のすぐ前まで来られて、たたかれている：なぞれるなら、それを言う（ふだんの「なぞろう」とは別の数え方） */
+ if(slashOK&&!can.length&&B.hnH!=null&&B.t-B.hnH<4&&E.some(e=>BASE_Y-vY(e)<240)){const q=SL('城があぶない。なぞって斬ろう',.6);if(q)return q}
  /* だれを呼ぶか：いま来ている敵のしるしに強い子 → 高い子。もっと頼れる子が、あと少しで呼べるなら、前に斬り手がいる間は待つ */
  const PS=new Set(E.map(e=>e.pr).filter(Boolean)),gd=k=>(U[k].st||[]).find(p=>PS.has(p)),best=(a,b)=>(gd(b)?1:0)-(gd(a)?1:0)||cst(b)-cst(a),at=can.filter(k=>!W1(k)).sort(best)[0],bg=okL.filter(k=>!W1(k)&&B.cd[k]<=0&&cst(k)<=wCap(B.w)&&(cst(k)-B.money)/wRate(B.w)<4).sort(best)[0],hold=wl.find(u=>E.some(e=>Math.abs(vY(e)-vY(u))<120)),
   AT=()=>at&&(at===bg||!at1.length||bg&&B.money-cst(at)>=cst(bg))?{id:'dep',hd:gd(at)?null:hold,t:gd(at)?`「${PRN[gd(at)]}」に強い、${nmC(at)}を呼ぼう`:hold?`${nmC(hold.k)}が、止めている。${nmC(at)}を呼ぼう`:at1.some(u=>u.k===at)?`${nmC(at)}を、もう1体呼ぼう`:`${nmC(at)}を、呼ぼう`,k:at,b:at,w8:rich||!at1.length?.8:2}:null;
@@ -588,21 +592,21 @@ function hintC(){const r=B.s.rule||{},W1=k=>WALLS.includes(k),okL=B.team.filter(
  if(W0&&!wl.length&&(!far||near))return two()||{id:'dep',t:`${nmC(W0)}で、止めよう`,k:W0,b:W0,w8:.8};
  if(wl.length<2&&(rich||B.money>=wCap(B.w)*.6)&&two())return two();
  /* 一閃がいっぱいのまま8秒：ただで斬れるので、呼ぶより先に言う */
- if(B.sl<SLM)B.slF=null;else if(B.slF==null)B.slF=B.t;if(E.length&&B.sl>=SLM&&(near||B.t-B.slF>8)&&!(can.length&&(rich||B.money>=wCap(B.w)*.6)))return SL('カイも、なぞって助けよう',1);
- if(upG&&!near&&!sieg()&&B.eb.hp>B.eb.max*.25&&B.w<(rich?6:4))return{id:'wal',t:'敵が遠いうちに、かまどを上げよう',b:'wal',w8:1.2};
+ if(B.sl<SLM)B.slF=null;else if(B.slF==null)B.slF=B.t;if(E.length&&B.sl>=SLM&&(near||B.t-B.slF>8)&&!(can.length&&(rich||B.money>=wCap(B.w)*.6))){const q=SL('カイも、なぞって助けよう',1);if(q)return q}
+ if(upG&&!near&&calmC()&&B.eb.hp>B.eb.max*.25&&B.w<(rich?6:4))return{id:'wal',t:WALT,b:'wal',w8:1.2};
  if(!at1.length&&AT())return AT();
  if(W0&&near&&wl.length===1&&(rich||at1.length||B.w>3))return{id:'dep',t:`${nmC(W0)}を、もう1体。守りを固めよう`,k:W0,b:W0,w8:rich?.8:1.6};
  if(AT())return AT();
  if(E.length&&!can.length&&okL.length&&okL.every(k=>B.cd[k]>.6))return slashOK?SL('みんな準備中。カイが、なぞって斬ろう',1.2):null;
- if(far&&up&&!sieg()&&B.eb.hp>B.eb.max*.25&&okL.some(k=>B.cd[k]<=0&&cst(k)>B.money&&cst(k)<=wTop()))return{id:'wal',t:'敵が遠いうちに、かまどを上げよう',b:'wal'};
- if(E.length&&(near&&B.sl>=2||B.sl>=SLM))return SL('カイも、なぞって助けよう',near?2:3.6);
+ if(far&&up&&calmC()&&B.eb.hp>B.eb.max*.25&&okL.some(k=>B.cd[k]<=0&&cst(k)>B.money&&cst(k)<=wTop()))return{id:'wal',t:WALT,b:'wal'};
+ if(E.length&&(near&&B.sl>=2||B.sl>=SLM)){const q=SL('カイも、なぞって助けよう',near?2:3.6);if(q)return q}
  if(rich&&W0&&wl.length<3)return{id:'dep',t:`だんごが余っている。${nmC(W0)}を、もう1体`,k:W0,b:W0,w8:1};
  return null}
-const hintOK=c=>c.wd&&(c.wd.dead||!windOf(c.wd))||c.hd&&c.hd.dead?false:c.id==='dep'?canDep(c.b):c.id==='wal'?B.money>=(wCost(B.w)||1e9)&&!sieg():c.id==='cn'?B.cn>=B.cnMax&&B.e.some(e=>!e.dead):!!(c.tr&&c.tr[1]&&!c.tr[1].dead&&!windOf(c.tr[1])&&B.sl>=1&&(!c.tr[0]||tgOk(c.tr[0])&&vY(c.tr[1])<vY(c.tr[0])&&vY(c.tr[0])-vY(c.tr[1])<230)); // 出した一言が、まだできるか
+const hintOK=c=>c.wd&&(c.wd.dead||!windOf(c.wd))||c.hd&&c.hd.dead?false:c.id==='dep'?canDep(c.b):c.id==='wal'?B.money>=(wCost(B.w)||1e9)&&calmC():c.id==='cn'?B.cn>=B.cnMax&&B.e.some(e=>!e.dead):!!(c.tr&&c.tr[1]&&!c.tr[1].dead&&!windOf(c.tr[1])&&B.sl>=1&&(!c.tr[0]||tgOk(c.tr[0])&&vY(c.tr[1])<vY(c.tr[0])&&vY(c.tr[0])-vY(c.tr[1])<230)); // 出した一言が、まだできるか
 function hint(){const T=G.tip,l=B.log,lost=!!(G.ktb||{})[B.s.id];if(B.hnQ==null)B.hnQ=lost||Object.keys(G.clr).filter(k=>/^\d/.test(k)).length<=8;if(!B.hnQ)return null;
- const n={dep:Object.values(l.dep).reduce((a,b)=>a+b,0),wal:l.wal||0,cn:l.cn||0,sl:l.sl||0},p=B.hnN||n;B.hnN=n;for(const q in n)if(n[q]>p[q]){if(B.hn&&B.hn.on&&B.hn.id===q){T['h_'+q]=(T['h_'+q]||0)+1;gSave()}{const c=q==='dep'&&B.hn&&B.hn.on&&B.hn.c,k=c&&c.b2?[c.b,c.b2].find(canDep):null;B.hn=null;B.hnT=B.t;if(k){const t=`${nmC(k)}も、呼ぼう`;B.hn={u:'dep'+k,id:'dep',t0:B.t,on:1,on0:B.t,t,c:{id:'dep',t,k,b:k}}}}}
+ const n={dep:Object.values(l.dep).reduce((a,b)=>a+b,0),wal:l.wal||0,cn:l.cn||0,sl:l.sl||0},p=B.hnN||n;B.hnN=n;for(const q in n)if(n[q]>p[q]){/* 出したばかりの一言は、ほかの事をしても1.5秒は残す（読めないうちに消えない） */if(B.hn&&B.hn.on&&B.hn.id!==q&&B.hn.c&&B.t-B.hn.on0<1.5&&hintOK(B.hn.c))continue;if(B.hn&&B.hn.on&&B.hn.id===q){T['h_'+q]=(T['h_'+q]||0)+1;gSave()}{const c=q==='dep'&&B.hn&&B.hn.on&&B.hn.c,k=c&&c.b2?[c.b,c.b2].find(canDep):null;B.hn=null;B.hnT=B.t;if(k){const t=`${nmC(k)}も、呼ぼう`;B.hn={u:'dep'+k,id:'dep',t0:B.t,on:1,on0:B.t,t,c:{id:'dep',t,k,b:k}}}}}
  let c=hintC();{const q=B.hn;if(q&&q.on&&q.c&&B.t-q.on0<6&&hintOK(q.c)&&!(c&&(c.w8??2)<=.4))c=q.c}if(!c||(T['h_'+c.id]||0)>=3&&!lost&&G.clr[B.s.id]){B.hn=null;return null}const u=c.id+(c.k||'')+(c.hd?'h':'');if(!B.hn||B.hn.u!==u)B.hn={u,id:c.id,t0:B.t};if(B.hn.t)c.t=B.hn.t;
- if(!B.hn.on&&(B.t-B.hn.t0<(c.w8??2.2)||B.t-(B.hnT??0)<Math.min(1.6,c.w8??2)||B.call))return null;if(!B.hn.on)B.hn.on0=B.t;B.hn.on=1;B.hn.t=c.t;B.hn.c=c;return c}
+ if(!B.hn.on&&(B.t-B.hn.t0<(c.w8??2.2)||B.t-(B.hnT??0)<Math.min(1.6,c.w8??2)||B.call))return null;if(!B.hn.on){B.hn.on0=B.t;if(c.lm){const N=B.hnC=B.hnC||{};N[c.lm]=(N[c.lm]||0)+1}}B.hn.on=1;B.hn.t=c.t;B.hn.c=c;return c}
 // 負けた時の一言のための、その戦いの記録（見せるためだけ）：cdw＝だんごはあるのに、みんな再召喚待ちだった秒。sli＝その間に、カイが斬れたのに斬らなかった秒
 function idleT(dt){const r=B.s.rule||{},L=B.team.filter(k=>ruleOk(r,k));if(L.length&&L.every(k=>B.cd[k]>.6)&&B.e.some(e=>!e.dead)&&L.some(k=>cst(k)<=B.money)){B.cdw=(B.cdw||0)+dt;if(B.sl>=1)B.sli=(B.sli||0)+dt}}
 function coach(){B.lk=null;
@@ -619,7 +623,7 @@ function coach(){B.lk=null;
  if(B.sim||B.al||!(G.tip||{}).sl&&B.t>7&&B.t<40)return;G.tip=G.tip||{};const say=(k,t)=>{if(G.tip[k]||B.call)return;G.tip[k]=1;gSave();B.call={t,d:3.2}};
  if(B.t>8&&B.w<1&&B.money>=(wCost(B.w)||1e9))say('wal','下の「かまど」を押すと、だんごが速くたまる');
  {const k=B.e.some(e=>e.fly)&&B.team.find(k=>U[k].rng>=150&&canDep(k));if(k)say('fly','浮いている敵には、遠くまで届く「'+nmS(k)+'」を出そう')}
- if(B.e.some(e=>e.pr))say('pr','敵の頭の字は「しるし」。同じ字に強い仲間を出そう');
+ /* しるしの付いた敵が、画面の中に全部見えている時に、その字で言う */{const e=B.e.find(e=>{if(!e.pr||e.dead)return false;const x=sx(0,vY(e));return x>40&&x<W-44});if(e)say('pr',`頭の「${PRN[e.pr]}」に、強い子を出そう`)}
 }
 function step(dt){if(!B||B.state!=='play')return;B.t+=dt;if(B.inv>0)B.inv-=dt;if(B.hbHit>0)B.hbHit-=dt;if(!B.sim){coach();idleT(dt)}
  {const f=frontY(1);if(f!=null&&(frontY(0)==null?BASE_Y:frontY(0))-f<250&&!B.u.some(u=>!u.dead&&WALLS.includes(u.k)))B.nw+=dt;if(B.money>=wCap(B.w)*.98)B.fz+=dt}
@@ -846,7 +850,7 @@ function draw(){if(!B)return;cx.setTransform(DPR,0,0,DPR,0,0);viewSet();const no
  // うしろからの奇襲は、出る場所が先に光る
  if(B.state==='play')for(const c of coming(2.6))if(c.k==='amb'){const x=sx(0,USP-330),q=.5+.5*Math.sin(now*16),z=V.z*V.cz;puff('170,80,255',x,V.gy-z*.4,z*(.7+.2*q),.8);cx.strokeStyle=`rgba(200,120,255,${.4+.5*q})`;cx.lineWidth=4;cx.beginPath();cx.ellipse(x,V.gy-z*.4,z*.34,z*.56,0,0,6.3);cx.stroke();txt('！',x,V.gy-z*1.05,'#ffe45e',z*.4);break}
  // 仲間と敵
- const SGP=a=>a.side===0&&a.eg&&(a.sg&&a.atkT>0||a.at>0&&a.at<a.pre&&sgOf(a))?1:0,BGF=a=>a.boss?2:a.side&&(a.mid||a.bigz>1.25)?1:0,L=[...B.e,...B.u].sort((a,b)=>BGF(b)-BGF(a)||(UG?0:SGP(a)-SGP(b))||a.x-b.x),TG=[],BR=[],SB=[],EV2=['e1','e4','e6','e13','e16','e20','e22','e23'];/* 大きな敵は、いつも後ろ。小さな仲間の顔と道具が、隠れない */const vd=clamp(now-DLT,0,.1);DLT=now;lineUp(vd);const CALM=calmV()?1:0;brnDraw(now,0);
+ const SGP=a=>a.side===0&&a.eg&&(a.sg&&a.atkT>0||a.at>0&&a.at<a.pre&&sgOf(a))?1:0,BGF=a=>a.boss?2:a.side&&(a.mid||a.bigz>1.25)?1:0,L=[...B.e,...B.u].sort((a,b)=>BGF(b)-BGF(a)||(UG?0:SGP(a)-SGP(b))||a.x-b.x),TG=[],BR=[],SB=[],BB=[],EV2=['e1','e4','e6','e13','e16','e20','e22','e23'];/* 大きな敵は、いつも後ろ。小さな仲間の顔と道具が、隠れない */const vd=clamp(now-DLT,0,.1);DLT=now;lineUp(vd);const CALM=calmV()?1:0;brnDraw(now,0);
  for(const a of L){if(a.ball){SHI.SK.yuki.body(a,cx,SQ);continue}const AI=atkIm(a),img=a.fl>0&&!(a.rvw>now)?tim(AI,'white'):a.frz>0?tim(AI,'ice'):a.mirr?tim(AI,'inv'):a.tint?tim(AI,a.tint):im(AI),bz=a.bt<.22?.35+.65*a.bt/.22:1,z=Math.min(zOf(a)*bz*(UG&&!a.boss?1+clamp(a.x,-120,120)/120*.05:1),UG&&a.boss?(V.gy-V.top)*.72:1e4),sc=z/78,wd=windOf(a),rvw=a.rvw>now;
   if(!(a.vy>0)||Math.abs(a.vy-a.y)>420)a.vy=a.y;a.vy+=(a.y-a.vy)*Math.min(1,vd*13);a.vq=(a.vq||0)+((a.vqt||0)-(a.vq||0))*Math.min(1,vd*6);const f2=a.side?-1:1,gx=sx(a.x,a.vy+(a.side?-GU:GU))-f2*a.vq*V.z*V.cz,gy=sy(a.vy,a.x),f1=a.side?1:-1,P0=poseOf(a,now),P=AI!==a.im?Object.assign({},P0,{r:Math.abs(P0.r)>1?0:P0.r*.3,sx:1+(P0.sx-1)*.5,sy:1+(P0.sy-1)*.5}):P0,idle=P===POS0,kn=a.stun>0&&a.stun<.56&&!a.mid&&!a.boss?1-a.stun/.56:0;
   const wk=idle&&a.stun<=0&&a.frz<=0;if(a._ly!==a.y){a._ly=a.y;a._mt=now}
@@ -864,12 +868,10 @@ function draw(){if(!B)return;cx.setTransform(DPR,0,0,DPR,0,0);viewSet();const no
   const al=P.al*(a.shadow?.6:1);if(P.gh&&!(L.length>44))for(const i of [2,1]){const Q=poseOf(a,now,i*.075);if(Q){const [bx,by]=at(Q);body(Q,bx,by,.2/i+.08)}}
   const AU=!a.side&&L.length<46&&tgOk(a)&&!(UG&&['fire','rage'].includes(AUR[U[a.k].j]))/* 火の子は、頭と武器の炎（ugoki.js の deco）で見せる */;if(AU)aura(U[a.k].j,a,x,y,z,now,0);body(P,x,y,al);if(AU)aura(U[a.k].j,a,x,y,z,now,1);
   if(a.stun>.1&&!kn)for(let i=0;i<3;i++)txt('★',x+Math.cos(now*6+i*2.1)*z*.32,y-z*.9+Math.sin(now*6+i*2.1)*z*.07,'#ffe45e',z*.13+5);
-  const tag=a.pr?(a.hard?'極':'')+PRN[a.pr]+(a.sh>0&&!a.hard?'殻':''):a.fly?'空':'';if(tag&&a.side){const c=a.pr?PRC[a.pr]:PRC.hi,lx=x-z*.3,ly=y-z*.86-(a.bu&&a.hp<a.max&&!a.mid&&!a.boss?z*.22:0)/* 体力の棒が頭の上にある時は、その上へ */;if(!TG.some(q=>q[2]===tag&&Math.abs(q[0]-lx)<30&&Math.abs(q[1]-ly)<30)){TG.push([lx,ly,tag]);cx.font='900 12px '+FF;const tw=cx.measureText(tag).width+7;cx.fillStyle=YU?c:'rgba(0,0,0,.8)';if(YU&&cx.roundRect){cx.beginPath();cx.roundRect(lx-tw/2-1,ly-12,tw+2,17,8);cx.fill()}else cx.fillRect(lx-tw/2,ly-11,tw,15);if(a.hard){cx.strokeStyle=c;cx.lineWidth=2;cx.strokeRect(lx-tw/2,ly-12,tw,17)}cx.fillStyle=YU?'#fff':c;cx.textAlign='center';cx.fillText(tag,lx,ly+1)}}
-  const f=a.hp/a.max,big=a.mid||a.boss;if(UG){if(big)BR.push([gx,Math.max(V.top+88,gy-z*1.08),z*.72,f,a]);else SB.push([gx,gy,z,f,a])}else if(f<1||big){const w=big?z*.9:z*.5,h2=big?7:4;cx.fillStyle='rgba(0,0,0,.75)';cx.fillRect(gx-w/2-1,gy+4,w+2,h2+2);cx.fillStyle=a.side?big?'#ff8a3a':'#ff5a5a':'#5aff8a';cx.fillRect(gx-w/2,gy+5,w*Math.max(0,f),h2)}}
- /* 小さい子の体力：いちばん手前にまとめて描く。足もとが、前の子にかくれている間だけ、頭の上へ移す（かくれて読めない・だれの物か分からない、をなくす） */
- for(let i=0;i<SB.length;i++){const [X,Y,z,f,a]=SB[i],h=5,w=z*.52;let c=0;for(let j=i+1;j<SB.length&&!c;j++){const q=SB[j];if(q[1]>Y+z*.06&&q[1]-q[2]*.8<Y+z*.1&&Math.abs(q[0]-X)<(q[2]+z)*.27)c=1}
-  if(c!==(a.bu||0)){a.buT=(a.buT||0)+vd;if(a.buT>.22||a.bu==null){a.bu=c;a.buT=0}}else a.buT=0;if(f>=1)continue;
-  const y=a.bu?Y-z*.98:Y+z*.1;cx.fillStyle='rgba(74,42,34,.9)';cx.beginPath();cx.roundRect(X-w/2-2,y-2,w+4,h+4,4.5);cx.fill();cx.fillStyle=a.side?'#ff5f6a':f<.3?'#ffb03a':'#4fd07a';cx.beginPath();cx.roundRect(X-w/2,y,Math.max(h,w*clamp(f,0,1)),h,2.5);cx.fill()}
+  const tag=a.pr?(a.hard?'極':'')+PRN[a.pr]+(a.sh>0&&!a.hard?'殻':''):a.fly?'空':'';if(tag&&a.side){const c=a.pr?PRC[a.pr]:PRC.hi,lx=x-z*.3,ly=y-z*.86-((a.bu===1||a.bu>3)&&a.hp<a.max&&!a.mid&&!a.boss?z*.22:0)/* 体力の棒が頭の上にある時は、その上へ */;if(!TG.some(q=>q[2]===tag&&Math.abs(q[0]-lx)<30&&Math.abs(q[1]-ly)<30)){TG.push([lx,ly,tag]);cx.font='900 12px '+FF;const tw=cx.measureText(tag).width+7;cx.fillStyle=YU?c:'rgba(0,0,0,.8)';if(YU&&cx.roundRect){cx.beginPath();cx.roundRect(lx-tw/2-1,ly-12,tw+2,17,8);cx.fill()}else cx.fillRect(lx-tw/2,ly-11,tw,15);if(a.hard){cx.strokeStyle=c;cx.lineWidth=2;cx.strokeRect(lx-tw/2,ly-12,tw,17)}cx.fillStyle=YU?'#fff':c;cx.textAlign='center';cx.fillText(tag,lx,ly+1)}}
+  const f=a.hp/a.max,big=a.mid||a.boss;if(UG){if(big)BR.push([gx,Math.max(V.top+88,gy-z*1.08),z*.72,f,a]);else SB.push([gx,gy,z,f,a,x,y,w]);if(big)BB.push([gx,gy,z,f,a,x,y,w])}else if(f<1||big){const w=big?z*.9:z*.5,h2=big?7:4;cx.fillStyle='rgba(0,0,0,.75)';cx.fillRect(gx-w/2-1,gy+4,w+2,h2+2);cx.fillStyle=a.side?big?'#ff8a3a':'#ff5a5a':'#5aff8a';cx.fillRect(gx-w/2,gy+5,w*Math.max(0,f),h2)}}
+ /* 小さい子の体力：いちばん手前にまとめて描く。置く所は ugoki.js の bars（ほかの子の目と口に重ねない・前の子の物に見せない） */
+ if(UG)UG.bars(cx,SB,BB,vd,im);
  for(const[X,Y,w,f]of BR){const h=9;cx.fillStyle='rgba(74,42,34,.92)';cx.beginPath();cx.roundRect(X-w/2-3,Y-3,w+6,h+6,7.5);cx.fill();cx.fillStyle='#ffd9c8';cx.beginPath();cx.roundRect(X-w/2,Y,w,h,4.5);cx.fill();cx.fillStyle='#ff6a3a';cx.beginPath();cx.roundRect(X-w/2,Y,Math.max(h,w*clamp(f,0,1)),h,4.5);cx.fill()}
  clashDraw(now);if(UG)UG.front(cx,{W,H,V,cam0:BASE_Y,now,calm:calmV()});kaiStand(now);
  if(SQ)SHI.over(cx,SQ);
@@ -890,7 +892,7 @@ function cnDraw(f,p){const c=f.c||['#ffe45e','#ff8a1e'],x0=KAIX()+V.z*.7,x1=W+V.
  if(p>=A&&p<A+.09){cx.globalAlpha=(UG?.38:.65)*(1-(p-A)/.09);cx.fillStyle='#fff';cx.fillRect(0,0,W,H)}cx.globalAlpha=1}
 // ===== 効き目の絵 =====
 function brnDraw(now,fr){if(B.brn)for(const b of B.brn){if(b.at>now)continue;const n=7;for(let i=fr;i<n;i+=2){const q=i/(n-1),x=sx(0,b.a[1]+(b.a[3]-b.a[1])*q),y=sy(0,fr?UG?146:70:UG?-70:-40);cx.globalAlpha=clamp((b.t-B.t)*2,0,.9);flame(x,y+6,V.z*(.27+.07*Math.sin(now*9+i*2)),now+i)}cx.globalAlpha=1}}
-function fxDraw(now,S){const WQ={X:sx,Y:sy,Z:()=>V.z*V.cz,W,H,now,gy:UG?V.gy:null,top:V.top,ff:FF,bub:B.bubT>now-.1?B.bub:0};for(const f of B.fx){if(f.k==='wz'){WZA.drawFx(cx,f,WQ);continue}const p=Math.max(0,f.t/f.d),x=sx(f.x||0,f.y||0),y=sy(f.y||0,f.x),s=S*V.cz;if(f.t<0&&f.k!=='die')continue;cx.globalAlpha=1;
+function fxDraw(now,S){const WQ={X:sx,Y:sy,Z:()=>V.z*V.cz,W,H,now,gy:UG?V.gy:null,top:V.top,ff:FF,bub:B.bubT>now-.1?B.bub:UG&&!B.al&&(B.gd||B.call)&&!haltNow()?V.top+Math.max(95,Math.min(150,(V.gy-V.z*1.5-V.top)*.42))+31:0/* 吹き出しが出る、その1コマめから、漫画の字を下げる */};for(const f of B.fx){if(f.k==='wz'){WZA.drawFx(cx,f,WQ);continue}const p=Math.max(0,f.t/f.d),x=sx(f.x||0,f.y||0),y=sy(f.y||0,f.x),s=S*V.cz;if(f.t<0&&f.k!=='die')continue;cx.globalAlpha=1;
   if(f.k==='die'){const i=f.tn?tim(f.im,f.tn):im(f.im);if(i.complete&&nW(i)){const z=f.z*(1-.35*p),w=z*nW(i)/nH(i);cx.save();cx.globalAlpha=1-p*p;cx.translate(x+f.vx*p,y-z*.4-150*p*S+90*p*p*S);cx.rotate(f.vx*.05*p);cx.scale(-1,1);cx.drawImage(i,-w/2,-z/2,w,z);cx.restore()}}
   else if(f.k==='slash'){cx.strokeStyle=f.c==='#ff6a6a'?'#ff8a7a':'#fff';cx.globalAlpha=1-p;cx.lineWidth=5*s;cx.beginPath();if(f.c==='#ff6a6a')cx.arc(x,y-6*s,30*s,.5+p,2.6+p);else cx.arc(x,y-34*s,34*s,-2.6+p,-.5+p);cx.stroke()}
   else if(f.k==='wave'||f.k==='push'){const ps=f.k==='push',dn=f.c||ps?-1:1,X=ps?sx(0,f.y+640*p):x,h=V.z*V.cz*(ps?1.5*(1-.4*p):.9),al=ps?1-p*p:1;cx.lineCap='round';for(let i=0;i<3;i++){cx.globalAlpha=al*[.95,.5,.24][i];cx.strokeStyle=f.c||ps?'#ff7a64':'#ffe98a';cx.lineWidth=(ps?14:8-i*2)*S;const xx=X-dn*i*11*S;cx.beginPath();for(let q=0;q<=1;q+=.1)cx.lineTo(xx+dn*Math.sin(q*Math.PI)*V.z*.3,V.gy+V.z*.12-q*h);cx.stroke()}cx.globalAlpha=1;cx.lineCap='butt'}
