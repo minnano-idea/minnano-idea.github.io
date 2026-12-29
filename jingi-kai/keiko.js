@@ -31,7 +31,9 @@ const KEI={
   Object.assign(g,{wave:9,esc:1,first:false,q:[],en:[],fx:[],num:[],cq:[],ck:[],call:null,hy:0,kei:{k,free:free?1:0,R,cb,n:0,bad:0,row:0,st:'',t:0,...o}});if(k==='tri')KEI.X.tri.in(g.kei);
   mood='quiet';const p=P();p.x=WW/2;p.y=WH*.5+90;p.face=1;p.inv=0;p.dt0=-9;g.cam.x=p.x;g.cam.y=p.y-60;
   document.body.dataset.kei=k;let q=$('#kei');if(!q){q=document.createElement('div');q.id='kei';$('#battle').append(q)}q.hidden=false;KEI.set('a')},
- say(q,c){if(!q||!g.kei)return;const o=$('#kei'),f=g.kei.free;o.className=c||'';o.innerHTML=`<div class="kg">${ges(g.kei.k)}</div><p><small>${f?`稽古　続けて <b>${g.kei.row}</b> 回${KEI.best()>1?`（最高 ${KEI.best()}）`:''}`:'師匠の教え'}</small><b>${KEI.wr(q[0])}</b><span>${KEI.wr(q[1])}</span></p><button id="ksk">${f?'おわる':'とばす'}</button>`;$('#ksk').onclick=e=>{e.stopPropagation();sfx('ui');KEI.end()}},
+ say(q,c){if(!q||!g.kei)return;const o=$('#kei'),f=g.kei.free;o.className=c||'';o.innerHTML=`<div class="kg">${g.kei.k==='dodge'&&(c==='blue'||g.kei.st==='a'||g.kei.st==='b')?KEI.mih(c==='blue'):ges(g.kei.k)}</div><p><small>${f?`稽古　続けて <b>${g.kei.row}</b> 回${KEI.best()>1?`（最高 ${KEI.best()}）`:''}`:'師匠の教え'}</small><b>${KEI.wr(q[0])}</b><span>${KEI.wr(q[1])}</span></p><button id="ksk">${f?'おわる':'とばす'}</button>`;$('#ksk').onclick=e=>{e.stopPropagation();sfx('ui');KEI.end()}},
+ /* 見切りの見本。色は、足もとの本物の輪と同じ：赤の間は、待つだけ（動かない）。青くなったら、相手へはじく */
+ mih:b=>`<svg viewBox="0 0 120 76" class="ges"><path d="M32 50 L92 24" fill="none" stroke="#fff5" stroke-width="8" stroke-linecap="round"/><circle cx="96" cy="22" r="9" fill="#ff5a4a"/><circle cx="32" cy="50" r="${b?17:23}" fill="none" stroke-width="5" stroke="${b?'#4ad4ff':'#ff4a3a'}"/><circle ${b?'':'cx="32" cy="50" '}r="9" fill="#fff">${b?'<animateMotion dur=".8s" repeatCount="indefinite" path="M32 50 L92 24" calcMode="linear" keyTimes="0;.25;.7;1" keyPoints="0;0;1;1"/>':''}</circle></svg>`,
  wr:t=>t.replace(/[^、。！　]+[、。！　]?/g,x=>`<u>${x}</u>`),
  best:()=>(S.keb||{})[g.kei.k]||0,
  set(s){const c=g.kei,T=KEI.T[c.k];c.st=s;c.t=0;c.bt=0;if(T.x)return KEI.X[c.k].set(c,s);

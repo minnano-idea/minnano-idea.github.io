@@ -23,7 +23,7 @@ const HB={
  hp:(a,d)=>(window.__HB||[2.4,3,2.5,3.4,1.9,4.5])[a]*(1-.065*(d-1)),
  can:()=>typeof g.area==='number'&&g.area<6&&!(g.om&&g.om.b)&&!g.pro&&!g.ev&&!g.fs&&!(g.trial>0)&&(!g.esc||!!g.te||!!g.rd),
  init(e){if(!HB.can())return;e.hs=1;e.op=0;e.sq=0;e.cd=1.1;e.pa=0;g.wl=[];g.ki=0;const f=HB.in[e.bi];f&&f(e)},
- say(k,t){if(SIM||!g)return;if((S.tips||{})[k])return;S.tips=Object.assign({},S.tips,{[k]:1});coach(t)}, // 見せた教えの印は S.tips（12/26：S.hq は秘宝の古い鍵で、混ざると秘宝の枠がこわれた）
+ say(k,t){if(SIM||!g||g.itA)return;if((S.tips||{})[k])return;S.tips=Object.assign({},S.tips,{[k]:1});coach(t)}, // 見せた教えの印は S.tips（12/26：S.hq は秘宝の古い鍵で、混ざると秘宝の枠がこわれた）
  // 赤い円を置く。t は秒、f は体力の割合
  zc(e,x,y,r,t,f,o){const z={src:e,own:1,mv:e.act&&e.act.k,x:clamp(x,30,WW-30),y:clamp(y,60,WH-30),r,t,m:t,d:0,f,c:B[e.bi].col,...o};g.zn.push(z);return z},
  // 赤い線（時間がきたら、線の上が当たる）
@@ -92,7 +92,7 @@ const HB={
    if(g.kd===3){HB.say('kd3','ふつうの刃では、割れない。「兜」で大噴火。見切りでも、ひびが入る');return .1}/* 息を吐いている間（氷の息・降る氷・吹雪）は、鎧の刃が開く。そこへ兜割りを落とすと、まるごと砕ける */if(o.cr&&HB.brth(e)){HB.melt(e,2,'w:leap');return 1.2}const n=el===1?(main?9:1.8):o.cr?4:main?(e.op>0?2:1):o.dash?.5:.12;e.ic-=n;if(o.cr&&e.ic>0&&!SIM){sfx('ice');num(e.x,e.y-e.r-44,'ひびが入った！','#bff0ff',1.5)}g.icH=(g.icH||0)+(main&&el!==1?1:0);
    if(!SIM&&(main||R()<.12)){num(e.x+rnd(-20,20),e.y-e.r-(el===1?72:20),el===1?'とける！':'氷','#9fdcff',el===1?1.4:1);if(el!==1&&g.icH===3)HB.say('ic','氷の鎧だ。斬り続ければ、割れる');if(el!==1&&g.icH>=6&&!hvJ('homura')&&!(g.icS)){g.icS=1;coach('火の神器なら、ひと太刀で溶けるのに…')}}
    if(e.ic<=0)HB.melt(e,el===1?1:0,HB.who(o,el===1));return .22}
-  const dr=g.en.filter(q=>q.tk===1&&!q.dead);if(dr.length&&tg!=='moon'&&tg!=='soul'){k*=.14;if(!SIM&&R()<.08)num(e.x,e.y-e.r-20,'糸に守られている','#d9a0ff',1)}
+  const dr=g.en.filter(q=>q.tk===1&&!q.dead);if(dr.length&&tg!=='moon'&&tg!=='soul'){k*=.14;if(!SIM){g.itT=g.t;if(R()<.08)num(e.x,e.y-e.r-20,'糸に守られている','#d9a0ff',1.4)}}
   if(e.moe>0){if(main&&d.rd&&e.moe<=MOW){HB.quell(e,HB.who(o));return 1}if(!thru&&!g.st.pw.aura)k*=.4;if(el===2){e.dz=(e.dz||0)+(main?2:tg==='ift'?1.6:.6);if(e.dz>=3){HB.douse(e,HB.who(o,1))}}}
   if(e.ar){if(o.cr&&!o.cut)return 1.2;if(o.cut)k*=.55;else if(!thru)k*=g.te&&HB.md()<2?.5:.16;/* 自由手合わせの危険度1だけ、鎧の上からも少し通る（影分身を見破る機会が無く、ここだけ危険度2より難しかった） */else k*=.7;if(!SIM&&R()<.12)num(e.x,e.y-e.r-20,'鎧','#ff8a7a',1)}
   const ch=e.chl>g.t?1.35:1; // 冷えてひびが入った炎帝は、もろい
@@ -206,7 +206,7 @@ const HB={
  tp:e=>{const i=IM['b'+e.bi],k=i&&i.width?i.height/Math.max(i.width,i.height):1;return e.y+e.r*.75-e.s*k-g.cam.y+VH/2},
  /* とどめの字（討伐）：カイと、斬られた主に重ならない高さをえらぶ。カイが来たら、重ならない所へすべって動く */
  cwy(c){const p=P(),X=(x,w)=>Math.abs(x-g.cam.x)<w,sy=y=>y-g.cam.y+VH/2,w=Math.min(VW/2,c.t.length*21)+24,b=g.fx.find(f=>f.k==='bcut'),py=sy(p.y)-14,by=b?sy(b.y)-b.s*.4:0,bad=y=>(X(p.x,w+24)&&py>y-70&&py<y+62?2:0)+(b&&X(b.x,w+b.s*.3)&&by>y-b.s*.4-20&&by<y+b.s*.4+20?1:0);if(c.wt==null||bad(c.wt)>1)c.wt=[.27,.4,.17,.52].map(v=>VH*v).sort((a,b)=>bad(a)-bad(b))[0];c.wy=c.wy==null?c.wt:c.wy+(c.wt-c.wy)*.24;return 1},
- cy:c=>c.wy!=null?c.wy:Math.max(c.bn&&g.boss?HB.ny(c):VH*(c.y||.27),g.boss&&HB.py?HB.py+22*(c.z||1):0,HB.sy?HB.sy+(c.z||1)*38+4:0),
+ cy:c=>c.wy!=null?c.wy:Math.max(!g.boss&&HB.wy?HB.wy+(c.z||1)*38:0/* 道中は「一の陣　残り」の字の下（小さい技名が、低い画面で重なっていた） */,c.bn&&g.boss?HB.ny(c):VH*(c.y||.27),g.boss&&HB.py?HB.py+22*(c.z||1):0,HB.sy?HB.sy+(c.z||1)*38+4:0),
  cq(c){if(c.wn)return HB.cwy(c);const Z=c.z||1,y=HB.cy(c)-9;if(c.bn&&g.boss&&c.d>.2&&c.m-c.d>.7&&g.boss.y-g.boss.s*.5-g.cam.y+VH/2<y+(c.sub?34:12))c.d=.2;/* 名のり：主の頭が名前の下へ来たら、ゆずる */if(Z>=1){/* 大きい字：青い輪が出た時と、赤い円・カイの上に来た時は、うすくする */const w=Math.min(VW/2,c.t.length*21),p=P(),on=(x,Y,r)=>Math.abs(x-g.cam.x)<r+w&&Math.abs(Y-g.cam.y+VH/2-y)<r+22,q=(g.mbq||0)>.4||on(p.x,p.y-14,20)||g.zn.some(z=>z.t>0&&!z.line&&on(z.x,z.y,z.r*.7));if(c.q==null)c.q=q?.4:1;c.q+=((q?.4:1)-c.q)*.25;return c.q}const q=g.zn.some(z=>z.t>0&&z.r<=150&&Math.abs(z.x-g.cam.x)<z.r*.85+c.t.length*13&&Math.abs(z.y-g.cam.y+VH/2-y)<z.r*.85+12);if(c.q==null)c.q=q?.35:1;c.q+=((q?.35:1)-c.q)*.3;return c.q},
  mkOk(){const p=P();return has('dodge')&&g.state==='play'&&!p.dash&&!p.leap&&!(p.mk>g.t)&&!(g.freeze>0)&&!kmUp()&&HB.mkRest()<=0},
  // 青い輪が出る条件：受け付けていて、W 秒のうちにカイへ当たる攻撃がある
@@ -375,6 +375,8 @@ const HB={
     a.w-=dt;if(a.w>.4){const q=Math.atan2(p.y-e.y,p.x-e.x);a.z.x2=e.x+Math.cos(q)*900;a.z.y2=e.y+Math.sin(q)*900;a.q=q}
     if(a.w<=0){const x=e.x,y=e.y;e.x=clamp(e.x+Math.cos(a.q)*430,80,WW-80);e.y=clamp(e.y+Math.sin(a.q)*430,140,WH-100);g.fx.push({k:'slash',x,y,x2:e.x,y2:e.y,t:0,d:.4,c:'#ffd85a',z:2});g.shake=18;sfx('cut');a.c++;if(e.bi===5&&HB.ran()){const n=Math.atan2(p.y-e.y,p.x-e.x)+Math.PI/2,z=HB.zl(e,p.x-Math.cos(n)*420,p.y-Math.sin(n)*420,p.x+Math.cos(n)*420,p.y+Math.sin(n)*420,34,.78,.14,{is:1});if(a.c>=a.N)z.own=0;HB.say('rn5','返し刃だ。もう一太刀 くる')}if(a.c>=a.N)return{op:1.6};a.ph0=0}},
  },
+ // 糸の守り：主をつつむ紫のおおい。斬られるたびに、強く光って、はねかえす
+ tate(e){const f=Math.max(0,1-(g.t-(g.itT??-9))/.3),r=e.s*.56+f*7,y=e.y-e.s*.06,G=cx.createRadialGradient(e.x,y,r*.55,e.x,y,r);G.addColorStop(0,'#7a35d000');G.addColorStop(1,'#7a35d0');cx.save();cx.globalAlpha=KG.calm()?.5:.5+f*.4;cx.fillStyle=G;cx.beginPath();cx.arc(e.x,y,r,0,TAU);cx.fill();cx.globalAlpha=.8;cx.strokeStyle='#e2bcff';cx.lineWidth=2.5+f*4;cx.stroke();cx.lineWidth=2;cx.globalAlpha=.55;cx.setLineDash([16,11]);cx.lineDashOffset=-g.t*26;cx.beginPath();cx.arc(e.x,y,r-9,0,TAU);cx.stroke();cx.restore()},
  cutAll(e){const yo=e.bi===5&&HB.yom('cut');g.cutN=(g.cutN||0)+1;HB.did('cut',g.cutBy);g.zn=g.zn.filter(z=>!z.own);HB.ki(1,'cut');/* 雷の主の糸は、氷なら凍って砕け、雷なら焼き切れる：主まで大きくくずれる */const hu=e.bi===2?HB.hue(g.cutBy,2,3):0;g.shake=20;sfx('brk');call(hu===2?'凍った糸が、砕けた！':hu?'雷が、糸を焼き切った！':'守りが消えた！',hu===2?'#8fe3ff':hu?'#ffe45e':'#ffd85a',1.1,'いまだ、斬れ');if(hu)parts(e.x,e.y,hu===2?'#bfeaff':'#ffe45e',34,480,8);if(yo)HB.yomC();HB.open(e,yo?4:hu?3.6:3);addBreak(e,hu?46:24);return null},
  pool(e,x,y){const L=g.zn.filter(z=>z.pl);if(L.length>4)L[0].keep=0;g.zn.push({src:e,own:0,pl:1,keep:7,m0:.45,x:clamp(x,40,WW-40),y:clamp(y,90,WH-50),r:58,t:99,m:99,f:.07,d:0,c:'#ff5a1a'})},
  pillar(x,y,q){if(g.wl.length>7)g.wl.shift();g.wl.push({x:clamp(x,60,WW-60),y:clamp(y,110,WH-80),r:30,hp:2,t:0});if(!q){sfx('ice')}},
