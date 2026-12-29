@@ -51,7 +51,7 @@ const MIY=(()=>{
      const n=t/110|0;x.globalAlpha=t<ms?.95:.6;for(let i=0;i<(t<ms?4:2);i++){const a=h(n+i*7,2)*6.28,r=126+h(n,i)*34,b=a+.6+h(i,n)*.5,e=(Yt-20)/r;zig(Math.cos(a)*r,Math.sin(a)*r*e,Math.cos(b)*r,Math.sin(b)*r*e,n+i,2.4)}}
     if(up){x.globalAlpha=1;x.globalCompositeOperation='destination-out';const G=x.createLinearGradient(0,-up,0,26-up);G.addColorStop(0,'#000');G.addColorStop(1,'#0000');x.fillStyle=G;x.fillRect(-M,-M,Z,M-up+26);x.globalCompositeOperation='source-over'}
     x.globalAlpha=1};
-  put();im.addEventListener('load',put);const still=(window.KG&&KG.calm())||matchMedia('(prefers-reduced-motion:reduce)').matches;if(still){dr(el===3?440:ms*.5);return}const t0=performance.now();let l=0;const lp=n=>{if(!c.isConnected||host.hidden)return;requestAnimationFrame(lp);if(n-l<30)return;l=n;const t=n-t0;if(t>ms&&el===2&&t%2000>900)return;dr(Math.max(0,t))};requestAnimationFrame(lp)};
+  put();im.addEventListener('load',put);const still=(window.KG&&KG.calm())||matchMedia('(prefers-reduced-motion:reduce)').matches;if(still){dr(el===3?440:ms*.5);return}const t0=performance.now();let l=0;const lp=n=>{if(!c.isConnected||host.hidden)return;if(!c.offsetParent)return void setTimeout(()=>requestAnimationFrame(lp),400);/* 見えない間は描かない */requestAnimationFrame(lp);if(n-l<30)return;l=n;const t=n-t0;if(t>ms&&el===2&&t%2000>900)return;dr(Math.max(0,t))};requestAnimationFrame(lp)};
  // カイの形だけの絵（ふちどり用）。1度だけ作る
  const SL={},sil=k=>{const i=IM[k];if(SL[k]||!i||!i.ok)return SL[k];const c=SL[k]=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d');x.drawImage(i,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);return c};
  let ra=0,rg=null;
