@@ -72,7 +72,7 @@ function makeItem(lv,r,o={}){{let G0=null;try{G0=g}catch(e){}if(G0&&(G0.ev||G0.f
 const TT=()=>T.filter(t=>!t.ch||ch2());
 const autoTal=()=>{const o=[...(ch2()?['t_g1','t_g2','t_g4','t_g3','t_x4']:[]),'t_atk','t_dash','t_hp','t_as','t_heal','t_crit','t_cd','t_brk','t_ms','t_luck','t_boss','t_ult','t_x2','t_x1','t_x3'];let k=0;while(tp()>0&&k++<900){let did=0;for(const q of o){const t=T.find(t=>t.l.some(n=>n.k===q)),i=t.l.findIndex(n=>n.k===q),u=t.l.reduce((a,n)=>a+(S.tal[n.k]||0),0);if((S.tal[q]||0)<t.l[i].m&&u>=[0,2,5,8,11][i]){S.tal[q]=(S.tal[q]||0)+1;did=1;break}}if(!did)for(let n=1;n<4&&!did;n++)for(const w of WAZA)if(S.waza[w.k]&&wl(w.k)<n){S.tal['w_'+w.k]=wl(w.k)+1;did=1;break}if(!did){let b=null,m=1e9;for(const[q,v]of OVR){const w=q.startsWith('w_'),b0=w?3:T.flatMap(t=>t.l).find(n=>n.k===q).m,x=S.tal[q]||0;if(x<b0||q.startsWith('t_g')&&!ch2())continue;const c=(x-b0)/v;if(c<m){m=c;b=q}}if(b){S.tal[b]++;did=1}}if(!did)break}save()};
 const ready=k=>{const t0=tp(),e=k&&JSON.stringify(S.eq),v=k&&!(g&&g.state!=='x'&&!SIM)?kpS().s:0;best();autoTal();for(let i=0;i<9&&best();i++);if(k)kmFit();if(v&&kpS().s<v){S.eq=JSON.parse(e);save()}if(!NOSAVE&&!SIM&&t0>0&&tp()<t0)note(`特性も ${ko(t0-tp())}、自動で覚えた`)}; // k: 主の弱点の色に、そろえるところまでやる
-const wr=k=>g&&g.te?0:S.tal['w_'+k]||0,wl=k=>Math.min(3,wr(k)),wf=k=>1+.1*Math.max(0,wr(k)-3),wSum=()=>WAZA.reduce((a,w)=>a+wr(w.k),0),AWM=[1,1.5,2,3,4];
+const wr=k=>g&&g.te?0:S.tal['w_'+k]||0,wl=k=>Math.min(3,wr(k)),wf=k=>1+.1*Math.max(0,wr(k)-3),/* 居合と燕返しの威力・居合をためる秒。戦いと「師匠の稽古」（shinan.js）が同じ物を見る */iaX=()=>wl('iai')?4:3,bkX=()=>[2,2.6,3.2,3.2][wl('back')],iaT=()=>wl('iai')>1?.25:.5,wSum=()=>WAZA.reduce((a,w)=>a+wr(w.k),0),AWM=[1,1.5,2,3,4];
 const OVR=[['t_g1',4],['t_g2',2],['t_g4',1],['t_atk',3],['t_hp',3],['w_dash',2],['t_dash',2],['t_boss',1],['t_cd',1],['t_luck',1],['w_back',1],['w_spin',1],['w_iai',1],['w_leap',1],['w_dodge',1],['t_brk',.5],['t_heal',.5],['t_ult',.5]];
 const canAw=it=>!!(it&&it.j&&it.j!=='mumei')&&S.inv.some(x=>x!==it&&x.j===it.j);
 // 超神器に重ねる: 覚醒なしの神器は1つぶん、超神器は5つぶん。5つたまるごとに一段重なる
@@ -708,7 +708,7 @@ function dash(dx,dy){if(g&&g.pro===1&&g.state==='play')return keiko(dx,dy);const
   let bs=-1,ba=a;for(let i=-4;i<=4;i++){const t=a+i*.07;let s=-Math.abs(i)*.22;for(const e of g.en){if(e.dead)continue;const rx=e.x-p.x,ry=e.y-p.y,f=rx*Math.cos(t)+ry*Math.sin(t);if(f<-20||f>len+30)continue;if(Math.abs(-rx*Math.sin(t)+ry*Math.cos(t))<e.r+26)s+=e.boss?1.2:1}if(s>bs){bs=s;ba=t}}if(!tb&&!hn)a=ba;
   // 主に重なって止まらないよう、突き抜けるまで伸ばす
   const bo=g.boss;if(bo&&!bo.dead){const rx=bo.x-p.x,ry=bo.y-p.y,f=rx*Math.cos(a)+ry*Math.sin(a),sd=Math.abs(-rx*Math.sin(a)+ry*Math.cos(a));if(sd<bo.r+30&&f>0&&f-bo.r-40<len)len=clamp(f+bo.r+46,len,len+170)}
-  const xm=(bk?[2,2.6,3.2,3.2][wl('back')]:1)*(ia?wl('iai')?4:3:1)*(mk?wl('dodge')>1?3.9:2.6:1)*wf('dash')*(bk?wf('back'):1)*(ia?wf('iai'):1)*(mk?wf('dodge'):1);if(g.cine)g.cine=null;if(ia)wLab('居合');p.iai=0;p.ld=bk?null:{x:Math.cos(a),y:Math.sin(a),t:g.t};p.face=Math.cos(a)<0?-1:1;p.ang=a;
+  const xm=(bk?bkX():1)*(ia?iaX():1)*(mk?wl('dodge')>1?3.9:2.6:1)*wf('dash')*(bk?wf('back'):1)*(ia?wf('iai'):1)*(mk?wf('dodge'):1);if(g.cine)g.cine=null;if(ia)wLab('居合');p.iai=0;p.ld=bk?null:{x:Math.cos(a),y:Math.sin(a),t:g.t};p.face=Math.cos(a)<0?-1:1;p.ang=a;
   p.dash={x:p.x,y:p.y,x2:clamp(p.x+Math.cos(a)*len,40,WW-40),y2:clamp(p.y+Math.sin(a)*len,70,WH-40),t:0,d:hn?.2:mk?.17:.13,xm,bk,ia,mk,hn:hn?1:0,rd:ia||HB.mkRest()<=0,tb:ia||mk,w:ia?wl('iai')>2?2.6:1.8:mk?1.7:bk?1.3:1};p.inv=Math.max(p.inv,DINV);p.dt0=g.t;wake();sfx('dash');if(tb)HB.mikiri(tb,p.dash,ia);
   if(S.tut===1){S.tut=2;coach('金色の敵は、ひと振りで倒せる')}}
 function slash(x,y,x2,y2,m,main,sh){/* sh＝影の太刀（影踏み・影法師・三重影）。影炎は、影の太刀からだけ出る（第11版。前は、二の太刀や五体斬りからも出ていた） */const st=g.st,p=P();const l=Math.hypot(x2-x,y2-y)||1,ux=(x2-x)/l,uy=(y2-y)/l;const H=[];
@@ -945,7 +945,7 @@ function step(rdt){
   if(p.wq){p.wq.t-=dt;if(p.wq.t<=0)p.wq=null;else if(!p.dash&&!p.leap){const k=p.wq.k;p.wq=null;k==='s'?spin():leap()}}
   p.cs=Math.max(0,(p.cs||0)-dt);p.cl=Math.max(0,(p.cl||0)-dt);p.sp=Math.max(0,(p.sp||0)-dt);p.mkb=Math.max(0,(p.mkb||0)-rd);
   if(p.leap){const l=p.leap;l.t+=dt;if(!l.e.dead){l.x2=l.e.x;l.y2=l.e.y+l.e.r*.5}const f=Math.min(1,l.t/l.d);p.x=l.x+(l.x2-l.x)*f;p.y=l.y+(l.y2-l.y)*f;p.z=Math.sin(f*Math.PI)*130;if(f>=1){const le=l.e;p.leap=null;p.z=0;land(le)}}
-  if(has('iai')&&inp.on&&!p.dash&&Math.hypot(inp.x-inp.ox,inp.y-inp.oy)<=9){p.hl=(p.hl||0)+rd;if(p.hl>(wl('iai')>1?.25:.5)&&!p.iai){p.iai=1;sfx('ice');g.fx.push({k:'ring',x:p.x,y:p.y,t:0,d:.35,c:'#ffd85a',z:90})}}else p.hl=0;
+  if(has('iai')&&inp.on&&!p.dash&&Math.hypot(inp.x-inp.ox,inp.y-inp.oy)<=9){p.hl=(p.hl||0)+rd;if(p.hl>iaT()&&!p.iai){p.iai=1;sfx('ice');g.fx.push({k:'ring',x:p.x,y:p.y,t:0,d:.35,c:'#ffd85a',z:90})}}else p.hl=0;
   p.inv-=dt;p.after-=dt;p.sw=Math.max(0,p.sw-dt*5);p.cast=Math.max(0,(p.cast||0)-dt);
   if(g.fev>0){g.fev-=dt;g.ct=Math.max(g.ct,1)}g.ct-=dt;if(g.ct<=0){g.combo=0;g.nf=50}if(g.hyn&&(g.hyt-=dt)<=0)g.hyn=0;g.pwr=(g.hyn||0)*.03*(1+.25*(st.aw.haya||0))+Math.min(.5,g.combo*.005)+(g.fev>0?.5:0)+(pw.shura?shuK(st,p.hp/st.HP):0);
   if(g.state!=='dead')attack(dt);

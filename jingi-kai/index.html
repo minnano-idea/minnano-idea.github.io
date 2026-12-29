@@ -1097,10 +1097,65 @@ j-w{display:inline-block}j-n{white-space:nowrap}
 /* 合体の札：加護の側は、加護の丸い印 */
 .cbn .cg{position:absolute;top:36px;width:84px;height:84px;margin:0 22px;border-radius:50%;background:var(--c);color:#120e0f;font:400 48px/84px "Reggae One",sans-serif;box-shadow:0 0 16px var(--c)}#cut.q .cg{top:12px;width:46px;height:46px;margin:0 8px;font-size:26px;line-height:46px}
 /*V11E*/
+/* ===== 第15版：師匠の稽古（shinan.js）。技をえらぶ → 3つの場面 → その場で稽古 ===== */
+#shn:not([hidden]){--ink:#6bdcff;display:flex;flex-direction:column;justify-content:flex-start;overflow-y:auto;padding:calc(8px + env(safe-area-inset-top)) 13px calc(14px + env(safe-area-inset-bottom));background:repeating-linear-gradient(128deg,#ebcfa406 0 1px,#0000 1px 7px),radial-gradient(ellipse at 68% 37%,#243549,#111d2a 48%,#080e17 87%);color:#fff7df;font:500 15px/1.6 "Zen Kaku Gothic New",sans-serif;scrollbar-width:none}
+#shn button{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#shn button:focus-visible{outline:3px solid #7ae5ff;outline-offset:2px}
+#shn u{text-decoration:none;display:inline-block}
+#shn header{display:flex;align-items:center;gap:10px;border-bottom:1px solid #b799636b;padding-bottom:5px}
+#shn header em{flex:none;display:grid;place-items:center;width:30px;height:30px;transform:rotate(-6deg);background:#9a2b20;border:2px solid #d26044;color:#f6daa5;font:400 17px/1 "Reggae One",sans-serif}
+#shn h2,#shn h3{margin:0;font:400 21px/1.3 "Reggae One",sans-serif;letter-spacing:.06em}
+#shn .snx{margin-left:auto;min-height:44px;min-width:72px;text-align:right;color:#d8c9a8;font-weight:700}
+.snl{display:grid;grid-template-columns:repeat(7,1fr);margin:7px -6px 9px}
+#shn .snl button{position:relative;min-height:62px;padding:2px 0 5px;text-align:center;border-bottom:2px solid #0000}
+.snl svg{display:block;width:clamp(34px,10vw,44px);margin:auto}
+.snl span{display:block;font-size:13px;line-height:1.35;font-weight:700;white-space:nowrap;letter-spacing:-.02em}
+#shn .snl [aria-pressed=true]{border-color:#eaba65;background:linear-gradient(#f8b84800,#f8b84822)}
+.snl [aria-pressed=true] span{color:#f7d38a}
+#shn .snl .lk{opacity:.55}
+.snl .yet::after{content:"";position:absolute;top:2px;right:7px;width:10px;height:10px;border-radius:50%;background:#ffd75e;box-shadow:0 0 0 2px #111d2a}
+.snw{position:relative;overflow:hidden;isolation:isolate;flex:1 0 auto;width:100%;min-height:calc(min(100vw,480px)*.68);max-height:calc(min(100vw,480px)*.8);border:1px solid #bb9864;background:#0e1725;box-shadow:0 14px 34px #0006;-webkit-touch-callout:none}
+.snw::after{content:"";position:absolute;inset:5px;border:1px solid #edbc6660;z-index:3;pointer-events:none;clip-path:polygon(0 0,100% 0,100% 35px,0 35px,0 calc(100% - 35px),100% calc(100% - 35px),100% 100%,0 100%)}
+#shn[data-k=iai] .snw{touch-action:none;cursor:crosshair}
+.sng{position:absolute;inset:0;background:50% 30%/cover}
+.sns{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.snh{position:absolute;left:6%;top:6%;pointer-events:none;text-shadow:0 2px 9px #000,0 0 4px #000}
+.snh small{display:block;font-size:13px;line-height:1.3;letter-spacing:.12em;color:#f7d38a}
+#shn .snh h3{font-size:clamp(24px,7.8vw,34px);color:#fff5d7}
+#shn[data-k=jin] .snh h3,#shn[data-k=tri] .snh h3{font-size:clamp(20px,5.8vw,25px)}
+.snd{position:absolute;inset:auto 0 0;padding:15% 14px 4.5%;text-align:center;pointer-events:none;background:linear-gradient(#08122200,#081222f2 52%)}
+.snd p{margin:0}
+.snv{font:400 clamp(17px,4.9vw,22px)/1.4 "Reggae One",sans-serif;color:#f7d38a;text-shadow:0 2px 5px #000}
+.snu{font-size:clamp(14px,3.7vw,16px);line-height:1.55;margin-top:2px!important}
+.snc{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:9px 0}
+#shn .snc button{position:relative;min-height:60px;padding:5px 0 7px;text-align:center;border:1px solid #a1bed033;background:#0a1422a8;color:#c3ccd6;line-height:1.25;font-size:14px;font-weight:700}
+.snc svg{display:block;height:31px;width:60px;margin:0 auto 2px}
+.snc i{position:absolute;top:5px;left:7px;font:400 13px/1 "Reggae One",sans-serif;color:#c5b28e}
+#shn .snc [aria-pressed=true]{border-color:var(--ink);color:#fff5d8;background:#fddc9b14;box-shadow:inset 0 -2px var(--ink)}
+.sna{display:flex;gap:10px}
+#shn .sna button{flex:1;min-height:50px;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid #977956;color:#fbd295;font-weight:700}
+.snp i{border:7px solid #0000;border-left:11px solid #fbd295;border-right:0}
+.snp i.ps{width:12px;height:13px;border:solid #fbd295;border-width:0 4px;box-sizing:border-box}
+#shn .sna .snn{flex:1.25;border-color:#ed9263;background:linear-gradient(105deg,#912e22,#be4e30);box-shadow:inset 0 0 0 3px #9f3529,inset 0 0 0 4px #e89060;color:#fff9e2;font:400 18px/1.2 "Reggae One",sans-serif}
+.snn.ar::after{content:"";width:8px;height:8px;border:solid #fff9e2;border-width:2.5px 2.5px 0 0;transform:rotate(45deg)}
+.snt{display:flex;align-items:center;gap:10px;padding:10px 2px 0}
+.snt p{flex:1;margin:0;font-size:14px;line-height:1.6;color:#d5dee6}
+.snt p b{color:#f7d38a;margin-right:9px;white-space:nowrap}
+#shn .snt button{flex:none;min-height:44px;padding:0 12px;border:1px solid #977956;color:#fbd295;font-size:14px;font-weight:700}
+.snt em{flex:none;font-style:normal;font-size:13px;color:#f7d38a}.snt em b{font:400 19px/1 "Reggae One",sans-serif;margin:0 3px}
+@keyframes snC{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.sns .cut{animation:snC .38s ease-out both;stroke-dasharray:1}
+#shn.calm .cut{animation:none}
+@media(prefers-reduced-motion:reduce){.sns .cut{animation:none}}
+/* 背の低い画面：絵の上下をつめて、大きいボタンまで、なぞらずに見せる */
+@media(max-height:700px){.snw{min-height:calc(min(100vw,480px)*.58)}.snl{margin:4px -6px 6px}.snc{margin:7px 0}#shn .snc button{min-height:54px;padding:3px 0 5px}.snc svg{height:27px}.snt{padding-top:7px}}
+@media(max-height:600px){.snw{min-height:calc(min(100vw,480px)*.49)}.snd{padding-top:9%}#shn .sna button{min-height:46px}}
+/* 後ろの出陣の絵は、見えない間は動かさない */
+body[data-shn] #scn .hr{display:none}
 </style>
 <div id="menu" class="view"><div id="pg"></div><nav id="nav"></nav></div><div id="gate" hidden></div>
-<div id="dt" class="ov" hidden></div><div id="jg" class="ov" hidden></div><div id="vo" class="ov" hidden></div><div id="cut" hidden></div><div id="pro" class="ov" hidden></div><div id="gd" hidden></div>
+<div id="dt" class="ov" hidden></div><div id="jg" class="ov" hidden></div><div id="vo" class="ov" hidden></div><div id="cut" hidden></div><div id="pro" class="ov" hidden></div><div id="shn" class="ov" hidden></div><div id="gd" hidden></div>
 </div>
 <script src="koyomi.js"></script><script src="data.js"></script><script src="hashira.js"></script><script src="miyasu.js"></script><script src="kari.js"></script><script src="kado.js"></script><script src="keiko.js"></script><script src="tehon.js"></script><script src="yakusoku.js"></script>
-<script src="saisen.js"></script><script src="shisho.js"></script><script src="tegara.js"></script><script src="erabi.js"></script><script src="shitaku.js"></script><script src="senka.js"></script><script src="yume.js"></script><script src="jitsuen.js"></script><script src="mezame.js"></script><script src="game.js"></script>
+<script src="saisen.js"></script><script src="shisho.js"></script><script src="tegara.js"></script><script src="erabi.js"></script><script src="shitaku.js"></script><script src="shinan.js"></script><script src="senka.js"></script><script src="yume.js"></script><script src="jitsuen.js"></script><script src="mezame.js"></script><script src="game.js"></script>
 </body></html>

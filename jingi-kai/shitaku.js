@@ -3,7 +3,7 @@
    出陣の画面は「だれを狩るか・何が手に入るか・どこを押せば戦えるか」だけ。押せる所は6つ：
      ①メニュー（右上） ②狙える神器 ③出陣 ④狩場 ⑤装備 ⑥稽古
    ・地と危険度をえらぶ・解放の条件・初回のほうび・約束の1本・主の秘宝・道中から＝「狩場」
-   ・手合わせ・師匠の試練・門の試練・三連の稽古＝「稽古」　・特性・図鑑・福引・設定・タイトル＝「メニュー」
+   ・師匠の稽古（技と三連）・手合わせ・師匠の試練・門の試練＝「稽古」　・特性・図鑑・福引・設定・タイトル＝「メニュー」
    ・主を絵で見せる所には、文字もボタンも重ねない（地の名は右の柱、カイは左下の足もと）
    ・知らせの1行（SD.nt）は、必要な時に1つだけ：門の試練 → 格上の相手 */
 const SD={
@@ -90,18 +90,14 @@ const SD={
   const re=()=>{save();render();SD.mapD((S.area>5?1:0))};o.parentNode.scrollTop=top;KR.bind(o,a);YK.bind(o);if($("#shh"))$("#shh").onclick=()=>{sfx('ui');hhSheet()};
   o.querySelectorAll('[data-c]').forEach(e=>e.onclick=()=>{sfx('ui');SD.mapD(+e.dataset.c)});o.querySelectorAll('[data-d]').forEach(e=>e.onclick=()=>{sfx('ui');S.dg=DGP[S.area]=+e.dataset.d;re()});SD.wayB(o,re);
   o.querySelectorAll('[data-a]').forEach(e=>e.onclick=()=>{const n=+e.dataset.a;$('#dt').hidden=true;if(n===S.area){sfx('ui');render()}else SD.at(n)})},
- // ===== 稽古：手合わせ・師匠の試練・門の試練・三連の稽古 =====
- ato:()=>WAZA.filter(v=>S.waza[v.k]&&KEI.can(v.k)&&!(S.kei||{})[v.k]),
- keiko(){const te=[0,1,2,3,4,5].filter(RB.can),n=TEA.nw(),tr=S.te||{},w=Object.keys(tr).filter(k=>tr[k].m&1).length,L=[
-   // 会得した時に「あとで」にした技（第12版）。師匠が1手ずつ教える、はじめの稽古をここから始められる
-   ...SD.ato().map(v=>['w:'+v.k,true,'m2','「'+v.n+'」を試す','師匠が、1手ずつ教える','まだ','']),
+ // ===== 稽古：師匠の稽古（技。shinan.js）・手合わせ・師匠の試練・門の試練 =====
+ keiko(){const te=[0,1,2,3,4,5].filter(RB.can),n=TEA.nw(),tr=S.te||{},w=Object.keys(tr).filter(k=>tr[k].m&1).length,y=SHN.yet().length,L=[
+   // 技の稽古は、ここに1つにまとめた（第15版）。中で、技を絵で見て、そのまま試せる（shinan.js）
+   ['g',true,'h3','師匠の稽古','絵で見て、すぐ試せる',y?`まだの技 ${y}`:'',''],
    ['f',te.length>0,'b'+(te.length?te.includes(S.area)?S.area:te[te.length-1]:0),'自由手合わせ','いまの神器で挑む。負けても、減らない',te.length?`勝った相手 ${w}`:'','「宵の竹林」の主を討つと、ひらく'],
    ['s',te.length>0,'b0','師匠の試練','力も刀も同じ条件。うでだけの勝負',te.length?`星 ${SIS.sum()} / 18`:'','「宵の竹林」の主を討つと、ひらく'],
-   ['r',RD.any(),'b5','門の試練','第一章のおわりの試練に、もう一度','','門の錠を外すと、ひらく'],
-   ['t',KEI.met()&&!!KEI.T.tri,'h3','三連の稽古','三つ見切って、最後の一太刀','','狼の「三連の一閃」に出会うと、ひらく'],
-   // 一度できた技も、何度でも。続けて何回できるかを数える
-   ...WAZA.filter(v=>S.waza[v.k]&&KEI.can(v.k)&&(S.kei||{})[v.k]).map(v=>['v:'+v.k,true,'m2',v.n+'の稽古','続けて何回できるか。何度でも',(S.keb||{})[v.k]?`最高 ${S.keb[v.k]}`:'',''])];
+   ['r',RD.any(),'b5','門の試練','第一章のおわりの試練に、もう一度','','門の錠を外すと、ひらく']];
   const o=pop(`<h2 class="ph">稽古</h2><div class="sda">${L.map(([k,ok,im,t,s,e,no])=>`<button class="sdr" data-k="${k}" ${ok?'':'disabled'}><img src="art/${im}.webp" class="${ok?'':'q'}" alt=""><span><b>${t}${ok&&n===k?'<i class="nw">新しい</i>':''}</b><small>${ok?s:no}</small></span>${ok&&e?`<em>${e}</em>`:''}${ok?'<i class="ar"></i>':''}</button>`).join('')}</div>`);o.firstChild.classList.add('sdf');
-  o.querySelectorAll('[data-k]').forEach(e=>e.onclick=()=>{sfx('ui');const k=e.dataset.k;if(k[1]===':'){o.hidden=true;return KEI.run(k.slice(2),()=>{home();SD.keiko()},k[0]==='v'?1:0)}if(k==='t'){o.hidden=true;return KEI.run('tri',()=>{home();SD.keiko()},1,{back:'もどる'})}TEA.pop(k,k==='r'?null:S.area<6?S.area:null)})},
+  o.querySelectorAll('[data-k]').forEach(e=>e.onclick=()=>{sfx('ui');const k=e.dataset.k;if(k==='g'){o.hidden=true;return SHN.open()}TEA.pop(k,k==='r'?null:S.area<6?S.area:null)})},
 
 };
