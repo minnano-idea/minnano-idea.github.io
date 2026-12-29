@@ -63,7 +63,7 @@ const MQ={
     ・画面の数字の単位は、敵のレベルで変わる（fe）。かならず、計った狩場 P.a・P.d の単位で書く（第10版。前は、出陣先の印のままの狩場の単位で書いて、試し斬り・実戦の数字と合わなかった）。どこの数字かは MQ.wh が1行で書く */
  lv:P=>g&&g.area===P.a&&g.dg===P.d?g.lv:stLv(P.a,P.d),
  wh(P){if(!A[P.a])return'';const h=g&&!g.dm?g.boon&&g.boon.x_heal:!omOn(P.a,P.d)&&(q=>q&&q.bo.includes('x_heal'))(RB.q(P.a,P.d));return`<p class="cpw0">「${A[P.a].n}」${omOn(P.a,P.d)?'の大物':`危険度${P.d}`}で、戦う時の強さ${P.nt?`<br>進む時に自動で覚える特性${P.nt}個も、入れてある`:''}${h?'<br>加護「命の泉」の分は、別に増える':''}</p>`},
- num(P){const A=P.A.K,B=P.B.K,u=MQ.lv(P),h=Math.round((B.H/A.H-1)*100),t=Math.round((B.h/A.h-1)*100),r=(n,s,x,y,q)=>`<p><small>${n}${s?`<i>${s}</i>`:''}</small><b>${x}</b><span class="${q>0?'u':q<0?'d':''}">${y}</span></p>`,
+ num(P){const A=P.A.K,B=P.B.K,u=MQ.lv(P),h=Math.round((B.H/A.H-1)*100),t=Math.round((B.h/A.h-1)*100),r=(n,s,x,y,q)=>`<p><small>${yom(n)}${s?`<i>${yom(s)}</i>`:''}</small><b>${x}</b><span class="${q>0?'u':q<0?'d':''}">${y}</span></p>`,
    L=[kp(A.v)!==kp(B.v)&&r('押す力','主を押し返す',`${kp(A.v)} → ${kp(B.v)}`,hpT(B.v/Math.max(.01,A.v)),B.v-A.v),h&&r('最大HP','',`${fe(A.H,u)} → ${fe(B.H,u)}`,hpT(B.H/A.H),h),t&&r('耐久力','防御こみ',`${fe(A.h,u)} → ${fe(B.h,u)}`,hpT(B.h/A.h),t)].filter(Boolean);return L.length?`${MQ.wh(P)}<div class="cpn">${L.join('')}</div>`:'<p class="lead">強さの数字は、ほとんど変わらない</p>'},
  // その神器と組める、持っている相手（いま着けていない物だけ）
  pal:(it,P)=>HU.cb(it.j).filter(x=>hvJ(x.o)&&!KR.worn(x.o)&&!P.gain.some(c=>c.k===x.c.k)).slice(0,1),
@@ -85,7 +85,7 @@ const MQ={
   $('#mqt').onclick=()=>{if(!ok())return;sfx('ui');w.hidden=true;DM.own(it,P,()=>MQ.cmp(it,a,d,end,s,o))};
   $('#mq1').onclick=()=>{if(!ok())return;if(MQ.go(P)){shut();end();return}if(S.inv.includes(it))return MQ.cmp(it,a,d,end,s0,o);w.hidden=true;end()}},
  // 着替えると何が変わるかを、見せて聞く
- sheet(P,end,bt='着替える',hd='こう着替える'){const L=P.ch.slice().sort((x,y)=>(y[0]&&MQ.has(y[0]))-(x[0]&&MQ.has(x[0]))||!!(y[1]&&y[1].j)-!!(x[1]&&x[1].j)),im=x=>x?`<img src="${iicon(x)}" alt="">`:'<i class="em"></i>',o=pop(`<h2 class="ph">${hd}</h2>${MQ.num(P)}${MQ.cbT(P)}<div class="mqs">${L.map(c=>`<div><small>${MQ.kn(c)}</small>${im(c[0])}<span>${MQ.nm(c[0])}${c[0]&&MQ.has(c[0])?'<em>固定が、外れる</em>':''}</span><u>→</u>${im(c[1])}<span>${MQ.nm(c[1])}</span></div>`).join('')}</div><p class="lead">ほかの装備は、そのまま</p><div class="row"><button id="mq0">変えない</button><button class="pri" id="mq1">${bt}</button></div>`);o.firstChild.classList.add('sdf');
+ sheet(P,end,bt='着替える',hd='こう着替える'){const L=P.ch.slice().sort((x,y)=>(y[0]&&MQ.has(y[0]))-(x[0]&&MQ.has(x[0]))||!!(y[1]&&y[1].j)-!!(x[1]&&x[1].j)),im=x=>x?`<img src="${iicon(x)}" alt="">`:'<i class="em"></i>',o=pop(`<h2 class="ph">${hd}</h2>${MQ.num(P)}${MQ.cbT(P)}<div class="mqs">${L.map(c=>`<div><small>${yom(MQ.kn(c))}</small>${im(c[0])}<span>${MQ.nm(c[0])}${c[0]&&MQ.has(c[0])?'<em>固定が、外れる</em>':''}</span><u>→</u>${im(c[1])}<span>${MQ.nm(c[1])}</span></div>`).join('')}</div><p class="lead">ほかの装備は、そのまま</p><div class="row"><button id="mq0">変えない</button><button class="pri" id="mq1">${bt}</button></div>`);o.firstChild.classList.add('sdf');
   $('#mq1').onclick=()=>{if(MQ.go(P)){o.hidden=true;end();return}MQ.sheet(MQ.re(P),end,bt,MQ.old)};$('#mq0').onclick=()=>{sfx('ui');o.hidden=true};return o},
  re1(P){const c=P.ch.find(x=>x[1]&&x[1].j===P.j)||P.ch[0],it=c&&c[1];return it&&S.inv.includes(it)?MQ.one(it,it.k==='c'?KR.slot1(it,P.a):it.k,P.a,P.d):MQ.plan(0,P.a,P.d)},
  /* すすめる：選んだ神器を替えると、この主に、いまよりはっきり強くなる時だけ（1割より上）。着替えさせはしない。
