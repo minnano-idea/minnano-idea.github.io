@@ -563,6 +563,8 @@ for(const input of [$('linePhrase'),...document.querySelectorAll('[name="strokeL
 $('message').addEventListener('input',updateForm); $('sender').addEventListener('input',updateForm);
 // A template only ever fills an empty field or replaces an example nobody touched. Words being written stay.
 const examples=[...document.querySelectorAll('[data-example]')];
+// On a small board the usual example runs past the line, so a shorter one is offered there. Written words are never shortened.
+if(ownStroke)for(const b of examples)if(letterCharacters(b.dataset.example.replace(/\n/g,' ')).length>lineCapacity(strokeSquares))b.dataset.example=EN?b.dataset.enShort:b.dataset.short;
 const untouched=()=>{const text=$('message').value;return !text.trim() || examples.some(b=>b.dataset.example===text);};
 function syncTemplates() {
   const text=$('message').value;
