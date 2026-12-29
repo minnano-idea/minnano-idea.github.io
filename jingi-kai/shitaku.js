@@ -63,7 +63,7 @@ const SD={
   const s=$('#scn');let sx=null;s.onpointerdown=e=>sx=e.clientX;s.onpointerup=e=>{if(sx!==null&&Math.abs(e.clientX-sx)>60){const n=S.area+(e.clientX<sx?1:-1);if(n>=0&&n<12&&(n>5)===(S.area>5)&&unlocked(n))SD.at(n)}sx=null}},
  at(n){if(n===S.area)return;sfx('ui');goTo(n);save();render()},
  // ===== 下の帯：出陣の画面では3つ。ほかの画面では「もどる」と「メニュー」 =====
- nav(){const h=tab==='home',ke=[0,1,2,3,4,5].some(RB.can),L=h?[['map','狩場',SD.dotA(),SD.map],['eq','装備',SD.dotE(),()=>SD.tab('eq')],['ke','稽古',ke&&SD.dotK(),SD.keiko],...YM.on()?[['gs','合戦',0,()=>YM.enter()]]:[]]:[['bk','出陣の支度へ',0,()=>{if(tab==='eq')S.inv.forEach(i=>delete i.nw);SD.tab('home')}],['mn','メニュー',SD.dotM(),()=>menu()]];
+ nav(){const h=tab==='home',ke=[0,1,2,3,4,5].some(RB.can),L=h?[['map','狩場',SD.dotA(),SD.map],['eq','装備',SD.dotE(),()=>SD.tab('eq')],['ke','稽古',ke&&SD.dotK(),SD.keiko],...YM.on()?[['gs','合戦',!YM.met(),()=>YM.enter()]]:[]]:[['bk','出陣の支度へ',0,()=>{if(tab==='eq')S.inv.forEach(i=>delete i.nw);SD.tab('home')}],['mn','メニュー',SD.dotM(),()=>menu()]];
   const o=$('#nav');o.className=h?L.length>3?'n4':'n3':'n2';o.style.gridTemplateColumns='';o.innerHTML=L.map(([k,n,dt])=>`<button data-t="${k}">${SD.ic(k)}<span>${n}</span>${dt?'<i class="dot" aria-label="新しい知らせ"></i>':''}</button>`).join('');
   o.querySelectorAll('button').forEach((e,i)=>e.onclick=()=>{sfx('ui');L[i][3]()})},
  // 点を付ける時（いつも付いていると、だれも見なくなる。今ならできる事が新しくある時だけ。理由は、開いた先で見せる）

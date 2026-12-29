@@ -185,7 +185,7 @@ textarea{width:100%;background:#0f0b0c;color:var(--ink);border:1px solid #fff3;b
 .ph{font-size:25px}.ph small{font-size:15px;color:var(--sub)}.pk{display:flex;gap:6px;margin-top:8px}.pk button{flex:1;padding:6px 3px;min-height:50px}.pk small{display:block;font-size:13px;font-weight:500}.pk .on{background:var(--gold);color:#221b1c}.now{margin-top:12px!important;font-size:18px;font-weight:700}.now em{float:right;color:var(--gold)}.mn{display:grid;gap:8px;margin:12px 0}
 /* 装備 */
 #pg .doll{grid-template-columns:62px 1fr 62px;padding:8px 10px;gap:6px}.col{gap:6px}.slot{border-radius:9px}.slot small{font-size:13px}.mid{background:none;padding:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}.mid img{max-height:142px}.mid b{font-size:26px;margin-left:6px}
-.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}.chips button{font-size:13px;font-weight:500;color:var(--sub);min-height:46px;padding:4px 8px;line-height:1.2;border:2px solid #0000;background:var(--pl)}.chips b{display:block;font-size:15px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chips .on{border-color:var(--gold)}.chips .on b{color:var(--gold)}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}.chips button{font-size:13px;font-weight:500;color:var(--sub);min-height:46px;padding:4px 8px;line-height:1.2;border:2px solid #0000;background:var(--pl)}.chips b{display:block;font-size:15px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pg.eq .chips button{position:relative}#pg.eq .chips button::before{content:"";position:absolute;inset:-4px 0}.chips .on{border-color:var(--gold)}.chips .on b{color:var(--gold)}
 .ttl{font-size:13px;color:var(--sub);line-height:1.3}.ttl b{color:var(--ink);font-size:16px;margin-right:8px}
 #pg>.inv{flex:1 1 0;min-height:60px;overflow-y:auto;grid-template-columns:repeat(6,1fr);align-content:start;gap:6px;scrollbar-width:none;padding:2px}.inv .it{padding:3px;min-height:0;aspect-ratio:auto;height:56px}#bst{flex:1.7}
 .sr{border-left:4px solid var(--c);padding:4px 12px;margin-top:10px}.sr b{font-size:18px;color:var(--c);display:flex;justify-content:space-between}.sr i{font-style:normal}.sr span{display:block;color:#8e7e6f;font-size:14px}.sr .y{color:var(--ink);font-weight:700}
@@ -263,7 +263,7 @@ textarea{width:100%;background:#0f0b0c;color:var(--ink);border:1px solid #fff3;b
 .dj.fr b{align-self:flex-start;margin-top:4px}
 .wh em .sure{color:#7dffb0;font-size:19px;white-space:nowrap}
 @media(max-height:640px){.dj img{width:36%!important}.dj b{font-size:13px!important}.dj.fr b{margin-top:0;align-self:center}.rvs u{min-width:0;overflow:hidden}}
-#say *{text-wrap:balance}body:has(#bossbar:not([hidden])) #say{top:calc(112px + env(safe-area-inset-top));bottom:auto;padding:5px 14px 8px;font-size:16px;line-height:1.3}body:has(#bossbar:not([hidden])) #say b{display:inline;font-size:13px;margin-right:8px}
+#say *{text-wrap:balance}body:has(#bossbar:not([hidden])) #say{top:var(--sy,calc(148px + env(safe-area-inset-top)));bottom:auto;padding:5px 14px 8px;font-size:16px;line-height:1.3}body:has(#bossbar:not([hidden])) #say b{display:inline;font-size:13px;margin-right:8px}
 .tdt h3 small{font:700 12px/1 "Zen Kaku Gothic New",sans-serif;color:var(--sub);margin-left:6px}
 /* --- 結果 --- */
 .frw{position:relative;margin-top:16px}.frw>em{position:absolute;z-index:1;left:8px;top:-9px;background:var(--gold);color:#221b1c;font-weight:900;font-size:14px;line-height:19px;border-radius:6px;padding:0 9px}.frw .fgb{padding-top:12px;background:var(--pl)}
@@ -592,10 +592,12 @@ body[data-veil~=ult] #ult,body[data-veil~=bsp] #bsp,body[data-veil~=blp] #blp,bo
 .kacha img{width:min(46vw,190px);height:min(46vw,190px);object-fit:contain;animation:kci .34s cubic-bezier(.5,0,.9,.6) both;filter:drop-shadow(0 0 14px #ffd85a)}
 .kacha.n2 img,.kacha.n3 img{width:min(29vw,120px);height:min(29vw,120px)}.kacha img+img{animation-delay:.05s}
 .kacha[data-el='1'] img{filter:drop-shadow(0 0 16px #ff6a2a)}.kacha[data-el='2'] img{filter:drop-shadow(0 0 16px #7fd4ff)}.kacha[data-el='3'] img{filter:drop-shadow(0 0 16px #ffe45e)}
-.kacha i{position:absolute;left:50%;top:41%;width:150px;height:150px;margin:-75px;border-radius:50%;border:7px solid #fff;opacity:0;animation:kcr .5s .32s ease-out both}
+.kacha i{position:absolute;left:50%;top:41%;width:150px;height:150px;margin:-75px;border-radius:50%;border:7px solid #fff;opacity:0;animation:kcr .5s .32s ease-out forwards}
 .kacha b{position:absolute;left:0;right:0;top:calc(41% + min(23vw,95px) + 14px);text-align:center;font:400 25px/1.2 "Reggae One",sans-serif;color:#ffe9c0;text-shadow:0 2px 0 #14060f,0 0 10px #000;animation:kcb .2s .32s both}
 /* そのまま戦いへ入る時（替えて再戦）は、カイと敵をかくさないように、上のほうで小さく、暗くしない */
 .kacha.b{padding-bottom:0;align-items:flex-start;padding-top:22vh}.kacha.b::before,.kacha.b canvas,.kacha.b i{display:none}.kacha.b img{width:74px;height:74px}.kacha.b b{top:calc(22vh + 78px);font-size:17px}
+/* 戦果の画面：名前は、画面にある物をそのまま使う */
+.kacha.on::before,.kacha.on b{display:none}.kacha.on img{position:absolute}.kacha.on i{top:var(--y)}
 @keyframes kci{0%{transform:scale(2.3) rotate(-9deg);opacity:0}45%{opacity:1}78%{transform:scale(.9)}100%{transform:none}}
 @keyframes kcr{0%{transform:scale(.4);opacity:1}100%{transform:scale(2.1);opacity:0;border-width:1px}}
 @keyframes kcb{0%{opacity:0;transform:translateY(8px)}}
