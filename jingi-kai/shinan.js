@@ -103,7 +103,7 @@ function paint(){const s=q.p[step],o=$('#shn'),can=KEI.can(q.k),B1=(S.keb||{})[q
  const t=$s('.snt [data-to]');if(t)KG.tap(t,()=>{sfx('ui');pick(t.dataset.to)});
  for(const b of o.querySelectorAll('.snl button'))b.setAttribute('aria-pressed',b.dataset.k===(UP[q.k]||q.k));
  [...o.querySelectorAll('.snc button')].forEach((b,i)=>{b.setAttribute('aria-pressed',i===step);b.innerHTML=`<i>${KM(q.k)[i]}</i>${icon(q.p[i][3],q.c)}<span>${q.p[i][0]}</span>`})}
-function pick(k,i=0){stop();q=by(k);step=i;SHN.k=k;for(const n of[q.i,'h0','h3','g'+q.g])if(!im[n]){im[n]=new Image();im[n].src=`art/${n}.webp`}paint()}
+function pick(k,i=0){stop();q=by(k);step=i;SHN.k=k;if(k==='jin')OKU.sn=1;for(const n of[q.i,'h0','h3','g'+q.g])if(!im[n]){im[n]=new Image();im[n].src=`art/${n}.webp`}paint()}
 const close=()=>{stop();$('#shn').hidden=true;delete document.body.dataset.shn};
 // 本物の稽古へ。終わったら、同じ技の所へもどる（まだできていなければ、すぐ「やってみる」を押せる場面へ）
 function go(){const k=q.k;close();const f=()=>{home();SHN.open(k,done(k)?0:2)};k==='tri'?KEI.run('tri',f,1,{back:'もどる'}):KEI.run(k,f,done(k)?1:0)}
@@ -115,8 +115,8 @@ function hold(o){o.onpointerdown=e=>{if(q.k!=='iai'||!e.isPrimary)return;pick('i
 return{L,k:'',by,scene,icon,tx,koma,ok:open_,
  // まだ1回も試していない技（応用と、はじめから使っている疾走は、数えない）
  yet:()=>L.filter(x=>!['dash','jin','miw','tri'].includes(x.k)&&open_(x.k)&&KEI.can(x.k)&&!(S.kei||{})[x.k]).map(x=>x.k),
- open(k,i=0){const y=SHN.yet(),o=$('#shn');k=k||y[0]||(SHN.k&&open_(SHN.k)?SHN.k:S.waza.dodge?'dodge':'dash');document.body.dataset.shn=1;o.hidden=false;o.classList.toggle('calm',KG.calm());
-  o.innerHTML=`<header><em>剣</em><h2>師匠の稽古</h2><button class="snx">もどる</button></header><nav class="snl" aria-label="技をえらぶ">${L.slice(0,7).map(x=>{const f=open_(x.k);return`<button data-k="${x.k}" class="${f?y.includes(x.k)?'yet':'':'lk'}" aria-label="${f?x.n+(y.includes(x.k)?'（まだ試していない）':''):'まだ会得していない技'}">${icon(f?x.gl:'',f?x.c:'#8d97a5',1)}<span>${f?x.s:'？？？'}</span></button>`}).join('')}</nav><div class="snw"><div class="sng"></div><svg class="sns" viewBox="0 0 530 386" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div class="snh"><small></small><h3></h3></div><div class="snd" aria-live="polite"><p class="snv"></p><p class="snu"></p></div></div><div class="snc" role="group" aria-label="場面をえらぶ"><button></button><button></button><button></button></div><div class="sna"><button class="snp"></button><button class="snn"></button></div><div class="snt"></div>`;
+ open(k,i=0){const y=SHN.yet(),o=$('#shn');k=k||(S.okd&&!OKU.sn&&OKU.lf()?'jin':'')||y[0]||(SHN.k&&open_(SHN.k)?SHN.k:S.waza.dodge?'dodge':'dash');document.body.dataset.shn=1;o.hidden=false;o.classList.toggle('calm',KG.calm());
+  o.innerHTML=`<header><em>剣</em><h2>師匠の稽古</h2><button class="snx">もどる</button></header><nav class="snl" aria-label="技をえらぶ">${L.slice(0,7).map(x=>{const f=open_(x.k),ok=x.k==='iai'&&OKU.lf();return`<button data-k="${x.k}" class="${f?y.includes(x.k)||ok?'yet':'':'lk'}" aria-label="${f?x.n+(y.includes(x.k)?'（まだ試していない）':ok?'（奥伝を、まだ試していない）':''):'まだ会得していない技'}">${icon(f?x.gl:'',f?x.c:'#8d97a5',1)}<span>${f?x.s:'？？？'}</span></button>`}).join('')}</nav><div class="snw"><div class="sng"></div><svg class="sns" viewBox="0 0 530 386" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div class="snh"><small></small><h3></h3></div><div class="snd" aria-live="polite"><p class="snv"></p><p class="snu"></p></div></div><div class="snc" role="group" aria-label="場面をえらぶ"><button></button><button></button><button></button></div><div class="sna"><button class="snp"></button><button class="snn"></button></div><div class="snt"></div>`;
   // 押し所は、ぜんぶ KG.tap（mamori.js）：強くはじいた直後の軽いタップを、ブラウザが click にしない事があるため
   KG.tap($s('.snx'),()=>{sfx('ui');close();SD.keiko()});
   o.querySelectorAll('.snl button').forEach(b=>KG.tap(b,()=>{sfx('ui');if(open_(b.dataset.k))return pick(b.dataset.k);stop();$s('.snt').innerHTML=`<p><b>まだ、ひみつの技</b>${KEI.wr(no(b.dataset.k))}</p>`}));
@@ -124,3 +124,17 @@ return{L,k:'',by,scene,icon,tx,koma,ok:open_,
   KG.tap($s('.snn'),()=>{if(o.hidden)return;sfx('ui');if($s('.snn').dataset.go)return go();pick(q.k,step<2?step+1:0)});
   KG.tap($s('.snp'),()=>{sfx('ui');if(tm)return stop();pick(q.k);$s('.snp').innerHTML='<i class="ps"></i>止める';const f=()=>{step++;paint();if(step>1)stop();else tm=setTimeout(f,1850)};tm=setTimeout(f,1850)});
   hold($s('.snw'));pick(k,i)},close}})();
+/* ===== 奥伝への誘い（第17版）=====
+   居合と見切りが両方そろった後の、最初の区切り（師匠の声と会得のあと・出陣の画面にもどった時）で、一度だけ、師匠が「神速の見切り」の稽古へ誘う。
+   ・見るのは「両方を会得しているか」だけ。覚えた順番は見ない。前の版からの記録でも同じ
+   ・もう稽古でできた人（S.kei.jin）・戦いで一度決めた人（S.jn）には、誘わない
+   ・会得の札で「あとで」をえらんだ直後は、つづけて聞かない（OKU.sk。つぎの戦いのあとの区切りまで待つ）
+   ・S.okd は、どちらかを押した時に付ける（札が出たまま閉じた時は、もう一度聞く）。「あとで」のあとは、稽古の一覧に「奥伝「神速」」と出し、師匠の稽古を開くと、はじめにそのページが出る */
+const OKU={sk:-1,sn:0,
+ lf:()=>KEI.can('jin')&&!(S.kei||{}).jin, // まだ試していない
+ q:()=>!S.okd&&!S.jn&&OKU.lf()&&OKU.sk!==S.runs,
+ show(cb){const o=$('#cut'),t0=performance.now();inp.on=false;
+  o.innerHTML=`<div class="cbn wz oku"><div class="okt"><img src="art/m0.webp" alt="師匠"><p><span>ほう。${jw('居合も、見切りも覚えたか')}</span><span><b>では、その二つを</b><b>合わせたらどうなる？</b></span></p></div><small>奥伝</small><h2>神速の見切り</h2><div class="okk"></div><div class="row"><button class="pri" id="oky">試してみる</button><button id="okn">あとで</button></div><i>あとでも、「稽古」の「師匠の稽古」から試せる</i></div>`;
+  o.className='wz';o.hidden=false;o.onclick=null;sfx('jingi');SHN.koma(o.querySelector('.okk'),'jin');
+  const go=(id,f)=>KG.tap($(id),()=>{if(o.hidden||performance.now()-t0<600)return;o.hidden=true;S.okd=1;save();sfx('ui');f()});
+  go('#oky',()=>KEI.go('jin',cb));go('#okn',()=>cb&&cb())}};

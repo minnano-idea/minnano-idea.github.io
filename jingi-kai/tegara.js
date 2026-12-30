@@ -8,7 +8,15 @@ const TG={
  boss(){g.bt0=g.t;g.hl0=(g.hl||[]).length;g.lo=P().hp/g.st.HP;if(!S.fd){S.fd={};if(S.clear[0])S.fdo=1}g.fd0=S.fd},
  // 前の版から続けている記録では、前からあった破り方を「初めて」と言わない
  nw:(k,b)=>!S.fdo||/^(chg|line|seen|wave)$/.test(k)||k==='moe'&&/^w:(dash|iai|back)$/.test(b)||k==='ice'&&b==='w:leap',
- snap(r){const w=r.wz||{};return{t:r.t-(r.bt0||0),h:(r.hl||[]).length-(r.hl0||0),wz:{...w},mkv:{...r.mkv},did:(r.did||[]).slice(),fin:r.finBy||'',finN:r.finN,lo:r.lo==null?1:r.lo,mb:r.mkB||0,tri:r.triN||0,han:r.hanN||0,cutN:r.cutN||0,moN:r.moN||0,kmW:r.kmW||0,ki:r.kiW||0,bl:r.blN||0,cb:{...r.cbC},cbF:(r.cbF||[]).slice(),mc:r.maxCombo,tkn:(r.tkn||[]).slice()}},
+ snap(r){const w=r.wz||{};return{t:r.t-(r.bt0||0),h:(r.hl||[]).length-(r.hl0||0),wz:{...w},mkv:{...r.mkv},did:(r.did||[]).slice(),fin:r.finBy||'',finN:r.finN,lo:r.lo==null?1:r.lo,mb:r.mkB||0,tri:r.triN||0,han:r.hanN||0,cutN:r.cutN||0,moN:r.moN||0,kmW:r.kmW||0,ki:r.kiW||0,bl:r.blN||0,cb:{...r.cbC},cbF:(r.cbF||[]).slice(),mc:r.maxCombo,tkn:(r.tkn||[]).slice(),tez:(r.tez||[]).slice()}},
+ /* 決めた一手（第17版）：戦いの中で起きた順の記録 s.tez だけから、「何をしのいで、何で決めたか」を1つ作る。
+    神速は 神速が成立した時だけ（ふつうの見切りは「見切り」と言う）。「崩した」は 居合や神速で本当にくずれた時だけ。つながりは、しのいでから6秒の中 */
+ ka(s,win,ar){const L=s.tez||[],W={jin:['神速で','を返し',95],wa:['','をしのぎ',91],mk:['','を見切り',88]},mvn=k=>((ar>5?MVN2:MVN1)[k]||[k==='tri'?'三連':'一撃'])[0],R=[];
+  for(let i=0;i<L.length;i++){const a=L[i],w=W[a.k];if(!w||a.b===0)continue;let ia=null,kz=null,ki=null;for(const q of L.slice(i+1)){if(q.t-a.t>6||W[q.k])break;if(q.k==='ia')ia=q;if(q.k==='kz'){kz=kz||q;if(q.by==='iai')ki=ki||q}}
+   const h=`${w[0]}${mvn(a.mv)}${w[1]}、`,lst=ia&&!L.some(q=>q.k==='ia'&&q.t>ia.t);
+   if(win&&lst&&s.fin==='w:iai')R.push([w[2]+1,h+'居合で討った。']);else if(ia&&ki)R.push([w[2],h+'居合で崩した。']);else if(kz&&kz.by===a.k&&a.k!=='mk')R.push([a.k==='jin'?90:80,h+'主を崩した。']);else if(a.k==='jin')R.push([84,`神速で、${mvn(a.mv)}を返した。`])}
+  if(L.some((q,i)=>q.k==='kz'&&q.by==='iai'&&L.slice(0,i).some(p=>p.k==='ia'&&p.o===1&&q.t-p.t<.1)))R.push([76,'金の隙に、居合で崩した。']);
+  if(!R.length)return null;const b=R.reduce((x,y)=>y[0]>x[0]?y:x),n=L.filter(q=>q.k==='jin'&&q.b!==0).length;return{v:b[0],b:b[1],c:n>1&&/神速/.test(b[1])?`神速の見切り　${n}回`:''}},
  rec:(a,d)=>(S.rcd||{})[a+'-'+d]||{},
  /* 何でやったか。HB.who が「その場面を起こした一撃」に付けた札だけを、言葉にする。着けているだけの神器は、ここに来ない */
  by(b,nm){if(nm!=null)return nm;const k=b.slice(2),W={dash:'斬撃',dodge:'見切り',spin:'旋風',iai:'居合',leap:'兜割り',back:'燕返し'};if(b[0]==='j'&&g&&g.st&&g.st.ji&&!g.st.ji[k]&&g.st.pw[(J[k]||{}).pw]){const q=BOON.find(q=>q.k===J[k].pw);if(q)return`「${q.n}」`}/* 加護で出た技は、加護の名前（着けていない神器の名前を言わない） */return b[0]==='j'?`「${JI.nm(JI.on(k))}」`:b[0]==='c'?`「${CB.find(c=>c.k===k).n}」`:b[0]==='e'?EL[+k].n+'の刃':W[k]||''},
@@ -37,6 +45,8 @@ const TG={
     if(k==='chg'&&b==='w:dodge')continue;add((f?86:TG.KV[k])+top+Math.min(6,by[1]*2),k,`${f||t?`<u>${f?'初めて、':''}${t?t+'で、':''}</u>`:''}<u><b>${TG.say(k,b,a)}</b></u>`,!f&&by[1]>1?by[1]+'回':'',TG.say(k,b,a).replace(/！$/,'。'),`${f?'初めて　':''}${t?t+'で':''}${!f&&by[1]>1?`　${by[1]}回`:''}`)}}
   // 狼のちがう技を3つ、傷を受けずにつづけて破った：何を破ったのかを、名前で言う
   if(r.yoK&&s.did.some(d=>d.k==='yom'))add(84,'yom',`<u>${r.yoK.filter(k=>k==='cut'||MVN1[k]).map(k=>k==='cut'?'影狼':MVN1[k][0]).join('・')}を、</u><u><b>続けて破った！</b></u>`,'','三つの技を、破った。',r.yoK.filter(k=>k==='cut'||MVN1[k]).map(k=>k==='cut'?'影狼':MVN1[k][0]).join('・'));
+  {const k=TG.ka(s,win,a);if(k)add(k.v,'te',k.b.replace(/。$/,'！'),'',k.b,k.c)}
+  if((r.tsN||0)>4)add(60+Math.min(24,(r.tsN-5)*4),'ts',`燕返しで、<b>${r.tsN}体</b>を斬った！`,'',`燕返しで、${r.tsN}体を斬った。`);
   if(mk('charge'))add(64+Math.min(12,mk('charge')*4),'mk',`突進を<b>${mk('charge')}回</b>斬り返した！`,'',`突進返し、${mk('charge')}回。`);
   if(a===5&&mk('issen')&&!s.tri)add(80,'mk',`一閃を<b>${mk('issen')}回</b>見切った！`,'',`一閃の見切り、${mk('issen')}回。`);
   if(s.mb>2)add(62+Math.min(24,s.mb*4),'mk',`<b>${s.mb}回続けて</b>、見切った！`,'',`${s.mb}回続けて、見切り。`);

@@ -11,7 +11,7 @@ const SR={
  cur:null, // いま出ている戦果：{k 描いた時の装備と固定, f 描き直す関数}（下の SR.sync が使う）
  im:x=>`<img src="${x}" alt="">`,
  // --- 今回の見せ場 {b 大きく, s 小さく} ---
- hero(r,win,nt){const s=r.tg||TG.snap(r),L=TG.pick(r,win,9),h=L.find(x=>x.q!=='mi'&&x.b),f=win&&s.fin&&s.fin!=='w:dash'?TG.by(s.fin,s.finN).replace(/[「」]/g,''):'',tm=r.boss&&s.t>0?`${s.t.toFixed(1)}秒`:'';
+ hero(r,win,nt){const s=r.tg||TG.snap(r),L=TG.pick(r,win,9),h0=L.find(x=>x.q!=='mi'&&x.b),te=h0&&h0.q==='nh'&&L.find(x=>x.q==='te'&&x.v>=84),h=te?{...te,c:'しかも、無傷'}:h0,f=win&&s.fin&&s.fin!=='w:dash'?TG.by(s.fin,s.finN).replace(/[「」]/g,''):'',tm=r.boss&&s.t>0?`${s.t.toFixed(1)}秒`:'';
   if(!h)return win&&tm&&!nt?{b:`主を、${tm}で討った。`,s:f?`とどめは、${f}`:''}:null;return{q:h.q,b:h.b,s:h.c||(f&&h.q!=='fin'?`とどめは、${f}`:win&&h.q!=='t'&&!nt?tm:'')}}, // nt＝秒は、すぐ下に大きく出る（試練・手合わせ）
  hs:h=>h?`<div class="srh"><b class="${(n=>n>15?'z4':n>12?'z3':n>9?'z2':'')(h.b.length)}">${SR.bk(h.b)}</b>${h.s?`<small>${h.s}</small>`:''}</div>`:'',
  bk:t=>/</.test(t)?t:(t.match(/[^、]+、?/g)||[t]).map(x=>`<u>${x}</u>`).join(''), // 「、」の所で折る（言葉の途中で折らない）
@@ -145,7 +145,7 @@ const SR={
   else{const W=KR.why(r),n=r.area>5&&calc().gm<1?nStep():null;$('#rs').innerHTML=SR.lz({g:r.area,b:r.area,s:'退却',h:r.boss?`あと <b>${Math.max(1,Math.ceil(r.boss.hp/r.boss.max*100))}%</b>`:'主まで、届かず',W,n:n?n.t:W.n||W.s,nb:n&&n.f?`<button id="nsb">${n.b}</button>`:'',d:SR.dl(r),acts:SR.cta('r1',r.first&&r.boss?'もう一度、主に挑む':'今の装備で再戦',r.first&&r.boss?'主の前から、すぐ始まる':r.fs?`節 ${r.fs.id}`:'')+(y=>y&&y.a===r.area?YM.acts(y,YM.got(y)?1:0):'')(YM.y())+SR.row([['r2','装備'],['r3','出陣画面へ']])});if($('#nsb'))$('#nsb').onclick=()=>n.f()}
   show('result');if(!re){if(r.sqN)sfx('jingi');if(win){sfx('lv');SR.play(AF&&!AF.sh?()=>SR.auto(r,again):0)}}
   // 主を倒したあとの、師匠の声と会得は、つぎのボタンを押してから。神器を初めて手に入れた時は、そのまま次の戦いへ（師匠の声は、出陣の画面にもどるまで待つ。S.vp に残る）
-  if(win&&!SIM&&!sp&&r.area!==5&&r.area!==11&&stQ())$('#rs').addEventListener('click',e=>{const b=e.target.closest('.gos button');if(!b||b.id==='rtd'||b.id==='rcm'||/^(rym|ym.)$/.test(b.id)/* 合戦へ行く時は、師匠の声も会得も、支度にもどるまで待つ（S.vp・owed に残る） */||!stQ()||(b.id==='r1'||b.id==='ra')&&SR.nf(r)&&!owed().length)return;e.stopPropagation();e.preventDefault();sfx('ui');stGo(()=>{show('result');b.click()})},{capture:true,signal:stS()});
+  if(win&&!SIM&&!sp&&r.area!==5&&r.area!==11&&(stQ()||OKU.q()))$('#rs').addEventListener('click',e=>{const b=e.target.closest('.gos button');if(!b||b.id==='rtd'||b.id==='rcm'||/^(rym|ym.)$/.test(b.id)/* 合戦へ行く時は、師匠の声も会得も、支度にもどるまで待つ（S.vp・owed に残る） */||!(stQ()||OKU.q())||(b.id==='r1'||b.id==='ra')&&SR.nf(r)&&!owed().length)return;e.stopPropagation();e.preventDefault();sfx('ui');stGo(()=>{show('result');b.click()})},{capture:true,signal:stS()});
   if(!re&&win&&!nf&&!TM2()&&!S.tq2&&gainReady())setTimeout(()=>{if(scr==='result'&&!S.tq2&&$('#dt').hidden&&$('#pro').hidden&&$('#vo').hidden&&$('#cut').hidden){S.tq2=1;S.tq1=1;save();eqTip(again)}},2600); // はじめて勝った時に1回だけ、着替えを教える（師匠の声や会得の下にかくれる時は出さず、次に勝った時に）
   YM.bindA($('#rs'));if($('#rym'))YM.bind(nf);if($('#r1'))$('#r1').onclick=()=>{sfx('ui');G2?tale():KT?KADO.pop(KT):R1?(SR.tal(),RB.go(...R1)):fwd?to():ag()};if($('#ra'))$('#ra').onclick=()=>{sfx('ui');ag()};if($('#r2'))$('#r2').onclick=()=>home('eq');if($('#r3'))$('#r3').onclick=()=>home();
   $('#rdt').onclick=()=>{sfx('ui');SR.det(r,win,again,nf||ful?P:null)};SR.bind($('#rs'),again,r)},

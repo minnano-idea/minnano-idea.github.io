@@ -283,7 +283,7 @@ const HB={
     if(e.ic>0){e.ic-=ia&&g.kd!==3?8:4;/* 神速の斬り返しは、一太刀で鎧をまるごと割る（第17版） */g.icM=1;if(e.ic<=0){HB.melt(e,0,'w:dodge')}else{sfx('ice');parts(e.x,e.y,'#dff6ff',24,380,8);HB.open(e,1.2+(st.pw.dash2?.4:0),'氷に、ひびが入った！')}}
     else if(e.bi===0&&A&&A.k==='charge'&&!(b.z&&b.z.mv==='ware'))HB.topple(e,'w:dodge',2.7+(ia?JOP[0]:0)+(st.pw.dash2?.6:0));
     else HB.open(e,(yo?3.2:e.bi===5?1.9:1.6)+(ia?JOP[1]:0)+(st.pw.dash2?.7:0),'体勢がくずれた！');if(yo)HB.yomC()}}if(!T3||N3>2){HB.kby(ia?'jin':'mk');addBreak(e,e.hs?30:16)}}else e.run=e.wind=0;
-  if(!S.mk1&&!SIM&&!g.kei){S.mk1=1;save()}},
+  if(!S.mk1&&!SIM&&!g.kei){S.mk1=1;save()}if(ia&&!S.jn&&!SIM&&!g.kei&&!NOSAVE){S.jn=1;save()}/* 戦いで神速を決めた人は、もう誘わない（shinan.js の OKU） */},
  /* 神速の見切りの見せ場：音がすっと引き、青い輪が二重にひらき、金の一閃が敵をつらぬく。止まる長さ・判定・乱数は、見切りと同じ（絵と音だけ） */
  jin(p,e){call('神速の見切り','#ffe9a8',1.7,'反撃が重く、隙も長い');if(SIM)return;sfx('jin');const a=Math.atan2(e.y-p.y,e.x-p.x),c=Math.cos(a),s=Math.sin(a),L=dist(e,p)+210;for(const[k,z]of[[0,130],[-.05,250]])g.fx.push({k:'ring',x:p.x,y:p.y-14,t:k,d:.62,c:'#4ad4ff',z});for(const[o,t]of[[0,-.06],[7,-.09],[-7,-.09]])g.fx.push({k:'slash',x:p.x-c*70-s*o,y:p.y-14-s*70+c*o,x2:p.x+c*L-s*o,y2:p.y-14+s*L+c*o,t,d:o?.4:.55,c:'#ffd85a',z:o?.7:1.7})},
  /* 決めた一手の記録（第17版）：起きた時に、起きた順で書く。戦果の見せ場（TG.pick）と、「崩し！」のわけが、これだけを見る
