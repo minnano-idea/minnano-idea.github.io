@@ -259,7 +259,7 @@ const TST=/[?&]test\b/.test((window.location&&window.location.search)||''),MK=TS
 let G=null;
 const gFresh=()=>({v:1,ki:30,kt:Date.now(),xp:0,lv:{},team:START.slice(),clr:{},got:{},own:{},evo:{},orb:[0,0,0,0],day:'',dtry:{},pulls:0});
 let GNEW=false;// 合戦の記録が、まだ無かった人か
-function gLoad(){let raw=null;try{raw=localStorage.getItem(GK)}catch(e){}{const m=mainS();if(m&&m.gs){let loc=null;try{loc=raw?JSON.parse(raw):null}catch(e){}const prog=g=>Object.keys(g.clr||{}).length*1e9+Object.values(g.lv||{}).reduce((x,y)=>x+y,0)*1e5+(g.pulls||0)*1e3+Math.min(999,(g.xp||0)/1000);if(!loc||prog(m.gs)>prog(loc))raw=JSON.stringify(m.gs)}}try{G=Object.assign(gFresh(),JSON.parse(raw||'{}'))}catch(e){G=gFresh()}if(G.st==null)G.st=Math.ceil((G.orb||[]).reduce((a,b)=>a+b,0)*1.5);GNEW=!raw;if(!raw){if(TST)tstFill(tstFrom());else G.team=defTeam()}KT.forEach((t,i)=>{const k='k'+(i+1);if(U[k]&&!G.own[k]&&ktN(i,0)===4)G.own[k]=1})}
+function gLoad(){let raw=null;try{raw=localStorage.getItem(GK)}catch(e){}{const m=mainS();if(m&&m.gs){let loc=null;try{loc=raw?JSON.parse(raw):null}catch(e){}const prog=g=>Object.keys(g.clr||{}).length*1e9+Object.values(g.lv||{}).reduce((x,y)=>x+y,0)*1e5+(g.pulls||0)*1e3+Math.min(999,(g.xp||0)/1000);const a=prog(m.gs),b=loc?prog(loc):-1;/* 進みが同じなら、あとから書いた方（合戦の記録だけ、書けなかった時のため） */if(!loc||a>b||a===b&&(m.gs.saved||0)>(loc.saved||0))raw=JSON.stringify(m.gs)}}try{G=Object.assign(gFresh(),JSON.parse(raw||'{}'))}catch(e){G=gFresh()}if(G.st==null)G.st=Math.ceil((G.orb||[]).reduce((a,b)=>a+b,0)*1.5);GNEW=!raw;if(!raw){if(TST)tstFill(tstFrom());else G.team=defTeam()}KT.forEach((t,i)=>{const k='k'+(i+1);if(U[k]&&!G.own[k]&&ktN(i,0)===4)G.own[k]=1});misFix()}
 // はじめの編成：壁2・斬り手2・遠く2・助っ人1・大物3をねらい、足りなければ安い順にうめる
 function defTeam(only){const O=owned(),ks=Object.keys(U).filter(k=>O[k]&&(!only||only.includes(k))).sort((a,b)=>U[a].c-U[b].c),T=[];for(const [r,n] of [['wall',2],['atk',2],['far',2],['aid',1],['big',3]])ks.filter(k=>rolOf(k)===r).slice(0,n).forEach(k=>T.push(k));for(const k of ks)if(T.length<10&&!T.includes(k))T.push(k);return byRol(T.slice(0,10))}
 // ===== テスト用の進み具合（本編のテストプレイから来たときだけ） =====
@@ -275,9 +275,27 @@ function tstView(){const e=$('#gtst');if(!e)return;e.hidden=!TST;if(!TST)return;
  $('#gtsS').value=[...TPS].reverse().find(([,v])=>v<=(G.tst||0))[1];
  $('#gtsG').onclick=()=>{tstFill(+$('#gtsS').value);gSave();homePg()};$('#gtsA').onclick=()=>{G.tall=G.tall?0:1;gSave();homePg()};$('#gtsK').onclick=()=>{G.ki=Math.max(G.ki,KIMAX());addFuku(5000,'テスト');gSave();homePg()}}
 // 本編の記録（jingi.v1）の中にも写しを入れる。本編の「記録を別の端末へ移す」で一緒に運ばれる
-function gSave(){if(window.KG&&KG.stale)return;G.saved=Date.now();try{localStorage.setItem(GK,JSON.stringify(G))}catch(e){if(window.KG)KG.fail()}try{const m=mainS();if(m&&m.v===1){m.gs=G;localStorage.setItem(MK,JSON.stringify(m))}}catch(e){}}
+/* ===== 福玉の受けとり（第18版）：一度だけ・途中で止まっても、足りなくも多くもならない =====
+   福玉の残高は本編の記録（MK）、日課の進みは合戦の記録（GK）にある。前は、福玉だけを先に書き、日課の印はつぎの保存まで画面の中にしか無かったので、その間に読み直すと、同じ日課をもう一度もらえた。
+   ・もらえると決まった分は、まず G.owe（配達待ち）に入れる。達成の印・進みと同じ GK に、1回で書く
+   ・つぎに MK へ「福玉・履歴・受けとりの控え（gsr）・合戦の記録の写し（gs）」を、1回で書く。控えにもうある名は、足さない
+   どの間で止まっても、つぎに開いた時に、待っている分をもう一度わたすだけで、同じ正しい形になる（保存の順番や、画面を閉じる時の保存には、たよらない）
+   日課の名は「ゲームの中の日付＋日課」（d2026-12-31:dep）。gsr.d＝日課の控え（20日ぶん）、gsr.q＝ほかの受けとりの控え */
+const misId=(k,d)=>'d'+(d||G.day)+':'+k,paid=(m,i)=>((m.gsr||{})[i[0]==='d'?'d':'q']||[]).includes(i);
+let HD=0;// まとめて1回で書いている間（commit）
+const gkPut=()=>{G.saved=Date.now();try{localStorage.setItem(GK,JSON.stringify(G));return true}catch(e){if(window.KG)KG.fail();return false}};
+// 待っている分を、本編の記録へわたす。書けなければ、待ったままにする
+function pay(){const m=mainS();if(!m||m.v!==1)return false;const O=G.owe||[],ok=[],d=new Date(),dt=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ for(const q of O){if(paid(m,q.i))continue;const a=q.i[0]==='d',R=m.gsr=Object.assign({d:[],q:[]},m.gsr),k=a?'d':'q';R[k]=[q.i].concat(R[k]).slice(0,60);if(!q.n)continue;m.gy=(m.gy||0)+q.n;m.gyh=[Object.assign({n:q.n,w:q.w,d:dt},a?{k:q.i}:{})].concat(m.gyh||[]).slice(0,40);ok.push([q.n,q.w,m.gy])}
+ G.owe=[];m.gs=G;try{localStorage.setItem(MK,JSON.stringify(m))}catch(e){G.owe=O;if(O.length&&window.KG)KG.fail();return false}
+ if(B&&B.fkl)B.fkl.push(...ok);/* この戦いの間の、本当に保存できた出入り。戦果の内わけに使う */return true}
+function gSave(){if(window.KG&&KG.stale||HD)return;const n=(G.owe||[]).length;gkPut();if(pay()&&n)gkPut()}
+// f の間に決まった「もらう・進む」を、まとめて1回で書く
+function commit(f){HD++;try{return f()}finally{if(!--HD)gSave()}}
 function mainS(){try{return JSON.parse(localStorage.getItem(MK)||'{}')||{}}catch(e){return {}}}
-function addFuku(n,w){const s=mainS();if(!s||s.v!==1||window.KG&&KG.stale)return false;if(n<0&&(s.gy||0)<-n)return false;s.gy=(s.gy||0)+n;if(n<0&&s.gyp)s.gyp=Math.max(0,s.gyp+n);const d=new Date();s.gyh=[{n,w:w||'神器合戦',d:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}].concat(s.gyh||[]).slice(0,40);try{localStorage.setItem(MK,JSON.stringify(s))}catch(e){return false}if(n&&B&&B.fkl)B.fkl.push([n,w||'',s.gy]);/* この戦いの間の、本当に保存できた出入り。戦果の内わけに使う */return true}
+/* 福玉の出し入れ。もらう時（n>0）は、配達待ちに入れてから書く。使う時は、その場で書けた時だけ true */
+function addFuku(n,w,id){const s=mainS();if(!s||s.v!==1||window.KG&&KG.stale)return false;if(n>0){G.owe=(G.owe||[]).concat({i:id||'q'+(G.oq=(G.oq||0)+1)+'.'+Date.now().toString(36),n,w:w||'神器合戦'});gSave();return true}
+ if((s.gy||0)<-n)return false;s.gy=(s.gy||0)+n;if(n<0&&s.gyp)s.gyp=Math.max(0,s.gyp+n);const d=new Date();s.gyh=[{n,w:w||'神器合戦',d:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}].concat(s.gyh||[]).slice(0,40);try{localStorage.setItem(MK,JSON.stringify(s))}catch(e){return false}if(n&&B&&B.fkl)B.fkl.push([n,w||'',s.gy]);return true}
 // 持っている仲間：はじめの2体＋本編で手に入れた神器
 function owned(){const s=mainS(),o={};for(const k of START)o[k]={aw:0,sp:0};const best={};for(const it of [...(s.inv||[]),...(s.mi||[])])if(it.j){const b=best[it.j];if(!b||((it.aw||0)*10+(it.sp||0))>((b.aw||0)*10+(b.sp||0)))best[it.j]=it}
  for(const k in U){const j=U[k].j;if(!j)continue;if(best[j])o[k]={aw:best[j].aw||0,sp:best[j].sp||0};else if(s.jdex&&s.jdex[j])o[k]={aw:0,sp:0}}
@@ -299,14 +317,23 @@ function doUp(k){if(!canUp(k))return false;const L=lvOf(k);G.xp-=upCost(L);G.lv[
 // ===== 気力 =====
 const KIMAX=()=>30+Math.min(60,Object.keys(G.clr).filter(k=>/^[\d真]/.test(k)).length)+Math.min(40,Math.floor((G.rkv||0)/50)),KIRATE=60e3;
 const MIS=[{k:'win',n:'ステージを3回越える',goal:3,gy:10},{k:'dly',n:'修行を1回する',goal:1,gy:10},{k:'dep',n:'仲間を30体出す',goal:30,gy:10}];
-function misAdd(k,n){if(typeof feat==='function'&&!feat('mis'))return;G.mis=G.mis||{};G.mis[k]=(G.mis[k]||0)+n;for(const m of MIS)if(m.k===k&&G.mis[k]>=m.goal&&!(G.misd||{})[k]){G.misd=Object.assign({},G.misd,{[k]:1});if(addFuku(m.gy,'合戦のおつとめ：'+m.n))G.misGot=(G.misGot||[]).concat(m.n+' 福玉+'+m.gy)}}
+const MISW='合戦のおつとめ：';
+/* 数えた分は、その場で GK に残す（途中で読み直しても、数えた所から）。そろった日課は、達成の印と福玉を、いっしょに書く */
+function misAdd(k,n){if(typeof feat==='function'&&!feat('mis'))return;G.mis=G.mis||{};G.mis[k]=(G.mis[k]||0)+n;const L=MIS.filter(m=>m.k===k&&G.mis[k]>=m.goal&&!(G.misd||{})[k]);
+ if(L.length)commit(()=>{for(const m of L)if(addFuku(m.gy,MISW+m.n,misId(k))){G.misd=Object.assign({},G.misd,{[k]:1});if(B&&B.mg)B.mg.push(m.n)}});else if(!HD&&!(G.misd||{})[k]&&!(B&&B.sim)&&!(window.KG&&KG.stale))gkPut()}
+/* 開いた時：日課の印と、受けとりの控えを合わせる。控えがある＝もう受けとった。印があるのに控えが無い＝まだ受けとっていない（わたす）。
+   控えの無い記録（第17版まで）は、達成の印か、今日の履歴があれば、受けとった事にする（取り上げも、二度わたしもしない） */
+function misFix(){delete G.misGot;const m=mainS();if(!m||m.v!==1||!G.day)return;const[y,o,d]=G.day.split('-'),dt=y+'-'+o.padStart(2,'0')+'-'+(d||'').padStart(2,'0'),old=!G.rv;G.rv=1;let ch=old||(G.owe||[]).length;
+ for(const q of MIS){const i=misId(q.k),dn=(G.misd||{})[q.k];if((G.owe||[]).some(x=>x.i===i))continue;const r=paid(m,i);if(!r&&(old&&dn||(m.gyh||[]).some(x=>x.w===MISW+q.n&&(x.k?x.k===i:x.d===dt))))G.owe=(G.owe||[]).concat({i,n:0,w:''});else if(!r){if(!dn&&!((G.mis||{})[q.k]>=q.goal))continue;G.owe=(G.owe||[]).concat({i,n:q.gy,w:MISW+q.n})}
+  if(!r||!dn)ch=1;G.misd=Object.assign({},G.misd,{[q.k]:1});G.mis=Object.assign({},G.mis,{[q.k]:Math.max(q.goal,(G.mis||{})[q.k]||0)})}
+ if(ch)gSave()}
 // ログインスタンプ：7日でひと回り。7日目はふたつ星以上が必ず出る福引券
 const STAMP=[{n:'福玉10',gy:10},{n:'進化石3',st:3},{n:'経験2000',xp:2000},{n:'福玉20',gy:20},{n:'進化石3',st:3},{n:'経験5000',xp:5000},{n:'ふたつ星以上の福引券',tk:1}];
 function stampGive(){const n=((G.stamp||0)%7)+1;G.stamp=n;const r=STAMP[n-1];if(r.gy)addFuku(r.gy,'ログインスタンプ'+n+'日目');if(r.st)G.st+=r.st;if(r.xp)G.xp+=r.xp;if(r.tk)G.tk=(G.tk||0)+1;return {n,r}}
 function stampView(st){const e=$('#gstamp');if(!e)return;e.classList.toggle('open',!!st);e.onclick=()=>e.classList.toggle('open');e.innerHTML=`<b>ログインスタンプ</b>　${G.stamp||0}/7日目${st?'　今日のごほうび：<b style="color:#ffd85a">'+st.r.n+'</b>':''} <small class="gfa">▼</small><div class="gstp gfold">${STAMP.map((x,i)=>`<span class="${i<(G.stamp||0)?'on':''}${i===6?' big':''}"><i>${i+1}日目</i>${x.n}</span>`).join('')}</div>`}
 const dailyLn=d=>`今日のおみやげ　気力 +${d.ki}${d.gy||d.st&&d.st.r.gy?'　福玉 +'+((d.gy||0)+(d.st&&d.st.r.gy||0)):''}${d.st&&!d.st.r.gy?'　'+d.st.r.n:''}`;
 const dailyTxt=d=>`<b>今日のおみやげ</b><br>気力 +${d.ki}${d.gy?'　福玉 +'+d.gy:''}${d.st?'　'+d.st.n+'日目のスタンプ「'+d.st.r.n+'」':''}`;
-function daily(){const d=new Date(),k=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();if(G.day===k)return null;G.day=k;G.dtry={};G.mis={};G.misd={};G.ki+=10;const sx=seaNow(),g5=5+(sx&&sx.gy||0);const gy=addFuku(g5,'合戦の毎日のおみやげ')?g5:0;const st=stampGive();gSave();return {ki:10,gy,sea:sx,st}}
+function daily(){const d=new Date(),k=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();if(G.day===k)return null;return commit(()=>{G.day=k;G.dtry={};G.mis={};G.misd={};G.ki+=10;const sx=seaNow(),g5=5+(sx&&sx.gy||0);const gy=addFuku(g5,'合戦の毎日のおみやげ')?g5:0;const st=stampGive();return {ki:10,gy,sea:sx,st}})}
 function kiTick(){const now=Date.now(),mx=KIMAX();if(G.ki>=mx){G.kt=now;return}const n=Math.floor((now-G.kt)/KIRATE);if(n>0){G.ki=Math.min(mx,G.ki+n);G.kt+=n*KIRATE;if(G.ki>=mx)G.kt=now}}
 
 // ===== 戦い =====
@@ -347,7 +374,7 @@ function bossSkill(a){const k=BSK[a.bi].k,near=u=>!u.dead&&Math.abs(u.y-a.y)<330
  if(!B.sim){B.fx.push({k:fx,x:a.x,y:a.y,t:0,d:.7});snd('roar')}}
 function mkBoss(i,m){if(G&&!(B&&B.sim)){G.seenB=G.seenB||{};G.seenB[i]=1}const b=BV()[i];const kb=B&&B.s.bs===i&&kbArt(B.s);return new Act({side:1,boss:1,bi:i,n:kb?B.s.n:b.n,im:kb||'b'+i,hp:8600*m,max:8600*m,atk:92*m*TN.ba,rng:150,sp:22,ai:2.6,ar:true,kb:3,kbn:0,pr:'',y:ESP,x:0,at:1,fs:0,stun:0,frz:0,slow:0,sh:0,rv:0,big:1,ab:{},roar:9})}
 function battle(sid,team,opt={}){const s=ST[sid],O=owned();setLane(s.len);
- B={sid,s,cap:ktCap(s),t:0,nw:0,fz:0,team:team.filter(k=>U[k]),O,u:[],e:[],fx:[],num:[],money:s.rule&&s.rule.mon||100,w:1,cd:{},cn:0,cnMax:32,hb:{hp:4000*(1+trB('base'))*(opt.sim?1:1+.1*bupLv('hp')),max:4000*(1+trB('base'))*(opt.sim?1:1+.1*bupLv('hp'))},eb:{hp:s.eb,max:s.eb},wv:s.w.map(()=>({n:0,next:0})),wv2:[],bossOut:false,state:'play',kills:0,fkl:[],log:{dep:{},wal:0,cn:0},sim:!!opt.sim,sl:1,slA:0,fl:null,mv:{}};
+ B={sid,s,cap:ktCap(s),t:0,nw:0,fz:0,team:team.filter(k=>U[k]),O,u:[],e:[],fx:[],num:[],money:s.rule&&s.rule.mon||100,w:1,cd:{},cn:0,cnMax:32,hb:{hp:4000*(1+trB('base'))*(opt.sim?1:1+.1*bupLv('hp')),max:4000*(1+trB('base'))*(opt.sim?1:1+.1*bupLv('hp'))},eb:{hp:s.eb,max:s.eb},wv:s.w.map(()=>({n:0,next:0})),wv2:[],bossOut:false,state:'play',kills:0,fkl:[],mg:[],log:{dep:{},wal:0,cn:0},sim:!!opt.sim,sl:1,slA:0,fl:null,mv:{}};
  for(const k of B.team)B.cd[k]=0;B.cnMax=32*(B.sim?1:1-.04*bupLv('cn'))*(1-enB(B.team,'cn'));if(SHI)SHI.init(s);B.kz=opt.kz!==undefined?opt.kz:kzOf(s);if(!B.sim&&WZA){for(const k of B.team){WZA.warm({side:0,k});if((window.ART2||{})['a_'+k])im('a_'+k);if((U[k].ab||{}).sum)im('e10')}for(const w of s.w)WZA.warm({side:1,ei:w[1]});if(s.bs!=null)WZA.warm({side:1,boss:1,bi:s.bs});if(B.kz)for(const q of WZA.parse(KZT[B.kz].f||''))if(q.im)im(q.im)}if(!B.sim){let cur=null,q=null;/* 大物の知らせ（pr）を出している間は、ほかの知らせを待たせる */Object.defineProperty(B,'call',{get:()=>cur,set:v=>{if(v&&cur&&cur.pr&&!v.pr&&cur.d>0){v.at=B.t;q=v;return}if(!v&&q){const x=q;q=null;if(B.t-x.at<2.5){cur=x;return}}cur=v}});B.call={t:s.o||'合戦はじめ！',d:s.o?2.6:1.6}}return B}
 const wRate=w=>(TN.mr+TN.ms*(w-1))*HV.m/HV.u,wCap=w=>600+450*(w-1),wCost=w=>w>=8?null:Math.round(80*w/HV.u/5)*5;
 const fieldN=()=>{let n=0;for(const u of B.u)if(!u.dead&&u.mn)n++;return n},fieldFull=()=>!!HV.cap&&!!B&&fieldN()>=HV.cap;
@@ -1279,7 +1306,7 @@ const TABI=[{h:1,gy:1},{h:3,gy:4},{h:8,gy:12}];
 const maxArea=()=>{let a=0;for(const s of ST)if(story(s)&&G.clr[s.id])a=Math.max(a,s.a);return a};
 function tabiGo(i){if(G.tabi)return;const t=TABI[i];G.tabi={end:Date.now()+t.h*3600e3,i,a:maxArea()};gSave();tabiView();}
 function tabiGift(t){const T=TABI[t.i],xp=Math.round(250*T.h*(1+.3*t.a)),c=T.h;return {xp,c,gy:T.gy}}
-function tabiGet(){const t=G.tabi;if(!t||Date.now()<t.end)return;const r=tabiGift(t);G.xp+=r.xp;G.st+=r.c;const gy=addFuku(r.gy,'狸の旅のおみやげ')?r.gy:0;G.tabi=null;gSave();top();tabiView(`${ic('xp','+'+r.xp)}${ic('st','+'+r.c)}${gy?ic('fk','+'+gy):''}`)}
+function tabiGet(){const t=G.tabi;if(!t||Date.now()<t.end)return;const r=tabiGift(t),gy=commit(()=>{G.xp+=r.xp;G.st+=r.c;G.tabi=null;return addFuku(r.gy,'狸の旅のおみやげ')?r.gy:0});top();tabiView(`${ic('xp','+'+r.xp)}${ic('st','+'+r.c)}${gy?ic('fk','+'+gy):''}`)}
 function tabiView(msg){const e=$('#gtabi');if(!e)return;e.hidden=!feat('tabi');if(e.hidden)return;const t=G.tabi;
  if(!t){e.innerHTML=`<img src="${ap('k0')}"><div><b>狸の旅</b><small>${msg||'旅に出すと、おみやげを持って帰ってくる'}</small><span>${TABI.map((x,i)=>`<button data-t="${i}">${x.h}時間</button>`).join('')}</span></div>`;e.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>tabiGo(+b.dataset.t));return}
  const left=t.end-Date.now();if(left<=0){e.innerHTML=`<img src="${ap('k3')}"><div><b>狸が帰ってきた！</b><span><button id="gtabiG" class="gbig">おみやげを受け取る</button></span></div>`;$('#gtabiG').onclick=tabiGet;return}
@@ -1326,7 +1353,8 @@ function go(sid){kiTick();const s=ST[sid];if(G.ki<s.ki){const m=mainS();KG.ask('
    画面の数字は、届いていない物を、届いたように見せない：体力は切り捨て（49.99%→49%）、時間は切り上げ（120.01秒→121秒） */
 const starOf=(t,hbf)=>[true,hbf>=.5,t<=120],hbTx=h=>h<.5?Math.max(1,Math.min(49,Math.floor(h*100+1e-9))):Math.floor(h*100+1e-9),tmTx=t=>t>120?Math.max(121,Math.ceil(t)):Math.ceil(t);
 // 勝ったときのごほうび（本番と測る道具で同じものを使う）
-function winAward(s,t,hbf){let gy0=0;const so=starOf(t,hbf),was=s.tower?0:s.od?(G.od.d[s.k]?1:0):G.clr[s.id]||0,n=so.filter(Boolean).length;if(!s.tower&&!s.dojo&&!s.od)G.clr[s.id]=Math.max(was,n);let sg=0;
+const winAward=(s,t,hbf)=>commit(()=>winAward0(s,t,hbf));/* 初勝利・星・おつとめ・記録を、まとめて1回で書く */
+function winAward0(s,t,hbf){let gy0=0;const so=starOf(t,hbf),was=s.tower?0:s.od?(G.od.d[s.k]?1:0):G.clr[s.id]||0,n=so.filter(Boolean).length;if(!s.tower&&!s.dojo&&!s.od)G.clr[s.id]=Math.max(was,n);let sg=0;
  if(plain(s)&&n>was){for(let q=Math.max(2,was+1);q<=n;q++)sg+=q===2?5:10;if(sg&&!addFuku(sg,'合戦 '+s.id+' ★'))sg=0}
  misAdd('win',1);if(s.daily!=null)misAdd('dly',1);
  const nu=Object.keys(U).filter(k=>U[k].ul===s.id&&!was);const nf=was?[]:UNL.filter(u=>u.at===s.id).concat(KT.filter(t=>t.open.clr===s.id).map(t=>({n:'奇譚「'+t.n+'」に挑める'+(s.id==='2-4'?'（どれからでも挑める小さな地図。ステージごとに効く仲間がちがう）':'')})));const tkg=!was&&s.bs!=null&&plain(s)?1:0;if(tkg)G.tk=(G.tk||0)+1;if(nf.some(u=>u.k==='ga'))G.tk=(G.tk||0)+1;for(const k of nu)if(G.team.length<10&&!G.team.includes(k))G.team.push(k);
@@ -1341,7 +1369,7 @@ function winAward(s,t,hbf){let gy0=0;const so=starOf(t,hbf),was=s.tower?0:s.od?(
  if(s.kt&&!s.od&&!was){const g4=s.cr?10:s.k===3?30:15;if(addFuku(g4,'奇譚「'+s.n+'」'))gy+=g4;if(s.cr)kob+=2+s.cr*2;if(ktN(s.mi,s.cr)===4){G.tk=(G.tk||0)+(s.cr===1?0:1);const g5=s.cr===1?50:0;if(g5&&addFuku(g5,'奇譚「'+KT[s.mi].n+'」冠2'))gy+=g5}}
  let big=odb;if(s.kt&&!s.od&&!was&&ktN(s.mi,s.cr)===4&&s.cr<2)G.ktc=Object.assign({},G.ktc,{[s.mi]:s.cr+1});if(s.kt&&!s.od&&!was&&ktN(s.mi,s.cr)===4)big={t:'「'+KT[s.mi].n+'」'+(s.cr?'冠'+(s.cr+1)+' ':'')+'完！',d:(s.cr===1?'福玉+50':'ふたつ星以上の福引券1枚')+(s.cr<2?`。冠${s.cr+2}（${KTM[s.cr+1]}体で挑む）が開いた`:'。この奇譚をきわめた')};
  if(!was&&plain(s)&&s.k===3&&!s.rule){const A=window.A;if(!s.ch2&&s.id==='12-4'){if(addFuku(300,'第一章を終えた'))gy+=300;G.tk=(G.tk||0)+1;big={t:'第一章 完！',d:'第二章が開いた。福玉+300と、ふたつ星以上の福引券1枚'}}else if(s.ch2&&s.id==='真12-4'){if(addFuku(500,'第二章を終えた'))gy+=500;G.tk=(G.tk||0)+2;big={t:'第二章 完！',d:'福玉+500と、ふたつ星以上の福引券2枚。雲のはしごの上をめざそう'}}else{if(addFuku(50,(s.ch2?'真・':'')+A[s.a].n+'を制した'))gy+=50;G.ki=Math.max(G.ki,KIMAX());G.kt=Date.now();big={t:(s.ch2?'真・':'')+A[s.a].n+'を制した！',d:'福玉+50・気力が全回復！'}}}
- const ob=drops(s)+kob;G.st+=kob;const mg=G.misGot||[];G.misGot=[];gSave();return {n,so,was,xp,gy:gy+sg+gy0,nu,ob,mg,tq,nf,big,tkg}}
+ const ob=drops(s)+kob;G.st+=kob;return {n,so,was,xp,gy:gy+sg+gy0,nu,ob,mg:((B&&B.mg)||[]).slice(),tq,nf,big,tkg}}
 // この戦いの立役者：いちばん斬った・いちばん受けとめた（役割のはたらきが見えるように）
 const mvpV=()=>{const E=Object.entries(B.mv||{}).filter(([k])=>k!=='kai');if(!E.length)return '';const T=E.reduce((a,[,v])=>a+v[0],0)+((B.mv.kai||[0])[0]),a=E.slice().sort((x,y)=>y[1][0]-x[1][0])[0],g=E.slice().sort((x,y)=>y[1][1]-x[1][1])[0],G2=E.reduce((s,[,v])=>s+v[1],0),c=(k,t,v,col)=>`<span style="--r:${ROL[rolOf(k)].c}"><img src="${iconOf(k)}" alt=""><small>${U[k].j?'狩った神器が、':''}${t}</small><b>${nmS(k)}</b><em>${v}</em></span>`;return `<div class="gmvp">${a[1][0]>0&&T>0?c(a[0],'いちばん斬った','傷の'+Math.round(a[1][0]/T*100)+'%'):''}${g[1][1]>0&&g[0]!==a[0]?c(g[0],'いちばん受けた',Math.round(g[1][1]/G2*100)+'%'):''}</div>`};
 // カイの手がら：自分の指でやったこと
@@ -1391,6 +1419,8 @@ const bsTip=s=>{const T=B.team.filter(k=>ruleOk(s.rule,k)),bg=T.filter(k=>rolOf(
 /* 福玉の欄：この戦いの間に、本当に足し引きした分（B.fkl。addFuku が書く）だけから作る。残高は、記録の今の数。
    出入りは、起きた順のまま（足すのと使うのは、どちらが先の事もある）。残高は、はじめの出入りの前 → さいごの出入りの後（帳面に残した、その時の本当の数）。
    v=1（勝ちの画面）は、獲得の数が上の「福玉」の欄にもう出ているので、使っていない時は残高だけにする */
+/* この戦いの間にそろった、今日のおつとめ。勝っても負けても、その戦いの画面にだけ出す（福玉の数は、上の内わけに1回だけ） */
+const mgV=()=>(B.mg||[]).map(x=>`<p class="gsub">おつとめ達成：${x}</p>`).join('');
 const FKW=w=>/ はじめて$/.test(w)?'はじめての勝利':/ ★$/.test(w)?'星のごほうび':/^合戦のおつとめ/.test(w)?'おつとめ':/立て直す$/.test(w)?'立て直し':w,fkSum=()=>(B.fkl||[]).reduce((a,x)=>a+Math.max(0,x[0]),0),
 fkV=v=>{const L=B.fkl||[],g=fkSum(),u=L.reduce((a,x)=>a-Math.min(0,x[0]),0),f=n=>n.toLocaleString();if(!g&&!u)return'';const M={};for(const [n,w] of L){const k=FKW(w)+(n<0?'-':'');M[k]=(M[k]||0)+n}const K=Object.entries(M),a=L[0][2]-L[0][0],h=L[L.length-1][2],w=g?fkUse(h):'';
   return `${w}<p class="fkr"><b class="${u||!v?'al':''}">${g&&(u||!v)?`<u>獲得 ＋${f(g)}</u>`:''}${u?`<u>使用 −${f(u)}</u>`:''}<u>共通残高 ${f(a)} → <em class="${h<a?'dn':''}">${f(h)}</em></u></b><span>${K.map(([k,n])=>`<u>${k.replace(/-$/,'')} ${n<0?'−'+f(-n):f(n)}</u>`).join('')}</span></p>`},
@@ -1403,21 +1433,21 @@ fkUse=h=>{if(B.sim)return'';const s=mainS(),on=TST||gyUse(s),d=new Date(),td=d.g
  return `<p class="fku" data-fk="${k}">${{L:()=>`<u>${A[1].n}をクリアすると、</u><u>本編の福引に使える</u>`,X:()=>`<u>本編で${ex?`「${J[j].n.replace(/^.*「(.+)」$/,'$1')}」と`:'、ほしい神器1つと'}</u><u>交換できる（福玉${GEX}）</u>`,F:()=>'<u>本編の福引が、</u><u>今日は1回無料で引ける</u>',P:()=>`<u>本編の福引が、</u><u>${h>=GC10?'10連で':Math.floor(h/GC1)+'回'}引ける</u>`,N:()=>`<u>あと${GC1-h}で、</u><u>本編の福引が1回引ける</u>`}[k]()}</p>`},
 fkSee=()=>{const e=$('#gresT .fku');if(!e)return;let n=0;const T=setInterval(()=>{if(!e.isConnected||$('#gres').hidden)return clearInterval(T);const r=e.getBoundingClientRect(),b=$('#gresT .gstick'),dn=b&&b.querySelector('.gdn'),lo=b?b.getBoundingClientRect().top-(dn&&!dn.hidden?26:0):innerHeight,t=$('#gtop'),hi=t?t.getBoundingClientRect().bottom:0;n=!document.hidden&&r.height>0&&r.top>=hi-1&&r.bottom<=lo+1&&!document.querySelector('.kgo')?n+1:0;if(n<4)return;clearInterval(T);const g=G.tip||{},k=e.dataset.fk;G.tip=Object.assign({},g,{fks:(g.fks||'')+k+(k==='X'?'P':'')});gSave()},200)};
 function result(){$('#grev').hidden=true;const s=B.s,win=B.state==='win';const newMemo=s.gm&&SHI&&!(G.ktk||{})[s.mi]&&(win||B.t>15);if(newMemo){G.ktk=Object.assign({},G.ktk,{[s.mi]:1});gSave()}const memo=s.gm&&SHI&&(newMemo||!win)?`<p class="gmemo"><b>${newMemo?'わかったこと':'しかけ'}：${SHI.SK[s.gm.k].n}</b>${SHI.SK[s.gm.k].t}</p>`:'';log(win?'win':'lose',[s.id,Math.round(B.t),B.team.join('.'),+(B.eb.hp/B.eb.max).toFixed(2),B.auto?1:0]);let h='';const HK=(heroK()||{}).k||null;snd(win?'win':'lose');
- if(s.dojo){const dj=djNow(),sc=Math.round(B.score||0),nb=sc>dj.best;if(nb)dj.best=sc;const got=[];while(dj.got<DJT.length&&dj.best>=DJT[dj.got].s){const g=DJT[dj.got].g;if(g.gy)addFuku(g.gy,'腕比べ大会');if(g.st)G.st+=g.st;if(g.tk)G.tk=(G.tk||0)+g.tk;got.push(DJT[dj.got].t);dj.got++}const xp=Math.min(20000,Math.round(sc/20));G.xp+=xp;gSave();
-  h=`<h2>${win?'それまで！':'城が落ちた…'}</h2><p style="font-size:28px;color:#ffd85a"><b>${sc.toLocaleString()}</b> 点</p><p>${nb?'今週の最高点！':'今週の最高 '+dj.best.toLocaleString()+' 点'}　経験 +${xp}</p>${got.map(t=>`<p class="gnew">ごほうび：${t}</p>`).join('')}<p class="gsub">${dj.got<DJT.length?'次のごほうび：'+DJT[dj.got].s.toLocaleString()+'点で'+DJT[dj.got].t:'今週のごほうびは全部もらった'}</p>${fkV()}`}
+ if(s.dojo){const dj=djNow(),sc=Math.round(B.score||0),nb=sc>dj.best;if(nb)dj.best=sc;const got=[];commit(()=>{while(dj.got<DJT.length&&dj.best>=DJT[dj.got].s){const g=DJT[dj.got].g;if(g.gy)addFuku(g.gy,'腕比べ大会');if(g.st)G.st+=g.st;if(g.tk)G.tk=(G.tk||0)+g.tk;got.push(DJT[dj.got].t);dj.got++}});const xp=Math.min(20000,Math.round(sc/20));G.xp+=xp;gSave();
+  h=`<h2>${win?'それまで！':'城が落ちた…'}</h2><p style="font-size:28px;color:#ffd85a"><b>${sc.toLocaleString()}</b> 点</p><p>${nb?'今週の最高点！':'今週の最高 '+dj.best.toLocaleString()+' 点'}　経験 +${xp}</p>${got.map(t=>`<p class="gnew">ごほうび：${t}</p>`).join('')}<p class="gsub">${dj.got<DJT.length?'次のごほうび：'+DJT[dj.got].s.toLocaleString()+'点で'+DJT[dj.got].t:'今週のごほうびは全部もらった'}</p>${fkV()}${mgV()}`}
  else if(win){const O0=owned(),r=winAward(s,B.t,B.hb.hp/B.hb.max),nw=r.nu.filter(k=>!O0[k]);
   h=(s.kt&&s.e?`<div class="gochi" style="background-image:linear-gradient(${SHD}.25),${SHD}.8)),url(${ap('g'+(s.a))})"><h2>勝った！</h2><div class="gochiT">${B.team.slice(0,4).map(k=>`<img src="${iconOf(k)}">`).join('')}</div>${s.e.split('/').map(t=>`<p>${t}</p>`).join('')}</div>`:winHd(s)+(plain(s)?starV(r,B.t,B.hb.hp/B.hb.max):''))
    +nw.map(k=>`<button class="hrow nw ${nw.length<2?'jn':''} sq" style="--d:.12s" data-dx="${k}"><span class="hri"><img src="${iconOf(k)}" alt=""></span><span><b>${nmC(k)}が、仲間になった！</b><small>${ROL[rolOf(k)].n}・${G.team.includes(k)?`編成に入った<br>だんご${cst(k)}で呼べる`:'控えにいる。編成に加えると、呼べる'}</small></span><i class="ar">技</i></button>`).join('')+heroV(nw.length===1)
    +(r.big?`<div class="gbigwin"><b>${r.big.t}</b><small>${r.big.d}</small></div>`:'')
    +`<dl class="rw3 sq" style="--d:.75s">${plain(s)?'':`<div><dt>時間</dt><dd>${tmTx(B.t)}秒</dd></div>`}<div><dt>経験</dt><dd>+${r.xp.toLocaleString()}</dd></div>${fkSum()?`<div><dt>福玉<small>（本編共通）</small></dt><dd>+${fkSum()}</dd></div>`:''}${r.ob&&feat('evo')?`<div><dt>進化石</dt><dd>+${r.ob}</dd></div>`:''}</dl>${fkV(1)}`
-   +(r.nf||[]).map(u=>`<p class="gnew" style="background:#1f3a4a">新しくできること：<b>${u.n}</b></p>`).join('')+(r.tkg?'<p class="gnew" style="background:#4a1f4a">主をはじめて倒した：<b>福引券1枚</b></p>':'')+(r.tq?`<p class="gnew">お宝「${TR[s.a].n}」の${r.tq===2?'金':'銅'}を手に入れた！</p>`:'')+r.mg.map(x=>`<p class="gsub">おつとめ達成：${x.replace(/[ 　]*福玉\+\d+$/,'')/* 福玉は、上の内わけに1回だけ書く */}</p>`).join('')
+   +(r.nf||[]).map(u=>`<p class="gnew" style="background:#1f3a4a">新しくできること：<b>${u.n}</b></p>`).join('')+(r.tkg?'<p class="gnew" style="background:#4a1f4a">主をはじめて倒した：<b>福引券1枚</b></p>':'')+(r.tq?`<p class="gnew">お宝「${TR[s.a].n}」の${r.tq===2?'金':'銅'}を手に入れた！</p>`:'')+mgV()
    +growD(s,HK)+recD(`<p>倒した敵 ${B.kills}体</p>${kaiDid()}${mvpV()}${memo}`)}
  else{const q=B.quit,hint=stTip(s);if(s.kt){G.ktl=Object.assign({},G.ktl,{[s.id]:((G.ktl||{})[s.id]||0)+1})}const bt=s.tower||s.dojo||q?'':better(s),wv=s.dojo||s.tower||!know(s)?'':wantView(s,B.team);
   const e=Math.min(99,Math.round(100-B.eb.hp/B.eb.max*100)),w=Math.max(0,Math.min(100,Math.round((USP-(B.far||USP))/(USP-EBASE_Y-60)*100)));
   h=`<div class="phd rlz" style="background-image:linear-gradient(${SHD}.15),${SHD}.55) 75%,${YU?'#fff4e4':'#0b0811'}),url(${ap('g'+(s.a))})"><small>${/^[\d真]/.test(s.id)&&!s.kt?s.id+'　':''}${s.n}</small><h2>${q?'退却した':'負けた…'}</h2><img src="${ap(s.bs!=null?'b'+s.bs:'e'+s.w.slice().sort((a,b)=>EV()[b[1]].hp-EV()[a[1]].hp)[0][1])}" alt="">${e>0?`<p>敵の城を <b>${e}%</b> けずった</p>`:w>=5&&B.kills?`<p>${w>=90?'敵の城の、すぐ手前まで進んだ':`敵の城までの道を <b>${w}%</b> 進んだ`}</p>`:''}</div>${bt}`
    // 退却した時は、負けたわけを決めつけない（自分でやめただけかもしれない）
    +(q?'':(t=>t?`<p class="gq">${t}</p>`:'')(playTip()||hint||(wv?'':bsTip(s))))
-   +fkV()+wv+growD(s,HK)+recD(`<p>倒した敵 ${B.kills}体　${Math.round(B.t)}秒</p>${kaiDid()}${mvpV()}${memo}${B.wgo&&!B.wst?'<p class="gmemo"><b>親玉のわざ</b>赤く光って輪が出たら、消える前になぞって斬ると止まる。奥義をうつ、凍らせる、ふっとばすでも止まる。止めると、しばらくよく効く</p>':''}`)}
+   +fkV()+mgV()+wv+growD(s,HK)+recD(`<p>倒した敵 ${B.kills}体　${Math.round(B.t)}秒</p>${kaiDid()}${mvpV()}${memo}${B.wgo&&!B.wst?'<p class="gmemo"><b>親玉のわざ</b>赤く光って輪が出たら、消える前になぞって斬ると止まる。奥義をうつ、凍らせる、ふっとばすでも止まる。止めると、しばらくよく効く</p>':''}`)}
  const sid0=B.sid,nxt=(()=>{if(s.od){for(let k=1;k<4;k++)if(!G.od.d[(s.k+k)%4])return ODS+(s.k+k)%4;return -1}if(s.kt){for(let k=1;k<=4;k++){const q=ktSid(s.mi,(s.k+k)%4,s.cr);if(!G.clr[ST[q].id]&&ktStOpen(s.mi,(s.k+k)%4,s.cr))return q}return -1}if(!plain(s))return -1;for(let i=sid0+1;i<ST.length;i++){const x=ST[i];if(!plain(x)||!!x.ch2!==!!s.ch2)return -1;if(!x.rule)return G.clr[x.id]!=null||true?i:-1}return -1})();
  const nm=i=>{const x=ST[i];return (/^[\d真]/.test(x.id)&&!x.kt?x.id+'　':'')+x.n},nx=win&&nxt>=0;
  h+=`<div class="rbt gstick"><i class="gdn" hidden>▼ 続き</i>${nx?`<button id="gresN" class="gbig">次の合戦へ<small>${nm(nxt)}</small></button>`:`<button id="gresR" class="gbig">${win?'もう一度':'編成を見て再挑戦'}<small>${nm(sid0)}　準備の画面へ</small></button>`}<button id="gresH">${mBack()}</button><div class="rsm">${nx?'<button id="gresR">もう一度</button>':''}<button id="gresM">地図へ</button></div></div>`;
