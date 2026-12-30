@@ -806,7 +806,8 @@ function ult(){const p=P(),st=g.st;if(p.ult<100||g.state!=='play'&&g.state!=='wi
    傷を受けるのは「赤い床」（zone・突進の赤い線）と「主の大技」だけ。敵にふれても、飛びかかられても減らない（12/25）。
    当たった瞬間は、画面を止めて、まわりを暗くし、カイと相手だけを見せる（hitFx・hsDraw）。g.hl に受けた傷を残し、負けた画面で振り返る */
 let SRC=null;
-const HW={zone:'攻撃',moe:'燃える体',km:'大技'};
+const HW={zone:'攻撃',moe:'燃える体',km:'大技'},
+/* 技の名前が、その主に合わない組（例：禍王の「氷の息」）。当たった時の札では、名前を言わない */MVO=['1bolt','3cross','4fan','4bolt','4moe','5fan','5bolt','7fan','9ring','10fan'];
 const srcN=e=>e&&e.d?e.boss?(g.bn||e.d.n):e.d.n:'',srcI=e=>e&&e.d?e.boss?'b'+e.bi:'e'+e.t:'';
 function hitFx(d,fr,x,y,w,src){const p=P(),L=g.hl=g.hl||[];L.push({n:srcN(src),im:srcI(src),w,f:fr});if(L.length>80)L.shift();
   let a=Math.atan2(p.y-y,p.x-x);if(Math.hypot(p.x-x,p.y-y)<6)a=-Math.PI/2;if(!p.dash&&!p.leap&&w!=='km')p.kb={x:Math.cos(a)*230,y:Math.sin(a)*230,t:.13};
@@ -839,7 +840,7 @@ function edgeDraw(){const h=g.hs;if(h&&h.t<.55&&g.state==='play'){const al=(1-h.
 // 主の一撃の重さ：その地の強さに見合った装備なら 1。着こむほど軽く、弱いほど重い
 const HF=1.4;const hitK=st=>clamp(eDM(g.lv)*1.6*.5/(1+st.def/(14*G(g.lv)+20))/st.HP/.1,.55,1.25);
 function hurtP(d,x,y,w,raw,src,f){const p=P(),st=g.st,lm=w==='km'?0:g.lmv;g.lmv=0;/* 技の名札は、この1回だけ。当たらなかった時に残すと、次の傷に別の技の名が付く */if(TM&&TM.god||p.inv>0||g.state!=='play')return;if(g.kei)return KEI.hurt(src);if(HB.block(f,w,x,y))return;if(!raw)d=f?st.HP*f*HF*hitK(st)*(g.dg>5?.8:1):st.HP*clamp(d*.5/(1+st.def/(14*G(g.lv)+20))/st.HP,.045,.09);HB.ki(-1,'hurt');g.mks=0;g.yo=null;if(g.sho)SIS.hurt(); // 赤い床：1回で体力の1割まで。床だけで倒れるのは、よけずに立ち続けた時
-  const mm=w==='zone'&&src?HB.mkHit(src):'';whyAdd(w,d/st.HP);p.hp-=d;g.lo=Math.min(g.lo==null?1:g.lo,Math.max(0,p.hp/st.HP));p.inv=.8;hitFx(d,d/st.HP,x,y,w,src);if(mm&&g.hs){g.hs.t1=mm;g.hs.d=1.35/* 直し方の札は、読めるだけ残す */}{const l=g.hl[g.hl.length-1];if(l&&lm)l.mv=lm;if(l&&mm)l.mk=g.mkL}
+  const mm=w==='zone'&&src?HB.mkHit(src):'';whyAdd(w,d/st.HP);p.hp-=d;g.lo=Math.min(g.lo==null?1:g.lo,Math.max(0,p.hp/st.HP));p.inv=.8;hitFx(d,d/st.HP,x,y,w,src);if(mm&&g.hs){g.hs.t1=mm;g.hs.d=1.35/* 直し方の札は、読めるだけ残す */}else if(!SIM&&g.hs&&lm&&src&&src.boss){const M=(g.area>5?MVN2:MVN1)[lm];if(M&&!MVO.includes(src.bi+lm))g.hs.t1=srcN(src)+'の'+M[0]/* 何の技に当たったか（負けた画面と同じ名前） */}{const l=g.hl[g.hl.length-1];if(l&&lm)l.mv=lm;if(l&&mm)l.mk=g.mkL}
   if(p.hp<=0){if(st.pw.guts&&p.guts>0){p.guts--;MZ.pw('guts',null,'倒れる一撃を、耐えた');p.hp=st.HP*(st.aw.guts>3?1:.4);p.inv=1.6;call(st.aw.guts>3?'不滅':'不壊','#ffd85a',1.1,st.aw.guts>3?'全回復した':'神兜が耐えた');MZ.as('guts',()=>boom(p.x,p.y,260,5,'#ffd85a',0));return}
     p.hp=0;g.state='dead';g.over=1.5;g.slow=1;mood='home';{const L=g.hl||[],l=L[L.length-1];l&&l.w==='km'?call('押し負けた…','#ff5a6a',1.6,kmSub(g.kmB)):call('倒れた…','#ff5a6a',1.6,w==='moe'?'燃える体に、さわった':(srcN(src)||'敵')+'の攻撃')}}}
 // 遠くから撃つ敵・主の弾は、ぜんぶ「赤い床」に落ちる。弾そのものは当たらない（どこが痛いかを、1つにするため）
