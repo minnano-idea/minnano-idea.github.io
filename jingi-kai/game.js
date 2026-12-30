@@ -856,11 +856,11 @@ function ai(e,dt){const p=P(),dx=p.x-e.x,dy=p.y-e.y,D=Math.hypot(dx,dy)||1,sp=e.
   switch(e.d.ai){
     case'chase':mv(1);break;
     case'shoot':if(D>210)mv(1);else if(D<130)mv(-.7);if(e.wind>0){e.wind-=dt;if(e.wind<=0)lob(e,p.x,p.y,50,dm*.8,A[g.area].a)}else if(e.cd<=0&&D<380&&g.zn.length<3){e.cd=rnd(4,6.5);e.wind=.3}break;
-    case'charge':if(e.run>0){e.run-=dt;e.x+=e.rx*dt*430;e.y+=e.ry*dt*430}else if(e.wind>0){e.wind-=dt;if(e.wind<=0){e.run=.5;g.zn.push({line:1,x:e.x,y:e.y,x2:e.x+e.rx*225,y2:e.y+e.ry*225,t:.52,m:1e-9,w:e.r*1.3,c:'#ff4a4a'})}}else{mv(1);if(e.cd<=0&&D<260){e.cd=rnd(3,4.4);e.wind=.65;e.rx=dx/D;e.ry=dy/D;g.zn.push({line:1,x:e.x,y:e.y,x2:e.x+e.rx*215,y2:e.y+e.ry*215,t:.65,m:.65,w:e.r*1.3,c:'#ff4a4a',e})}}break;
+    case'charge':if(e.run>0){e.run-=dt;e.x+=e.rx*dt*430;e.y+=e.ry*dt*430}else if(e.wind>0){e.wind-=dt;if(e.wind<=0){e.run=.5;g.zn.push({line:1,x:e.x,y:e.y,x2:e.x+e.rx*(215+e.r),y2:e.y+e.ry*(215+e.r),t:.52,m:1e-9,w:e.r+9,c:'#ff4a4a'})}}else{mv(1);if(e.cd<=0&&D<260){e.cd=rnd(3,4.4);e.wind=.65;e.rx=dx/D;e.ry=dy/D;g.zn.push({line:1,x:e.x,y:e.y,x2:e.x+e.rx*(215+e.r),y2:e.y+e.ry*(215+e.r),t:.65,m:.65,w:e.r+9,c:'#ff4a4a',e})}}break;
     case'flee':{e.lf=(e.lf||13)-dt;const k=D<260?-1:-.2;e.x+=(dx/D*k+Math.cos(g.t*1.3+e.ph)*.8)*sp*dt;e.y+=(dy/D*k+Math.sin(g.t*1.7+e.ph)*.8)*sp*dt;if(e.lf<=0){e.dead=1;g.fx.push({k:'puff',x:e.x,y:e.y,t:0,d:.4,c:'#ffd85a'});call('黄金狸が逃げた','#b9b4c4',1)}}break}
   if(e.run>0&&D<e.r+15&&e.hitT<=0){e.hitT=.9;hurtP(dm*1.4,e.x,e.y,'zone',0,e)}}
 // 真の姿: 体力が半分を切ったら変わる。凍っていても崩れていても、攻撃が当たった時点で変わる（12/20）
-function bossP2(e){const p=P(),b=B[e.bi],dm=eDM(g.lv)*1.6*(g.area>5?1.4:1);e.p2=1;e.sk=9;if(kmHas()&&!(g.kmTm>g.t-8))e.kmT=.35;if(has('leap')&&!e.hs){e.ar=1;if(!S.tar){S.tar=1;g.later.push({t:1.4,f:()=>coach('赤い鎧は「兜」で砕く')})}}e.act=null;e.belly=0;e.br=0;e.cd=1.2;e.s*=1.16;e.r*=1.08;g.sh=[];g.zn=g.zn.filter(z=>!z.own);call('真の姿',b.col,1.4,b.n+'が本気を出した');sfx('brk');sfx('ult');g.shake=22;g.flash=.5;g.slow=.5;parts(e.x,e.y,b.col,46,480,9);g.fx.push({k:'ring',x:e.x,y:e.y,t:0,d:.7,c:b.col,z:330});if(e.hs)HB.p2(e)}
+function bossP2(e){const p=P(),b=B[e.bi],dm=eDM(g.lv)*1.6*(g.area>5?1.4:1);e.p2=1;e.sk=9;if(kmHas()&&!(g.kmTm>g.t-8))e.kmT=.35;if(has('leap')&&!e.hs){e.ar=1;if(!S.tar){S.tar=1;g.later.push({t:1.4,f:()=>coach('赤い鎧は「兜」で砕く')})}}e.act=null;e.belly=0;e.br=0;e.cd=1.2;e.s*=1.16;e.r*=1.08;g.sh=[];g.zn=g.zn.filter(z=>!z.own);call('真の姿',b.col,1.4,b.n+'が本気を出した');sfx('brk');sfx('ult');g.shake=22;g.flash=.5;g.slow=.5;parts(e.x,e.y,b.col,46,480,9);g.hz=[];g.fx.push({k:'ring',x:e.x,y:e.y,t:0,d:.7,c:b.col,z:330});if(e.hs)HB.p2(e)}
 function bossAI(e,dt){if(e.hs)return HB.ai(e,dt);SRC=e;const p=P(),b=B[e.bi],dx=p.x-e.x,dy=p.y-e.y,D=Math.hypot(dx,dy)||1,dm=eDM(g.lv)*(e.p2?1.95:1.6)*(g.area>5?1.4:1),rage=e.hp<e.max*.5;
   if(e.gd>0)e.gd-=dt;if(e.km&&kmHas()){e.face=dx<0?-1:1;return}if(e.p2&&!e.ar&&e.art>0&&e.brk<=0&&(e.art-=dt)<=0){e.ar=1;sfx('warn');g.fx.push({k:'ring',x:e.x,y:e.y,t:0,d:.5,c:'#ff5a3a',z:170})}
   if(!g.first&&!g.pro&&!e.p2&&e.hp<e.max*.5&&e.born<=0&&!e.km){bossP2(e);return}
@@ -874,7 +874,7 @@ function bossAI(e,dt){if(e.hs)return HB.ai(e,dt);SRC=e;const p=P(),b=B[e.bi],dx=
   else{const a=e.act;a.t+=dt;const end=c=>{e.sk=(e.sk||0)+1;if(a.sg){e.act={k:'rest',t:0};e.belly=e.p2?1.5:1.9;sfx('warn');if(!SIM&&!(S.tips||{}).bly){S.tips=Object.assign({},S.tips,{bly:1});coach('大技のあとは、腹が光る。はじけ！')}return}e.act=null;e.cd=(c||(kami()&&kmHas()?1.1:1.5))*(e.p2?.6:1);if(e.p2&&a.k!=='big'&&R()<.6)for(let i=0;i<3;i++)zone(p.x+rnd(-90,90)*!!i,p.y+rnd(-90,90)*!!i,58,.8+i*.12,dm*.85,b.col,{own:1,bolt:e.bi===2,im:b.im})};
     const charge=(n)=>{ // 予告 → 突進
       if(a.ph===undefined){a.ph=0;a.c=0}
-      if(a.ph===0){a.ph=1;a.w=rage?.5:.65;const q=Math.atan2(p.y-e.y,p.x-e.x);a.rx=Math.cos(q);a.ry=Math.sin(q);e.face=a.rx<0?-1:1;g.zn.push({line:1,own:1,x:e.x,y:e.y,x2:e.x+a.rx*400,y2:e.y+a.ry*400,t:a.w,m:a.w,w:e.r,c:'#ff4a4a'})}
+      if(a.ph===0){a.ph=1;a.w=rage?.5:.65;const q=Math.atan2(p.y-e.y,p.x-e.x);a.rx=Math.cos(q);a.ry=Math.sin(q);e.face=a.rx<0?-1:1;g.zn.push({line:1,own:1,nop:1,x:e.x,y:e.y,x2:e.x+a.rx*(400+e.r),y2:e.y+a.ry*(400+e.r),t:a.w,m:a.w,w:e.r+8,c:'#ff4a4a'})}
       else if(a.ph===1){a.w-=dt;if(a.w<=0){a.ph=2;a.w=.52;sfx('dash')}}
       else if(a.ph===2){a.w-=dt;e.x+=a.rx*770*dt;e.y+=a.ry*770*dt;if(a.w<=0){g.shake=8;if(++a.c>=n)end();else a.ph=0}}};
     switch(a.k){
