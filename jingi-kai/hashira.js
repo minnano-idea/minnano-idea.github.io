@@ -451,9 +451,11 @@ HB.nigeA=function(z){const p=g.p,e=z.src,ac=e&&e.act,O=z.ng,fire=g.st.elm===1||g
   // 動く輪は、t秒あとの場所で見る
   at=(s,t)=>{if(!mv||s.fire||!e)return s;const r=Math.hypot(s.x-e.x,s.y-e.y),q=Math.atan2(s.y-e.y,s.x-e.x)+mv*Math.min(.42,120/Math.max(1,r))*t;return{x:clamp(e.x+Math.cos(q)*r,50,WW-50),y:clamp(e.y+Math.sin(q)*r,80,WH-50),r:s.r}},
   In=(q,t)=>{let m=-1e9,s=null;for(const o of z.safe){const c=at(o,t),d=c.r+4-Math.hypot(c.x-q.x,c.y-q.y);if(d>m){m=d;s=o}}return{m,s}};
- // 歩いてとどくまで
- let W=null;for(const s of z.safe){const d=Math.hypot(s.x-p.x,s.y-p.y),n=Math.max(0,d-s.r+8)-(O&&O.s===s?26:0);if(!W||n<W.n)W={n,s,d}}if(!W)return null;
- const near=W.n<(O&&O.k==='walk'?96:62),wk=W.n/Math.max(60,st.MS-(mv?70:0))+.12<z.t,walk=()=>{const s=W.s;let a=Math.atan2(s.y-p.y,s.x-p.x),b=null;for(const w of g.wl||[]){const X=w.x-p.x,Y=w.y-p.y,D=Math.hypot(X,Y),f=X*Math.cos(a)+Y*Math.sin(a),k=X*Math.sin(a)-Y*Math.cos(a),R=w.r+17;if(D<1||f<0||f>W.d||Math.abs(k)>=R||b&&b.D<D)continue;/* 柱をよける側：いまの向きに近い方。まん中なら、前に出した側のまま */const S=Math.abs(k)<5&&O&&O.sd?O.sd:k<0?-1:1;b={D,S,a:Math.atan2(Y,X)+S*Math.asin(Math.min(1,R/D))}}return{k:'walk',a:b?b.a:a,s,sd:b?b.S:0}};
+ // もう輪の中：止まっている輪なら、案内はいらない。動く輪は、少しあとに外へ出てしまいそうなら、ついて行く向きを出す
+ const V=Math.max(60,st.MS),C=s=>at(s,clamp(Math.hypot(s.x-p.x,s.y-p.y)/V,.12,Math.max(.12,Math.min(1.2,z.t))));if(HB.safe(z)){if(!mv||p.dash)return null;const t=Math.min(z.t,.4);if(z.safe.some(s=>{const c=at(s,t);return Math.hypot(c.x-p.x,c.y-p.y)<c.r-(O&&O.fo?22:4)}))return null;const s=z.safe.filter(s=>Math.hypot(s.x-p.x,s.y-p.y)<s.r+8)[0],c=at(s,t+.25),a=Math.atan2(c.y-p.y,c.x-p.x),o=O&&O.s===s&&O.k==='walk'?O.a:a;return{k:'walk',a:o+clamp(Math.atan2(Math.sin(a-o),Math.cos(a-o)),-.2,.2),s,fo:1}}
+ // 歩いてとどくまで（動く輪は、着くころの場所で見る）
+ let W=null;for(const s of z.safe){const c=C(s),d=Math.hypot(c.x-p.x,c.y-p.y),n=Math.max(0,d-s.r+8)-(O&&O.s===s?26:0);if(!W||n<W.n)W={n,s,c,d}}if(!W)return null;
+ const near=W.n<(O&&O.k==='walk'?96:62),wk=W.n/V+.12<z.t,walk=()=>{const s=W.s;let a=Math.atan2(W.c.y-p.y,W.c.x-p.x),b=null;for(const w of g.wl||[]){const X=w.x-p.x,Y=w.y-p.y,D=Math.hypot(X,Y),f=X*Math.cos(a)+Y*Math.sin(a),k=X*Math.sin(a)-Y*Math.cos(a),R=w.r+17;if(D<1||f<0||f>W.d||Math.abs(k)>=R||b&&b.D<D)continue;/* 柱をよける側：いまの向きに近い方。まん中なら、前に出した側のまま */const S=Math.abs(k)<5&&O&&O.sd?O.sd:k<0?-1:1;b={D,S,a:Math.atan2(Y,X)+S*Math.asin(Math.min(1,R/D))}}return{k:'walk',a:b?b.a:a,s,sd:b?b.S:0}};
  if(near&&wk)return walk();
  // 1回弾いて入る向き。60コマでも30コマでも入る所だけを数え、続いている幅のまん中を出す
  const P0={x:p.x,y:p.y},G=[];for(let i=0;i<N;i++){const a=i/N*TAU,q=HB.nigeSim(P0,a,fire,1/60),r=HB.nigeSim(P0,a,fire,1/30),A=In(q,.13),B=In(r,.13);G.push({a,q,m:Math.min(A.m,B.m),s:A.s})}
@@ -494,7 +496,7 @@ HB.yoD=function(b,d){if(!has('iai'))return;const p=P(),q=p.iai?1:Math.min(1,(p.h
 /* カイのまわりの、見切りの輪（どの主の、どの攻撃でも同じ場所・同じ形）
    赤＝とぎれた輪が縮んでくる。まだ待つ　／　青＝つながった二重の輪と、相手への矢印。いま踏みこむ　／　金＝光のとげ（主のまわり。HB.body） */
 HB.mkDraw=function(now){if(g.state!=='play'||g.cine)return;const p=P(),x=p.x,y=p.y-10;
- {/* 吹雪から逃げる案内：足あと＝歩けばとどく　矢羽＝弾く。着く所に小さな輪。二重の矢羽＝もう一度弾く分まで */const z=g.zn.find(z=>z.bz&&z.t>0);if(z&&!p.dash&&!p.leap&&!HB.safe(z)){const Q=HB.nige(z);if(Q){const df=Math.atan2(Math.sin(Q.a-(z.nA??Q.a)),Math.cos(Q.a-(z.nA??Q.a)));z.nA=Math.abs(df)>.9?Q.a:(z.nA??Q.a)+df*.3;const A=z.nA,wk=Q.k==='walk',ag=p.dt0>g.t-(z.m-z.t),o=g.t*(wk?46:90),n=wk?19:17,h=(X,s)=>{cx.beginPath();cx.moveTo(X,-14*s);cx.lineTo(X+12*s,0);cx.lineTo(X,14*s);cx.lineTo(X+6*s,0);cx.closePath();cx.stroke();cx.fill()};
+ {/* 吹雪から逃げる案内：足あと＝歩けばとどく　矢羽＝弾く。着く所に小さな輪。二重の矢羽＝もう一度弾く分まで */const z=g.zn.find(z=>z.bz&&z.t>0);if(z&&!p.dash&&!p.leap){const Q=HB.nige(z);if(Q){const df=Math.atan2(Math.sin(Q.a-(z.nA??Q.a)),Math.cos(Q.a-(z.nA??Q.a)));z.nA=Math.abs(df)>.9?Q.a:(z.nA??Q.a)+df*.3;const A=z.nA,wk=Q.k==='walk',ag=p.dt0>g.t-(z.m-z.t),o=g.t*(wk?46:90),n=wk?19:17,h=(X,s)=>{cx.beginPath();cx.moveTo(X,-14*s);cx.lineTo(X+12*s,0);cx.lineTo(X,14*s);cx.lineTo(X+6*s,0);cx.closePath();cx.stroke();cx.fill()};
   cx.save();cx.translate(x,y);cx.rotate(A);cx.fillStyle='#fff';cx.strokeStyle='#2a4a78';cx.lineWidth=4;cx.lineJoin='round';
   if(wk)for(let i=0;i<4;i++){cx.globalAlpha=1-i*.08;cx.beginPath();cx.ellipse(40+i*n+o%n,(i-Math.floor(o/n))&1?-8:8,7.5,4.6,0,0,TAU);cx.stroke();cx.fill()}else for(let i=0;i<3;i++){cx.globalAlpha=1-i*.1;h(52+i*17+o%14,1.25)}cx.restore();
   if(!wk&&Q.x!=null){const X=Q.x,Y=Q.y-10;if(Math.hypot(X-x,Y-y)>130){cx.save();cx.globalAlpha=.95;cx.strokeStyle='#2a4a78';cx.lineWidth=7;cx.beginPath();cx.ellipse(X,Y+10,19,14,0,0,TAU);cx.stroke();cx.strokeStyle='#fff';cx.lineWidth=3.5;cx.stroke();if(Q.k==='dash2'){cx.translate(X,Y);cx.rotate(Math.atan2(Q.s.y-Y-10,Q.s.x-X));cx.strokeStyle='#2a4a78';cx.lineWidth=4;cx.fillStyle='#fff';h(28,.8);h(41,.8)}cx.restore()}}
