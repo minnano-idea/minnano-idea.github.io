@@ -46,7 +46,7 @@ const TG={
   // 狼のちがう技を3つ、傷を受けずにつづけて破った：何を破ったのかを、名前で言う
   if(r.yoK&&s.did.some(d=>d.k==='yom'))add(84,'yom',`<u>${r.yoK.filter(k=>k==='cut'||MVN1[k]).map(k=>k==='cut'?'影狼':MVN1[k][0]).join('・')}を、</u><u><b>続けて破った！</b></u>`,'','三つの技を、破った。',r.yoK.filter(k=>k==='cut'||MVN1[k]).map(k=>k==='cut'?'影狼':MVN1[k][0]).join('・'));
   {const k=TG.ka(s,win,a);if(k)add(k.v,'te',k.b.replace(/。$/,'！'),'',k.b,k.c)}
-  if((r.tsN||0)>4)add(60+Math.min(24,(r.tsN-5)*4),'ts',`燕返しで、<b>${r.tsN}体</b>を斬った！`,'',`燕返しで、${r.tsN}体を斬った。`);
+  if((r.tbN||0)>4)add(60+Math.min(24,(r.tbN-5)*4),'ts',`燕返しで、<b>${r.tbN}体</b>を斬った！`,'',`燕返しで、${r.tbN}体を斬った。`);
   if(mk('charge'))add(64+Math.min(12,mk('charge')*4),'mk',`突進を<b>${mk('charge')}回</b>斬り返した！`,'',`突進返し、${mk('charge')}回。`);
   if(a===5&&mk('issen')&&!s.tri)add(80,'mk',`一閃を<b>${mk('issen')}回</b>見切った！`,'',`一閃の見切り、${mk('issen')}回。`);
   if(s.mb>2)add(62+Math.min(24,s.mb*4),'mk',`<b>${s.mb}回続けて</b>、見切った！`,'',`${s.mb}回続けて、見切り。`);

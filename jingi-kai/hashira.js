@@ -136,7 +136,7 @@ const HB={
  // 氷の竜が、息を吐いている間：氷の鎧の刃が、外へ開いている
  brth:e=>!!(e.act&&['fan','rain','buki'].includes(e.act.k)&&!(e.act.k!=='buki'&&!e.act.n)),
  /* 突進を、正面から止めた。巨体がひっくり返る。sm＝重い一撃（兜割り・大剣・足もとの噴火）で打ち破った */
- topple(e,by,t,sm){if(HB.sup(e)){if(by[0]!=='w'&&g.kd!==2)return;e.act.sup=0}HB.did('chg',by);g.zn=g.zn.filter(z=>!z.own||z.keep);e.tip=1;g.shake=Math.max(g.shake,24);sfx('boom');sfx('brk');parts(e.x,e.y+20,B[e.bi].col,30,420,9);for(let i=0;i<2;i++)g.fx.push({k:'ring',x:e.x,y:e.y+e.r*.5,t:-.07*i,d:.5,c:'#ffd85a',z:190+i*70});if(sm){HB.ki(1,'stop');addBreak(e,34);g.flash=.4;g.stop=Math.max(g.stop,.1);g.call=null;call('突進を、打ち破った！','#ffd85a',1.2,'いまだ、斬れ')}HB.open(e,t,'ひっくり返った！')},
+ topple(e,by,t,sm){if(HB.sup(e)){if(by[0]!=='w'&&g.kd!==2)return false;e.act.sup=0}HB.did('chg',by);g.zn=g.zn.filter(z=>!z.own||z.keep);e.tip=1;g.shake=Math.max(g.shake,24);sfx('boom');sfx('brk');parts(e.x,e.y+20,B[e.bi].col,30,420,9);for(let i=0;i<2;i++)g.fx.push({k:'ring',x:e.x,y:e.y+e.r*.5,t:-.07*i,d:.5,c:'#ffd85a',z:190+i*70});if(sm){HB.ki(1,'stop');addBreak(e,34);g.flash=.4;g.stop=Math.max(g.stop,.1);g.call=null;call('突進を、打ち破った！','#ffd85a',1.2,'いまだ、斬れ')}HB.open(e,t,'ひっくり返った！');return true/* 本当に止めた時だけ */},
  heavy(e,o,tg){const a=e.act;if(e.bi!==0||g.first||!a||a.k!=='charge'||!(a.ph===2||a.ph===1&&a.lk)||g.smT>g.t)return false;if(!(o.cr||o.mn&&g.ds&&g.st.wt==='great'&&a.ph===2||tg==='erupt'||o.cb&&g.by==='c:funka2'))return false;g.smT=g.t+7;HB.topple(e,HB.who(o),2.4,1);return true},
  // 炎の構えの、燃えつきるまぎわ（MOW 秒）に斬りこむと、炎ごと斬りはらえる
  // その主に合った色の神器で破ったか（by は HB.who の印。着けているだけでは、合わない）
