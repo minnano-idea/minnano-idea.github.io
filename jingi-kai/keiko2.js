@@ -54,6 +54,7 @@ const flash=(e,c='#ffd85a')=>{g.shake=Math.max(g.shake,12);g.flash=Math.max(g.fl
 
 /* ---------- 居合 ---------- */
 const CY=()=>VH<760?122:104;// 帯の下の、あいた所のまん中に、カイと相手を置く
+const NT={muki:'hika',hana:'hika',kire:'hika',mada:'oku',okure:'oku',nagai:'oku',mottai:'oku'};// 失敗の一言に合わせる、手本の絵
 const iai={
  in(c){c.cy=CY();c.ph='';c.mode=c.free?1:0;c.rn=0;even()},
  set(c){if(!g.boss){KEI.lay();g.boss.born=.02;const n=dry({xm:xmN(),op:9});c.U=n.d;c.n0=n;c.i0=dry({ia:1,xm:xmI(),op:9});c.N=Math.max(N,Math.ceil(c.i0.d/n.d*1.5)||N)/* 相手の体力＝ふつうの一太刀の何回分か。鍛錬が進んで居合がとても重い人でも、1回で底に着いて数が切れないように */}iai.go(c,c.mode?'ma':'mi')},
@@ -66,7 +67,7 @@ const iai={
  go(c,ph){c.ph=ph;c.di=0;c.t=0;c.ds=null;c.lit=0;c.hold=0;c.nt=0;c.ng='';const e=g.boss;if(ph==='mi'){iai.back(c,9);c.did=0}else if(ph==='ia'){iai.back(c,9);c.m=1}else if(ph==='ma')iai.next(c);iai.draw(c)},
  next(c){const e=g.boss;c.ph='ma';c.t=0;c.s='w';c.yo=0;c.ds=null;c.lit=0;c.hold=0;c.ng='';c.tr=0;c.hits=0;c.kd=c.free?(c.n<1?'L':['L','S','A','L','S'][R()*5|0]):['L','S','A'][c.rn]||'L';iai.back(c,0);c.w=c.kd==='A'?1.75:c.n||c.rn?.75:1.5;c.m=1;c.m0=g.mkN||0;c.z=null;iai.draw(c)},
  // 隙をひらく。長さは戦いで実際に出る長さ（ひっくり返った＝2.7秒、よろけた＝1.0秒）
- open(c,L){const e=g.boss;c.s='o';c.t=0;c.kL=L;e.op=e.opM=L?2.7:1;e.tip=L?1:0;if(L){g.shake=Math.max(g.shake,14);sfx('boom');parts(e.x,e.y+20,B[e.bi].col,22,380,8)}else e.stg=.5;sfx('lv');num(e.x,e.y-e.r-40,L?'ひっくり返った！':'よろけた！','#ffe45e',1.7);iai.draw(c)},
+ open(c,L){const e=g.boss;c.s='o';c.t=0;c.kL=L;c.tr=0;/* 赤い所をよけた弾きは、この隙で試した事に入れない */c.wy='';e.op=e.opM=L?2.7:1;e.tip=L?1:0;if(L){g.shake=Math.max(g.shake,14);sfx('boom');parts(e.x,e.y+20,B[e.bi].col,22,380,8)}else e.stg=.5;sfx('lv');num(e.x,e.y-e.r-40,L?'ひっくり返った！':'よろけた！','#ffe45e',1.7);iai.draw(c)},
  tick(c,dt){const e=g.boss,p=P(),on=inp.on&&!p.dash;if(e.born>0)return;const h=p.hl||0;
   if(c.ph==='mi'){p.iai=0;p.hl=0;e.op=e.opM=9;if(!c.did&&c.t>1.5&&!p.dash){/* 指を置いたままの人にも、手本は見せる */p.ld=null;dash(e.x-p.x,e.y-p.y)}if(c.did&&c.t>1.9)iai.go(c,'ia');return iai.bars(c)}
   if(c.ph==='kr'){if(e.brk>0)e.brk=Math.max(.4,e.brk-dt);if(c.t>3.4)iai.go(c,c.free?'mi':'ma');return iai.bars(c)}
@@ -78,10 +79,12 @@ const iai={
    if(c.nt>0&&(c.nt-=dt)<=0){if(c.di&&!p.dash)iai.re(c);c.ng='';c.fl=0}iai.draw(c);return iai.bars(c)}
   if(c.ph!=='ma')return;
   if(c.s==='w'){if(c.kd==='A'&&!c.z&&c.t>.45){c.z=HB.zc(e,p.x,p.y,92,1.05,0,{});sfx('warn')}
-   if((g.mkN||0)>c.m0){c.m0=g.mkN;c.pa=1;c.s='o';c.t=0;c.kL=1;iai.draw(c)}/* 見切って、自分で隙を作った。長さは戦いのまま */
+   if((g.mkN||0)>c.m0){c.m0=g.mkN;c.pa=1;c.s='o';c.t=0;c.kL=1;c.tr=0;c.wy='';iai.draw(c)}/* 見切って、自分で隙を作った。長さは戦いのまま */
    else if(c.t>c.w&&!(c.hz>0))iai.open(c,c.kd==='S'?0:1);else if(miss&&!c.pa){if(c.kd!=='A')iai.say(c,'saki');else if(c.z&&!HB.inz(c.z,p.x,p.y,0)){c.yo=1;c.ng='';iai.draw(c)}/* 赤い所から出られた。ほめて、つぎの一手を言う */}}
   else if(c.s==='o'){if(e.brk>0)e.brk=Math.max(0,e.brk-dt);/* ふつうの一太刀だけで崩した時も、いつかは閉じる */else e.op=Math.max(0,e.op-dt);
-   if(!c.ok&&e.op<=0&&!(e.brk>0)&&!p.dash){/* 閉じた */c.pa=0;c.s='r';c.t=0;const go=p.iai||c.hold>.1||c.tr;if(c.kL&&c.hits){iai.say(c,'mottai')}else if(go){iai.say(c,'oso');lost(c)}else iai.say(c,'mu')}
+   /* この隙で、さいごにした失敗をおぼえる（第18版）。向き・ため不足・指をはなした、を分ける。前は、長い隙で向きを外した人にも「短い隙は、ためずに」と言っていた */
+   const w=c.ok?'':miss?'muki':c.kL&&off?'hana':c.kL&&sht?'mada':'';if(w){c.wy=w;iai.say(c,w)}else if(p.iai&&c.ng)c.ng='';
+   if(!c.ok&&e.op<=0&&!(e.brk>0)&&!p.dash){/* 閉じた。失敗は、ここで1回だけ数える（何もしていなければ、数えない） */c.pa=0;c.s='r';c.t=0;const k=p.iai?c.kL?'kire':'oso':c.hold>.1?c.kL?'okure':'oso':c.wy||(c.tr?c.kL?'kire':'oso':'');iai.say(c,k||'mu');if(k)lost(c)}
    else if(c.ok&&c.t>.05){c.s='r';c.t=0}}
   else if(c.s==='r'){if(e.brk>0)e.brk=Math.max(.4,e.brk-dt);if(c.t>(c.ok?c.free?1.5:2.6:c.free?1.5:2.3)){const ok=c.ok;c.ok=0;c.pa=0;if(ok&&!c.free&&++c.rn>2)return KEI.end(1);iai.next(c)}}
   iai.draw(c);iai.bars(c)},
@@ -92,10 +95,10 @@ const iai={
  dealt(c,e,dh,o){if(!o.mn||!g.ds)return;const d=g.ds;c.dh=1;c.hp0=e.hp+dh;c.br0=c.br1==null?B0:c.br1;const r={x:dh/c.U,ia:d.ia,brk:e.brk>0,op:e.op>0||e.brk>0};
   if(c.ph==='mi'){if(c.did)return;c.did=1;c.t=0;c.m=1;iai.draw(c)}
   else if(c.ph==='ia'){if(d.ia){c.r=r;c.ph='kr';c.t=0;won(c,'iai');flash(e);iai.draw(c)}else{iai.say(c,'hay');lost(c)}}
-  else if(c.ph==='ma'){if(c.s==='o'&&r.op&&!c.ok){c.r=r;if(c.kL&&!d.ia){c.hits++;iai.say(c,'nagai');return}c.ok=1;won(c,'iai');if(d.ia)flash(e);iai.draw(c)}else if(c.s!=='o'){if(c.s==='r'&&!c.ok&&c.t<.7){iai.say(c,'oso');lost(c)}else if(c.s==='w'){if(c.z&&g.zn.includes(c.z))return;/* 赤い所をよける弾きが、敵に当たっただけ。失敗ではない */c.s='r';c.t=.6;iai.say(c,'saki');lost(c)}}}},
+  else if(c.ph==='ma'){if(c.s==='o'&&r.op&&!c.ok){c.r=r;if(c.kL&&!d.ia){c.hits++;c.wy='mottai';iai.say(c,'nagai');return}c.ok=1;won(c,'iai');if(d.ia)flash(e);iai.draw(c)}else if(c.s!=='o'){if(c.s==='r'&&!c.ok&&c.t<.7){if(c.ng==='mu')iai.say(c,c.kL?'kire':'oso');lost(c)}else if(c.s==='w'){if(c.z&&g.zn.includes(c.z))return;/* 赤い所をよける弾きが、敵に当たっただけ。失敗ではない */c.s='r';c.t=.6;iai.say(c,'saki');lost(c)}}}},
  bars(c){const e=g.boss,b=e.brk>0?1:Math.min(1,e.br/100);bar(0,e.hp/e.max,c.hp0!=null?c.hp0/e.max:null);bar(1,b,c.hp0!=null?B0/100:null);c.br1=e.br},
  NG:{hay:['まだ早い。','刃が光るまで、指を動かさない'],hana:['離すと、光が消える。','指を付けたまま、敵へはじく'],mada:['もう少し、置いたまま。','刃が光るまで待つ'],muki:['向きが違う。','敵の方へ、はじく'],
-  oso:['隙が、閉じた。','短い隙は、ためずにすぐ斬る'],mottai:['もったいない。','長い隙なら、ためて居合'],nagai:['いまのは、ふつうの一太刀。','長い隙なら、ためても間に合う'],mu:['隙が、閉じたぞ。','金色に光ったら、斬りこめ'],saki:['まだ、隙がない。','金色に光るまで待つ'],ata:['ためている間も、攻撃は来る。','赤い所を出てから、ためる']},
+  oso:['隙が、閉じた。','短い隙は、ためずにすぐ斬る'],kire:['おしい。隙が、閉じた。','刃が光ったら、すぐはじく'],okure:['ためるのが、遅かった。','倒れたら、すぐ指を置く'],mottai:['もったいない。','長い隙なら、ためて居合'],nagai:['いまのは、ふつうの一太刀。','長い隙なら、ためても間に合う'],mu:['隙が、閉じたぞ。','金色に光ったら、斬りこめ'],saki:['まだ、隙がない。','金色に光るまで待つ'],ata:['ためている間も、攻撃は来る。','赤い所を出てから、ためる']},
  draw(c){const p=P(),e=g.boss,G=[{k:'hp',n:'体力',m:c.m&&c.n0?(c.N-1)/c.N:null,t:'ふつう'},{k:'br',n:'崩し',m:c.m&&c.n0?Math.min(1,(B0+c.n0.b)/100):null,t:'ふつう'}],X=X1,
    sw=c.free?{k:'mode',l:[[0,'くらべる'],[1,'実戦']],f:v=>{c.mode=v;c.row=0;c.ok=0;iai.go(c,v?'ma':'mi')}}:null,O={g:G,sw};
   if(c.ph==='mi')return c.did?obi(c,['ふつうの一太刀は、ここまで。','この目盛りを、おぼえておけ'],{...O,te:'miru',skip:()=>iai.go(c,'ia'),btn:'次へ'}):obi(c,['金の隙に、重い一太刀を。','まずは、ふつうに斬ってみせる'],{...O,te:'miru',skip:()=>{c.did=1;iai.go(c,'ia')},btn:'とばす'});
@@ -105,7 +108,7 @@ const iai={
    return obi(c,tame==='l'?['刃が光った。いまだ！','指を離さず、敵へはじく']:tame==='h'?['そのまま、待て。','金の光が、刀に集まる']:['今度は、ためて斬れ。','指を置いて、じっと待つ'],{...O,te:tame==='l'?'hika':tame==='h'?'tame':'oku',c:tame==='l'?'gold':'',btn:c.free?'':'おわる'})}
   const q=c.ng&&!c.ok?iai.NG[c.ng]:c.ok?c.r.ia?[c.r.brk?'崩した！':'よし、間に合った。',c.kL?'長い隙は、居合の出番だ':'短くても、光れば届く']:['よし。それでいい。','短い隙は、ためずに斬る']:c.s==='o'?tame==='l'?['いまだ！','指を離さず、敵へはじく']:c.kL?['倒れた。長い隙だ！','指を置いて、ためて居合']:['よろけただけだ。短い隙！','ためずに、すぐ斬れ']
     :c.kd==='A'?c.yo?['よし、出たな。','敵が倒れたら、ためて居合']:['攻撃が来るぞ。','赤い所を出てから、ためる']:c.free||c.rn?['隙を見ろ。','長いか、短いか']:['今度は、動く相手だ。','倒れたら長い隙。よろけたら短い隙'];
-  obi(c,q,{...O,te:c.ng&&!c.ok?'han':c.s==='o'&&!c.ok?tame==='l'?'hika':c.kL?tame?'tame':'oku':'kin':c.ok?'kin':'han',c:c.ok||tame==='l'?'gold':c.ng?'warn':c.s==='o'?'gold':'',btn:c.free?'':'おわる',sub:c.free?'':['長い隙','短い隙','攻撃のあと'][c.rn]})}};
+  obi(c,q,{...O,te:c.ng&&!c.ok?NT[c.ng]||'han':c.s==='o'&&!c.ok?tame==='l'?'hika':c.kL?tame?'tame':'oku':'kin':c.ok?'kin':'han',c:c.ok||tame==='l'?'gold':c.ng?'warn':c.s==='o'?'gold':'',btn:c.free?'':'おわる',sub:c.free?'':['長い隙','短い隙','攻撃のあと'][c.rn]})}};
 
 /* ---------- 神速の見切り ---------- */
 const spd=(k,c,f)=>({k:'slow',l:[[1,'ゆっくり'],[0,'本番']],f:v=>{c.slow=v;c.row=0;S[k]=v;save();f()}});
