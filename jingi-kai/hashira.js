@@ -316,7 +316,7 @@ const HB={
   if(e.moe>0){if(HB.ran()&&e.bi===3&&e.moe>.9&&(e.mrT-=dt)<=0){e.mrT=1.25;const o=(e.mrN=(e.mrN||0)+1)%2;HB.zc(e,e.x,e.y,o?430:285,1,.11,{dn:o?268:120,mv:'moe',hring:1});sfx('warn');HB.say('rn3',o?'火の輪だ。輪の内がわへ':'火の輪だ')}e.moe-=dt;if(e.moe<=0){e.moe=0;e.dz=0;g.zn=g.zn.filter(z=>!z.fol);g.moN=(g.moN||0)+1;if(!(e.op>0))HB.open(e,2.2,'息が切れた！')}}
   if(e.op>0){g.opT=(g.opT||0)+dt;e.op-=dt;if(e.op<=0){e.opb=0;e.tip=0;e.cd=.35}return}
   if(!(e.act&&(e.act.ph===2||e.act.lock))&&Math.abs(dx)>10)e.face=dx<0?-1:1;
-  if(e.act){const r=HB.mv[e.act.k](e,e.act,dt,p,D,dx,dy);if(r){(g.mvE=g.mvE||{})[e.act.k]=(g.mvE[e.act.k]||0)+1;/* さいごまで出しきった回数（KAE.got） */e.act=null;e.z=0;e.na=0;e.nT=(e.nT||0)+1;e.cd=(r.cd||.45)*(e.p2?.75:1);if(r.op)HB.open(e,r.op,r.w,1)}return}
+  if(e.act){const k=e.act.k,r=HB.mv[k](e,e.act,dt,p,D,dx,dy);if(r){(g.mvE=g.mvE||{})[k]=(g.mvE[k]||0)+1;/* さいごまで出しきった回数（KAE.got）。技の名は、動かす前に取っておく：出しきったコマで鎧が崩れると、e.act はもう無い */e.act=null;e.z=0;e.na=0;e.nT=(e.nT||0)+1;e.cd=(r.cd||.45)*(e.p2?.75:1);if(r.op)HB.open(e,r.op,r.w,1)}return}
   const sp=e.moe>0?88:62;if(D>(e.moe>0?40:130)){e.x+=dx/D*sp*dt;e.y+=dy/D*sp*dt}
   e.cd-=dt*(1+.12*Math.min(5,HB.md()-1));if(e.cd<=0){const L=HB.seq(e);if(g.rvm&&!e.rvq){/* リベンジ：前にいちばん痛かった技から来る */const i=L.findIndex(q=>q[0]===g.rvm);if(i>=0){e.rvq=1;e.sq=i;if(!SIM){call(`前に負けた「${MVN[g.rvm][0]}」`,'#ff9a8a',1.3,'',.2);g.call.z=.66}}}const k=L[e.sq++%L.length];(g.mvN=g.mvN||{})[k[0]]=(g.mvN[k[0]]||0)+1;e.act={k:k[0],N:k[1]||1,t:0,n:0,sup:g.khH&&k[0]!=='tri'&&g.kd!==3?1:0}}},
  // 主ごとの手順。くり返しなので、おぼえれば先が読める。危険度2から技が1つ増え、3からは別の主の技を借りる
@@ -459,7 +459,7 @@ HB.nigeA=function(z){const p=g.p,e=z.src,ac=e&&e.act,O=z.ng,fire=g.st.elm===1||g
  if(near&&wk)return walk();
  // 1回弾いて入る向き。60コマでも30コマでも入る所だけを数え、続いている幅のまん中を出す
  const P0={x:p.x,y:p.y},G=[];for(let i=0;i<N;i++){const a=i/N*TAU,q=HB.nigeSim(P0,a,fire,1/60),r=HB.nigeSim(P0,a,fire,1/30),A=In(q,.13),B=In(r,.13);G.push({a,q,m:Math.min(A.m,B.m),s:A.s})}
- let best=null;for(let i=0;i<N;i++){if(!(G[i].m>0)||G[(i+N-1)%N].m>0)continue;let n=1;while(n<N&&G[(i+n)%N].m>0)n++;const c=i+(n-1)/2,a=c/N*TAU,h=G[Math.round(c)%N];if(!(h.m>0))continue;let v=Math.min(n,9);if(O&&O.k!=='walk'&&Math.abs(Math.atan2(Math.sin(a-O.a),Math.cos(a-O.a)))<.3)v+=4;/* 前に出した向きを、なるべく保つ */if(!best||v>best.v)best={k:'dash',a,v,n,s:h.s,x:h.q.x,y:h.q.y}}
+ let best=null;for(let i=0;i<N;i++){if(!(G[i].m>0)||G[(i+N-1)%N].m>0)continue;let n=1;while(n<N&&G[(i+n)%N].m>0)n++;const c=Math.round(i+(n-1)/2),a=c/N*TAU,h=G[c%N];/* 本当に計算した向きだけを出す。間の半端な向きだと、寄せ（dAm）の境目をまたいで、着く所の印がずれる */if(!(h.m>0))continue;let v=Math.min(n,9);if(O&&O.k!=='walk'&&Math.abs(Math.atan2(Math.sin(a-O.a),Math.cos(a-O.a)))<.3)v+=4;/* 前に出した向きを、なるべく保つ */if(!best||v>best.v)best={k:'dash',a,v,n,s:h.s,x:h.q.x,y:h.q.y}}
  if(best&&(best.n>2||!wk))return best;if(fire){const a=Math.atan2(W.s.y-p.y,W.s.x-p.x),q=HB.nigeSim(P0,a,1,1/60);return{k:'dash',a,s:W.s,x:q.x,y:q.y}}
  if(wk)return walk();
  // どちらでも、とどかない：つぎの1回で入れる所へ、まず弾く
