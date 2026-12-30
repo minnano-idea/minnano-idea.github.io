@@ -56,7 +56,9 @@ const HB={
   e.na=0;e.brk=e.op=e.frz=0;e.cz=e.tip=0;if(e.moe>0)return;const q=HB.SG[e.bi];g.zn=g.zn.filter(z=>!z.own||z.keep);e.act={k:q[0],N:q[1]||1,t:0,n:0,sup:1};(g.mvN=g.mvN||{})[q[0]]=(g.mvN[q[0]]||0)+1;g.fuN=(g.fuN||0)+1;if(SIM)return;sfx('warn');sfx('brk');g.shake=Math.max(g.shake,14);g.fx.push({k:'ring',x:e.x,y:e.y,t:0,d:.5,c:'#ff9a5a',z:230});if(H)return;g.call=null;call('振りほどいた！','#ff9a5a',1.1,'来るぞ')},
  /* fin＝技が、さいごまで終わった（途中で止めたのではない）。この時は、置いてある予告を片づけない：さいごの一撃は、この同じコマで当たりの処理に進む（第17版。前は、当たるより先に片づけていて、吹雪・跳びかかり・一閃のさいごの1回が、一度も当たっていなかった）
     見切り・崩し・凍結・糸断ちなどで止めた時（fin なし）は、のこりの予告も、足もとの熱も、ぜんぶ消す */
- open(e,t,why,fin){if(e.dead||e.km||HB.tri(e)||HB.sup(e))return;const K=z=>!z.own||(fin||z.keep)&&!z.fol;if(!fin||!g.hz)g.hz=[];for(const h of g.hz)if(!HB.inB(h.z))h.o=1;/* 当たる所の外にいた人には、のこる熱も当てない。金の隙へ、すぐ斬りこめる */if(g.khH&&!KADO.free()||g.shH&&!SIS.free()){/* 倒せない間は、金色に光らせない（斬っても減らない隙は、うそになる） */e.act=null;e.cd=Math.min(e.cd,.45);g.zn=g.zn.filter(K);return}if(!g.first)t*=HB.oq();e.act=null;e.op=t;e.opM=t;g.zn=g.zn.filter(K);if(!SIM){sfx('lv');if(!g.call||g.call.d<.25)num(e.x,e.y-e.r-40,why||'隙！','#ffe45e',1.7)}HB.say('op','金色に光ったら、斬りこめ！')},
+ // 大技が終わった時に、当たる所の外にいた人には、のこる熱も当てない。金の隙へ、すぐ斬りこめる。稽古（keiko2.js の miw）も、同じ物を通す
+ soto(){for(const h of g.hz||[])if(!HB.inB(h.z))h.o=1},
+ open(e,t,why,fin){if(e.dead||e.km||HB.tri(e)||HB.sup(e))return;const K=z=>!z.own||(fin||z.keep)&&!z.fol;if(!fin||!g.hz)g.hz=[];HB.soto();if(g.khH&&!KADO.free()||g.shH&&!SIS.free()){/* 倒せない間は、金色に光らせない（斬っても減らない隙は、うそになる） */e.act=null;e.cd=Math.min(e.cd,.45);g.zn=g.zn.filter(K);return}if(!g.first)t*=HB.oq();e.act=null;e.op=t;e.opM=t;g.zn=g.zn.filter(K);if(!SIM){sfx('lv');if(!g.call||g.call.d<.25)num(e.x,e.y-e.r-40,why||'隙！','#ffe45e',1.7)}HB.say('op','金色に光ったら、斬りこめ！')},
  // 気合：うまい立ち回りでたまり、力くらべを優勢から始められる
  /* 炎の増減は、ぜんぶここを通る。w＝わけ。負けた画面（KR.why）は、この記録だけを見て話す
       ともる：mk 見切り／iai 隙に居合（隙1回につき1つ）／melt 火や合体技で氷を溶かす・砕く／douse 炎の構えを消す／arm 鎧を砕く／cut 糸を断つ／blk 不壊で受け止める／cb 合体技が主に入る（7秒に1つ）

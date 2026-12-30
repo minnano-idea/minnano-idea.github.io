@@ -113,7 +113,7 @@ const jin={
  in(c){c.cy=CY();c.slow=S.kjs==null?1:S.kjs;c.free=1;c.nz=0;even()},
  set(c,s){if(s!=='a')return;const p=P();if(!g.boss){KEI.lay();g.boss.born=.05;c.U=dry({xm:xmN(),op:9}).d;c.W0=dry({mk:1,xm:xmM(0),op:2.7}).d}const e=g.boss;Object.assign(e,{hp:c.U*60,max:c.U*60,br:0,brk:0,op:0,tip:0,opb:1,act:null,stg:0,z:0});g.zn=[];g.call=null;g.ts=0;const I=p.iai,H=p.hl;hop(p,WW/2,WH/2+110);p.iai=I;p.hl=H;/* 置いた指は、そのまま生かす */e.x=clamp(p.x+rnd(-70,70),130,WW-130);e.y=p.y-255;c.s='w';c.t=0;c.ok='';c.r=null;c.ng='';c.fl=0;c.ds=null;c.m0=g.mkN||0;g.mkE=null;c.tr=0;
   c.sh=c.nz>1&&R()<.28?1:0;/* 短い予告も混ぜる（2回できてから）。これは、ふつうの見切りで正解 */jin.draw(c)},
- ai(c,e,dt){const p=P();if(c.s==='t'&&c.a&&e.act===c.a){const r=HB.mv.charge(e,c.a,dt,p);if(r){e.act=null;c.over=1}}else if(!(e.op>0)&&Math.abs(p.x-e.x)>10)e.face=p.x<e.x?-1:1},
+ ai(c,e,dt){const p=P();if(c.s==='t'&&c.a&&e.act===c.a){const r=HB.mv.charge(e,c.a,dt,p);if(r){e.act=null;c.over=1;HB.soto()}}else if(!(e.op>0)&&Math.abs(p.x-e.x)>10)e.face=p.x<e.x?-1:1},
  tick(c,dt){const e=g.boss,p=P();if(!e||e.born>0)return;if(p.dash&&!c.ds){c.ds=p.dash;c.tr=1}else if(!p.dash)c.ds=null;if(p.iai)c.lit=1;
   if(c.s==='w'){if(c.t>(c.n||c.bad?.7:1.5)*(c.slow?.6:1)){c.a=e.act={k:'charge',N:1,t:0,n:0,...(c.sh?{c:1,N:2}:{})};c.over=0;c.s='t';c.t=0}}
   else if(c.s==='t'){if((g.mkN||0)>c.m0){c.m0=g.mkN;c.ok=g.mkIa?'jin':'mk';c.s='h';c.t=0;c.op=e.op;c.hit=0;c.gain=null;if(c.ok==='jin'||c.sh){c.nz++;won(c,'jin')}}else if(c.over){if(!c.ng)c.ng='yoke';c.s='r';c.t=0;if(c.tr||c.ng==='yoke'&&!c.hurt)lost(c)}}
@@ -140,13 +140,13 @@ const miw={
  in(c){c.cy=CY();c.slow=S.kms==null?1:S.kms;c.free=1;c.q=['charge','buki','oni'];even()},
  set(c,s){if(s!=='a')return;const p=P();if(!g.boss){KEI.lay();g.boss.born=.05;g.boss.ic=0}const e=g.boss;g.en=[e];Object.assign(e,{hp:1e12,max:1e12,br:0,brk:0,op:0,tip:0,opb:1,act:null,stg:0,z:0,ic:0});g.zn=[];g.wl=[];g.hz=[];g.call=null;hop(p,WW/2,WH/2+110);p.iai=p.hl=0;e.x=clamp(p.x+rnd(-60,60),130,WW-130);e.y=p.y-255;
   c.first=c.q.length?1:0;c.kd=c.q.length?c.q[0]:['charge','buki','oni','charge'][R()*4|0];c.s='w';c.t=0;c.ok='';c.ng='';c.fl=0;c.hu=0;c.m0=g.mkN||0;c.tr=0;c.ds=null;g.mkE=null;miw.draw(c)},
- ai(c,e,dt){const p=P();if(c.s==='t'&&c.a&&e.act===c.a){const r=HB.mv[c.a.k](e,c.a,dt,p);if(r){e.act=null;c.over=1}}else if(!(e.op>0)&&Math.abs(p.x-e.x)>10)e.face=p.x<e.x?-1:1},
+ ai(c,e,dt){const p=P();if(c.s==='t'&&c.a&&e.act===c.a){const r=HB.mv[c.a.k](e,c.a,dt,p);if(r){e.act=null;c.over=1;/* 本編の HB.open と同じ：技が終わったら金の隙。輪の中で受けきった人は、すぐ外へ出て斬りこめる（第17版。前は、のこる熱に当たって失敗になった） */e.op=e.opM=r.op||0;HB.soto()}}else if(!(e.op>0)&&Math.abs(p.x-e.x)>10)e.face=p.x<e.x?-1:1},
  // 鬼火の落とす火。撃った鬼火は、すぐ倒れている：主のいない火は、見切れない（戦いでも同じ：HB.mkT）
  oni(c){const p=P(),e=g.boss,o=spawnE(1,clamp(p.x+(R()<.5?-1:1)*120,90,WW-90),p.y-110);o.born=0;o.sh=0;c.oni=[];for(const [x,y] of [[0,0],[66,-34],[-60,40]]){zone(p.x+x,p.y+y,56,1.15,0,'#7fb8ff',{src:o});c.oni.push(g.zn[g.zn.length-1])}for(const z of c.oni)z.src=o;o.dead=1;g.fx.push({k:'puff',x:o.x,y:o.y,t:0,d:.4,c:'#7fb8ff'});num(o.x,o.y-30,'撃って、消えた','#bfe0ff',1.1);sfx('warn')},
- tick(c,dt){const e=g.boss,p=P();if(!e||e.born>0)return;if(p.dash&&!c.ds){c.ds=p.dash;c.tr=1}else if(!p.dash)c.ds=null;if(c.s==='t'&&inp.on)c.tr=1;
+ tick(c,dt){const e=g.boss,p=P();if(!e||e.born>0)return;if(c.s!=='t')e.op=Math.max(0,e.op-dt);if(p.dash&&!c.ds){c.ds=p.dash;c.tr=1}else if(!p.dash)c.ds=null;if(c.s==='t'&&inp.on)c.tr=1;
   if(c.s==='w'){if(c.t>(c.first?1.2:.7)*(c.slow?.6:1)){c.s='t';c.t=0;c.over=0;if(c.kd==='oni')miw.oni(c);else c.a=e.act={k:c.kd,N:1,t:0,n:0}}}
   else if(c.s==='t'){if(c.kd==='oni'&&!c.oni.some(z=>g.zn.includes(z)))c.over=1;if((g.mkN||0)>c.m0){c.m0=g.mkN;c.ok='mk';c.s='h';c.t=0}else if(c.over&&(!g.hz||!g.hz.length)){c.s='r';c.t=0;if(c.hu){if(c.tr)lost(c)/* 何もしなかった回は、わけだけ言って、失敗には数えない */}else c.ok=c.kd==='charge'?'yo':'ni';if(c.ok)miw.good(c)}}
-  else if(c.s==='h'){e.op=Math.max(0,e.op-dt);if(c.t>.9){c.s='r';c.t=0;miw.good(c)}}
+  else if(c.s==='h'){if(c.t>.9){c.s='r';c.t=0;miw.good(c)}}
   else if(c.t>(c.ok?1.5:2.2)*(c.slow?.6:1))KEI.set('a');
   miw.draw(c)},
  good(c){won(c,'miw');if(c.q.length)c.q.shift();sfx('lv')},
