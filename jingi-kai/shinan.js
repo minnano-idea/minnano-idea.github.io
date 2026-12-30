@@ -132,7 +132,7 @@ return{L,k:'',by,scene,icon,tx,koma,ok:open_,
    ・S.okd は、どちらかを押した時に付ける（札が出たまま閉じた時は、もう一度聞く）。「あとで」のあとは、稽古の一覧に「奥伝「神速」」と出し、師匠の稽古を開くと、はじめにそのページが出る */
 const OKU={sk:-1,sn:0,
  lf:()=>KEI.can('jin')&&!(S.kei||{}).jin, // まだ試していない
- q:()=>!S.okd&&!S.jn&&OKU.lf()&&OKU.sk!==S.runs,
+ q:()=>!S.okd&&!S.jn&&OKU.lf()&&OKU.sk!==S.runs&&!YM.y()/* 合戦の仲間を狩りに来た途中は、じゃましない。狩りが終わってから */,
  show(cb){const o=$('#cut'),t0=performance.now();inp.on=false;
   o.innerHTML=`<div class="cbn wz oku"><div class="okt"><img src="art/m0.webp" alt="師匠"><p><span>ほう。${jw('居合も、見切りも覚えたか')}</span><span><b>では、その二つを</b><b>合わせたらどうなる？</b></span></p></div><small>奥伝</small><h2>神速の見切り</h2><div class="okk"></div><div class="row"><button class="pri" id="oky">試してみる</button><button id="okn">あとで</button></div><i>あとでも、「稽古」の「師匠の稽古」から試せる</i></div>`;
   o.className='wz';o.hidden=false;o.onclick=null;sfx('jingi');SHN.koma(o.querySelector('.okk'),'jin');
