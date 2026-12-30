@@ -5,7 +5,7 @@
    DM：持っていない神器・合体技を、14秒だけ借りて試す。記録には残らない */
 const TG={
  // 主が出た時・倒れた時の印
- boss(){g.bt0=g.t;g.hl0=(g.hl||[]).length;g.lo=P().hp/g.st.HP;if(!S.fd){S.fd={};if(S.clear[0])S.fdo=1}g.fd0=S.fd},
+ boss(){KAE.boss();g.bt0=g.t;g.hl0=(g.hl||[]).length;g.lo=P().hp/g.st.HP;if(!S.fd){S.fd={};if(S.clear[0])S.fdo=1}g.fd0=S.fd},
  // 前の版から続けている記録では、前からあった破り方を「初めて」と言わない
  nw:(k,b)=>!S.fdo||/^(chg|line|seen|wave)$/.test(k)||k==='moe'&&/^w:(dash|iai|back)$/.test(b)||k==='ice'&&b==='w:leap',
  snap(r){const w=r.wz||{};return{t:r.t-(r.bt0||0),h:(r.hl||[]).length-(r.hl0||0),wz:{...w},mkv:{...r.mkv},did:(r.did||[]).slice(),fin:r.finBy||'',finN:r.finN,lo:r.lo==null?1:r.lo,mb:r.mkB||0,tri:r.triN||0,han:r.hanN||0,cutN:r.cutN||0,moN:r.moN||0,kmW:r.kmW||0,ki:r.kiW||0,bl:r.blN||0,cb:{...r.cbC},cbF:(r.cbF||[]).slice(),mc:r.maxCombo,tkn:(r.tkn||[]).slice(),tez:(r.tez||[]).slice()}},
@@ -37,6 +37,7 @@ const TG={
   if(s.tri&&!r.rd)add(99,'tri','三連の一閃を、<b>すべて見切った！</b>','','三連を、見切った。');
   if(win&&s.lo<=.15&&s.h)add(98-s.lo*40,'lo',`残り体力 <b>${Math.max(1,Math.round(s.lo*100))}%</b> から、<b>逆転勝利！</b>`,'','逆転勝利。',`残り体力 ${Math.max(1,Math.round(s.lo*100))}%から`);
   if(win&&r.rvm&&(r.mvN||{})[r.rvm]){const c=(r.hl||[]).filter(h=>h.mv===r.rvm).length;if(!c)add(96,'rv',`前に負けた「<b>${MVN[r.rvm][0]}</b>」を、受けずに勝った！`,'',`「${MVN[r.rvm][0]}」を、破った。`,'前に負けた技を、一度も受けずに勝った');else if(c<r.rvn)add(64,'rv',`「${MVN[r.rvm][0]}」の傷、${r.rvn}回から<b>${c}回</b>に！`,'',`「${MVN[r.rvm][0]}」の傷、${r.rvn}回から${c}回に。`)}
+  {/* 敗因の稽古でためした技を、再戦で本当に決めた（1度だけ） */const k=KAE.got(r);if(k)add(102,'rv',`<b>${k.b}</b>`,'',k.b,k.c)}
   if(real)for(const c of s.cbF.slice(0,1))add(97,'cb',`初めて「<b>${c}</b>」を決めた！`,'',`初めての「${c}」。`);
   if(win&&o.t&&o.t-s.t>=1)add(92,'t',`前より、<b>${(o.t-s.t).toFixed(1)}秒</b>速く討った！`,s.t.toFixed(1)+'秒',`前より、${(o.t-s.t).toFixed(1)}秒速い。`,`${s.t.toFixed(1)}秒で討伐　自己記録`);
   // 主の守りや技を、何でやぶったか

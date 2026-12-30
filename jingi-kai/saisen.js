@@ -63,8 +63,8 @@ const RB={
   if(!win&&!(r.boss&&!r.boss.dead&&r.state!=='play')){save();home();return}
   o.n=(o.n||0)+1;if(win){o.w=(o.w||0)+1;L.forEach((x,i)=>{if(x[1])o.m|=1<<i});if(!t0||t<t0){o.t=+t.toFixed(1);o.e=TEA.gear()}}S.te=Object.assign({},S.te,{[k]:o});save();
   const lf=win?0:Math.max(1,Math.ceil(r.boss.hp/r.boss.max*100)),W=win?null:KR.why(r),sc=x=>x.toFixed(1)+'秒';
-  const nm=`自由手合わせ　${b.n}`,ds=d>1?dn(d):'',T=RB.tem(L.map((x,i)=>[x[0],m0&(1<<i),x[1],x[2]])),ac=SR.cta('r1','もう一度')+SR.row([KEI.rb(r),['r2','神器を変える'],['r3','出陣画面へ']]);
-  $('#rs').innerHTML=win?SR.win({g:a,b:a,h:'見事！',s:`${nm}${ds?`<i>${ds}</i>`:''}`,hero:SR.hero(r,true,1),rh:`<p class="srt">${!t0?`<b>${sc(t)}</b>で勝った${o.tp?`<small>前の版の記録 ${sc(o.tp)}</small>`:''}`:t<t0?`${sc(t0)} → <b>${sc(t)}</b>　自己記録！`:`<b>${sc(t)}</b>　自己記録 ${sc(t0)}`}</p>${T}`,acts:ac}):SR.lz({g:a,b:a,s:`${nm}${ds?'　'+ds:''}`,h:`あと <b>${lf}%</b>`,W,n:W.n||W.s,d:T,acts:ac});
+  const nm=`自由手合わせ　${b.n}`,ds=d>1?dn(d):'',T=RB.tem(L.map((x,i)=>[x[0],m0&(1<<i),x[1],x[2]])),ac=SR.cta('r1','もう一度')+SR.row([KAE.of(r,W)?'':KEI.rb(r),['r2','神器を変える'],['r3','出陣画面へ']]);
+  $('#rs').innerHTML=win?SR.win({g:a,b:a,h:'見事！',s:`${nm}${ds?`<i>${ds}</i>`:''}`,hero:SR.hero(r,true,1),rh:`<p class="srt">${!t0?`<b>${sc(t)}</b>で勝った${o.tp?`<small>前の版の記録 ${sc(o.tp)}</small>`:''}`:t<t0?`${sc(t0)} → <b>${sc(t)}</b>　自己記録！`:`<b>${sc(t)}</b>　自己記録 ${sc(t0)}`}</p>${T}`,acts:ac}):SR.lz({g:a,b:a,s:`${nm}${ds?'　'+ds:''}`,h:`あと <b>${lf}%</b>`,W,n:W.n||W.s,nb:KAE.bt(r,W),d:T,acts:ac});if(W)KAE.on(r,W,()=>RB.te(a,d));
   show('result');sfx(win?'lv':'hurt');if(o.m!==m0)setTimeout(()=>sfx('jingi'),350);$('#r1').onclick=()=>RB.te(a,d);$('#r2').onclick=()=>{home();TEA.pop('f',a)};$('#r3').onclick=()=>home();KEI.rg(r,()=>RB.te(a,d))},
  pop:a=>TEA.pop('f',a), // 入り口（shisho.js）
  // --- ③ 残り少ない雑魚 ---
