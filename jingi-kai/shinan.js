@@ -22,7 +22,7 @@ const L=[
  {k:'iai',s:'居合',n:'居合',t:'崩し',i:'b2',g:2,c:GO,gl:'iai',p:[
   ['金のすき','金のすきに、重い一太刀を。','敵が金に光ったら、指を置いて待つ。','hold'],
   ['ためて、はじく','刃が光った。いまだ！','指を離さず、そのまま敵へはじく。','shine'],
-  ['斬り抜く','居合、一閃。',()=>`威力は${X(iaX()*wf('iai'))}倍。金のすきなら、主がくずれる。`,'iai']],tip:()=>'ためている間も、攻撃は受ける。間に合わない時は、すぐ斬ろう。'},
+  ['斬り抜く','居合、一閃。',()=>`威力は${X(iaX()*wf('iai'))}倍。金のすきなら、主をくずしやすい。`,'iai']],tip:()=>'ためている間も、攻撃は受ける。間に合わない時は、すぐ斬ろう。'},
  {k:'leap',s:'兜割り',n:'兜割り',t:'破壊',i:'e7',g:3,c:RD,gl:'break',p:[
   ['棘を探す','棘は、上から割れ。','赤い棘の敵には、刃が通らない。','thorns'],
   ['一度押す','ぽん、と一度。','はじかずに、画面を1回押す。','tap'],
@@ -40,9 +40,9 @@ const L=[
   ['青で前へ','青だ。いまこそ、踏みこめ！','指を離さず、白い矢印の先へはじく。','blue'],
   ['斬り返す','神速の見切り！','斬り返しが強くなり、敵のすきも長くなる。','iai']],tip:()=>'青までが短い技には、見切りだけでいい。'},
  {k:'miw',s:'見分け',n:'見切るか、よけるか',t:'判断',i:'b1',g:1,c:IC,p:[
-  ['青は前へ','青くなる技は、踏みこめ。','足もとの輪が青くなったら、敵へはじく。','blue'],
-  ['白へ走る','この吹雪は、斬れぬ！','青くならない技は、白い輪の中へ逃げる。','run'],
-  ['見きわめる','青か、そうでないか。','青くならなければ、迷わずよける。','aim']],tip:()=>'撃った敵が倒れた後の火も、青くならない。離れてよけよう。'}];
+  ['青は敵へ','青い二重の輪。踏みこめ！','赤いうちは待つ。青くなったら、敵へはじく。','blue'],
+  ['白は中へ','この吹雪は、斬れぬ！','吹雪が来たら、白い輪の中へ走る。','run'],
+  ['しまは外へ','しまの火は、斬れぬ。離れろ！','しまもようの赤からは、外へ出る。','out']],tip:()=>'しまもようは、残る床と、倒した敵の火。待っても、青くならない。'}];
 const by=k=>L.find(x=>x.k===k),tx=v=>typeof v==='function'?v():v;
 const path=(d,c,w=3,a='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-linecap="round" stroke-linejoin="round" stroke-width="${w}" ${a}/>`,
  cir=(x,y,r,c,w=2,f='none',a='')=>`<circle cx="${x}" cy="${y}" r="${r}" stroke="${c}" stroke-width="${w}" fill="${f}" ${a}/>`,
@@ -55,21 +55,24 @@ function icon(key,col,nav){const c=key==='red'?RD:key==='blue'?IC:col,p=(d,w=3)=
  link:()=>p('M12 38 24 22 39 40 52 23')+o(12,38,4)+o(52,23,4),spin:()=>p('M50 31A18 18 0 1 0 39 49M42 26 50 33 54 22')+p('M39 27a9 9 0 1 0-8 13'),
  burst:()=>s+p('M15 17 22 24 M41 41 49 49 M41 23 49 15 M17 49 24 41'),hold:()=>o(32,32,11)+cir(32,32,18,c,2,'none','stroke-dasharray="5 4"')+cir(32,32,4,'none',0,'#fff'),
  shine:()=>s+o(32,32,18)+p('M9 32H55',1),iai:()=>o(18,44,9)+p('M18 44Q45 31 52 13Q40 25 18 44',2)+star(44,24,9,'white'),
+ out:()=>`<clipPath id="snO"><circle cx="22" cy="32" r="14"/></clipPath><g clip-path="url(#snO)">${path('M2 44 22 12M10 50 32 16M20 52 42 18',RD,3.5)}</g>`+cir(22,32,14,RD,2.5)+path('M36 32H58M49 23 59 32 49 41','#fff'),
  run:()=>cir(45,32,13,'#fff',2.5,'none','stroke-dasharray="6 4"')+path('M8 32H34M26 23 36 32 26 41','#fff'),thorns:()=>p('M10 39 17 21 25 39 32 16 40 39 48 21 54 39'),tap:()=>o(32,37,12)+p('M32 11V30M25 23 32 30 39 23'),
  break:()=>p('M32 10V40M21 30 32 41 43 30M11 42 23 49H41L53 42')+p('M17 20 21 26M47 20 43 26',1.5),back:()=>p('M47 17 16 46 30 44M16 46 19 32')+cir(47,17,4,'white',1,'white'),
  double:()=>p('M11 38 42 12 31 13M42 12 41 23M53 26 22 52 33 51M22 52 23 41'),triple:()=>p('M12 43 29 17M23 46 40 20M34 49 51 23')};
  return`<svg aria-hidden="true" viewBox="${nav?'0 0 64 64':'0 7 64 50'}">${nav?cir(32,32,29,c+'55',1,'#0b1320')+cir(32,32,26,c+'70',1,'none','stroke-dasharray="31 10"'):''}${K[key]?K[key]():`<text x="32" y="41" text-anchor="middle" font-size="25" fill="${c}">？</text>`}</svg>`}
 const pic=(im,x,y,w,h=w,fl)=>`<image x="${fl?-x-w/2:x-w/2}" y="${y-h/2}" width="${w}" height="${h}" ${fl?'transform="scale(-1 1)"':''} href="art/${im}.webp"/>`;
 // 1つの場面の絵
-function scene(q,p){const k=q.k,is=(...a)=>a.includes(k),mw=k==='miw',mk=is('dodge','jin','tri')||mw&&!p,mark=mw?p?'#e8f6ff':IC:mk?p===0&&k!=='tri'?RD:p===2?GO:IC:q.c,far=p===2&&is('dash','iai','jin')||p===1&&k==='back',hx=far?420:130,hy=far?122:225,boss=q.i[0]==='b',run=p===2&&!mw||p===1&&is('dash','back','miw'),tw=k==='tri'&&p===1;
+function scene(q,p){const k=q.k,is=(...a)=>a.includes(k),mw=k==='miw',mk=is('dodge','jin','tri')||mw&&!p,si=mw&&p===2,mark=mw?si?RD:p?'#e8f6ff':IC:mk?p===0&&k!=='tri'?RD:p===2?GO:IC:q.c,far=p===2&&is('dash','iai','jin')||p===1&&k==='back',hx=si?372:far?420:130,hy=si?212:far?122:225,boss=q.i[0]==='b',run=p===2||p===1&&is('dash','back','miw'),tw=k==='tri'&&p===1;
  let x=361,y=160,s=`<defs><linearGradient id="snB" x2=".9" y2=".8"><stop stop-color="#09121f" stop-opacity=".98"/><stop offset=".6" stop-color="#0d1626" stop-opacity=".69"/><stop offset="1" stop-color="#0e1623" stop-opacity=".81"/></linearGradient><radialGradient id="snS"><stop stop-color="${mark}" stop-opacity=".39"/><stop offset="1" stop-color="${mark}" stop-opacity="0"/></radialGradient><filter id="snG" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="5"/></filter></defs><rect width="530" height="386" fill="url(#snB)"/>${cir(364,161,199,'none',0,'url(#snS)')}`;
  for(let i=0;i<46;i++)s+=path(`M${i*203%531} ${i*i*41%315}l${i%5} -2`,mark+'82',1+i%2);
  const ring=(x,y,r,c,sp)=>{let a=cir(x,y,r,c+'45',9)+cir(x,y,r,c,2)+cir(x,y,r-5,c,1,'none','stroke-dasharray="7 13"');if(sp)for(let j=0;j<12;j++)a+=`<path transform="translate(${x} ${y}) rotate(${j*30})" d="M-5 -${r}L0 -${r+13} 5 -${r}Z" fill="${c}"/>`;return a};
  if(k==='spin'){const P=Array.from({length:7},(_,i)=>[x+95*Math.cos(i*.897),y+80*Math.sin(i*.897)]);if(p<2)s+=path('M'+P.join('L')+'Z',PU,4);P.forEach(([a,b])=>{s+=pic(q.i,a,b,65,65,1)+(p===2?star(a,b,17,'#fff'):'')});if(p)s+=path('M452 198A108 100 0 1 0 382 253M357 179a38 38 0 1 1 39 -37',PU,7,CUT)}
  else if(is('dash','back'))for(let j=0;j<3;j++)s+=pic(q.i,245+86*j,200-31*j,87,87,1);
- else{if(tw){x=386;y=186}if(k==='iai'||p===2&&mk)s+=ring(x,y,108,GO,1);const z=boss?207:137;s+=pic(q.i,x,y,z,z,q.i!=='b2');if(k==='leap'&&p<2)s+=ring(x,y,70,RD,1)}
+ else{if(tw){x=386;y=186}if(k==='iai'||p===2&&mk)s+=ring(x,y,108,GO,1);const z=boss?207:137;if(!si)s+=pic(q.i,x,y,z,z,q.i!=='b2');if(k==='leap'&&p<2)s+=ring(x,y,70,RD,1)}
  // 見分け：吹雪の中の、白い輪（戦いと同じ、点線の白い輪）
- if(mw&&p){for(let i=0;i<34;i++){const a=i*83%530,b=i*i*29%300+18;if(Math.hypot(a-250,b-222)>62)s+=path(`M${a} ${b}l-16 9`,'#cfeeff',3)}s+=cir(250,222,52,'#fff',4,'#ffffff14','stroke-dasharray="13 9"')+(p===1?path('M168 232L196 226M183 214 199 226 186 241','#fff',6,CUT):ring(110,232,56,IC)+path('M196 176L290 150M262 134 292 150 272 174','#0b1525',9)+path('M196 176L290 150M262 134 292 150 272 174',IC,4,CUT)+path('M176 232L190 230M180 218 194 230 182 243','#fff',5,CUT))}
+ if(mw&&p===1){for(let i=0;i<34;i++){const a=i*83%530,b=i*i*29%300+18;if(Math.hypot(a-250,b-222)>62)s+=path(`M${a} ${b}l-16 9`,'#cfeeff',3)}s+=cir(250,222,52,'#fff',4,'#ffffff14','stroke-dasharray="13 9"')+path('M168 232L196 226M183 214 199 226 186 241','#fff',6,CUT)}
+ // 見分け：しまもようの赤（戦いの HB.sima と同じ、斜めのしま）から、外へ。撃った鬼火は、もういない
+ if(si){let l='';for(let i=0;i<9;i++)l+=path(`M${40+i*30} 322L${110+i*30} 122`,'#1e000c99',12)+path(`M${40+i*30} 322L${110+i*30} 122`,'#ffd6ce',4);s+=`<g opacity=".34">${pic('e1',446,96,104,104,1)}</g>`+cir(446,96,50,'#cfd8e8',2,'none','stroke-dasharray="3 9"')+`<clipPath id="snK"><ellipse cx="170" cy="222" rx="100" ry="80"/></clipPath><g clip-path="url(#snK)"><rect x="60" y="130" width="220" height="190" fill="#ff1830" fill-opacity=".42"/>${l}</g><ellipse cx="170" cy="222" rx="100" ry="80" fill="none" stroke="#ff3a44" stroke-width="5"/>`+path('M196 222L318 216M290 192 320 216 292 242','#0b1525',13)+path('M196 222L318 216M290 192 320 216 292 242','#fff',7,CUT)}
  // 三連：いくつ目かを、カイの上の印で
  if(k==='tri')for(let j=0;j<3;j++)s+=star(92+j*36,132,j<[1,3,3][p]?14:9,j<[1,3,3][p]?(p===2?GO:IC):'#ffffff40');
  if(mk&&p<2)s+=ring(130,217,63,mark)+cir(130,217,58,mark,3);

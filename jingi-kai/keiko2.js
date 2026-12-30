@@ -59,7 +59,11 @@ const iai={
  set(c){if(!g.boss){KEI.lay();g.boss.born=.02;const n=dry({xm:xmN(),op:9});c.U=n.d;c.n0=n;c.i0=dry({ia:1,xm:xmI(),op:9});c.N=Math.max(N,Math.ceil(c.i0.d/n.d*1.5)||N)/* 相手の体力＝ふつうの一太刀の何回分か。鍛錬が進んで居合がとても重い人でも、1回で底に着いて数が切れないように */}iai.go(c,c.mode?'ma':'mi')},
  // 同じ条件へもどす：体力まんたん・崩しは B0・カイの立つ所
  back(c,op,far){const e=g.boss,p=P();Object.assign(e,{hp:c.U*c.N,max:c.U*c.N,br:B0,brk:0,op,opM:op||9,tip:0,opb:1,act:null,stg:0,z:0});g.zn=[];g.call=null;hop(p,e.x,e.y+(far||186));p.iai=0;p.hl=0;c.fl=0;c.d0=null;c.hp0=c.br0=null},
- go(c,ph){c.ph=ph;c.t=0;c.ds=null;c.lit=0;c.hold=0;c.nt=0;c.ng='';const e=g.boss;if(ph==='mi'){iai.back(c,9);c.did=0}else if(ph==='ia'){iai.back(c,9);c.m=1}else if(ph==='ma')iai.next(c);iai.draw(c)},
+ /* 比べる前の相手へもどす（第17版）。早斬りや空振りの後、つぎに指を置いた時・待った時に。
+    前は、早斬りの傷と崩し（+1）が1.5秒のこり、すぐ溜め直した居合が「崩した相手」に入って、8倍と出ていた。
+    置いている指の溜めは、そのまま生かす */
+ re(c){const p=P(),I=p.iai,H=p.hl;iai.back(c,9);p.iai=I;p.hl=H;c.di=0},
+ go(c,ph){c.ph=ph;c.di=0;c.t=0;c.ds=null;c.lit=0;c.hold=0;c.nt=0;c.ng='';const e=g.boss;if(ph==='mi'){iai.back(c,9);c.did=0}else if(ph==='ia'){iai.back(c,9);c.m=1}else if(ph==='ma')iai.next(c);iai.draw(c)},
  next(c){const e=g.boss;c.ph='ma';c.t=0;c.s='w';c.yo=0;c.ds=null;c.lit=0;c.hold=0;c.ng='';c.tr=0;c.hits=0;c.kd=c.free?(c.n<1?'L':['L','S','A','L','S'][R()*5|0]):['L','S','A'][c.rn]||'L';iai.back(c,0);c.w=c.kd==='A'?1.75:c.n||c.rn?.75:1.5;c.m=1;c.m0=g.mkN||0;c.z=null;iai.draw(c)},
  // 隙をひらく。長さは戦いで実際に出る長さ（ひっくり返った＝2.7秒、よろけた＝1.0秒）
  open(c,L){const e=g.boss;c.s='o';c.t=0;c.kL=L;e.op=e.opM=L?2.7:1;e.tip=L?1:0;if(L){g.shake=Math.max(g.shake,14);sfx('boom');parts(e.x,e.y+20,B[e.bi].col,22,380,8)}else e.stg=.5;sfx('lv');num(e.x,e.y-e.r-40,L?'ひっくり返った！':'よろけた！','#ffe45e',1.7);iai.draw(c)},
@@ -67,11 +71,11 @@ const iai={
   if(c.ph==='mi'){p.iai=0;p.hl=0;e.op=e.opM=9;if(!c.did&&c.t>1.5&&!p.dash){/* 指を置いたままの人にも、手本は見せる */p.ld=null;dash(e.x-p.x,e.y-p.y)}if(c.did&&c.t>1.9)iai.go(c,'ia');return iai.bars(c)}
   if(c.ph==='kr'){if(e.brk>0)e.brk=Math.max(.4,e.brk-dt);if(c.t>3.4)iai.go(c,c.free?'mi':'ma');return iai.bars(c)}
   // 指と刃のようす
-  if(p.dash&&!c.ds){c.ds=p.dash;c.dh=0;c.tr=1}
+  if(p.dash&&!c.ds){c.ds=p.dash;c.dh=0;c.tr=1;c.di=1}
   const miss=c.ds&&!p.dash&&!c.dh?c.ds:null;if(c.ds&&!p.dash)c.ds=null;
   const off=c.lit&&!p.iai&&!p.dash&&!c.ds&&!miss,sht=c.hold>.1&&!inp.on&&!p.dash&&!c.ds&&!miss&&!c.lit;if(p.iai)c.lit=1;else if(!p.dash)c.lit=0;c.hold=on?Math.max(c.hold,h):0;
-  if(c.ph==='ia'){if(!(e.brk>0))e.op=e.opM=9;if(miss){iai.say(c,miss.ia?'muki':'hay');lost(c)}else if(off){iai.say(c,'hana')}else if(sht)iai.say(c,'mada');
-   if(c.nt>0&&(c.nt-=dt)<=0){if(e.hp<e.max)iai.back(c,9);c.ng='';c.fl=0}iai.draw(c);return iai.bars(c)}
+  if(c.ph==='ia'){if(c.di&&inp.on&&!p.dash&&!p.leap&&!p.buf)iai.re(c);if(p.iai)c.ng='';if(!(e.brk>0))e.op=e.opM=9;if(miss){iai.say(c,miss.ia?'muki':'hay');lost(c)}else if(off){iai.say(c,'hana')}else if(sht)iai.say(c,'mada');
+   if(c.nt>0&&(c.nt-=dt)<=0){if(c.di&&!p.dash)iai.re(c);c.ng='';c.fl=0}iai.draw(c);return iai.bars(c)}
   if(c.ph!=='ma')return;
   if(c.s==='w'){if(c.kd==='A'&&!c.z&&c.t>.45){c.z=HB.zc(e,p.x,p.y,92,1.05,0,{});sfx('warn')}
    if((g.mkN||0)>c.m0){c.m0=g.mkN;c.pa=1;c.s='o';c.t=0;c.kL=1;iai.draw(c)}/* 見切って、自分で隙を作った。長さは戦いのまま */
@@ -147,13 +151,13 @@ const miw={
   miw.draw(c)},
  good(c){won(c,'miw');if(c.q.length)c.q.shift();sfx('lv')},
  hurt(c,src,w){if(c.s!=='t'&&!(g.hz||[]).length)return;c.hu=1;c.ng=w},
- NG:{charge:['これは、見切れる。','青くなったら、敵へはじく'],buki:['この吹雪は、斬れぬ！','白い輪の中へ、走れ'],oni:['撃った主が、もういない。','縞の赤は青くならない。離れてよける']},
+ NG:{charge:['これは、見切れる。','青くなったら、敵へはじく'],buki:['この吹雪は、斬れぬ！','白い輪の中へ、走れ'],oni:['撃った主が、もういない。','しまの赤は青くならない。離れてよける']},
  draw(c){const O={sw:spd('kms',c,()=>KEI.set('a')),sub:c.row?`続けて <b>${c.row}</b> 回`:'見分けの稽古'},b=c.s==='t'&&HB.mkNow();let q,t,k='';
-  if(c.ok){q=c.ok==='mk'?['見切った！','青くなる攻撃は、踏みこめ']:c.ok==='yo'?['よけたな。','青くなったら、見切ることもできる']:c.kd==='buki'?['それでいい。','吹雪は、白い輪でしのぐ']:['それでいい。','縞の赤は、離れる'];t=c.ok==='mk'?'kin':c.kd==='oni'?'sima':'nige';k='gold'}
+  if(c.ok){q=c.ok==='mk'?['見切った！','青くなる攻撃は、踏みこめ']:c.ok==='yo'?['よけたな。','青くなったら、見切ることもできる']:c.kd==='buki'?['それでいい。','吹雪は、白い輪でしのぐ']:['それでいい。','しまの赤は、離れる'];t=c.ok==='mk'?'kin':c.kd==='oni'?'sima':'nige';k='gold'}
   else if(c.s==='r'){q=miw.NG[c.kd];t=c.kd==='charge'?'aoi':c.kd==='oni'?'sima':'nige';k='warn'}
-  else if(c.s==='w'||!c.first){q=!c.first?['今度は、言わぬぞ。','踏みこむか、逃げるか。自分で決めろ']:c.kd==='charge'?['見切るか、逃げるか。','足もとの輪と、敵の技を見ろ']:['さあ、どちらだ。','縞の赤は、見切れない。逃げろ'];t='han'}
+  else if(c.s==='w'||!c.first){q=!c.first?['今度は、言わぬぞ。','踏みこむか、逃げるか。自分で決めろ']:c.kd==='charge'?['見切るか、逃げるか。','足もとの輪と、敵の技を見ろ']:['さあ、どちらだ。','しまの赤は、見切れない。逃げろ'];t='han'}
   else if(c.kd==='charge'){q=b?['青だ。踏みこめ！','敵へ、はじけ']:['赤い輪が、出た。','青くなるまで、待つ'];t=b?'aoi':'akai';k=b?'blue':''}
-  else{q=c.kd==='buki'?['この吹雪は、斬れぬ！','白い輪の中へ、走れ！']:['火の主は、もういない。','縞の赤だ。離れろ！'];t=c.kd==='oni'?'sima':'nige';k='warn'}
+  else{q=c.kd==='buki'?['この吹雪は、斬れぬ！','白い輪の中へ、走れ！']:['火の主は、もういない。','しまの赤だ。離れろ！'];t=c.kd==='oni'?'sima':'nige';k='warn'}
   obi(c,q,{...O,te:t,c:k})}};
 KEI.X.iai=iai;KEI.X.jin=jin;KEI.X.miw=miw;
 Object.assign(KEI.T,{iai:{at:2,x:1},jin:{at:0,x:1},miw:{at:1,x:1}});
