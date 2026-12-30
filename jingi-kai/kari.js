@@ -86,7 +86,7 @@ const KR={
  wall(r,b,hp){if(b.bi===1&&!r.melN&&(r.icH||0)>=4&&hp>.55)return{t:'<b>氷の鎧</b>を、割りきれなかった',s:'火の神器なら、ひと太刀で溶ける',k:'ic'};
   if(b.bi===4&&!r.arN&&hp>.45)return{t:'<b>鎧</b>を、崩せなかった',s:'紫の灯を倒してから、「兜」で砕く',k:'ar'};
   if((b.bi===2||b.bi===5)&&!r.cutN&&(r.tkN||0)>0&&hp>.45)return{t:'<b>糸</b>を、断てなかった',s:'「旋」で、糸をまとめて断つ',k:'tk'};return null},
- tw(top,mk,T){const M=T[top[0]],n=top[1].n;return{t:top[0]==='moe'?`<u><b>燃えている主</b>に、</u><u>${n>1?n+'回':''}さわった</u>`:n>1?`<u>「<b>${M[0]}</b>」に、</u><u>${n}回当たった</u>`:`「<b>${M[0]}</b>」に当たった`,s:mk||M[1],k:mk?'mk':top[0],mv:top[0]/* 見切り損ねた時も、もとの技を失わない（敗因の稽古 kaeshi.js） */}},
+ tw(top,mk,T){const M=T[top[0]],n=top[1].n;return{t:top[0]==='moe'?`<u><b>燃えている主</b>に、</u><u>${n>1?n+'回':''}さわった</u>`:n>1?`<u>「<b>${M[0]}</b>」に、</u><u>${n}回当たった</u>`:`「<b>${M[0]}</b>」に当たった`,s:mk||M[1],k:mk?'mk':top[0],mv:top[0]/* 見切りに失敗した時も、もとの技を失わない（敗因の稽古 kaeshi.js） */}},
  why(r){const L=r.hl||[],b=r.boss,T={},MVN=r.area>5?MVN2:window.MVN1;let S0=0;for(const h of L){const k=h.w==='km'?'km':h.w==='moe'?'moe':h.mv||'';if(k){T[k]=T[k]||{n:0,f:0,mk:{}};T[k].n++;T[k].f+=h.f;if(h.mk)T[k].mk[h.mk]=(T[k].mk[h.mk]||0)+1}S0+=h.f}
   if(!b)return{t:'敵に<b>囲まれた</b>',s:has('spin')?'囲まれたら「旋」で払う':'一列に並んだ所を、斬りぬける',k:'mob'};
   const l=L[L.length-1],top=Object.entries(T).sort((x,y)=>y[1].f-x[1].f)[0],hp=b.hp/b.max,mk=KR.mkw(top);
