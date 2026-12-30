@@ -39,6 +39,7 @@ const SIS={
  rec:a=>(S.sh||{})[a]||{m:0},
  can:a=>RB.can(a),
  K:[2.7,3.5,2.2,3.7,1.7,2.2], // 主ごとの、刃の強さ。tools/shisho.js で測って決めた
+ D:[.7,.8,1,.65,1,1], // 主ごとの、受ける傷。第17版で、空ぶりしていた最後の1回が当たるようになった分だけ軽くして、勝ちやすさを前の版にそろえた（だれが挑んでも同じ）
  /* だれが遊んでも同じ記録。もとの記録からは、何も受けとらない */
  box(a){const t=thaw({}),lv=stLv(a,STD),q=o=>({lv,r:3,up:0,af:[],...o});Object.assign(t,{lv,hi:lv,intro:true,ttl:1,tut:9,tln:1,tgu:1,gul:1,mk1:1,tkm:9,twk:1,tar:1,tth:1,tdup:1,clear:{},waza:{},cbu:{},gy:0});
   for(let i=0;i<6;i++)t.clear[i]=STD;for(const w of WAZA)if(w.at<=a)t.waza[w.k]=1;for(const c of CB)t.cbu[c.k]=1;t.tips=new Proxy({},{get:()=>1});
